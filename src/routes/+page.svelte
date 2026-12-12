@@ -1,14 +1,2 @@
-<script lang="ts">
-  import Timeline from '../lib/timeline/Timeline.svelte';
-</script>
-
-<div class="page-wrap">
-  <Timeline />
-</div>
-
-<style>
-  .page-wrap {
-    height: calc(100vh - 48px);
-    width: 100vw;
-  }
-</style>
+<h1>Welcome to SvelteKit</h1>
+<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>

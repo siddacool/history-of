@@ -1,9 +1,12 @@
-import type { StorybookConfig } from '@storybook/sveltekit';
+import { defineMain } from '@storybook/sveltekit/node';
 
-const config: StorybookConfig = {
-  stories: ['../src/lib/**/*.mdx', '../src/lib/**/*.stories.@(js|ts|svelte)'],
-  addons: ['@storybook/addon-svelte-csf', '@storybook/addon-a11y', '@storybook/addon-docs'],
-  framework: '@storybook/sveltekit',
-  staticDirs: ['../static'],
-};
-export default config;
+export default defineMain({
+	stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|ts|svelte)'],
+	addons: [
+		'@chromatic-com/storybook',
+		'@storybook/addon-vitest',
+		'@storybook/addon-a11y',
+		'@storybook/addon-docs'
+	],
+	framework: '@storybook/sveltekit'
+});

@@ -1,19 +1,13 @@
-import type { Preview } from '@storybook/sveltekit';
-import './global.scss';
+import { definePreview } from '@storybook/sveltekit';
 
-const preview: Preview = {
-  parameters: {
-    controls: {
-      matchers: {
-        color: /(background|color)$/i,
-        date: /Date$/i,
-      },
-    },
-
-    a11y: {
-      test: 'todo',
-    },
-  },
-};
-
-export default preview;
+export default definePreview({
+	addons: [],
+	parameters: {
+		controls: {
+			matchers: {
+				color: /(background|color)$/i,
+				date: /Date$/i
+			}
+		}
+	}
+});
