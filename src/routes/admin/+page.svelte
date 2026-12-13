@@ -1,6 +1,7 @@
 <script lang="ts">
   import { parseTimelineData } from '#lib/events';
   import type { EraEvent, PointEvent, TimelineData } from '#lib/events';
+  import DateTimeField from '#lib/admin/components/DateTimeField/DateTimeField.svelte';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
@@ -14,9 +15,16 @@
     message: '',
   });
 
+  function createId(prefix: string): string {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return `${prefix}-${crypto.randomUUID()}`;
+    }
+    return `${prefix}-${Date.now()}`;
+  }
+
   function addPoint(): void {
     pointEvents.push({
-      id: `point-${Date.now()}`,
+      id: createId('point'),
       title: 'New event',
       description: '',
       date: '2000-01-01T00:00:00',
@@ -29,7 +37,7 @@
 
   function addEra(): void {
     eras.push({
-      id: `era-${Date.now()}`,
+      id: createId('era'),
       title: 'New era',
       description: '',
       start: '2000-01-01T00:00:00',
@@ -134,10 +142,9 @@
               <span>Title</span>
               <input bind:value={point.title} type="text" />
             </label>
-            <label class="admin-field admin-field--wide">
-              <span>Date (ISO)</span>
-              <input bind:value={point.date} type="text" placeholder="1969-07-20T20:17:00" />
-            </label>
+            <div class="admin-field admin-field--full">
+              <DateTimeField label="Date (ISO)" bind:value={point.date} />
+            </div>
             <label class="admin-field admin-field--full">
               <span>Description</span>
               <textarea bind:value={point.description} rows="2"></textarea>
@@ -181,14 +188,12 @@
               <span>Title</span>
               <input bind:value={era.title} type="text" />
             </label>
-            <label class="admin-field">
-              <span>Start (ISO)</span>
-              <input bind:value={era.start} type="text" placeholder="1939-09-01T00:00:00" />
-            </label>
-            <label class="admin-field">
-              <span>End (ISO)</span>
-              <input bind:value={era.end} type="text" placeholder="1945-09-02T00:00:00" />
-            </label>
+            <div class="admin-field admin-field--full">
+              <DateTimeField label="Start (ISO)" bind:value={era.start} />
+            </div>
+            <div class="admin-field admin-field--full">
+              <DateTimeField label="End (ISO)" bind:value={era.end} />
+            </div>
             <label class="admin-field admin-field--full">
               <span>Description</span>
               <textarea bind:value={era.description} rows="2"></textarea>
@@ -298,11 +303,6 @@
       font-size: 14px;
     }
 
-    .admin-field--wide,
-    .admin-field--full {
-      grid-column: span 1;
-    }
-
     .admin-field--full {
       grid-column: 1 / -1;
     }
@@ -369,11 +369,6 @@
     @media (max-width: 800px) {
       .admin-card__grid {
         grid-template-columns: 1fr;
-      }
-
-      .admin-field--wide,
-      .admin-field--full {
-        grid-column: span 1;
       }
     }
   }

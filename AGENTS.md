@@ -28,8 +28,21 @@
   3. Commit with the normal project commit rules.
 
 Changeset (task completion record) format:
+
 - Create a file in `.changeset/` (or run `pnpm changeset` when available).
 - Summarize the completed task clearly.
+
+## Project Conventions (enforced)
+
+- Use `#lib/` imports (package import map). Do not use `$lib/`.
+- Feature structure follows Hashira: `src/lib/<feature>/...` (no `src/lib/features/` nesting).
+- Each component lives in its own folder and gets a Storybook story alongside it.
+- Storybook stories use Svelte CSF format: `*.stories.svelte` (not `*.stories.ts`).
+- Add mock data under the relevant feature `mocks/` folder for stories/tests.
+- Use Raleway variable font for the whole app.
+- Timeline page (`/`) must not have unnecessary vertical page scroll; admin (`/admin`) may scroll.
+- Generate ids with `crypto.randomUUID()` (with fallback) instead of hardcoded/manual ids.
+- Historical dates must support ancient/BCE values. Do not rely on native browser date pickers as the primary input; use structured date/time fields (Era BCE/CE, Year, Month, Day, Hour, Minute, Second) + Clear + ISO preview.
 
 ---
 

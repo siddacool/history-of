@@ -23,13 +23,18 @@
 <style lang="scss">
   @layer components {
     .home-page {
-      min-height: 100vh;
+      height: 100dvh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
     .home-page__header {
-      padding: 28px 56px 8px;
+      padding: 20px 56px 10px;
       border-bottom: 1px solid #d8cfbf;
       background: #f6f1e8;
+      flex: 0 0 auto;
     }
 
     .home-page__eyebrow {

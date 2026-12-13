@@ -10,11 +10,16 @@
     margin: 0;
     padding: 0;
     min-height: 100%;
+    overflow-x: hidden;
   }
 
   body {
     background: #f6f1e8;
     color: #2f2a25;
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family:
+      'Raleway',
+      system-ui,
+      -apple-system,
+      sans-serif;
   }
 }
