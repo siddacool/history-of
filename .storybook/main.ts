@@ -3,7 +3,6 @@ import { defineMain } from '@storybook/sveltekit/node';
 export default defineMain({
   stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|ts|svelte)'],
   addons: [
-    '@storybook/addon-svelte-csf',
     '@chromatic-com/storybook',
     '@storybook/addon-vitest',
     '@storybook/addon-a11y',

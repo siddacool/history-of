@@ -99,6 +99,7 @@
     ctx.lineTo(width - PADDING_X, AXIS_Y + 0.5);
     ctx.stroke();
 
+    let lastTickLabelX = -Infinity;
     for (const tick of ticks) {
       const x = Math.round(z(new Date(tick.ms))) + 0.5;
       if (x < PADDING_X - 40 || x > width - PADDING_X + 40) continue;
@@ -109,13 +110,17 @@
       ctx.lineTo(x, AXIS_Y + (tick.major ? 10 : 6));
       ctx.stroke();
 
-      ctx.fillStyle = '#4f473f';
       ctx.font = tick.major
         ? "12px 'Raleway', system-ui, -apple-system, sans-serif"
         : "11px 'Raleway', system-ui, -apple-system, sans-serif";
+      const labelWidth = ctx.measureText(tick.label).width;
+      const minGap = tick.major ? 10 : 6;
+      if (x - lastTickLabelX < labelWidth / 2 + minGap + 20) continue;
+      ctx.fillStyle = '#4f473f';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
       ctx.fillText(tick.label, x, AXIS_Y - 14);
+      lastTickLabelX = x;
     }
 
     const eraLayout = layoutEras(eras);
@@ -145,6 +150,7 @@
       ctx.restore();
     }
 
+    let lastPointLabelX = -Infinity;
     for (const point of pointEvents) {
       const x = Math.round(z(new Date(isoToTimestampMs(point.date)))) + 0.5;
       if (x < PADDING_X - 20 || x > width - PADDING_X + 20) continue;
@@ -166,11 +172,15 @@
         ctx.stroke();
       }
 
-      ctx.fillStyle = '#3f372f';
       ctx.font = "12px 'Raleway', system-ui, -apple-system, sans-serif";
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText(point.title, x, POINT_AREA_Y - 8);
+      const labelWidth = ctx.measureText(point.title).width;
+      if (selected || x - lastPointLabelX > labelWidth / 2 + 24) {
+        ctx.fillStyle = '#3f372f';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(point.title, x, POINT_AREA_Y - 8);
+        lastPointLabelX = x;
+      }
     }
 
     if (pointEvents.length === 0 && eras.length === 0) {
@@ -214,7 +224,7 @@
     if (!canvas) return;
     const selection = select(canvas);
     zoomBehavior = zoom<HTMLCanvasElement, unknown>()
-      .scaleExtent([0.5, 200])
+      .scaleExtent([0.5, 80])
       .on('zoom', (event: D3ZoomEvent<HTMLCanvasElement, unknown>) => {
         transform = event.transform;
       });
@@ -372,6 +382,5 @@
     .hv-timeline__canvas:active {
       cursor: grabbing;
     }
-
   }
 </style>
