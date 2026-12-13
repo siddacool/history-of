@@ -4,12 +4,11 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Current
 
-- [ ] Stage 2b: admin polish (only if needed)
+- [ ] Stage 3: online admin + API data source (free)
 
 ## Next
 
-- [ ] Stage 2b: admin polish (only if needed)
-- [ ] Stage 3: online admin + API data source (free)
+- [ ] Stage 3: pick provider (GitHub-based / Supabase / Cloudflare D1+KV) and implement
 
 ## Completed
 
@@ -21,3 +20,4 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - [x] Stage 2 (minimal, early): local `/admin` to CRUD + save directly to `timeline.json`
 - [x] Stage 1C: drag/pan + wheel/pinch zoom + controls
 - [x] Stage 1D: selection/details panel + style polish
+- [x] Stage 2b: admin/UI polish (structured ancient-date editor, UUID ids, Raleway font, scroll/zoom fixes, stories/mocks)
