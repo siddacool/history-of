@@ -31,8 +31,8 @@ Svelte/SvelteKit-specific rules for AI agents. **Also apply the base `hashira` s
 ## Architecture (MUST)
 
 - Organize by feature, not by file type.
-- Everything under `src/lib/` MUST be inside `src/lib/features/`.
-- No code directly in `src/lib/` outside `features/`.
+- No loose code directly in `src/lib/`. Only feature folders and reserved folders (`common/`, `server/`) live at `src/lib/`.
+- `common/` and `server/` are reserved top-level names — do not create a feature named `common` or `server`.
 - Do not create a `shared/` folder. Use `common/` for cross-feature/app-level code.
 - Do not create empty folders.
 
@@ -41,10 +41,10 @@ Svelte/SvelteKit-specific rules for AI agents. **Also apply the base `hashira` s
 ```text
 src/
   lib/
-    features/
-      <feature-a>/
-      <feature-b>/
-      common/            # reserved: cross-feature/app-level code only
+    <feature-a>/
+    <feature-b>/
+    common/            # reserved: cross-feature/app-level code only
+    server/            # reserved: app-level server-only code only (SvelteKit $lib/server guard)
   routes/
 static/
 ```
@@ -66,6 +66,7 @@ static/
   mocks/
   components/
   server/
+  styles/
   index.ts
 ```
 
@@ -84,10 +85,14 @@ static/
 - `mocks/`: dev/test/storybook data only.
 - `components/`: UI only. Small, focused, split by responsibility.
 - `server/`: server-only code only (`*.server.ts` when appropriate). NEVER import into client components/stores.
+- `styles/`: shared SCSS/CSS for the feature (tokens/mixins/partials). Component-specific SCSS stays next to the component.
 
 Placement rules:
+
 - App-level DB setup -> `common/db/`.
+- App-level server-only code -> `src/lib/server/` (reserved; SvelteKit blocks client imports from `$lib/server`).
 - Shared/cross-feature pure helpers -> `common/utils/`.
+- Shared styles/tokens/resets/layer order -> `common/styles/` (e.g. `layers.scss`, `reset.scss`, `tokens.scss`).
 - If code belongs to one feature, keep it in that feature.
 - If multiple features need it and no single feature owns it, move to `common/`.
 
@@ -99,16 +104,24 @@ Placement rules:
 - Do not put feature-specific business logic in `common/`.
 - Do not move code to `common/` for convenience.
 
-Allowed `common/` subfolders (only when needed): `components/`, `utils/`, `constants/`, `config/`, `types/`, `db/`, `server/`.
+Allowed `common/` subfolders (only when needed): `components/`, `utils/`, `constants/`, `config/`, `types/`, `db/`, `styles/`.
+
+## `server/` Guardrails (MUST)
+
+- `src/lib/server/` is reserved for app-level server-only code.
+- Do not create a feature named `server`.
+- Keep server-only code in `src/lib/server/` or inside a feature's `server/` folder (`*.server.ts` when appropriate).
+- Never import server-only code into client components/stores.
 
 ## Boundaries & Data Flow (MUST)
 
 - Routes (`src/routes/**`) stay thin: routing/layout/load-action wiring and composition only. No domain/business logic in routes.
 - Do not deep-import another feature's internals.
-- Cross-feature imports use the target feature public API (`$lib/features/<feature>` via `index.ts`) when exposed.
+- Cross-feature imports use the target feature public API (`$lib/<feature>` via `index.ts`) when exposed.
 - If two+ features need the same code, move it to `common/`.
 
 Data flow:
+
 ```text
 User action -> Component -> logic.<action>() -> validation (if needed) -> db/api -> store update/refresh -> UI update
 ```
@@ -140,6 +153,19 @@ Apply same pattern to `logic/`, `validation/`, and similar units when useful. Fo
 - Do not create large monolithic components.
 - Split when a component does 2+ of: data orchestration, complex state, heavy markup sections, multiple UI sub-areas.
 - Props MUST be fully typed. Prefer explicit props over large untyped objects.
+- Shareable/restylable components MUST export their props type (e.g. `export type ButtonProps = ...`).
+
+## Shareable Component Styling (MUST when shareable/restylable)
+
+Apply this to components meant to be reused/restyled (e.g. `common/components/Button`, or a reusable feature component like `LikeButton`). Do not force it for one-off, single-use components.
+
+- **Class contract**: base class is namespaced `<prefix>-<Component>` (UI library: library name, e.g. `dodo-ui-Button`; app: project/app prefix, e.g. `app-Button`). Never use an unprefixed global base class for shareable components.
+- **Modifiers**: separate classes, `property--value` for enums/multi-values (`color--primary`, `size--normal`, `roundness--2`); plain flags for booleans (`compact`, `outline`). Selectors MUST be anchored to the base class (e.g. `.app-Button.color--primary`).
+- **No subpart `__` convention**: if a subpart needs its own styling contract, make it its own component with its own prefixed class.
+- **Files**: plain `Component.scss` next to `Component.svelte` (not module). Import it in the component (`import './Component.scss';`).
+- **Layers**: declare global layer order once in `common/styles/layers.scss` (example: `@layer reset, tokens, base, components, utilities;`) and import it at the app entry. Component SCSS uses the layer: `@layer components { .app-Button { ... } }`.
+- **Component API**: always render base class + modifiers + caller `class` (default `''`); forward rest props/attributes.
+- **Guardrails**: anchor every selector to the base class; keep specificity low; no loose/global selectors; keep component-specific styles next to component; shared tokens/resets/mixins go in `common/styles/` or `<feature>/styles/`.
 
 ## Decision Guide
 
@@ -155,7 +181,8 @@ Apply same pattern to `logic/`, `validation/`, and similar units when useful. Fo
 - Feature-specific asset -> `resources/`
 - External API call -> `api/`
 - Storybook/test data -> `mocks/`
-- Server-only code -> `server/` or `common/server/`
+- Server-only code -> `src/lib/server/` (app-level) or `<feature>/server/` (feature-level)
+- Shared styles/tokens/resets/mixins -> `common/styles/` or `<feature>/styles/`
 - Not owned by one feature -> `common/`
 
 ## Svelte Quality (MUST)
@@ -171,6 +198,7 @@ Apply same pattern to `logic/`, `validation/`, and similar units when useful. Fo
 ## Definition of Done (Svelte) (MUST)
 
 A project/feature is done only when:
+
 - [ ] Runs locally with documented commands.
 - [ ] Structure matches these rules.
 - [ ] No cross-feature deep imports; `common/` does not import features.

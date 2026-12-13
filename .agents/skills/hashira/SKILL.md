@@ -47,6 +47,7 @@ Universal rules for AI agents. Apply these rules in every project. For stack-spe
 ## Definition of Done (MUST)
 
 A task is done only when:
+
 - [ ] Requested behavior is implemented.
 - [ ] No unused scaffold/dead code/secrets were left behind.
 - [ ] Relevant checks/tests pass (or limits are reported clearly).
