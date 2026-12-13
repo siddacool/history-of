@@ -16,7 +16,7 @@ A public history timeline website with a local-only admin workflow for managing 
 - **Date storage format:** ISO datetime string (`YYYY-MM-DDTHH:mm:ss` / ISO-compatible). Internal calculations use timestamps/ms.
 - **Display/input format:** `DD-MM-YYYY HH:mm:ss` (24h). Precision may vary (year/date/date-time/seconds) depending on event.
 - **Data source (single source of truth):** JSON file in repo (public data).
-- **JSON location:** `src/lib/features/events/data/timeline.json`
+- **JSON location:** `src/lib/events/data/timeline.json`
 - **JSON shape:** one file
   ```json
   {
@@ -37,6 +37,7 @@ A public history timeline website with a local-only admin workflow for managing 
 ## Stage 1 — Timeline viewer (MVP)
 
 ### Goals
+
 - Horizontal history timeline stretching the full page.
 - Drag to pan horizontally.
 - Mouse wheel zoom + pinch zoom (zoom in/out around cursor/touch point).
@@ -45,6 +46,7 @@ A public history timeline website with a local-only admin workflow for managing 
 - Details UI for selected event/era.
 
 ### Stage 1 scope
+
 1. **Data model + parsing/formatting**
    - Types for `PointEvent` and `EraEvent`.
    - Parse/format helpers for `DD-MM-YYYY HH:mm:ss` <-> ISO/timestamp (Luxon).
@@ -66,12 +68,13 @@ A public history timeline website with a local-only admin workflow for managing 
    - Use `World History Timeline.html` as basic style guide (colors, type feel, cards/controls).
 
 ### Suggested structure (Hashira)
+
 ```text
-src/lib/features/
+src/lib/
   timeline/      # canvas render, scale/ticks, pan/zoom, hit-testing
   events/        # types, data, parse/format, validation
   admin/         # local-only admin UI/save flow
-  common/        # shared UI/utils/config (only if truly cross-feature)
+  common/        # reserved: cross-feature/app-level code only (if needed)
 src/routes/
   +page.svelte   # compose timeline UI
   admin/+page.svelte (local admin)
@@ -82,18 +85,21 @@ src/routes/
 ## Stage 2 — Local admin panel (early, minimal)
 
 ### Goal
+
 Small local-only admin panel used early to create/edit timeline data. Output is written directly to JSON file in repo (public source of truth).
 
 ### Confirmed approach
+
 - **No localStorage as source of truth**.
 - **No export/download required**.
 - Admin route: `/admin` (local workflow).
 - Admin UI (minimal): list + create/edit/delete point events and eras.
-- Save writes directly to `src/lib/features/events/data/timeline.json` on disk.
+- Save writes directly to `src/lib/events/data/timeline.json` on disk.
 - Write mechanism: local server/dev endpoint (SvelteKit server route/action or equivalent local server) while running locally (`pnpm dev`). Public static build does not provide write capability.
 - Admin is local-only; production deployment should not expose a working write flow.
 
 ### Open implementation note
+
 - Use the simplest local write mechanism that fits SvelteKit workflow (dev-only server endpoint preferred).
 
 ---
@@ -101,9 +107,11 @@ Small local-only admin panel used early to create/edit timeline data. Output is 
 ## Stage 3 — Online admin + API (free)
 
 ### Goal
+
 Admin is online (you have access); public site fetches data via API. Must be free of cost.
 
 ### Direction
+
 - Keep a clean data-source interface from Stage 1/2 so UI can switch from local JSON to API.
 - Prefer free options:
   1. **GitHub-based data/API flow** (most free/no DB; JSON in repo + controlled update flow)
@@ -111,6 +119,7 @@ Admin is online (you have access); public site fetches data via API. Must be fre
   3. **Cloudflare Workers + D1/KV free tier** (flexible, more setup)
 
 ### Stage 3 decision (later)
+
 - Pick provider based on auth needs, editing UX, and free-tier limits.
 
 ---

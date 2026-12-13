@@ -1,0 +1,37 @@
+/**
+ * A single point-in-time event on the timeline.
+ */
+export interface PointEvent {
+  /** Stable unique identifier. */
+  id: string;
+  /** Human-readable event title. */
+  title: string;
+  /** Optional longer description shown in details UI. */
+  description?: string;
+  /** ISO datetime string (`YYYY-MM-DDTHH:mm:ss` or ISO-compatible). */
+  date: string;
+}
+
+/**
+ * A span event representing an era/period on the timeline.
+ */
+export interface EraEvent {
+  /** Stable unique identifier. */
+  id: string;
+  /** Human-readable era title. */
+  title: string;
+  /** Optional longer description shown in details UI. */
+  description?: string;
+  /** ISO datetime string for the era start. */
+  start: string;
+  /** ISO datetime string for the era end. */
+  end: string;
+}
+
+/**
+ * Timeline data file shape (`timeline.json`).
+ */
+export interface TimelineData {
+  pointEvents: PointEvent[];
+  eras: EraEvent[];
+}
