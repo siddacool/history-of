@@ -9,13 +9,17 @@
 
 <script lang="ts">
   import { isoToTimestampMs } from '#lib/events';
-  import { layoutEras } from '../../utils/layout/layout';
+  import { scaleUtc } from 'd3-scale';
+  import { select } from 'd3-selection';
   import {
-    createTimeScale,
-    getDomainBounds,
-    getTimelineTicks,
-    padDomain,
-  } from '../../utils/scale/scale';
+    zoom,
+    zoomIdentity,
+    type D3ZoomEvent,
+    type ZoomBehavior,
+    type ZoomTransform,
+  } from 'd3-zoom';
+  import { layoutEras } from '../../utils/layout/layout';
+  import { getDomainBounds, getTimelineTicks, padDomain } from '../../utils/scale/scale';
 
   let { pointEvents, eras }: TimelineProps = $props();
 
@@ -23,6 +27,8 @@
   let canvas: HTMLCanvasElement | undefined = $state();
   let width = $state(1200);
   let height = $state(600);
+  let transform: ZoomTransform = $state(zoomIdentity);
+  let zoomBehavior: ZoomBehavior<HTMLCanvasElement, unknown> | undefined;
 
   const PADDING_X = 56;
   const AXIS_Y = 96;
@@ -31,6 +37,20 @@
   const ERA_GAP = 10;
   const POINT_AREA_Y = 56;
 
+  function getBaseScale() {
+    const timestamps: number[] = [];
+    for (const point of pointEvents) timestamps.push(isoToTimestampMs(point.date));
+    for (const era of eras) {
+      timestamps.push(isoToTimestampMs(era.start));
+      timestamps.push(isoToTimestampMs(era.end));
+    }
+    const bounds = getDomainBounds(timestamps);
+    const padded = padDomain(bounds.minMs, bounds.maxMs, 0.08);
+    return scaleUtc()
+      .domain([new Date(padded.minMs), new Date(padded.maxMs)])
+      .range([PADDING_X, Math.max(PADDING_X + 1, width - PADDING_X)]);
+  }
+
   function resize(): void {
     if (!container) return;
     const rect = container.getBoundingClientRect();
@@ -38,17 +58,8 @@
     height = Math.max(420, Math.floor(rect.height));
   }
 
-  $effect(() => {
-    if (!container) return;
-    resize();
-    const observer = new ResizeObserver(() => resize());
-    observer.observe(container);
-    return () => observer.disconnect();
-  });
-
-  $effect(() => {
+  function draw(): void {
     if (!canvas) return;
-
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
@@ -60,33 +71,16 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
-    draw(ctx);
-  });
+    const base = getBaseScale();
+    const z = transform.rescaleX(base);
+    const [d0, d1] = z.domain();
+    const domainMinMs = d0.getTime();
+    const domainMaxMs = d1.getTime();
+    const ticks = getTimelineTicks(domainMinMs, domainMaxMs, Math.max(6, Math.floor(width / 140)));
 
-  function draw(ctx: CanvasRenderingContext2D): void {
-    const timestamps: number[] = [];
-    for (const point of pointEvents) {
-      timestamps.push(isoToTimestampMs(point.date));
-    }
-    for (const era of eras) {
-      timestamps.push(isoToTimestampMs(era.start));
-      timestamps.push(isoToTimestampMs(era.end));
-    }
-
-    const bounds = getDomainBounds(timestamps);
-    const padded = padDomain(bounds.minMs, bounds.maxMs, 0.08);
-    const scale = createTimeScale(padded.minMs, padded.maxMs, PADDING_X, width - PADDING_X);
-    const ticks = getTimelineTicks(
-      padded.minMs,
-      padded.maxMs,
-      Math.max(6, Math.floor(width / 140)),
-    );
-
-    // Background
     ctx.fillStyle = '#f6f1e8';
     ctx.fillRect(0, 0, width, height);
 
-    // Axis line
     ctx.strokeStyle = '#6b6258';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -94,9 +88,9 @@
     ctx.lineTo(width - PADDING_X, AXIS_Y + 0.5);
     ctx.stroke();
 
-    // Ticks
     for (const tick of ticks) {
-      const x = Math.round(scale.timeToX(tick.ms)) + 0.5;
+      const x = Math.round(z(new Date(tick.ms))) + 0.5;
+      if (x < PADDING_X - 40 || x > width - PADDING_X + 40) continue;
       ctx.strokeStyle = tick.major ? '#8b8176' : '#c9c0b3';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -113,14 +107,13 @@
       ctx.fillText(tick.label, x, AXIS_Y - 14);
     }
 
-    // Eras
     const eraLayout = layoutEras(eras);
     for (const item of eraLayout.items) {
-      const x1 = scale.timeToX(item.startMs);
-      const x2 = scale.timeToX(item.endMs);
+      const x1 = z(new Date(item.startMs));
+      const x2 = z(new Date(item.endMs));
+      if (x2 < PADDING_X || x1 > width - PADDING_X) continue;
       const y = ERA_TOP + item.lane * (ERA_HEIGHT + ERA_GAP);
       const w = Math.max(2, x2 - x1);
-
       ctx.fillStyle = '#d8cbb8';
       ctx.strokeStyle = '#8f7f6a';
       ctx.lineWidth = 1;
@@ -140,11 +133,9 @@
       ctx.restore();
     }
 
-    // Points
     for (const point of pointEvents) {
-      const ms = isoToTimestampMs(point.date);
-      const x = Math.round(scale.timeToX(ms)) + 0.5;
-
+      const x = Math.round(z(new Date(isoToTimestampMs(point.date)))) + 0.5;
+      if (x < PADDING_X - 20 || x > width - PADDING_X + 20) continue;
       ctx.strokeStyle = '#b8aa98';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -164,7 +155,6 @@
       ctx.fillText(point.title, x, POINT_AREA_Y - 8);
     }
 
-    // Empty state
     if (pointEvents.length === 0 && eras.length === 0) {
       ctx.fillStyle = '#6b6258';
       ctx.font = '16px Georgia, "Times New Roman", serif';
@@ -191,9 +181,65 @@
     ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
   }
+
+  $effect(() => {
+    if (!container) return;
+    resize();
+    const observer = new ResizeObserver(() => {
+      resize();
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  });
+
+  $effect(() => {
+    if (!canvas) return;
+    const selection = select(canvas);
+    zoomBehavior = zoom<HTMLCanvasElement, unknown>()
+      .scaleExtent([0.5, 200])
+      .on('zoom', (event: D3ZoomEvent<HTMLCanvasElement, unknown>) => {
+        transform = event.transform;
+      });
+    selection.call(zoomBehavior);
+    return () => {
+      selection.on('.zoom', null);
+    };
+  });
+
+  $effect(() => {
+    // redraw when these change
+    width;
+    height;
+    transform;
+    pointEvents;
+    eras;
+    draw();
+  });
+
+  function zoomIn(): void {
+    if (!canvas || !zoomBehavior) return;
+    select(canvas).call(zoomBehavior.scaleBy, 1.3);
+  }
+
+  function zoomOut(): void {
+    if (!canvas || !zoomBehavior) return;
+    select(canvas).call(zoomBehavior.scaleBy, 1 / 1.3);
+  }
+
+  function fit(): void {
+    if (!canvas || !zoomBehavior) return;
+    select(canvas).call(zoomBehavior.transform, zoomIdentity);
+  }
 </script>
 
 <div class="hv-timeline" bind:this={container}>
+  <div class="hv-timeline__controls">
+    <button type="button" class="hv-timeline__control" onclick={zoomOut}>-</button>
+    <button type="button" class="hv-timeline__control" onclick={zoomIn}>+</button>
+    <button type="button" class="hv-timeline__control hv-timeline__control--wide" onclick={fit}>
+      Fit
+    </button>
+  </div>
   <canvas bind:this={canvas} class="hv-timeline__canvas" aria-label="History timeline"></canvas>
 </div>
 
@@ -203,12 +249,44 @@
       width: 100%;
       min-height: 100vh;
       background: #f6f1e8;
+      position: relative;
+    }
+
+    .hv-timeline__controls {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      display: flex;
+      gap: 8px;
+      z-index: 2;
+    }
+
+    .hv-timeline__control {
+      min-width: 36px;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid #b9ac99;
+      border-radius: 8px;
+      background: #fffaf2;
+      color: #3f372f;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .hv-timeline__control--wide {
+      min-width: 52px;
     }
 
     .hv-timeline__canvas {
       display: block;
       width: 100%;
       height: 100vh;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .hv-timeline__canvas:active {
+      cursor: grabbing;
     }
   }
 </style>
