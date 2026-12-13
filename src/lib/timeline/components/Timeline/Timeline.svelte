@@ -1,0 +1,214 @@
+<script module lang="ts">
+  import type { EraEvent, PointEvent } from '#lib/events';
+
+  export interface TimelineProps {
+    pointEvents: PointEvent[];
+    eras: EraEvent[];
+  }
+</script>
+
+<script lang="ts">
+  import { isoToTimestampMs } from '#lib/events';
+  import { layoutEras } from '../../utils/layout/layout';
+  import {
+    createTimeScale,
+    getDomainBounds,
+    getTimelineTicks,
+    padDomain,
+  } from '../../utils/scale/scale';
+
+  let { pointEvents, eras }: TimelineProps = $props();
+
+  let container: HTMLDivElement | undefined = $state();
+  let canvas: HTMLCanvasElement | undefined = $state();
+  let width = $state(1200);
+  let height = $state(600);
+
+  const PADDING_X = 56;
+  const AXIS_Y = 96;
+  const ERA_TOP = 128;
+  const ERA_HEIGHT = 28;
+  const ERA_GAP = 10;
+  const POINT_AREA_Y = 56;
+
+  function resize(): void {
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    width = Math.max(320, Math.floor(rect.width));
+    height = Math.max(420, Math.floor(rect.height));
+  }
+
+  $effect(() => {
+    if (!container) return;
+    resize();
+    const observer = new ResizeObserver(() => resize());
+    observer.observe(container);
+    return () => observer.disconnect();
+  });
+
+  $effect(() => {
+    if (!canvas) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    draw(ctx);
+  });
+
+  function draw(ctx: CanvasRenderingContext2D): void {
+    const timestamps: number[] = [];
+    for (const point of pointEvents) {
+      timestamps.push(isoToTimestampMs(point.date));
+    }
+    for (const era of eras) {
+      timestamps.push(isoToTimestampMs(era.start));
+      timestamps.push(isoToTimestampMs(era.end));
+    }
+
+    const bounds = getDomainBounds(timestamps);
+    const padded = padDomain(bounds.minMs, bounds.maxMs, 0.08);
+    const scale = createTimeScale(padded.minMs, padded.maxMs, PADDING_X, width - PADDING_X);
+    const ticks = getTimelineTicks(
+      padded.minMs,
+      padded.maxMs,
+      Math.max(6, Math.floor(width / 140)),
+    );
+
+    // Background
+    ctx.fillStyle = '#f6f1e8';
+    ctx.fillRect(0, 0, width, height);
+
+    // Axis line
+    ctx.strokeStyle = '#6b6258';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(PADDING_X, AXIS_Y + 0.5);
+    ctx.lineTo(width - PADDING_X, AXIS_Y + 0.5);
+    ctx.stroke();
+
+    // Ticks
+    for (const tick of ticks) {
+      const x = Math.round(scale.timeToX(tick.ms)) + 0.5;
+      ctx.strokeStyle = tick.major ? '#8b8176' : '#c9c0b3';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, AXIS_Y - (tick.major ? 10 : 6));
+      ctx.lineTo(x, AXIS_Y + (tick.major ? 10 : 6));
+      ctx.stroke();
+
+      ctx.fillStyle = '#4f473f';
+      ctx.font = tick.major
+        ? '12px Georgia, "Times New Roman", serif'
+        : '11px Georgia, "Times New Roman", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(tick.label, x, AXIS_Y - 14);
+    }
+
+    // Eras
+    const eraLayout = layoutEras(eras);
+    for (const item of eraLayout.items) {
+      const x1 = scale.timeToX(item.startMs);
+      const x2 = scale.timeToX(item.endMs);
+      const y = ERA_TOP + item.lane * (ERA_HEIGHT + ERA_GAP);
+      const w = Math.max(2, x2 - x1);
+
+      ctx.fillStyle = '#d8cbb8';
+      ctx.strokeStyle = '#8f7f6a';
+      ctx.lineWidth = 1;
+      drawRoundedRect(ctx, x1, y, w, ERA_HEIGHT, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x1 + 8, y, Math.max(0, w - 16), ERA_HEIGHT);
+      ctx.clip();
+      ctx.fillStyle = '#3f372f';
+      ctx.font = '13px Georgia, "Times New Roman", serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(item.era.title, x1 + 10, y + ERA_HEIGHT / 2 + 0.5);
+      ctx.restore();
+    }
+
+    // Points
+    for (const point of pointEvents) {
+      const ms = isoToTimestampMs(point.date);
+      const x = Math.round(scale.timeToX(ms)) + 0.5;
+
+      ctx.strokeStyle = '#b8aa98';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, AXIS_Y - 18);
+      ctx.lineTo(x, AXIS_Y - 34);
+      ctx.stroke();
+
+      ctx.fillStyle = '#a44a3f';
+      ctx.beginPath();
+      ctx.arc(x, POINT_AREA_Y, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#3f372f';
+      ctx.font = '12px Georgia, "Times New Roman", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(point.title, x, POINT_AREA_Y - 8);
+    }
+
+    // Empty state
+    if (pointEvents.length === 0 && eras.length === 0) {
+      ctx.fillStyle = '#6b6258';
+      ctx.font = '16px Georgia, "Times New Roman", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('No timeline events yet.', width / 2, height / 2);
+    }
+  }
+
+  function drawRoundedRect(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    radius: number,
+  ): void {
+    const r = Math.min(radius, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+</script>
+
+<div class="hv-timeline" bind:this={container}>
+  <canvas bind:this={canvas} class="hv-timeline__canvas" aria-label="History timeline"></canvas>
+</div>
+
+<style lang="scss">
+  @layer components {
+    .hv-timeline {
+      width: 100%;
+      min-height: 100vh;
+      background: #f6f1e8;
+    }
+
+    .hv-timeline__canvas {
+      display: block;
+      width: 100%;
+      height: 100vh;
+    }
+  }
+</style>

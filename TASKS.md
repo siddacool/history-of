@@ -4,7 +4,6 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Current
 
-- [ ] Stage 1B: canvas timeline render (axis, eras, points)
 - [ ] Stage 2 (minimal, early): local `/admin` to CRUD + save directly to `timeline.json`
 - [ ] Stage 1C: drag/pan + wheel/pinch zoom + controls
 - [ ] Stage 1D: selection/details panel + style polish
@@ -20,3 +19,4 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - [x] Connect project to Hashira rules
 - [x] Add project plan (`PLAN.md`)
 - [x] Stage 1A: event types + date parse/format/validation + sample `timeline.json`
+- [x] Stage 1B: canvas timeline render (axis, eras, points)

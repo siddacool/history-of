@@ -5,7 +5,9 @@
   "type": "module",
   "imports": {
     "#lib": "./src/lib/index.js",
-    "#lib/*": "./src/lib/*"
+    "#lib/*": "./src/lib/*",
+    "#lib/events": "./src/lib/events/index.ts",
+    "#lib/timeline": "./src/lib/timeline/index.ts"
   },
   "scripts": {
     "dev": "vite dev",
