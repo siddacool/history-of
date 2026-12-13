@@ -8,7 +8,7 @@
 </script>
 
 <script lang="ts">
-  import { isoToTimestampMs } from '#lib/events';
+  import { formatIsoToDisplayDateTime, isoToTimestampMs } from '#lib/events';
   import { scaleUtc } from 'd3-scale';
   import { select } from 'd3-selection';
   import {
@@ -29,6 +29,12 @@
   let height = $state(600);
   let transform: ZoomTransform = $state(zoomIdentity);
   let zoomBehavior: ZoomBehavior<HTMLCanvasElement, unknown> | undefined;
+  let selectedPointId = $state<string | null>(null);
+  let selectedEraId = $state<string | null>(null);
+  let lastScaleDomainMin = 0;
+  let lastScaleDomainMax = 1;
+  let lastRangeMin = 0;
+  let lastRangeMax = 1;
 
   const PADDING_X = 56;
   const AXIS_Y = 96;
@@ -76,6 +82,10 @@
     const [d0, d1] = z.domain();
     const domainMinMs = d0.getTime();
     const domainMaxMs = d1.getTime();
+    lastScaleDomainMin = domainMinMs;
+    lastScaleDomainMax = domainMaxMs;
+    lastRangeMin = PADDING_X;
+    lastRangeMax = Math.max(PADDING_X + 1, width - PADDING_X);
     const ticks = getTimelineTicks(domainMinMs, domainMaxMs, Math.max(6, Math.floor(width / 140)));
 
     ctx.fillStyle = '#f6f1e8';
@@ -114,8 +124,9 @@
       if (x2 < PADDING_X || x1 > width - PADDING_X) continue;
       const y = ERA_TOP + item.lane * (ERA_HEIGHT + ERA_GAP);
       const w = Math.max(2, x2 - x1);
-      ctx.fillStyle = '#d8cbb8';
-      ctx.strokeStyle = '#8f7f6a';
+      const selected = item.era.id === selectedEraId;
+      ctx.fillStyle = selected ? '#cbb58f' : '#d8cbb8';
+      ctx.strokeStyle = selected ? '#7a5a2f' : '#8f7f6a';
       ctx.lineWidth = 1;
       drawRoundedRect(ctx, x1, y, w, ERA_HEIGHT, 6);
       ctx.fill();
@@ -143,10 +154,16 @@
       ctx.lineTo(x, AXIS_Y - 34);
       ctx.stroke();
 
-      ctx.fillStyle = '#a44a3f';
+      const selected = point.id === selectedPointId;
+      ctx.fillStyle = selected ? '#8f2f27' : '#a44a3f';
       ctx.beginPath();
-      ctx.arc(x, POINT_AREA_Y, 5, 0, Math.PI * 2);
+      ctx.arc(x, POINT_AREA_Y, selected ? 7 : 5, 0, Math.PI * 2);
       ctx.fill();
+      if (selected) {
+        ctx.strokeStyle = '#8f2f27';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
 
       ctx.fillStyle = '#3f372f';
       ctx.font = '12px Georgia, "Times New Roman", serif';
@@ -230,6 +247,57 @@
     if (!canvas || !zoomBehavior) return;
     select(canvas).call(zoomBehavior.transform, zoomIdentity);
   }
+
+  function handleCanvasClick(event: MouseEvent): void {
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const domainSpan = Math.max(lastScaleDomainMax - lastScaleDomainMin, 1);
+    const rangeSpan = Math.max(lastRangeMax - lastRangeMin, 1);
+    const timeMs = lastScaleDomainMin + ((x - lastRangeMin) / rangeSpan) * domainSpan;
+
+    // Check points first (small targets)
+    let closestPoint: PointEvent | null = null;
+    let closestDist = Infinity;
+    for (const point of pointEvents) {
+      const px =
+        lastRangeMin +
+        ((isoToTimestampMs(point.date) - lastScaleDomainMin) / domainSpan) * rangeSpan;
+      const dx = px - x;
+      const dy = POINT_AREA_Y - y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 14 && dist < closestDist) {
+        closestDist = dist;
+        closestPoint = point;
+      }
+    }
+    if (closestPoint) {
+      selectedPointId = closestPoint.id;
+      selectedEraId = null;
+      return;
+    }
+
+    // Check eras
+    const eraLayout = layoutEras(eras);
+    for (const item of eraLayout.items) {
+      const x1 = lastRangeMin + ((item.startMs - lastScaleDomainMin) / domainSpan) * rangeSpan;
+      const x2 = lastRangeMin + ((item.endMs - lastScaleDomainMin) / domainSpan) * rangeSpan;
+      const y1 = ERA_TOP + item.lane * (ERA_HEIGHT + ERA_GAP);
+      const y2 = y1 + ERA_HEIGHT;
+      if (x >= x1 && x <= x2 && y >= y1 && y <= y2) {
+        selectedEraId = item.era.id;
+        selectedPointId = null;
+        return;
+      }
+    }
+
+    selectedPointId = null;
+    selectedEraId = null;
+  }
+
+  const selectedPoint = $derived(pointEvents.find((point) => point.id === selectedPointId) ?? null);
+  const selectedEra = $derived(eras.find((era) => era.id === selectedEraId) ?? null);
 </script>
 
 <div class="hv-timeline" bind:this={container}>
@@ -240,7 +308,36 @@
       Fit
     </button>
   </div>
-  <canvas bind:this={canvas} class="hv-timeline__canvas" aria-label="History timeline"></canvas>
+  <canvas
+    bind:this={canvas}
+    class="hv-timeline__canvas"
+    aria-label="History timeline"
+    onclick={handleCanvasClick}
+  ></canvas>
+
+  {#if selectedPoint || selectedEra}
+    <aside class="hv-timeline__details" aria-label="Selected details">
+      {#if selectedPoint}
+        <p class="hv-timeline__details-kind">Point event</p>
+        <h2 class="hv-timeline__details-title">{selectedPoint.title}</h2>
+        <p class="hv-timeline__details-meta">{formatIsoToDisplayDateTime(selectedPoint.date)}</p>
+        {#if selectedPoint.description}
+          <p class="hv-timeline__details-body">{selectedPoint.description}</p>
+        {/if}
+      {:else if selectedEra}
+        <p class="hv-timeline__details-kind">Era</p>
+        <h2 class="hv-timeline__details-title">{selectedEra.title}</h2>
+        <p class="hv-timeline__details-meta">
+          {formatIsoToDisplayDateTime(selectedEra.start)} ? {formatIsoToDisplayDateTime(
+            selectedEra.end,
+          )}
+        </p>
+        {#if selectedEra.description}
+          <p class="hv-timeline__details-body">{selectedEra.description}</p>
+        {/if}
+      {/if}
+    </aside>
+  {/if}
 </div>
 
 <style lang="scss">
@@ -287,6 +384,46 @@
 
     .hv-timeline__canvas:active {
       cursor: grabbing;
+    }
+
+    .hv-timeline__details {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      max-width: min(420px, calc(100vw - 32px));
+      padding: 16px 18px;
+      border: 1px solid #d8cfbf;
+      border-radius: 10px;
+      background: rgba(255, 250, 242, 0.96);
+      box-shadow: 0 8px 24px rgba(47, 42, 37, 0.08);
+    }
+
+    .hv-timeline__details-kind {
+      margin: 0 0 6px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #7a6f62;
+    }
+
+    .hv-timeline__details-title {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.2;
+      color: #2f2a25;
+    }
+
+    .hv-timeline__details-meta {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: #6b6258;
+    }
+
+    .hv-timeline__details-body {
+      margin: 10px 0 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #4f473f;
     }
   }
 </style>

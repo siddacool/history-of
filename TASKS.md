@@ -4,7 +4,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Current
 
-- [ ] Stage 1D: selection/details panel + style polish
+- [ ] Stage 2b: admin polish (only if needed)
 
 ## Next
 
@@ -20,3 +20,4 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - [x] Stage 1B: canvas timeline render (axis, eras, points)
 - [x] Stage 2 (minimal, early): local `/admin` to CRUD + save directly to `timeline.json`
 - [x] Stage 1C: drag/pan + wheel/pinch zoom + controls
+- [x] Stage 1D: selection/details panel + style polish
