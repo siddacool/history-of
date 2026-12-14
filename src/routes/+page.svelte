@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { readTimeline } from '#lib/events';
   import { Timeline } from '#lib/timeline';
+  import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
   import type { TimelineData } from '#lib/events';
   import type { PageProps } from './$types';
 
@@ -39,6 +40,7 @@
       }
     } catch (err) {
       loadError = err instanceof Error ? err.message : 'Failed to load timeline data.';
+      toastStore.push(loadError, 'error', 5000);
     }
   });
 </script>

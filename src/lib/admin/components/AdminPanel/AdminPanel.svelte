@@ -27,6 +27,7 @@
     storeAdminToken,
   } from '#lib/events';
   import EventDialog, { type EventKind } from '#lib/admin/components/EventDialog/EventDialog.svelte';
+  import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
 
   let { initialTimeline, sourceMode, sourceLabel: initialSourceLabel, isDev, activeTab }: AdminPanelProps = $props();
 
@@ -123,7 +124,9 @@
       }
       status = { kind: 'idle', message: '' };
     } catch (err) {
-      status = { kind: 'error', message: err instanceof Error ? err.message : 'Failed to load timeline data.' };
+      const message = err instanceof Error ? err.message : 'Failed to load timeline data.';
+      status = { kind: 'error', message };
+      toastStore.push(message, 'error', 5000);
     }
   });
 
@@ -272,6 +275,7 @@
     storeAdminToken(githubToken);
     tokenStatus = { kind: 'idle', message: 'Token saved on this device. Run a check to confirm access.' };
     status = { kind: 'saved', message: 'GitHub token saved on this device.' };
+    toastStore.push('GitHub token saved on this device.', 'success');
   }
 
   function removeToken(): void {
@@ -279,12 +283,14 @@
     clearStoredAdminToken();
     tokenStatus = { kind: 'idle', message: 'Token removed.' };
     status = { kind: 'idle', message: 'GitHub token removed from this device.' };
+    toastStore.push('GitHub token removed from this device.', 'info');
   }
 
   async function runTokenCheck(): Promise<void> {
     tokenStatus = { kind: 'checking', message: 'Checking token...' };
     const result = await checkGithubToken(githubToken, fetch);
     tokenStatus = { kind: result.ok ? 'ok' : 'error', message: result.message };
+    toastStore.push(result.message, result.ok ? 'success' : 'error');
   }
 
   async function save(): Promise<void> {
@@ -297,7 +303,9 @@
     try {
       parseTimelineData(payload);
     } catch (err) {
-      status = { kind: 'error', message: err instanceof Error ? err.message : 'Validation failed' };
+      const message = err instanceof Error ? err.message : 'Validation failed';
+      status = { kind: 'error', message };
+      toastStore.push(message, 'error', 5000);
       return;
     }
 
@@ -306,8 +314,11 @@
       savedPointEvents = structuredClone($state.snapshot(pointEvents));
       savedEras = structuredClone($state.snapshot(eras));
       status = { kind: 'saved', message: result.message };
+      toastStore.push(result.message, 'success');
     } catch (err) {
-      status = { kind: 'error', message: err instanceof Error ? err.message : 'Save failed.' };
+      const message = err instanceof Error ? err.message : 'Save failed.';
+      status = { kind: 'error', message };
+      toastStore.push(message, 'error', 5000);
     }
   }
 
