@@ -32,6 +32,9 @@ export function validatePointEvent(value: unknown, index: number): string[] {
     errors.push(`${label}.date: must be a valid ISO date/time`);
   }
 
+  validateRequiredIso(value, 'createdAt', label, errors);
+  validateRequiredIso(value, 'updatedAt', label, errors);
+
   return errors;
 }
 
@@ -74,6 +77,9 @@ export function validateEraEvent(value: unknown, index: number): string[] {
       errors.push(`${label}: start must be before end`);
     }
   }
+
+  validateRequiredIso(value, 'createdAt', label, errors);
+  validateRequiredIso(value, 'updatedAt', label, errors);
 
   return errors;
 }
@@ -156,5 +162,20 @@ function validateOptionalString(
 ): void {
   if (field in value && value[field] !== undefined && typeof value[field] !== 'string') {
     errors.push(`${label}.${field}: must be a string`);
+  }
+}
+
+function validateRequiredIso(
+  value: Record<string, unknown>,
+  field: string,
+  label: string,
+  errors: string[],
+): void {
+  if (!hasRequiredString(value, field)) {
+    errors.push(`${label}.${field}: is required`);
+    return;
+  }
+  if (!isValidIsoDateTime(value[field])) {
+    errors.push(`${label}.${field}: must be a valid ISO date/time`);
   }
 }

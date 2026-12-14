@@ -10,6 +10,10 @@ export interface PointEvent {
   description?: string;
   /** ISO datetime string (`YYYY-MM-DDTHH:mm:ss` or ISO-compatible). */
   date: string;
+  /** ISO datetime when the record was created. */
+  createdAt: string;
+  /** ISO datetime when the record was last updated. */
+  updatedAt: string;
 }
 
 /**
@@ -26,6 +30,10 @@ export interface EraEvent {
   start: string;
   /** ISO datetime string for the era end. */
   end: string;
+  /** ISO datetime when the record was created. */
+  createdAt: string;
+  /** ISO datetime when the record was last updated. */
+  updatedAt: string;
 }
 
 /**

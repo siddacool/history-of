@@ -25,3 +25,4 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - [x] Stage 3: online admin + API data source (free) - picked GitHub Contents API (JSON-in-repo) + configurable remote read URL; added source config, runtime data loading, and GitHub PAT save flow in admin
 - [x] Stage 3 follow-up: deployed to GitHub Pages (workflow + base path + static build verified live)
 - [x] Admin kept local-only in production build
+- [x] Admin panel redesign: tabs (events/eras), searchable virtualized table, create/edit dialog, delete, createdAt/updatedAt + sorting

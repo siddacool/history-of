@@ -12,6 +12,8 @@ const validPoint = {
   title: 'Apollo 11 Moon Landing',
   description: 'Neil Armstrong and Buzz Aldrin land on the Moon.',
   date: '1969-07-20T20:17:00',
+  createdAt: '2026-12-14T00:00:00',
+  updatedAt: '2026-12-14T00:00:00',
 };
 
 const validEra = {
@@ -20,6 +22,8 @@ const validEra = {
   description: 'Global war.',
   start: '1939-09-01T00:00:00',
   end: '1945-09-02T00:00:00',
+  createdAt: '2026-12-14T00:00:00',
+  updatedAt: '2026-12-14T00:00:00',
 };
 
 describe('validatePointEvent', () => {
@@ -32,6 +36,8 @@ describe('validatePointEvent', () => {
       'pointEvents[0].id: is required',
       'pointEvents[0].title: is required',
       'pointEvents[0].date: is required',
+      'pointEvents[0].createdAt: is required',
+      'pointEvents[0].updatedAt: is required',
     ]);
   });
 
@@ -53,6 +59,8 @@ describe('validateEraEvent', () => {
       'eras[2].title: is required',
       'eras[2].start: is required',
       'eras[2].end: is required',
+      'eras[2].createdAt: is required',
+      'eras[2].updatedAt: is required',
     ]);
   });
 
