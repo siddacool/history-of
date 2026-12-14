@@ -1,4 +1,4 @@
-# Tasks
+﻿# Tasks
 
 See [PLAN.md](./PLAN.md) for full roadmap.
 
@@ -45,7 +45,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Stage 9 - Quality
 
-- [ ] Schema versioning/migrations for 	imeline.json
+- [ ] Schema versioning/migrations for timeline.json
 - [ ] Validation UX improvements (inline errors, duplicate IDs, bad ranges)
 - [ ] Playwright smoke tests (timeline load/zoom/select, admin save)
 - [ ] Performance pass for large datasets (label culling/smoother redraw)
@@ -55,9 +55,9 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - [x] Scaffold SvelteKit project (v1)
 - [x] Connect project to Hashira rules
 - [x] Add project plan (PLAN.md)
-- [x] Stage 1A: event types + date parse/format/validation + sample 	imeline.json
+- [x] Stage 1A: event types + date parse/format/validation + sample timeline.json
 - [x] Stage 1B: canvas timeline render (axis, eras, points)
-- [x] Stage 2 (minimal, early): local /admin to CRUD + save directly to 	imeline.json
+- [x] Stage 2 (minimal, early): local /admin to CRUD + save directly to timeline.json
 - [x] Stage 1C: drag/pan + wheel/pinch zoom + controls
 - [x] Stage 1D: selection/details panel + style polish
 - [x] Stage 2b: admin/UI polish (structured ancient-date editor, UUID ids, Raleway font, scroll/zoom fixes, stories/mocks)
@@ -67,3 +67,4 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - [x] Admin panel redesign: tabs (events/eras), searchable virtualized table, create/edit dialog, delete, createdAt/updatedAt + sorting
 - [x] Switched data source to separate public data repo (siddacool/history-of-data)
 - [x] Decision: keep local /admin as the admin workflow for now; no separate hosted admin panel until further notice
+
