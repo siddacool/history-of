@@ -42,15 +42,38 @@
   let lastRangeMax = 1;
 
   const PADDING_X = 56;
+  const PADDING_Y = 56;
   const ERA_HEIGHT = 28;
   const ERA_GAP = 10;
+  const MOBILE_BP = 700;
 
-  function getLayout(h: number) {
+  function isVerticalMode(w: number): boolean {
+    return w < MOBILE_BP;
+  }
+
+  function getLayout(w: number, h: number) {
+    const vertical = isVerticalMode(w);
+    if (vertical) {
+      const axisX = Math.max(96, Math.round(w * 0.34));
+      return {
+        vertical,
+        axisX,
+        axisY: 0,
+        eraTop: 0,
+        pointAreaY: 0,
+        eraLeft: axisX + 28,
+        pointLabelX: axisX - 14,
+      };
+    }
     const axisY = Math.max(140, Math.round(h * 0.44));
     return {
+      vertical,
+      axisX: 0,
       axisY,
       eraTop: axisY + 36,
       pointAreaY: axisY - 44,
+      eraLeft: 0,
+      pointLabelX: 0,
     };
   }
 
@@ -63,9 +86,13 @@
     }
     const bounds = getDomainBounds(timestamps);
     const padded = padDomain(bounds.minMs, bounds.maxMs, 0.08);
+    const vertical = isVerticalMode(width);
+    const range = vertical
+      ? [PADDING_Y, Math.max(PADDING_Y + 1, height - PADDING_Y)]
+      : [PADDING_X, Math.max(PADDING_X + 1, width - PADDING_X)];
     return scaleUtc()
       .domain([new Date(padded.minMs), new Date(padded.maxMs)])
-      .range([PADDING_X, Math.max(PADDING_X + 1, width - PADDING_X)]);
+      .range(range);
   }
 
   function resize(): void {
@@ -79,7 +106,8 @@
     if (!canvas) return;
     const dpr = window.devicePixelRatio || 1;
     const ui = densityStore.scale;
-    const { axisY, eraTop, pointAreaY } = getLayout(height);
+    const layout = getLayout(width, height);
+    const vertical = layout.vertical;
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     canvas.style.width = `${width}px`;
@@ -91,107 +119,204 @@
     ctx.clearRect(0, 0, width, height);
 
     const base = getBaseScale();
-    const z = transform.rescaleX(base);
+    const z = vertical ? transform.rescaleY(base) : transform.rescaleX(base);
     const [d0, d1] = z.domain();
     const domainMinMs = d0.getTime();
     const domainMaxMs = d1.getTime();
     lastScaleDomainMin = domainMinMs;
     lastScaleDomainMax = domainMaxMs;
-    lastRangeMin = PADDING_X;
-    lastRangeMax = Math.max(PADDING_X + 1, width - PADDING_X);
-    const ticks = getTimelineTicks(domainMinMs, domainMaxMs, Math.max(6, Math.floor(width / 140)));
+    lastRangeMin = vertical ? PADDING_Y : PADDING_X;
+    lastRangeMax = vertical ? Math.max(PADDING_Y + 1, height - PADDING_Y) : Math.max(PADDING_X + 1, width - PADDING_X);
+    const axisSize = vertical ? Math.max(6, Math.floor(height / 120)) : Math.max(6, Math.floor(width / 140));
+    const ticks = getTimelineTicks(domainMinMs, domainMaxMs, axisSize);
 
     ctx.fillStyle = '#f6f1e8';
     ctx.fillRect(0, 0, width, height);
 
-    ctx.strokeStyle = '#6b6258';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(PADDING_X, axisY + 0.5);
-    ctx.lineTo(width - PADDING_X, axisY + 0.5);
-    ctx.stroke();
-
-    let lastTickLabelX = -Infinity;
-    for (const tick of ticks) {
-      const x = Math.round(z(new Date(tick.ms))) + 0.5;
-      if (x < PADDING_X - 40 || x > width - PADDING_X + 40) continue;
-      ctx.strokeStyle = tick.major ? '#8b8176' : '#c9c0b3';
+    if (!vertical) {
+      const axisY = layout.axisY;
+      ctx.strokeStyle = '#6b6258';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(x, axisY - (tick.major ? 10 : 6));
-      ctx.lineTo(x, axisY + (tick.major ? 10 : 6));
+      ctx.moveTo(PADDING_X, axisY + 0.5);
+      ctx.lineTo(width - PADDING_X, axisY + 0.5);
       ctx.stroke();
 
-      ctx.font = tick.major
-        ? `${Math.round(14 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`
-        : `${Math.round(12 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
-      const labelWidth = ctx.measureText(tick.label).width;
-      const minGap = tick.major ? 10 : 6;
-      if (x - lastTickLabelX < labelWidth / 2 + minGap + 20) continue;
-      ctx.fillStyle = '#4f473f';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText(tick.label, x, axisY - 14);
-      lastTickLabelX = x;
-    }
-
-    const eraLayout = layoutEras(eras);
-    for (const item of eraLayout.items) {
-      const x1 = z(new Date(item.startMs));
-      const x2 = z(new Date(item.endMs));
-      if (x2 < PADDING_X || x1 > width - PADDING_X) continue;
-      const y = eraTop + item.lane * (ERA_HEIGHT + ERA_GAP);
-      const w = Math.max(2, x2 - x1);
-      const selected = item.era.id === selectedEraId;
-      ctx.fillStyle = selected ? '#cbb58f' : '#d8cbb8';
-      ctx.strokeStyle = selected ? '#7a5a2f' : '#8f7f6a';
-      ctx.lineWidth = 1;
-      drawRoundedRect(ctx, x1, y, w, ERA_HEIGHT, 6);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(x1 + 8, y, Math.max(0, w - 16), ERA_HEIGHT);
-      ctx.clip();
-      ctx.fillStyle = '#3f372f';
-      ctx.font = `${Math.round(15 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(item.era.title, x1 + 10, y + ERA_HEIGHT / 2 + 0.5);
-      ctx.restore();
-    }
-
-    let lastPointLabelX = -Infinity;
-    for (const point of pointEvents) {
-      const x = Math.round(z(new Date(isoToTimestampMs(point.date)))) + 0.5;
-      if (x < PADDING_X - 20 || x > width - PADDING_X + 20) continue;
-      ctx.strokeStyle = '#b8aa98';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(x, axisY - 18);
-      ctx.lineTo(x, axisY - 34);
-      ctx.stroke();
-
-      const selected = point.id === selectedPointId;
-      ctx.fillStyle = selected ? '#8f2f27' : '#a44a3f';
-      ctx.beginPath();
-      ctx.arc(x, pointAreaY, selected ? 7 * ui : 5 * ui, 0, Math.PI * 2);
-      ctx.fill();
-      if (selected) {
-        ctx.strokeStyle = '#8f2f27';
-        ctx.lineWidth = 1.5;
+      let lastTickLabelX = -Infinity;
+      for (const tick of ticks) {
+        const x = Math.round(z(new Date(tick.ms))) + 0.5;
+        if (x < PADDING_X - 40 || x > width - PADDING_X + 40) continue;
+        ctx.strokeStyle = tick.major ? '#8b8176' : '#c9c0b3';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, axisY - (tick.major ? 10 : 6));
+        ctx.lineTo(x, axisY + (tick.major ? 10 : 6));
         ctx.stroke();
-      }
 
-      ctx.font = `${Math.round(14 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
-      const labelWidth = ctx.measureText(point.title).width;
-      if (selected || x - lastPointLabelX > labelWidth / 2 + 24) {
-        ctx.fillStyle = '#3f372f';
+        ctx.font = tick.major
+          ? `${Math.round(14 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`
+          : `${Math.round(12 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
+        const labelWidth = ctx.measureText(tick.label).width;
+        const minGap = tick.major ? 10 : 6;
+        if (x - lastTickLabelX < labelWidth / 2 + minGap + 20) continue;
+        ctx.fillStyle = '#4f473f';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText(point.title, x, pointAreaY - 8);
-        lastPointLabelX = x;
+        ctx.fillText(tick.label, x, axisY - 14);
+        lastTickLabelX = x;
+      }
+
+      const eraLayout = layoutEras(eras);
+      for (const item of eraLayout.items) {
+        const x1 = z(new Date(item.startMs));
+        const x2 = z(new Date(item.endMs));
+        if (x2 < PADDING_X || x1 > width - PADDING_X) continue;
+        const y = layout.eraTop + item.lane * (ERA_HEIGHT + ERA_GAP);
+        const w = Math.max(2, x2 - x1);
+        const selected = item.era.id === selectedEraId;
+        ctx.fillStyle = selected ? '#cbb58f' : '#d8cbb8';
+        ctx.strokeStyle = selected ? '#7a5a2f' : '#8f7f6a';
+        ctx.lineWidth = 1;
+        drawRoundedRect(ctx, x1, y, w, ERA_HEIGHT, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x1 + 8, y, Math.max(0, w - 16), ERA_HEIGHT);
+        ctx.clip();
+        ctx.fillStyle = '#3f372f';
+        ctx.font = `${Math.round(15 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.era.title, x1 + 10, y + ERA_HEIGHT / 2 + 0.5);
+        ctx.restore();
+      }
+
+      let lastPointLabelX = -Infinity;
+      for (const point of pointEvents) {
+        const x = Math.round(z(new Date(isoToTimestampMs(point.date)))) + 0.5;
+        if (x < PADDING_X - 20 || x > width - PADDING_X + 20) continue;
+        ctx.strokeStyle = '#b8aa98';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, axisY - 18);
+        ctx.lineTo(x, axisY - 34);
+        ctx.stroke();
+
+        const selected = point.id === selectedPointId;
+        ctx.fillStyle = selected ? '#8f2f27' : '#a44a3f';
+        ctx.beginPath();
+        ctx.arc(x, layout.pointAreaY, selected ? 7 * ui : 5 * ui, 0, Math.PI * 2);
+        ctx.fill();
+        if (selected) {
+          ctx.strokeStyle = '#8f2f27';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        ctx.font = `${Math.round(14 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
+        const labelWidth = ctx.measureText(point.title).width;
+        if (selected || x - lastPointLabelX > labelWidth / 2 + 24) {
+          ctx.fillStyle = '#3f372f';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(point.title, x, layout.pointAreaY - 8);
+          lastPointLabelX = x;
+        }
+      }
+    } else {
+      const axisX = layout.axisX;
+      ctx.strokeStyle = '#6b6258';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(axisX + 0.5, PADDING_Y);
+      ctx.lineTo(axisX + 0.5, height - PADDING_Y);
+      ctx.stroke();
+
+      let lastTickLabelY = -Infinity;
+      for (const tick of ticks) {
+        const y = Math.round(z(new Date(tick.ms))) + 0.5;
+        if (y < PADDING_Y - 30 || y > height - PADDING_Y + 30) continue;
+        ctx.strokeStyle = tick.major ? '#8b8176' : '#c9c0b3';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(axisX - (tick.major ? 10 : 6), y);
+        ctx.lineTo(axisX + (tick.major ? 10 : 6), y);
+        ctx.stroke();
+
+        ctx.font = tick.major
+          ? `${Math.round(13 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`
+          : `${Math.round(11 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        const labelH = tick.major ? 14 : 12;
+        if (y - lastTickLabelY < labelH + 8) continue;
+        ctx.fillStyle = '#4f473f';
+        ctx.fillText(tick.label, axisX - 14, y);
+        lastTickLabelY = y;
+      }
+
+      const eraLayout = layoutEras(eras);
+      for (const item of eraLayout.items) {
+        const y1 = z(new Date(item.startMs));
+        const y2 = z(new Date(item.endMs));
+        if (y2 < PADDING_Y || y1 > height - PADDING_Y) continue;
+        const x = layout.eraLeft + item.lane * (ERA_HEIGHT + ERA_GAP);
+        const h = Math.max(2, y2 - y1);
+        const selected = item.era.id === selectedEraId;
+        ctx.fillStyle = selected ? '#cbb58f' : '#d8cbb8';
+        ctx.strokeStyle = selected ? '#7a5a2f' : '#8f7f6a';
+        ctx.lineWidth = 1;
+        drawRoundedRect(ctx, x, y1, ERA_HEIGHT, h, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y1 + 8, ERA_HEIGHT, Math.max(0, h - 16));
+        ctx.clip();
+        ctx.fillStyle = '#3f372f';
+        ctx.font = `${Math.round(13 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.translate(x + ERA_HEIGHT / 2, y1 + h / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(item.era.title, 0, 0.5);
+        ctx.restore();
+      }
+
+      let lastPointLabelY = -Infinity;
+      for (const point of pointEvents) {
+        const y = Math.round(z(new Date(isoToTimestampMs(point.date)))) + 0.5;
+        if (y < PADDING_Y - 20 || y > height - PADDING_Y + 20) continue;
+        ctx.strokeStyle = '#b8aa98';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(axisX + 12, y);
+        ctx.lineTo(axisX + 28, y);
+        ctx.stroke();
+
+        const selected = point.id === selectedPointId;
+        ctx.fillStyle = selected ? '#8f2f27' : '#a44a3f';
+        ctx.beginPath();
+        ctx.arc(axisX + 34, y, selected ? 6 * ui : 4.5 * ui, 0, Math.PI * 2);
+        ctx.fill();
+        if (selected) {
+          ctx.strokeStyle = '#8f2f27';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        ctx.font = `${Math.round(13 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
+        if (selected || y - lastPointLabelY > 18) {
+          ctx.fillStyle = '#3f372f';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          const label = point.title;
+          ctx.fillText(label, Math.max(8, axisX - 18), y);
+          lastPointLabelY = y;
+        }
       }
     }
 
@@ -246,6 +371,18 @@
     };
   });
 
+  let lastVertical = false;
+  $effect(() => {
+    const vertical = isVerticalMode(width);
+    if (vertical !== lastVertical) {
+      lastVertical = vertical;
+      if (canvas && zoomBehavior) {
+        zoomBehavior.transform(select(canvas), zoomIdentity);
+        transform = zoomIdentity;
+      }
+    }
+  });
+
   $effect(() => {
     // redraw when these change
     void width;
@@ -276,44 +413,83 @@
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
-    const { eraTop, pointAreaY } = getLayout(height);
+    const layout = getLayout(width, height);
     const domainSpan = Math.max(lastScaleDomainMax - lastScaleDomainMin, 1);
     const rangeSpan = Math.max(lastRangeMax - lastRangeMin, 1);
 
-    // Check points first (small targets)
-    let closestPoint: PointEvent | null = null;
-    let closestDist = Infinity;
-    for (const point of pointEvents) {
-      const px =
-        lastRangeMin +
-        ((isoToTimestampMs(point.date) - lastScaleDomainMin) / domainSpan) * rangeSpan;
-      const dx = Math.abs(px - x);
-      const dy = Math.abs(pointAreaY - y);
-      const dotDist = Math.sqrt(dx * dx + dy * dy);
-      const inDot = dotDist < 14;
-      const inLabel = dx < 70 && y >= pointAreaY - 34 && y <= pointAreaY + 10;
-      if ((inDot || inLabel) && dx < closestDist) {
-        closestDist = dx;
-        closestPoint = point;
+    if (!layout.vertical) {
+      // Check points first (small targets)
+      let closestPoint: PointEvent | null = null;
+      let closestDist = Infinity;
+      for (const point of pointEvents) {
+        const px =
+          lastRangeMin +
+          ((isoToTimestampMs(point.date) - lastScaleDomainMin) / domainSpan) * rangeSpan;
+        const dx = Math.abs(px - x);
+        const dotDist = Math.sqrt(dx * dx + Math.abs(layout.pointAreaY - y) * Math.abs(layout.pointAreaY - y));
+        const inDot = dotDist < 14;
+        const inLabel = dx < 70 && y >= layout.pointAreaY - 34 && y <= layout.pointAreaY + 10;
+        if ((inDot || inLabel) && dx < closestDist) {
+          closestDist = dx;
+          closestPoint = point;
+        }
       }
-    }
-    if (closestPoint) {
-      selectedPointId = closestPoint.id;
-      selectedEraId = null;
-      return;
-    }
-
-    // Check eras
-    const eraLayout = layoutEras(eras);
-    for (const item of eraLayout.items) {
-      const x1 = lastRangeMin + ((item.startMs - lastScaleDomainMin) / domainSpan) * rangeSpan;
-      const x2 = lastRangeMin + ((item.endMs - lastScaleDomainMin) / domainSpan) * rangeSpan;
-      const y1 = eraTop + item.lane * (ERA_HEIGHT + ERA_GAP);
-      const y2 = y1 + ERA_HEIGHT;
-      if (x >= x1 && x <= x2 && y >= y1 && y <= y2) {
-        selectedEraId = item.era.id;
-        selectedPointId = null;
+      if (closestPoint) {
+        selectedPointId = closestPoint.id;
+        selectedEraId = null;
         return;
+      }
+
+      // Check eras
+      const eraLayout = layoutEras(eras);
+      for (const item of eraLayout.items) {
+        const x1 = lastRangeMin + ((item.startMs - lastScaleDomainMin) / domainSpan) * rangeSpan;
+        const x2 = lastRangeMin + ((item.endMs - lastScaleDomainMin) / domainSpan) * rangeSpan;
+        const y1 = layout.eraTop + item.lane * (ERA_HEIGHT + ERA_GAP);
+        const y2 = y1 + ERA_HEIGHT;
+        if (x >= x1 && x <= x2 && y >= y1 && y <= y2) {
+          selectedEraId = item.era.id;
+          selectedPointId = null;
+          return;
+        }
+      }
+    } else {
+      const axisX = layout.axisX;
+      // Check points
+      let closestPoint: PointEvent | null = null;
+      let closestDist = Infinity;
+      for (const point of pointEvents) {
+        const py =
+          lastRangeMin +
+          ((isoToTimestampMs(point.date) - lastScaleDomainMin) / domainSpan) * rangeSpan;
+        const dy = Math.abs(py - y);
+        const dxDot = Math.abs(axisX + 34 - x);
+        const dyDot = Math.abs(py - y);
+        const inDot = Math.sqrt(dxDot * dxDot + dyDot * dyDot) < 14;
+        const inLabel = x <= axisX + 10 && x >= Math.max(0, axisX - 140) && dy < 12;
+        if ((inDot || inLabel) && dy < closestDist) {
+          closestDist = dy;
+          closestPoint = point;
+        }
+      }
+      if (closestPoint) {
+        selectedPointId = closestPoint.id;
+        selectedEraId = null;
+        return;
+      }
+
+      // Check eras
+      const eraLayout = layoutEras(eras);
+      for (const item of eraLayout.items) {
+        const y1 = lastRangeMin + ((item.startMs - lastScaleDomainMin) / domainSpan) * rangeSpan;
+        const y2 = lastRangeMin + ((item.endMs - lastScaleDomainMin) / domainSpan) * rangeSpan;
+        const x1 = layout.eraLeft + item.lane * (ERA_HEIGHT + ERA_GAP);
+        const x2 = x1 + ERA_HEIGHT;
+        if (x >= x1 && x <= x2 && y >= y1 && y <= y2) {
+          selectedEraId = item.era.id;
+          selectedPointId = null;
+          return;
+        }
       }
     }
 
