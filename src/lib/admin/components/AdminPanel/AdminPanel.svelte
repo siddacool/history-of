@@ -37,6 +37,10 @@
   let pointEvents = $state<PointEvent[]>(structuredClone(initialTimeline.pointEvents));
   // svelte-ignore state_referenced_locally
   let eras = $state<EraEvent[]>(structuredClone(initialTimeline.eras));
+  // svelte-ignore state_referenced_locally
+  let savedPointEvents = $state<PointEvent[]>(structuredClone(initialTimeline.pointEvents));
+  // svelte-ignore state_referenced_locally
+  let savedEras = $state<EraEvent[]>(structuredClone(initialTimeline.eras));
   let status = $state<Status>({ kind: 'idle', message: '' });
   // svelte-ignore state_referenced_locally
   let sourceLabel = $state(initialSourceLabel);
@@ -54,6 +58,49 @@
   let pointsScrollEl = $state<HTMLDivElement | null>(null);
   let erasScrollEl = $state<HTMLDivElement | null>(null);
 
+  function snapshot(items: unknown): string {
+    return JSON.stringify(items);
+  }
+
+  function makePointMap(items: PointEvent[]): Map<string, string> {
+    return new Map(items.map((p) => [p.id, snapshot(p)]));
+  }
+
+  function makeEraMap(items: EraEvent[]): Map<string, string> {
+    return new Map(items.map((e) => [e.id, snapshot(e)]));
+  }
+
+  const savedPointMap = $derived(makePointMap(savedPointEvents));
+  const savedEraMap = $derived(makeEraMap(savedEras));
+
+  function pointChangeState(point: PointEvent): 'new' | 'edited' | null {
+    const prev = savedPointMap.get(point.id);
+    if (!prev) return 'new';
+    return prev !== snapshot(point) ? 'edited' : null;
+  }
+
+  function eraChangeState(era: EraEvent): 'new' | 'edited' | null {
+    const prev = savedEraMap.get(era.id);
+    if (!prev) return 'new';
+    return prev !== snapshot(era) ? 'edited' : null;
+  }
+
+  const pointChanges = $derived.by(() => {
+    let count = 0;
+    for (const p of pointEvents) if (pointChangeState(p)) count += 1;
+    for (const p of savedPointEvents) if (!pointEvents.some((x) => x.id === p.id)) count += 1;
+    return count;
+  });
+
+  const eraChanges = $derived.by(() => {
+    let count = 0;
+    for (const e of eras) if (eraChangeState(e)) count += 1;
+    for (const e of savedEras) if (!eras.some((x) => x.id === e.id)) count += 1;
+    return count;
+  });
+
+  const totalChanges = $derived(pointChanges + eraChanges);
+
   onMount(async () => {
     if (!isDev) return;
     githubToken = getStoredAdminToken();
@@ -68,6 +115,8 @@
       if (remote) {
         pointEvents = structuredClone(remote.timeline.pointEvents);
         eras = structuredClone(remote.timeline.eras);
+        savedPointEvents = structuredClone(remote.timeline.pointEvents);
+        savedEras = structuredClone(remote.timeline.eras);
         sourceLabel = remote.sourceLabel;
       }
       status = { kind: 'idle', message: '' };
@@ -252,6 +301,8 @@
 
     try {
       const result = await saveTimeline(payload, { githubToken, fetchFn: fetch });
+      savedPointEvents = structuredClone(pointEvents);
+      savedEras = structuredClone(eras);
       status = { kind: 'saved', message: result.message };
     } catch (err) {
       status = { kind: 'error', message: err instanceof Error ? err.message : 'Save failed.' };
@@ -278,138 +329,154 @@
     </header>
   </main>
 {:else}
-  <main class="admin-page">
-    <header class="admin-page__header">
-      <div class="admin-page__header-top">
-        <div class="admin-page__title-wrap">
-          <p class="admin-page__eyebrow">Timeline admin</p>
-          <h1 class="admin-page__title">
-            {activeTab === 'points' ? 'Events' : 'Eras'}
-            <span class="admin-page__count">{activeTab === 'points' ? pointEvents.length : eras.length}</span>
-          </h1>
-          <p class="admin-page__source" title={sourceLabel}>Source: {sourceLabel}</p>
+  <div class="admin-shell">
+    <header class="admin-topbar">
+      <div class="admin-topbar__inner">
+        <div class="admin-topbar__left">
+          <span class="admin-topbar__brand">Admin</span>
+          <span class="admin-topbar__sep">/</span>
+          <span class="admin-topbar__section">{activeTab === 'points' ? 'Events' : 'Eras'}</span>
+          {#if totalChanges > 0}
+            <span class="admin-topbar__pending">{totalChanges} unsaved</span>
+          {/if}
         </div>
-
-        <div class="admin-page__actions">
+        <div class="admin-topbar__right">
           {#if sourceMode === 'github'}
             <button type="button" class="admin-page__button admin-page__button--secondary" onclick={() => (tokenModalOpen = true)}>
               Connection
             </button>
           {/if}
           <button type="button" class="admin-page__button" onclick={save} disabled={status.kind === 'saving' || status.kind === 'loading'}>
-            {status.kind === 'saving' ? 'Saving...' : 'Save timeline'}
+            {status.kind === 'saving' ? 'Saving...' : totalChanges > 0 ? `Save timeline (${totalChanges})` : 'Save timeline'}
           </button>
         </div>
       </div>
-
       {#if status.message}
-        <p class={`admin-page__status admin-page__status--${status.kind}`}>{status.message}</p>
+        <div class="admin-topbar__status">
+          <p class={`admin-page__status admin-page__status--${status.kind}`}>{status.message}</p>
+        </div>
       {/if}
     </header>
 
-    <div class="admin-tabs">
-      <div class="admin-tabs__list" aria-label="Timeline data">
-        <a
-          href={`${appBase}/admin/events`}
-          class="admin-tabs__trigger"
-          data-active={activeTab === 'points' ? 'true' : undefined}
-        >
-          Events <span class="admin-tabs__count">{pointEvents.length}</span>
-        </a>
-        <a
-          href={`${appBase}/admin/eras`}
-          class="admin-tabs__trigger"
-          data-active={activeTab === 'eras' ? 'true' : undefined}
-        >
-          Eras <span class="admin-tabs__count">{eras.length}</span>
-        </a>
+    <main class="admin-page">
+      <div class="admin-page__meta">
+        <p class="admin-page__source" title={sourceLabel}>Source: {sourceLabel}</p>
       </div>
 
-      <div class="admin-toolbar">
-        <label class="admin-toolbar__search">
-          <span>Search</span>
-          <input type="search" bind:value={search} placeholder="Search title, description, date..." />
-        </label>
+      <div class="admin-tabs">
+        <div class="admin-tabs__list" aria-label="Timeline data">
+          <a
+            href={`${appBase}/admin/events`}
+            class="admin-tabs__trigger"
+            data-active={activeTab === 'points' ? 'true' : undefined}
+          >
+            Events <span class="admin-tabs__count">{pointEvents.length}</span>
+            {#if pointChanges > 0}<span class="admin-tabs__dirty">{pointChanges}</span>{/if}
+          </a>
+          <a
+            href={`${appBase}/admin/eras`}
+            class="admin-tabs__trigger"
+            data-active={activeTab === 'eras' ? 'true' : undefined}
+          >
+            Eras <span class="admin-tabs__count">{eras.length}</span>
+            {#if eraChanges > 0}<span class="admin-tabs__dirty">{eraChanges}</span>{/if}
+          </a>
+        </div>
+
+        <div class="admin-toolbar">
+          <label class="admin-toolbar__search">
+            <span>Search</span>
+            <input type="search" bind:value={search} placeholder="Search title, description, date..." />
+          </label>
+          {#if activeTab === 'points'}
+            <button type="button" class="admin-page__button" onclick={() => openCreate('point')}>+ Create event</button>
+          {:else}
+            <button type="button" class="admin-page__button" onclick={() => openCreate('era')}>+ Create era</button>
+          {/if}
+        </div>
+
         {#if activeTab === 'points'}
-          <button type="button" class="admin-page__button" onclick={() => openCreate('point')}>+ Create event</button>
+          <div class="admin-table-wrap">
+            <div class="admin-table__head admin-table__row admin-table__row--points">
+              <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>Title{sortMark('title')}</button>
+              <button type="button" class="admin-table__sort" onclick={() => toggleSort('date')}>Date{sortMark('date')}</button>
+              <span class="admin-table__label">Description</span>
+              <button type="button" class="admin-table__sort" onclick={() => toggleSort('createdAt')}>Created{sortMark('createdAt')}</button>
+              <button type="button" class="admin-table__sort" onclick={() => toggleSort('updatedAt')}>Updated{sortMark('updatedAt')}</button>
+              <span class="admin-table__label">Actions</span>
+            </div>
+            <div class="admin-table__body" bind:this={pointsScrollEl}>
+              <div style={`height: ${$pointsVirtualizer.getTotalSize()}px; position: relative;`}>
+                {#each $pointsVirtualizer.getVirtualItems() as row (row.key)}
+                  {@const point = filteredPoints[row.index]}
+                  {#if point}
+                    {@const change = pointChangeState(point)}
+                    <div class="admin-table__row admin-table__row--points admin-table__row--virtual" data-changed={change ?? undefined} style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}>
+                      <div class="admin-table__cell admin-table__cell--title" title={point.title}>
+                        {#if change}<span class="admin-table__badge" data-kind={change}>{change === 'new' ? 'New' : 'Edited'}</span>{/if}
+                        <span class="admin-table__title-text">{point.title}</span>
+                      </div>
+                      <div class="admin-table__cell">{fmtDate(point.date)}</div>
+                      <div class="admin-table__cell admin-table__cell--desc" title={point.description ?? ''}>{point.description ?? ''}</div>
+                      <div class="admin-table__cell" title={point.createdAt}>{fmtDateTime(point.createdAt)}</div>
+                      <div class="admin-table__cell" title={point.updatedAt}>{fmtDateTime(point.updatedAt)}</div>
+                      <div class="admin-table__cell admin-table__cell--actions">
+                        <button type="button" class="admin-table__action" onclick={() => openEdit('point', point)}>Edit</button>
+                        <button type="button" class="admin-table__action admin-table__action--danger" onclick={() => removePoint(point.id)}>Delete</button>
+                      </div>
+                    </div>
+                  {/if}
+                {/each}
+              </div>
+              {#if filteredPoints.length === 0}
+                <p class="admin-table__empty">No events found.</p>
+              {/if}
+            </div>
+          </div>
         {:else}
-          <button type="button" class="admin-page__button" onclick={() => openCreate('era')}>+ Create era</button>
+          <div class="admin-table-wrap">
+            <div class="admin-table__head admin-table__row admin-table__row--eras">
+              <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>Title{sortMark('title')}</button>
+              <button type="button" class="admin-table__sort" onclick={() => toggleSort('start')}>Start{sortMark('start')}</button>
+              <button type="button" class="admin-table__sort" onclick={() => toggleSort('end')}>End{sortMark('end')}</button>
+              <span class="admin-table__label">Description</span>
+              <button type="button" class="admin-table__sort" onclick={() => toggleSort('createdAt')}>Created{sortMark('createdAt')}</button>
+              <button type="button" class="admin-table__sort" onclick={() => toggleSort('updatedAt')}>Updated{sortMark('updatedAt')}</button>
+              <span class="admin-table__label">Actions</span>
+            </div>
+            <div class="admin-table__body" bind:this={erasScrollEl}>
+              <div style={`height: ${$erasVirtualizer.getTotalSize()}px; position: relative;`}>
+                {#each $erasVirtualizer.getVirtualItems() as row (row.key)}
+                  {@const era = filteredEras[row.index]}
+                  {#if era}
+                    {@const change = eraChangeState(era)}
+                    <div class="admin-table__row admin-table__row--eras admin-table__row--virtual" data-changed={change ?? undefined} style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}>
+                      <div class="admin-table__cell admin-table__cell--title" title={era.title}>
+                        {#if change}<span class="admin-table__badge" data-kind={change}>{change === 'new' ? 'New' : 'Edited'}</span>{/if}
+                        <span class="admin-table__title-text">{era.title}</span>
+                      </div>
+                      <div class="admin-table__cell">{fmtDate(era.start)}</div>
+                      <div class="admin-table__cell">{fmtDate(era.end)}</div>
+                      <div class="admin-table__cell admin-table__cell--desc" title={era.description ?? ''}>{era.description ?? ''}</div>
+                      <div class="admin-table__cell" title={era.createdAt}>{fmtDateTime(era.createdAt)}</div>
+                      <div class="admin-table__cell" title={era.updatedAt}>{fmtDateTime(era.updatedAt)}</div>
+                      <div class="admin-table__cell admin-table__cell--actions">
+                        <button type="button" class="admin-table__action" onclick={() => openEdit('era', era)}>Edit</button>
+                        <button type="button" class="admin-table__action admin-table__action--danger" onclick={() => removeEra(era.id)}>Delete</button>
+                      </div>
+                    </div>
+                  {/if}
+                {/each}
+              </div>
+              {#if filteredEras.length === 0}
+                <p class="admin-table__empty">No eras found.</p>
+              {/if}
+            </div>
+          </div>
         {/if}
       </div>
-
-      {#if activeTab === 'points'}
-        <div class="admin-table-wrap">
-          <div class="admin-table__head admin-table__row admin-table__row--points">
-            <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>Title{sortMark('title')}</button>
-            <button type="button" class="admin-table__sort" onclick={() => toggleSort('date')}>Date{sortMark('date')}</button>
-            <span class="admin-table__label">Description</span>
-            <button type="button" class="admin-table__sort" onclick={() => toggleSort('createdAt')}>Created{sortMark('createdAt')}</button>
-            <button type="button" class="admin-table__sort" onclick={() => toggleSort('updatedAt')}>Updated{sortMark('updatedAt')}</button>
-            <span class="admin-table__label">Actions</span>
-          </div>
-          <div class="admin-table__body" bind:this={pointsScrollEl}>
-            <div style={`height: ${$pointsVirtualizer.getTotalSize()}px; position: relative;`}>
-              {#each $pointsVirtualizer.getVirtualItems() as row (row.key)}
-                {@const point = filteredPoints[row.index]}
-                {#if point}
-                  <div class="admin-table__row admin-table__row--points admin-table__row--virtual" style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}>
-                    <div class="admin-table__cell admin-table__cell--title" title={point.title}>{point.title}</div>
-                    <div class="admin-table__cell">{fmtDate(point.date)}</div>
-                    <div class="admin-table__cell admin-table__cell--desc" title={point.description ?? ''}>{point.description ?? ''}</div>
-                    <div class="admin-table__cell" title={point.createdAt}>{fmtDateTime(point.createdAt)}</div>
-                    <div class="admin-table__cell" title={point.updatedAt}>{fmtDateTime(point.updatedAt)}</div>
-                    <div class="admin-table__cell admin-table__cell--actions">
-                      <button type="button" class="admin-table__action" onclick={() => openEdit('point', point)}>Edit</button>
-                      <button type="button" class="admin-table__action admin-table__action--danger" onclick={() => removePoint(point.id)}>Delete</button>
-                    </div>
-                  </div>
-                {/if}
-              {/each}
-            </div>
-            {#if filteredPoints.length === 0}
-              <p class="admin-table__empty">No events found.</p>
-            {/if}
-          </div>
-        </div>
-      {:else}
-        <div class="admin-table-wrap">
-          <div class="admin-table__head admin-table__row admin-table__row--eras">
-            <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>Title{sortMark('title')}</button>
-            <button type="button" class="admin-table__sort" onclick={() => toggleSort('start')}>Start{sortMark('start')}</button>
-            <button type="button" class="admin-table__sort" onclick={() => toggleSort('end')}>End{sortMark('end')}</button>
-            <span class="admin-table__label">Description</span>
-            <button type="button" class="admin-table__sort" onclick={() => toggleSort('createdAt')}>Created{sortMark('createdAt')}</button>
-            <button type="button" class="admin-table__sort" onclick={() => toggleSort('updatedAt')}>Updated{sortMark('updatedAt')}</button>
-            <span class="admin-table__label">Actions</span>
-          </div>
-          <div class="admin-table__body" bind:this={erasScrollEl}>
-            <div style={`height: ${$erasVirtualizer.getTotalSize()}px; position: relative;`}>
-              {#each $erasVirtualizer.getVirtualItems() as row (row.key)}
-                {@const era = filteredEras[row.index]}
-                {#if era}
-                  <div class="admin-table__row admin-table__row--eras admin-table__row--virtual" style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}>
-                    <div class="admin-table__cell admin-table__cell--title" title={era.title}>{era.title}</div>
-                    <div class="admin-table__cell">{fmtDate(era.start)}</div>
-                    <div class="admin-table__cell">{fmtDate(era.end)}</div>
-                    <div class="admin-table__cell admin-table__cell--desc" title={era.description ?? ''}>{era.description ?? ''}</div>
-                    <div class="admin-table__cell" title={era.createdAt}>{fmtDateTime(era.createdAt)}</div>
-                    <div class="admin-table__cell" title={era.updatedAt}>{fmtDateTime(era.updatedAt)}</div>
-                    <div class="admin-table__cell admin-table__cell--actions">
-                      <button type="button" class="admin-table__action" onclick={() => openEdit('era', era)}>Edit</button>
-                      <button type="button" class="admin-table__action admin-table__action--danger" onclick={() => removeEra(era.id)}>Delete</button>
-                    </div>
-                  </div>
-                {/if}
-              {/each}
-            </div>
-            {#if filteredEras.length === 0}
-              <p class="admin-table__empty">No eras found.</p>
-            {/if}
-          </div>
-        </div>
-      {/if}
-    </div>
-  </main>
+    </main>
+  </div>
 
   <EventDialog open={dialogOpen} kind={dialogKind} {editing} onClose={closeDialog} onSave={handleSave} />
 
@@ -444,31 +511,80 @@
 
 <style lang="scss">
   @layer components {
-    .admin-page {
+    .admin-shell {
+      min-height: 100dvh;
+      background: #f6f1e8;
+    }
+
+    .admin-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 241, 232, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #d8cfbf;
+    }
+
+    .admin-topbar__inner {
       max-width: 1400px;
       margin: 0 auto;
-      padding: 24px 24px 40px;
-    }
-
-    .admin-page__header {
-      margin-bottom: 16px;
-      display: grid;
-      gap: 10px;
-      padding: 18px 20px;
-      border: 1px solid #d8cfbf;
-      border-radius: 14px;
-      background: linear-gradient(180deg, #fffaf2 0%, #f6f0e4 100%);
-    }
-
-    .admin-page__header-top {
+      padding: 12px 24px;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
     }
 
-    .admin-page__title-wrap { min-width: 0; }
+    .admin-topbar__left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .admin-topbar__brand {
+      font-size: 16px;
+      font-weight: 700;
+      color: #2f2a25;
+      letter-spacing: 0.01em;
+    }
+
+    .admin-topbar__sep { color: #b8aa98; }
+    .admin-topbar__section { font-size: 14px; color: #5f564d; }
+
+    .admin-topbar__pending {
+      font-size: 12px;
+      font-weight: 600;
+      color: #8a5a3a;
+      background: #f3e7d8;
+      border: 1px solid #e2cdb2;
+      border-radius: 999px;
+      padding: 2px 10px;
+    }
+
+    .admin-topbar__right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .admin-topbar__status {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px 10px;
+    }
+
+    .admin-page {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px 24px 40px;
+    }
+
+    .admin-page__meta {
+      margin-bottom: 10px;
+    }
 
     .admin-page__eyebrow {
       margin: 0 0 4px;
@@ -482,48 +598,25 @@
       margin: 0;
       font-size: 30px;
       color: #2f2a25;
-      display: flex;
-      align-items: center;
-      gap: 10px;
     }
 
-    .admin-page__count {
-      font-size: 13px;
-      font-weight: 600;
-      color: #7a5a3a;
-      background: #efe3d1;
-      border: 1px solid #dccfb8;
-      border-radius: 999px;
-      padding: 2px 10px;
-      line-height: 1.4;
-    }
-
-    .admin-page__subtitle {
-      margin: 8px 0 0;
-      color: #5f564d;
-    }
+    .admin-page__subtitle { margin: 8px 0 0; color: #5f564d; }
 
     .admin-page__source {
-      margin: 6px 0 0;
+      margin: 0;
       font-size: 12px;
       color: #7a6f62;
       overflow-wrap: anywhere;
     }
 
-    .admin-page__actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
     .admin-page__button {
-      padding: 10px 16px;
+      padding: 9px 14px;
       border: 1px solid #8a5a3a;
       border-radius: 8px;
       background: #8a5a3a;
       color: #fffaf3;
       font: inherit;
+      font-size: 14px;
       cursor: pointer;
     }
 
@@ -586,6 +679,17 @@
       color: #3f372f;
     }
 
+    .admin-tabs__dirty {
+      font-size: 11px;
+      background: #f3e1cf;
+      color: #8a5a3a;
+      padding: 1px 7px;
+      border-radius: 999px;
+      line-height: 1.4;
+      border: 1px solid #e7cfae;
+      font-weight: 600;
+    }
+
     .admin-toolbar {
       display: flex;
       gap: 16px;
@@ -629,7 +733,7 @@
     }
 
     .admin-table__body {
-      height: min(66vh, 720px);
+      height: min(68vh, 760px);
       overflow: auto;
       position: relative;
     }
@@ -653,6 +757,8 @@
 
     .admin-table__row--virtual { background: #fffdf9; }
     .admin-table__row--virtual:hover { background: #fbf7f0; }
+    .admin-table__row--virtual[data-changed] { background: #fff9f1; }
+    .admin-table__row--virtual[data-changed]:hover { background: #fff4e7; }
 
     .admin-table__sort,
     .admin-table__label {
@@ -678,9 +784,28 @@
       white-space: nowrap;
     }
 
-    .admin-table__cell--title { font-weight: 500; color: #2f2a25; }
+    .admin-table__cell--title { font-weight: 500; color: #2f2a25; display: flex; align-items: center; gap: 8px; overflow: hidden; }
+    .admin-table__title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
     .admin-table__cell--desc { color: #5f564d; }
     .admin-table__cell--actions { display: flex; gap: 8px; overflow: visible; }
+
+    .admin-table__badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid #e2cdb2;
+      background: #f3e7d8;
+      color: #8a5a3a;
+      flex: 0 0 auto;
+    }
+
+    .admin-table__badge[data-kind='new'] {
+      background: #e8f2ea;
+      border-color: #bfd8c7;
+      color: #2f6a43;
+    }
 
     .admin-table__action {
       padding: 6px 10px;
