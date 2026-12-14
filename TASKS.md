@@ -131,6 +131,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Files: `src/routes/+layout.svelte`, `src/routes/+layout.ts` (if needed), `src/lib/ui/` (new theme store), `src/app.css` / tokens, timeline canvas colors in `Timeline.svelte`, admin styles
   - Add theme setting in Settings modal (System/Light/Dark), persist in `localStorage`.
   - Define CSS variables/tokens for light/dark; ensure canvas reads theme colors (not hardcoded-only).
+  - Canvas must support CSS-variable-driven theming (read via `getComputedStyle`/tokens) so light/dark/custom themes work; allow explicit theme overrides too.
   - Avoid flash of wrong theme on load where practical.
 
 - [ ] **Theme presets (sepia/dark/high-contrast)**
@@ -305,6 +306,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 - [ ] **Theming/customization**
   - CSS variables/design tokens, dark/light presets, density/size props.
+  - Canvas theme reads CSS variables (`getComputedStyle`) with explicit JS theme override option.
   - Slots/snippets for tooltip/details/controls.
   - Container-query-friendly layout.
 
