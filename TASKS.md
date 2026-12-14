@@ -280,6 +280,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Start after core timeline UX stabilizes (label stacking, keyboard nav, theme tokens, date refactor).
   - Keep this app as the reference/demo consumer.
   - Possible fit: dodo-ui series addon (flightlesslabs/dodo-ui), one tree-shakable package.
+  - Open question: dodo-ui core dependency/import model (how it fits dodo-ui package conventions) — decide later.
 
 - [ ] **Define package boundaries (single tree-shakable package)**
   - One package with subpath exports (example): `@scope/timeline` (core/vanilla canvas), `@scope/timeline/svelte` (Svelte components), optional `@scope/timeline/adapters`.
