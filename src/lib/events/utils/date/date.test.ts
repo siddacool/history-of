@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import {
   dateTimeToIso,
   displayDateTimeToIso,
@@ -39,8 +39,8 @@ describe('date utils', () => {
     expect(() => parseDisplayDateTime('not-a-date')).toThrow(/Invalid display date\/time/);
   });
 
-  it('formats ISO to display date/time', () => {
-    expect(formatIsoToDisplayDateTime('1969-07-20T20:17:00')).toBe('20-07-1969 20:17:00');
+  it('formats ISO to display date (day-only)', () => {
+    expect(formatIsoToDisplayDateTime('1969-07-20T20:17:00')).toBe('20-07-1969');
   });
 
   it('converts display date/time to ISO', () => {
@@ -77,3 +77,4 @@ describe('date utils', () => {
     expect(isValidIsoDateTime('')).toBe(false);
   });
 });
+

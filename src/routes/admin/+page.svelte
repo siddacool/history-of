@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
   import { onMount } from 'svelte';
   import {
     clearStoredAdminToken,
@@ -33,7 +33,7 @@
 
     if (sourceMode === 'local') return;
 
-    status = { kind: 'loading', message: 'Loading timeline from configured source…' };
+    status = { kind: 'loading', message: 'Loading timeline from configured sourceâ€¦' };
     try {
       const remote = await readTimeline(fetch);
       if (remote) {
@@ -98,7 +98,7 @@
   }
 
   async function save(): Promise<void> {
-    status = { kind: 'saving', message: 'Saving…' };
+    status = { kind: 'saving', message: 'Savingâ€¦' };
 
     const payload: TimelineData = {
       pointEvents: $state.snapshot(pointEvents),
@@ -181,7 +181,7 @@
         onclick={save}
         disabled={status.kind === 'saving' || status.kind === 'loading'}
       >
-        {status.kind === 'saving' ? 'Saving…' : 'Save timeline'}
+        {status.kind === 'saving' ? 'Savingâ€¦' : 'Save timeline'}
       </button>
       {#if status.message}
         <p class={`admin-page__status admin-page__status--${status.kind}`}>{status.message}</p>
@@ -214,7 +214,7 @@
               <input bind:value={point.title} type="text" />
             </label>
             <div class="admin-field admin-field--full">
-              <DateTimeField label="Date (ISO)" bind:value={point.date} />
+              <DateTimeField label="Date" bind:value={point.date} />
             </div>
             <label class="admin-field admin-field--full">
               <span>Description</span>
@@ -260,10 +260,10 @@
               <input bind:value={era.title} type="text" />
             </label>
             <div class="admin-field admin-field--full">
-              <DateTimeField label="Start (ISO)" bind:value={era.start} />
+              <DateTimeField label="Start date" bind:value={era.start} />
             </div>
             <div class="admin-field admin-field--full">
-              <DateTimeField label="End (ISO)" bind:value={era.end} />
+              <DateTimeField label="End date" bind:value={era.end} />
             </div>
             <label class="admin-field admin-field--full">
               <span>Description</span>
@@ -480,3 +480,4 @@
     }
   }
 </style>
+

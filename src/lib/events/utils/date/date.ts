@@ -1,7 +1,7 @@
-import { DateTime } from 'luxon';
+﻿import { DateTime } from 'luxon';
 
-/** Display/input format used by the timeline (`DD-MM-YYYY HH:mm:ss`, 24h). */
-export const DISPLAY_DATE_TIME_FORMAT = 'dd-MM-yyyy HH:mm:ss';
+/** Display format used by the timeline (`DD-MM-YYYY`). */
+export const DISPLAY_DATE_TIME_FORMAT = 'dd-MM-yyyy';
 
 /** Accepted display input formats (most specific first). Precision may vary. */
 const DISPLAY_PARSE_FORMATS = [
@@ -37,7 +37,7 @@ export function parseDisplayDateTime(input: string): DateTime {
  * Formats an ISO datetime string into the timeline display format.
  *
  * @param iso - ISO datetime string (`YYYY-MM-DDTHH:mm:ss` or ISO-compatible).
- * @returns Display-formatted date/time (`DD-MM-YYYY HH:mm:ss`).
+ * @returns Display-formatted date (`DD-MM-YYYY`).
  * @throws {Error} When the ISO value is invalid.
  */
 export function formatIsoToDisplayDateTime(iso: string): string {
@@ -119,3 +119,4 @@ export function isValidIsoDateTime(iso: string): boolean {
   }
   return DateTime.fromISO(iso).isValid;
 }
+
