@@ -246,6 +246,11 @@
     if (!iso) return '';
     return iso.slice(0, 10);
   }
+
+  function fmtDateTime(iso: string | undefined): string {
+    if (!iso) return '';
+    return iso.replace('T', ' ').slice(0, 19);
+  }
 </script>
 
 {#if !isDev}
@@ -342,8 +347,8 @@
                     <div class="admin-table__cell admin-table__cell--title" title={point.title}>{point.title}</div>
                     <div class="admin-table__cell">{fmtDate(point.date)}</div>
                     <div class="admin-table__cell admin-table__cell--desc" title={point.description ?? ''}>{point.description ?? ''}</div>
-                    <div class="admin-table__cell">{fmtDate(point.createdAt)}</div>
-                    <div class="admin-table__cell">{fmtDate(point.updatedAt)}</div>
+                    <div class="admin-table__cell" title={point.createdAt}>{fmtDateTime(point.createdAt)}</div>
+                    <div class="admin-table__cell" title={point.updatedAt}>{fmtDateTime(point.updatedAt)}</div>
                     <div class="admin-table__cell admin-table__cell--actions">
                       <button type="button" class="admin-table__action" onclick={() => openEdit('point', point)}>Edit</button>
                       <button type="button" class="admin-table__action admin-table__action--danger" onclick={() => removePoint(point.id)}>Delete</button>
@@ -378,8 +383,8 @@
                     <div class="admin-table__cell">{fmtDate(era.start)}</div>
                     <div class="admin-table__cell">{fmtDate(era.end)}</div>
                     <div class="admin-table__cell admin-table__cell--desc" title={era.description ?? ''}>{era.description ?? ''}</div>
-                    <div class="admin-table__cell">{fmtDate(era.createdAt)}</div>
-                    <div class="admin-table__cell">{fmtDate(era.updatedAt)}</div>
+                    <div class="admin-table__cell" title={era.createdAt}>{fmtDateTime(era.createdAt)}</div>
+                    <div class="admin-table__cell" title={era.updatedAt}>{fmtDateTime(era.updatedAt)}</div>
                     <div class="admin-table__cell admin-table__cell--actions">
                       <button type="button" class="admin-table__action" onclick={() => openEdit('era', era)}>Edit</button>
                       <button type="button" class="admin-table__action admin-table__action--danger" onclick={() => removeEra(era.id)}>Delete</button>
@@ -585,11 +590,11 @@
     }
 
     .admin-table__row--points {
-      grid-template-columns: minmax(160px, 1.4fr) 120px minmax(180px, 2fr) 110px 110px 140px;
+      grid-template-columns: minmax(160px, 1.4fr) 120px minmax(180px, 1.8fr) 170px 170px 140px;
     }
 
     .admin-table__row--eras {
-      grid-template-columns: minmax(160px, 1.3fr) 120px 120px minmax(160px, 1.8fr) 110px 110px 140px;
+      grid-template-columns: minmax(160px, 1.2fr) 120px 120px minmax(160px, 1.5fr) 170px 170px 140px;
     }
 
     .admin-table__row--virtual {
@@ -677,3 +682,5 @@
     }
   }
 </style>
+
+
