@@ -386,7 +386,7 @@
     if (!canvas) return;
     const selection = select(canvas);
     zoomBehavior = zoom<HTMLCanvasElement, unknown>()
-      .scaleExtent([0.1, 5000])
+      .scaleExtent([0.1, 80000])
       .on('zoom', (event: D3ZoomEvent<HTMLCanvasElement, unknown>) => {
         transform = event.transform;
       });
