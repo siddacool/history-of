@@ -43,11 +43,17 @@
   let lastRangeMax = 1;
 
   const PADDING_X = 56;
-  const AXIS_Y = 170;
-  const ERA_TOP = 206;
   const ERA_HEIGHT = 28;
   const ERA_GAP = 10;
-  const POINT_AREA_Y = 128;
+
+  function getLayout(h: number) {
+    const axisY = Math.max(140, Math.round(h * 0.44));
+    return {
+      axisY,
+      eraTop: axisY + 36,
+      pointAreaY: axisY - 44,
+    };
+  }
 
   function getBaseScale() {
     const timestamps: number[] = [];
@@ -74,6 +80,7 @@
     if (!canvas) return;
     const dpr = window.devicePixelRatio || 1;
     const ui = densityStore.scale;
+    const { axisY, eraTop, pointAreaY } = getLayout(height);
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     canvas.style.width = `${width}px`;
@@ -101,8 +108,8 @@
     ctx.strokeStyle = '#6b6258';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(PADDING_X, AXIS_Y + 0.5);
-    ctx.lineTo(width - PADDING_X, AXIS_Y + 0.5);
+    ctx.moveTo(PADDING_X, axisY + 0.5);
+    ctx.lineTo(width - PADDING_X, axisY + 0.5);
     ctx.stroke();
 
     let lastTickLabelX = -Infinity;
@@ -112,8 +119,8 @@
       ctx.strokeStyle = tick.major ? '#8b8176' : '#c9c0b3';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(x, AXIS_Y - (tick.major ? 10 : 6));
-      ctx.lineTo(x, AXIS_Y + (tick.major ? 10 : 6));
+      ctx.moveTo(x, axisY - (tick.major ? 10 : 6));
+      ctx.lineTo(x, axisY + (tick.major ? 10 : 6));
       ctx.stroke();
 
       ctx.font = tick.major
@@ -125,7 +132,7 @@
       ctx.fillStyle = '#4f473f';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(tick.label, x, AXIS_Y - 14);
+      ctx.fillText(tick.label, x, axisY - 14);
       lastTickLabelX = x;
     }
 
@@ -134,7 +141,7 @@
       const x1 = z(new Date(item.startMs));
       const x2 = z(new Date(item.endMs));
       if (x2 < PADDING_X || x1 > width - PADDING_X) continue;
-      const y = ERA_TOP + item.lane * (ERA_HEIGHT + ERA_GAP);
+      const y = eraTop + item.lane * (ERA_HEIGHT + ERA_GAP);
       const w = Math.max(2, x2 - x1);
       const selected = item.era.id === selectedEraId;
       ctx.fillStyle = selected ? '#cbb58f' : '#d8cbb8';
@@ -163,14 +170,14 @@
       ctx.strokeStyle = '#b8aa98';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(x, AXIS_Y - 18);
-      ctx.lineTo(x, AXIS_Y - 34);
+      ctx.moveTo(x, axisY - 18);
+      ctx.lineTo(x, axisY - 34);
       ctx.stroke();
 
       const selected = point.id === selectedPointId;
       ctx.fillStyle = selected ? '#8f2f27' : '#a44a3f';
       ctx.beginPath();
-      ctx.arc(x, POINT_AREA_Y, selected ? 7 * ui : 5 * ui, 0, Math.PI * 2);
+      ctx.arc(x, pointAreaY, selected ? 7 * ui : 5 * ui, 0, Math.PI * 2);
       ctx.fill();
       if (selected) {
         ctx.strokeStyle = '#8f2f27';
@@ -184,7 +191,7 @@
         ctx.fillStyle = '#3f372f';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText(point.title, x, POINT_AREA_Y - 8);
+        ctx.fillText(point.title, x, pointAreaY - 8);
         lastPointLabelX = x;
       }
     }
@@ -270,6 +277,7 @@
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
+    const { eraTop, pointAreaY } = getLayout(height);
     const domainSpan = Math.max(lastScaleDomainMax - lastScaleDomainMin, 1);
     const rangeSpan = Math.max(lastRangeMax - lastRangeMin, 1);
 
@@ -281,7 +289,7 @@
         lastRangeMin +
         ((isoToTimestampMs(point.date) - lastScaleDomainMin) / domainSpan) * rangeSpan;
       const dx = px - x;
-      const dy = POINT_AREA_Y - y;
+      const dy = pointAreaY - y;
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist < 14 && dist < closestDist) {
         closestDist = dist;
@@ -299,7 +307,7 @@
     for (const item of eraLayout.items) {
       const x1 = lastRangeMin + ((item.startMs - lastScaleDomainMin) / domainSpan) * rangeSpan;
       const x2 = lastRangeMin + ((item.endMs - lastScaleDomainMin) / domainSpan) * rangeSpan;
-      const y1 = ERA_TOP + item.lane * (ERA_HEIGHT + ERA_GAP);
+      const y1 = eraTop + item.lane * (ERA_HEIGHT + ERA_GAP);
       const y2 = y1 + ERA_HEIGHT;
       if (x >= x1 && x <= x2 && y >= y1 && y <= y2) {
         selectedEraId = item.era.id;
