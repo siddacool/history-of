@@ -39,7 +39,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - **Styling**: modern CSS/SCSS/TS/JS features are allowed where safe (container queries, `:has()`, `color-mix()`, logical properties, `dvh/svw`, etc.).
 - **Reference**: use `docs/references/World History Timeline.html` as behavior/style reference for label stacking, label priority, subtle gridlines, and era color/legend ideas (do not copy code style).
 - **Package-first architecture**: build features so the timeline engine can be extracted into npm packages later. Keep core logic pure/typed (layout/scale/date adapters/hit-testing/viewport math) separate from Svelte route/app code; avoid app-specific coupling in timeline core; prefer stable props/interfaces and adapters.
-- **Package shape (future)**: one npm package, tree-shakable. Core/vanilla canvas engine must be usable without Svelte. Svelte components are exported via a Svelte subpath (e.g. `pkg/svelte`) and must not be pulled into core imports. React/other frameworks can use core and write their own wrappers.
+- **Package shape (future)**: one npm package, tree-shakable. Core/vanilla canvas engine must be usable without Svelte. Svelte components are exported via a Svelte subpath (e.g. `pkg/svelte`) and must not be pulled into core imports. React/other frameworks can use core and write their own wrappers. Possible future home: part of the dodo-ui series (https://github.com/flightlesslabs/dodo-ui), e.g. a timeline addon package.
 
 ## Current
 
@@ -279,6 +279,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Goal: publish a reusable npm package based on this app's timeline engine.
   - Start after core timeline UX stabilizes (label stacking, keyboard nav, theme tokens, date refactor).
   - Keep this app as the reference/demo consumer.
+  - Possible fit: dodo-ui series addon (flightlesslabs/dodo-ui), one tree-shakable package.
 
 - [ ] **Define package boundaries (single tree-shakable package)**
   - One package with subpath exports (example): `@scope/timeline` (core/vanilla canvas), `@scope/timeline/svelte` (Svelte components), optional `@scope/timeline/adapters`.
