@@ -245,9 +245,12 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Files: `tests/` or e2e setup
   - Cover timeline load, zoom/select, mobile vertical resize behavior, admin basic save flow.
 
-- [ ] **Performance pass for large datasets**
+- [ ] **Performance pass for large datasets (canvas + data virtualization)**
   - Files: `Timeline.svelte`, scale utils
-  - Improve label culling/packing, avoid unnecessary redraws, keep pan/zoom smooth.
+  - Keep canvas renderer as the primary renderer (performance).
+  - Add data virtualization/windowing: process/render only items in/near visible range.
+  - Add label virtualization/culling (skip offscreen/colliding labels) and avoid unnecessary redraws.
+  - Keep pan/zoom smooth for large datasets.
 
 ## Completed
 
