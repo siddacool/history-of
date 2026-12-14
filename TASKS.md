@@ -39,6 +39,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - **Styling**: modern CSS/SCSS/TS/JS features are allowed where safe (container queries, `:has()`, `color-mix()`, logical properties, `dvh/svw`, etc.).
 - **Reference**: use `docs/references/World History Timeline.html` as behavior/style reference for label stacking, label priority, subtle gridlines, and era color/legend ideas (do not copy code style).
 - **Package-first architecture**: build features so the timeline engine can be extracted into npm packages later. Keep core logic pure/typed (layout/scale/date adapters/hit-testing/viewport math) separate from Svelte route/app code; avoid app-specific coupling in timeline core; prefer stable props/interfaces and adapters.
+- **Package shape (future)**: one npm package, tree-shakable. Core/vanilla canvas engine must be usable without Svelte. Svelte components are exported via a Svelte subpath (e.g. `pkg/svelte`) and must not be pulled into core imports. React/other frameworks can use core and write their own wrappers.
 
 ## Current
 
@@ -279,10 +280,11 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Start after core timeline UX stabilizes (label stacking, keyboard nav, theme tokens, date refactor).
   - Keep this app as the reference/demo consumer.
 
-- [ ] **Define package boundaries**
-  - `timeline-core` (pure TS): types, scale/math, lane-packing/layout, date adapters, hit-testing helpers.
-  - `svelte-timeline` (Svelte 5): Timeline component, markers/eras rendering, controls, slots/snippets.
-  - Optional later: framework-agnostic DOM/canvas core.
+- [ ] **Define package boundaries (single tree-shakable package)**
+  - One package with subpath exports (example): `@scope/timeline` (core/vanilla canvas), `@scope/timeline/svelte` (Svelte components), optional `@scope/timeline/adapters`.
+  - Core entry must not import Svelte. Svelte entry can import core.
+  - Keep framework-agnostic DOM/canvas engine as the main reusable layer; Svelte wrapper is thin.
+  - React/Vue users consume core and build their own wrappers.
 
 - [ ] **Structured public types/API**
   - Export strict TypeScript types (discriminated unions for date kinds, point/range items, theme/config).
@@ -305,7 +307,8 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Container-query-friendly layout.
 
 - [ ] **Packaging quality**
-  - Svelte package build, types, exports map, sideEffects, tree-shaking.
+  - Svelte package build, types, exports map, sideEffects, tree-shaking (verified by consumer smoke test).
+  - Ensure core import has zero Svelte runtime dependency; Svelte as peer/optional peer.
   - Storybook/demo site, docs, migration guide.
   - Unit tests (layout/scale/date adapters) + visual/e2e smoke tests.
   - Semver/changelogs, license, npm publish workflow.
