@@ -33,8 +33,8 @@
 
   const appBase = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-  type Status = { kind: 'idle' | 'saving' | 'saved' | 'error' | 'loading'; message: string };
-  type TokenStatus = { kind: 'idle' | 'checking' | 'ok' | 'error'; message: string };
+  type StatusKind = 'idle' | 'saving' | 'saved' | 'error' | 'loading';
+  type TokenStatusKind = 'idle' | 'checking' | 'ok' | 'error';
 
   // svelte-ignore state_referenced_locally
   let pointEvents = $state<PointEvent[]>(structuredClone($state.snapshot(initialTimeline.pointEvents)));
@@ -44,12 +44,12 @@
   let savedPointEvents = $state<PointEvent[]>(structuredClone($state.snapshot(initialTimeline.pointEvents)));
   // svelte-ignore state_referenced_locally
   let savedEras = $state<EraEvent[]>(structuredClone($state.snapshot(initialTimeline.eras)));
-  let status = $state<Status>({ kind: 'idle', message: '' });
+  let statusKind = $state<StatusKind>('idle');
   // svelte-ignore state_referenced_locally
   let sourceLabel = $state(initialSourceLabel);
   let githubToken = $state('');
   let tokenModalOpen = $state(false);
-  let tokenStatus = $state<TokenStatus>({ kind: 'idle', message: 'Token not checked yet.' });
+  let tokenStatusKind = $state<TokenStatusKind>('idle');
   let search = $state('');
   let sortKey = $state<string>('createdAt');
   let sortDir = $state<'asc' | 'desc'>('desc');
@@ -108,11 +108,11 @@
     if (!browser || !isDev) return;
     githubToken = getStoredAdminToken();
     if (githubToken) {
-      tokenStatus = { kind: 'idle', message: 'Token saved on this device. Run a check to confirm access.' };
+      tokenStatusKind = 'idle';
     }
     if (sourceMode === 'local') return;
 
-    status = { kind: 'loading', message: 'Loading timeline from configured source.' };
+    statusKind = 'loading';
     try {
       const remote = await readTimeline(fetch);
       if (remote) {
@@ -122,10 +122,10 @@
         savedEras = structuredClone($state.snapshot(remote.timeline.eras));
         sourceLabel = remote.sourceLabel;
       }
-      status = { kind: 'idle', message: '' };
+      statusKind = 'idle';
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to load timeline data.';
-      status = { kind: 'error', message };
+      statusKind = 'error';
       toastStore.push(message, 'error', 5000);
     }
   });
@@ -273,28 +273,28 @@
 
   function saveToken(): void {
     storeAdminToken(githubToken);
-    tokenStatus = { kind: 'idle', message: 'Token saved on this device. Run a check to confirm access.' };
-    status = { kind: 'saved', message: 'GitHub token saved on this device.' };
+    tokenStatusKind = 'idle';
+    statusKind = 'saved';
     toastStore.push('GitHub token saved on this device.', 'success');
   }
 
   function removeToken(): void {
     githubToken = '';
     clearStoredAdminToken();
-    tokenStatus = { kind: 'idle', message: 'Token removed.' };
-    status = { kind: 'idle', message: 'GitHub token removed from this device.' };
+    tokenStatusKind = 'idle';
+    statusKind = 'idle';
     toastStore.push('GitHub token removed from this device.', 'info');
   }
 
   async function runTokenCheck(): Promise<void> {
-    tokenStatus = { kind: 'checking', message: 'Checking token...' };
+    tokenStatusKind = 'checking';
     const result = await checkGithubToken(githubToken, fetch);
-    tokenStatus = { kind: result.ok ? 'ok' : 'error', message: result.message };
+    tokenStatusKind = result.ok ? 'ok' : 'error';
     toastStore.push(result.message, result.ok ? 'success' : 'error');
   }
 
   async function save(): Promise<void> {
-    status = { kind: 'saving', message: 'Saving...' };
+    statusKind = 'saving';
     const payload: TimelineData = {
       pointEvents: $state.snapshot(pointEvents),
       eras: $state.snapshot(eras),
@@ -304,7 +304,7 @@
       parseTimelineData(payload);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Validation failed';
-      status = { kind: 'error', message };
+      statusKind = 'error';
       toastStore.push(message, 'error', 5000);
       return;
     }
@@ -313,11 +313,11 @@
       const result = await saveTimeline(payload, { githubToken, fetchFn: fetch });
       savedPointEvents = structuredClone($state.snapshot(pointEvents));
       savedEras = structuredClone($state.snapshot(eras));
-      status = { kind: 'saved', message: result.message };
+      statusKind = 'saved';
       toastStore.push(result.message, 'success');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Save failed.';
-      status = { kind: 'error', message };
+      statusKind = 'error';
       toastStore.push(message, 'error', 5000);
     }
   }
@@ -359,16 +359,11 @@
               Connection
             </button>
           {/if}
-          <button type="button" class="admin-page__button" onclick={save} disabled={status.kind === 'saving' || status.kind === 'loading'}>
-            {status.kind === 'saving' ? 'Saving...' : totalChanges > 0 ? `Save timeline (${totalChanges})` : 'Save timeline'}
+          <button type="button" class="admin-page__button" onclick={save} disabled={statusKind === 'saving' || statusKind === 'loading'}>
+            {totalChanges > 0 ? `Save timeline (${totalChanges})` : 'Save timeline'}
           </button>
         </div>
       </div>
-      {#if status.message}
-        <div class="admin-topbar__status">
-          <p class={`admin-page__status admin-page__status--${status.kind}`}>{status.message}</p>
-        </div>
-      {/if}
     </header>
 
     <main class="admin-page">
@@ -506,13 +501,9 @@
           <span>Personal access token</span>
           <input bind:value={githubToken} type="password" autocomplete="off" placeholder="github_pat_..." />
         </label>
-        <div class="admin-token__status" data-kind={tokenStatus.kind}>
-          <span class="admin-token__dot"></span>
-          <span>{tokenStatus.message}</span>
-        </div>
         <div class="admin-token__actions">
-          <button type="button" class="admin-page__button" onclick={runTokenCheck} disabled={tokenStatus.kind === 'checking'}>
-            {tokenStatus.kind === 'checking' ? 'Checking...' : 'Check token'}
+          <button type="button" class="admin-page__button" onclick={runTokenCheck} disabled={tokenStatusKind === 'checking'}>
+            Check token
           </button>
           <button type="button" class="admin-page__button admin-page__button--secondary" onclick={saveToken}>Save token</button>
           <button type="button" class="admin-page__button admin-page__button--secondary" onclick={removeToken}>Remove token</button>
@@ -583,11 +574,6 @@
       flex-wrap: wrap;
     }
 
-    .admin-topbar__status {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 0 24px 10px;
-    }
 
     .admin-page {
       max-width: 1400px;
@@ -641,12 +627,6 @@
       color: #3f372f;
     }
 
-    .admin-page__status { margin: 0; font-size: 13px; }
-    .admin-page__status--saved { color: #2f6a43; }
-    .admin-page__status--error { color: #8a2f2f; }
-    .admin-page__status--saving,
-    .admin-page__status--loading,
-    .admin-page__status--idle { color: #5f564d; }
 
     .admin-tabs { display: grid; gap: 12px; }
 
@@ -861,29 +841,6 @@
       line-height: 1.5;
     }
 
-    .admin-token__status {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: #f6f1e8;
-      border: 1px solid #e3d8c8;
-      font-size: 13px;
-      color: #4d453d;
-    }
-
-    .admin-token__dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 999px;
-      background: #b9ac99;
-      flex: 0 0 auto;
-    }
-
-    .admin-token__status[data-kind='ok'] .admin-token__dot { background: #3f8a57; }
-    .admin-token__status[data-kind='error'] .admin-token__dot { background: #b34a3c; }
-    .admin-token__status[data-kind='checking'] .admin-token__dot { background: #c29a3a; }
 
     .admin-token__actions {
       display: flex;
