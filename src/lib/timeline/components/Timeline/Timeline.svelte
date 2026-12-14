@@ -236,7 +236,7 @@
     if (!canvas) return;
     const selection = select(canvas);
     zoomBehavior = zoom<HTMLCanvasElement, unknown>()
-      .scaleExtent([0.005, 5000])
+      .scaleExtent([1, 5000])
       .on('zoom', (event: D3ZoomEvent<HTMLCanvasElement, unknown>) => {
         transform = event.transform;
       });
@@ -390,7 +390,7 @@
       {#if onSettings}
         <button type="button" class="hv-timeline__control" onclick={onSettings} aria-label="Settings" title="Settings">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8 3.5-.9-.5.2-1.1-1.3-2.2-1.1.4-.9-.8.1-1.1h-2.5l-.4 1.1-1.2.3-.8-.8-2.2 1.3.4 1.1-.8.9-1.1-.1v2.5l1.1.4.3 1.2-.8.8 1.3 2.2 1.1-.4.9.8-.1 1.1h2.5l.4-1.1 1.2-.3.8.8 2.2-1.3-.4-1.1.8-.9 1.1.1v-2.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
           </svg>
         </button>
       {/if}
