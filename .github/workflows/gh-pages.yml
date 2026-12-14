@@ -47,8 +47,8 @@ jobs:
           PUBLIC_TIMELINE_SOURCE: github
           PUBLIC_TIMELINE_READ_URL: ''
           PUBLIC_TIMELINE_GITHUB_OWNER: siddacool
-          PUBLIC_TIMELINE_GITHUB_REPO: history-of
-          PUBLIC_TIMELINE_GITHUB_PATH: src/lib/events/data/timeline.json
+          PUBLIC_TIMELINE_GITHUB_REPO: history-of-data
+          PUBLIC_TIMELINE_GITHUB_PATH: timeline.json
           PUBLIC_TIMELINE_GITHUB_BRANCH: main
 
       - name: Add .nojekyll
