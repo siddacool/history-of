@@ -1,4 +1,4 @@
-# Tasks
+﻿# Tasks
 
 See [PLAN.md](./PLAN.md) for full roadmap.
 
@@ -8,8 +8,8 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Next
 
-- [ ] Stage 3 follow-up: deployment/env wiring + real GitHub-mode smoke test
-- [ ] Optional: protect `/admin` route (auth/gate) if needed beyond PAT
+- [ ] Real content: add your actual timeline events/eras in `src/lib/events/data/timeline.json` (via local `/admin`)
+- [ ] Optional: GitHub-mode smoke test (set workflow `PUBLIC_TIMELINE_*` vars + test save with PAT locally)
 
 ## Completed
 
@@ -22,4 +22,6 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - [x] Stage 1C: drag/pan + wheel/pinch zoom + controls
 - [x] Stage 1D: selection/details panel + style polish
 - [x] Stage 2b: admin/UI polish (structured ancient-date editor, UUID ids, Raleway font, scroll/zoom fixes, stories/mocks)
-- [x] Stage 3: online admin + API data source (free) — picked GitHub Contents API (JSON-in-repo) + configurable remote read URL; added source config, runtime data loading, and GitHub PAT save flow in admin
+- [x] Stage 3: online admin + API data source (free) - picked GitHub Contents API (JSON-in-repo) + configurable remote read URL; added source config, runtime data loading, and GitHub PAT save flow in admin
+- [x] Stage 3 follow-up: deployed to GitHub Pages (workflow + base path + static build verified live)
+- [x] Admin kept local-only in production build
