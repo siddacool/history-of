@@ -1,5 +1,12 @@
 # history-of-v1
 
+## 0.2.0
+
+### Minor Changes
+
+- bd7eef7: Redesign admin panel with searchable virtualized tables, tabs for events/eras, create/edit dialog, delete actions, and createdAt/updatedAt sorting.
+- af0a4fd: Polish timeline/admin UI, add display density and settings modal, improve timeline controls/search, and add vertical timeline mode on mobile.
+
 ## 0.1.0
 
 ### Minor Changes
