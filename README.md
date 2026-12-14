@@ -58,7 +58,15 @@ Configure via `.env` (see `.env.example`):
    PUBLIC_TIMELINE_GITHUB_BRANCH=main
    PUBLIC_TIMELINE_GITHUB_PATH=timeline.json
    ```
-3. In local admin (`pnpm dev` → `/admin/events`), paste a fine-grained GitHub PAT (Contents: Read and write for the data repo), save token, then save timeline.
+3. Create a GitHub fine-grained Personal Access Token (PAT) for the data repo:
+   - GitHub → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+   - **Resource owner**: your account.
+   - **Repository access**: **Only select repositories** → select the data repo (e.g. `siddacool/history-of-data`).
+   - **Repository permissions**: set **Contents** to **Read and write** (`Metadata` read-only is added automatically).
+   - Generate and copy the token.
+4. In local admin (`pnpm dev` → `/admin/events`), paste the PAT, save/check the token, then save timeline.
+
+The PAT is stored in browser `localStorage` on the admin device only. Do not commit it.
 
 Data commits go to the data repo (no main app redeploy required).
 

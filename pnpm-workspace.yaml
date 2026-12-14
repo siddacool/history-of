@@ -1,3 +1,6 @@
 allowBuilds:
   '@parcel/watcher': true
   esbuild: true
+permissions:
+  '@tanstack/svelte-table':
+    skills: false
