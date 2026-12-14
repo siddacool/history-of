@@ -2,6 +2,8 @@
 
 A SvelteKit timeline app that renders historical point events and eras on a canvas.
 
+Live site: https://siddacool.github.io/history-of/
+
 ## Stack
 
 - SvelteKit + TypeScript
@@ -23,40 +25,42 @@ pnpm dev
 ```
 
 - `/` — public timeline
-- `/admin` — admin editor
+- `/admin/events` — admin editor (local dev only; redirects from `/admin`)
+- `/admin/eras` — eras admin
 
-In local mode (`PUBLIC_TIMELINE_SOURCE=local`), `/admin` saves directly to `src/lib/events/data/timeline.json` through a local Vite dev endpoint.
+## Data source
 
-## Data source (Stage 3)
+The main app reads timeline data at runtime (GitHub/remote mode) or from bundled JSON (local mode).
 
-Timeline data lives in `src/lib/events/data/timeline.json` (repo source of truth). The app can also load from an online source.
+- **Bundled fallback:** `src/lib/events/data/timeline.json` (in this app repo)
+- **Data repo (recommended):** `siddacool/history-of-data` with `timeline.json` at root
 
 Configure via `.env` (see `.env.example`):
 
-- `PUBLIC_TIMELINE_SOURCE=local` (default)
+- `PUBLIC_TIMELINE_SOURCE=local`
   - Reads bundled JSON.
   - Admin saves to local file during `pnpm dev`.
 - `PUBLIC_TIMELINE_SOURCE=remote`
   - Reads timeline JSON from `PUBLIC_TIMELINE_READ_URL` at runtime.
-  - Useful for a hosted JSON/API endpoint.
 - `PUBLIC_TIMELINE_SOURCE=github`
-  - Reads from the GitHub raw file URL (or configured repo/path/branch).
-  - Admin saves via GitHub Contents API using a fine-grained PAT entered in `/admin`.
+  - Reads from the configured GitHub repo/path/branch.
+  - Local admin can save via GitHub Contents API using a fine-grained PAT.
   - The PAT is stored in browser `localStorage` on the admin device only (not committed).
 
-### GitHub mode (free)
+### GitHub data repo mode (recommended)
 
-1. Keep `src/lib/events/data/timeline.json` in the repo.
-2. Set:
+1. Use a public data repo (e.g. `https://github.com/siddacool/history-of-data`) with `timeline.json` at root.
+2. Set env (local `.env` and workflow build env):
    ```env
    PUBLIC_TIMELINE_SOURCE=github
-   PUBLIC_TIMELINE_GITHUB_OWNER=<owner>
-   PUBLIC_TIMELINE_GITHUB_REPO=<repo>
+   PUBLIC_TIMELINE_GITHUB_OWNER=siddacool
+   PUBLIC_TIMELINE_GITHUB_REPO=history-of-data
    PUBLIC_TIMELINE_GITHUB_BRANCH=main
-   PUBLIC_TIMELINE_GITHUB_PATH=src/lib/events/data/timeline.json
+   PUBLIC_TIMELINE_GITHUB_PATH=timeline.json
    ```
-3. Deploy the static site.
-4. Open `/admin`, paste a fine-grained GitHub PAT (Contents: Read and write for the repo), save token, then save timeline.
+3. In local admin (`pnpm dev` → `/admin/events`), paste a fine-grained GitHub PAT (Contents: Read and write for the data repo), save token, then save timeline.
+
+Data commits go to the data repo (no main app redeploy required).
 
 ## Scripts
 
@@ -74,4 +78,4 @@ pnpm storybook
 
 - Project rules follow Hashira (`hashira` + `hashira-svelte`).
 - Use `#lib/` imports (not `$lib/`).
-- Historical dates support BCE/CE structured input in admin.
+- Historical dates support BCE/CE.

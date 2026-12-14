@@ -1,4 +1,4 @@
-﻿# Tasks
+# Tasks
 
 See [PLAN.md](./PLAN.md) for full roadmap.
 
@@ -8,8 +8,8 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Next
 
-- [ ] Real content: add your actual timeline events/eras in `src/lib/events/data/timeline.json` (via local `/admin`)
-- [ ] Optional: GitHub-mode smoke test (set workflow `PUBLIC_TIMELINE_*` vars + test save with PAT locally)
+- [ ] Real content: add your actual timeline events/eras (via local `/admin` → saves to data repo `history-of-data`)
+- [ ] Optional: verify deployed site reads from `history-of-data` after push
 
 ## Completed
 
@@ -26,3 +26,4 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - [x] Stage 3 follow-up: deployed to GitHub Pages (workflow + base path + static build verified live)
 - [x] Admin kept local-only in production build
 - [x] Admin panel redesign: tabs (events/eras), searchable virtualized table, create/edit dialog, delete, createdAt/updatedAt + sorting
+
