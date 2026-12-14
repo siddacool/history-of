@@ -4,6 +4,7 @@
   import { readTimeline } from '#lib/events';
   import { Timeline } from '#lib/timeline';
   import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
+  import DensityControl from '#lib/ui/components/DensityControl/DensityControl.svelte';
   import type { TimelineData } from '#lib/events';
   import type { PageProps } from './$types';
 
@@ -15,7 +16,7 @@
   let sourceLabel = $state(data.sourceLabel);
   let loadError = $state('');
   let search = $state('');
-  let infoOpen = $state(false);
+  let settingsOpen = $state(false);
 
   const filteredTimeline = $derived.by(() => {
     const q = search.trim().toLowerCase();
@@ -58,41 +59,51 @@
     eras={filteredTimeline.eras}
     bind:search
     title="History of"
-    onInfo={() => (infoOpen = true)}
+    onSettings={() => (settingsOpen = true)}
   />
 </main>
 
-<Dialog.Root bind:open={infoOpen}>
+<Dialog.Root bind:open={settingsOpen}>
   <Dialog.Portal>
     <Dialog.Overlay class="info-dialog__overlay" />
     <Dialog.Content class="info-dialog">
       <div class="info-dialog__header">
-        <Dialog.Title class="info-dialog__title">History of</Dialog.Title>
+        <Dialog.Title class="info-dialog__title">Settings</Dialog.Title>
         <Dialog.Close class="info-dialog__close" aria-label="Close">×</Dialog.Close>
       </div>
-      <p class="info-dialog__text">A visual timeline of historical events and eras.</p>
-      <dl class="info-dialog__meta">
-        <div>
-          <dt>Source</dt>
-          <dd>{sourceLabel}</dd>
-        </div>
-        <div>
-          <dt>Items</dt>
-          <dd>{totalCount} total ({timeline.pointEvents.length} events, {timeline.eras.length} eras)</dd>
-        </div>
-        {#if search.trim()}
+
+      <div class="settings-section">
+        <h3 class="settings-section__title">Display</h3>
+        <p class="settings-section__text">Adjust UI size. Comfortable is useful on larger or distant screens.</p>
+        <DensityControl />
+      </div>
+
+      <div class="settings-section">
+        <h3 class="settings-section__title">About</h3>
+        <p class="info-dialog__text">A visual timeline of historical events and eras.</p>
+        <dl class="info-dialog__meta">
           <div>
-            <dt>Filter</dt>
-            <dd>Showing {matchCount} of {totalCount}</dd>
+            <dt>Source</dt>
+            <dd>{sourceLabel}</dd>
           </div>
-        {/if}
-        {#if loadError}
           <div>
-            <dt>Status</dt>
-            <dd class="info-dialog__error">{loadError}</dd>
+            <dt>Items</dt>
+            <dd>{totalCount} total ({timeline.pointEvents.length} events, {timeline.eras.length} eras)</dd>
           </div>
-        {/if}
-      </dl>
+          {#if search.trim()}
+            <div>
+              <dt>Filter</dt>
+              <dd>Showing {matchCount} of {totalCount}</dd>
+            </div>
+          {/if}
+          {#if loadError}
+            <div>
+              <dt>Status</dt>
+              <dd class="info-dialog__error">{loadError}</dd>
+            </div>
+          {/if}
+        </dl>
+      </div>
     </Dialog.Content>
   </Dialog.Portal>
 </Dialog.Root>
@@ -192,6 +203,29 @@
 
     .info-dialog__error {
       color: #8a2f2f;
+    }
+
+    .settings-section {
+      display: grid;
+      gap: 10px;
+      padding-top: 14px;
+      margin-top: 14px;
+      border-top: 1px solid #e6ddd0;
+    }
+
+    .settings-section__title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #3f372f;
+      letter-spacing: 0.02em;
+    }
+
+    .settings-section__text {
+      margin: 0;
+      font-size: 13px;
+      color: #6b6258;
+      line-height: 1.5;
     }
   }
 </style>

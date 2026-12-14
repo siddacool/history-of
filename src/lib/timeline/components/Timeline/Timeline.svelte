@@ -6,7 +6,7 @@
     eras: EraEvent[];
     search?: string;
     title?: string;
-    onInfo?: () => void;
+    onSettings?: () => void;
   }
 </script>
 
@@ -14,7 +14,6 @@
   import { isoToTimestampMs } from '#lib/events';
   import { scaleUtc } from 'd3-scale';
   import { select } from 'd3-selection';
-  import DensityControl from '#lib/ui/components/DensityControl/DensityControl.svelte';
   import { densityStore } from '#lib/ui/density/density.svelte.ts';
   import {
     zoom,
@@ -27,7 +26,7 @@
   import TimelineDetails from './TimelineDetails/TimelineDetails.svelte';
   import { getDomainBounds, getTimelineTicks, padDomain } from '../../utils/scale/scale';
 
-  let { pointEvents, eras, search = $bindable(''), title = '', onInfo }: TimelineProps = $props();
+  let { pointEvents, eras, search = $bindable(''), title = '', onSettings }: TimelineProps = $props();
 
   let container: HTMLDivElement | undefined = $state();
   let canvas: HTMLCanvasElement | undefined = $state();
@@ -288,11 +287,13 @@
       const px =
         lastRangeMin +
         ((isoToTimestampMs(point.date) - lastScaleDomainMin) / domainSpan) * rangeSpan;
-      const dx = px - x;
-      const dy = pointAreaY - y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 14 && dist < closestDist) {
-        closestDist = dist;
+      const dx = Math.abs(px - x);
+      const dy = Math.abs(pointAreaY - y);
+      const dotDist = Math.sqrt(dx * dx + dy * dy);
+      const inDot = dotDist < 14;
+      const inLabel = dx < 70 && y >= pointAreaY - 34 && y <= pointAreaY + 10;
+      if ((inDot || inLabel) && dx < closestDist) {
+        closestDist = dx;
         closestPoint = point;
       }
     }
@@ -369,9 +370,6 @@
       </label>
     </div>
     <div class="hv-timeline__controls-right">
-      <div class="hv-timeline__density">
-        <DensityControl />
-      </div>
       <button type="button" class="hv-timeline__control" onclick={zoomOut} aria-label="Zoom out" title="Zoom out">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
           <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
@@ -389,11 +387,10 @@
           <path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4M8 12h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>
-      {#if onInfo}
-        <button type="button" class="hv-timeline__control" onclick={onInfo} aria-label="About this timeline" title="About">
+      {#if onSettings}
+        <button type="button" class="hv-timeline__control" onclick={onSettings} aria-label="Settings" title="Settings">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8" />
-            <path d="M12 10.5v5M12 7.5h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8 3.5-.9-.5.2-1.1-1.3-2.2-1.1.4-.9-.8.1-1.1h-2.5l-.4 1.1-1.2.3-.8-.8-2.2 1.3.4 1.1-.8.9-1.1-.1v2.5l1.1.4.3 1.2-.8.8 1.3 2.2 1.1-.4.9.8-.1 1.1h2.5l.4-1.1 1.2-.3.8.8 2.2-1.3-.4-1.1.8-.9 1.1.1v-2.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
       {/if}
@@ -506,14 +503,6 @@
       color: #8a8075;
     }
 
-    .hv-timeline__density :global(.density-control__label) {
-      display: none;
-    }
-
-    .hv-timeline__density :global(.density-control__trigger) {
-      box-shadow: 0 2px 8px rgba(47, 42, 37, 0.06);
-    }
-
     @media (max-width: 700px) {
       .hv-timeline__controls {
         left: 12px;
@@ -538,26 +527,7 @@
         order: 2;
         width: 100%;
         flex: 0 0 100%;
-        justify-content: stretch;
-        flex-wrap: nowrap;
-      }
-
-      .hv-timeline__density {
-        flex: 1 1 auto;
-        min-width: 0;
-      }
-
-      .hv-timeline__density :global(.density-control) {
-        width: 100%;
-      }
-
-      .hv-timeline__density :global(.density-control__trigger) {
-        width: 100%;
-        min-width: 0;
-      }
-
-      .hv-timeline__control {
-        flex: 0 0 auto;
+        justify-content: flex-end;
       }
     }
 
