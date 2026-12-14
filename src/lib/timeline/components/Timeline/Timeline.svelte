@@ -430,6 +430,40 @@
 
   let zoomTimer: ReturnType<typeof setInterval> | undefined;
   let suppressNextClick = false;
+  let searchInput = $state<HTMLInputElement | null>(null);
+
+  function handleWindowKeydown(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    const typing = !!target && (
+      target.tagName === 'INPUT' ||
+      target.tagName === 'TEXTAREA' ||
+      target.tagName === 'SELECT' ||
+      target.isContentEditable
+    );
+
+    if (typing) {
+      if (event.key === 'Escape' && target === searchInput) {
+        searchInput?.blur();
+      }
+      return;
+    }
+
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+    if (event.key === '+' || event.key === '=') {
+      event.preventDefault();
+      zoomIn();
+    } else if (event.key === '-' || event.key === '_') {
+      event.preventDefault();
+      zoomOut();
+    } else if (event.key === '0' || event.key.toLowerCase() === 'f') {
+      event.preventDefault();
+      fit();
+    } else if (event.key === '/') {
+      event.preventDefault();
+      searchInput?.focus();
+    }
+  }
 
   function startZoom(direction: 'in' | 'out'): void {
     stopZoom();
@@ -584,6 +618,8 @@
   });
 </script>
 
+<svelte:window onkeydown={handleWindowKeydown} />
+
 <div class="hv-timeline" bind:this={container}>
   <div class="hv-timeline__controls">
     <div class="hv-timeline__controls-left"></div>
@@ -594,6 +630,7 @@
           <path d="M16 16l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
         </svg>
         <input
+          bind:this={searchInput}
           type="search"
           bind:value={search}
           placeholder="Search..."
