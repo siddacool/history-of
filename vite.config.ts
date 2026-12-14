@@ -67,6 +67,7 @@ function assertTimelineShape(value: unknown): void {
 }
 
 export default defineConfig({
+  envPrefix: ['VITE_', 'PUBLIC_'],
   plugins: [
     localTimelineAdminPlugin(),
     sveltekit({
