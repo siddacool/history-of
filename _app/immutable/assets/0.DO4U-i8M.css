@@ -1,0 +1,1 @@
+@layer reset{*,:before,:after{box-sizing:border-box}html,body{min-height:100%;margin:0;padding:0;overflow-x:hidden}body{color:#2f2a25;background:#f6f1e8;font-family:Raleway,system-ui,-apple-system,sans-serif}}@layer tokens,base,components,utilities;
