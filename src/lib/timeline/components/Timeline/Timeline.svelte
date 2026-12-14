@@ -637,11 +637,18 @@
           class="hv-timeline__search-input"
         />
       </label>
+      {#if onSettings}
+        <button type="button" class="hv-timeline__control hv-timeline__control--settings hv-timeline__control--mobile-only" onclick={onSettings} aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      {/if}
     </div>
     <div class="hv-timeline__controls-right">
       <button
         type="button"
-        class="hv-timeline__control"
+        class="hv-timeline__control hv-timeline__control--desktop-only"
         aria-label="Zoom out"
         title="Zoom out"
         onclick={() => handleZoomClick('out')}
@@ -657,7 +664,7 @@
       </button>
       <button
         type="button"
-        class="hv-timeline__control"
+        class="hv-timeline__control hv-timeline__control--desktop-only"
         aria-label="Zoom in"
         title="Zoom in"
         onclick={() => handleZoomClick('in')}
@@ -671,13 +678,13 @@
           <path d="M16 16l4.2 4.2M11 8v6M8 11h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
         </svg>
       </button>
-      <button type="button" class="hv-timeline__control" onclick={fit} aria-label="Fit to view" title="Fit to view">
+      <button type="button" class="hv-timeline__control hv-timeline__control--desktop-only" onclick={fit} aria-label="Fit to view" title="Fit to view">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
           <path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4M8 12h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>
       {#if onSettings}
-        <button type="button" class="hv-timeline__control" onclick={onSettings} aria-label="Settings" title="Settings">
+        <button type="button" class="hv-timeline__control hv-timeline__control--desktop-only" onclick={onSettings} aria-label="Settings" title="Settings">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
           </svg>
@@ -685,6 +692,12 @@
       {/if}
     </div>
   </div>
+
+  <button type="button" class="hv-timeline__control hv-timeline__fit-float" onclick={fit} aria-label="Fit to view" title="Fit to view">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4M8 12h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
   <canvas
     bind:this={canvas}
     class="hv-timeline__canvas"
@@ -792,6 +805,14 @@
       color: #8a8075;
     }
 
+    .hv-timeline__fit-float {
+      display: none;
+    }
+
+    .hv-timeline__control--mobile-only {
+      display: none;
+    }
+
     @media (max-width: 700px) {
       .hv-timeline__controls {
         left: 12px;
@@ -810,13 +831,33 @@
         order: 1;
         width: 100%;
         flex: 0 0 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .hv-timeline__search {
+        flex: 1 1 auto;
       }
 
       .hv-timeline__controls-right {
-        order: 2;
-        width: 100%;
-        flex: 0 0 100%;
-        justify-content: flex-end;
+        display: none;
+      }
+
+      .hv-timeline__control--desktop-only {
+        display: none;
+      }
+
+      .hv-timeline__control--mobile-only {
+        display: inline-flex;
+      }
+
+      .hv-timeline__fit-float {
+        display: inline-flex;
+        position: absolute;
+        right: 12px;
+        bottom: 56px;
+        z-index: 3;
       }
     }
 
