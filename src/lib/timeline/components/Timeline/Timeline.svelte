@@ -809,7 +809,7 @@
       display: none;
     }
 
-    .hv-timeline__control--mobile-only {
+    .hv-timeline__control.hv-timeline__control--mobile-only {
       display: none;
     }
 
@@ -844,11 +844,11 @@
         display: none;
       }
 
-      .hv-timeline__control--desktop-only {
+      .hv-timeline__control.hv-timeline__control--desktop-only {
         display: none;
       }
 
-      .hv-timeline__control--mobile-only {
+      .hv-timeline__control.hv-timeline__control--mobile-only {
         display: inline-flex;
       }
 
