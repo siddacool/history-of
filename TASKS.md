@@ -41,11 +41,46 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - **Package-first architecture**: build features so the timeline engine can be extracted into npm packages later. Keep core logic pure/typed (layout/scale/date adapters/hit-testing/viewport math) separate from Svelte route/app code; avoid app-specific coupling in timeline core; prefer stable props/interfaces and adapters.
 - **Package shape (future)**: one npm package, tree-shakable. Core/vanilla canvas engine must be usable without Svelte. Svelte components are exported via a Svelte subpath (e.g. `pkg/svelte`) and must not be pulled into core imports. React/other frameworks can use core and write their own wrappers. Possible future home: part of the dodo-ui series (https://github.com/flightlesslabs/dodo-ui), e.g. a timeline addon package.
 
+## Path to npm package (keep this in mind for every task)
+
+- Build in this order: **stabilize app UX -> extract pure core -> wrap Svelte -> package/publish**.
+- Every new timeline feature should land in the right layer:
+  - `src/lib/timeline/core/` (future): pure TS types/math/layout/hit-test/viewport/date adapters (no Svelte, no DOM side effects).
+  - `src/lib/timeline/canvas/` (future): framework-agnostic canvas renderer (DOM mount, draw, events), configurable theme.
+  - `src/lib/timeline/components/`: Svelte wrappers only (props/events/snippets, minimal logic).
+- Avoid putting business/app logic (GitHub save, route params, admin workflow) inside timeline engine code.
+- Prefer structured types and adapter interfaces now so package extraction is mostly moving files + adding exports.
+
 ## Current
 
 - [ ] (none)
 
-## Next (Stage 4 - Audit fixes / foundations)
+## Next (Stage 4 - Audit fixes / foundations / package-ready refactor)
+
+- [ ] **Split timeline into engine modules (package-ready first)**
+  - Files: `src/lib/timeline/components/Timeline/Timeline.svelte`, `src/lib/timeline/utils/*`, new `src/lib/timeline/core/*`, new `src/lib/timeline/canvas/*`
+  - Refactor only (no behavior change): split into pure core (types, viewport math, scale/domain, hit-test, layout), canvas renderer (draw/mount/events), and thin Svelte wrapper.
+  - No app-specific logic in core (no route/GitHub/admin imports).
+  - This is the prerequisite for later timeline features.
+
+- [ ] **Serializable viewport state model**
+  - Files: `src/lib/timeline/core/*`, `src/lib/timeline/components/Timeline/Timeline.svelte`
+  - Define JSON-safe `ViewportState` (range/center/zoom, selected id, filters/search).
+  - Expose get/set viewport API for share links, minimap, jump-to-date, and package consumers.
+
+- [ ] **Unit tests for pure core modules (early)**
+  - Files: core/utils tests under `src/lib/timeline/**`
+  - Cover lane packing, hit-testing, scale/viewport math, date adapter compare/format, viewport serialize/restore.
+  - Add now so refactors/features are safe.
+
+- [ ] **Storybook timeline state matrix**
+  - Files: `src/lib/timeline/components/Timeline/*.stories.svelte` and mocks
+  - Stories: default, empty, no-results, dense overlap, selected, vertical/mobile, filtered, ancient/BCE, deep-time sample (later), dark theme (later).
+  - Use as demo/regression baseline for package extraction.
+
+- [ ] **Reference datasets/fixtures**
+  - Files: `src/lib/events/mocks/*` or timeline mocks
+  - Add small, dense-overlap, ancient/BCE, and future deep-time fixture datasets for tests/Storybook/perf.
 
 - [ ] **Fix visible UI text/encoding bugs**
   - Files: `src/routes/+page.svelte`, `src/lib/timeline/components/Timeline/TimelineDetails/TimelineDetails.svelte`
@@ -58,12 +93,13 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - `pnpm run test --run` currently fails because `test` script already passes `--run` (`npm run test:unit -- --run` + extra `--run` => duplicate). Make scripts consistent (pnpm-only) and document the correct command.
   - `pnpm run lint` fails due Prettier warnings in many files. Do a dedicated formatting pass (or file-by-file) and keep CI green.
 
-- [ ] **Timeline interaction cleanup**
-  - Files: `src/lib/timeline/components/Timeline/Timeline.svelte`
+- [ ] **Timeline interaction cleanup (extractable engine boundary)**
+  - Files: `src/lib/timeline/components/Timeline/Timeline.svelte` (then split into core/canvas modules)
   - Remove duplicate resize handling (currently `ResizeObserver` + window listener in effect + `<svelte:window onresize>`). Keep one clear path.
   - Prevent keyboard shortcuts (zoom/fit/search focus) when a modal/dialog is open or focus is inside dialog controls.
   - Add `Escape` behavior: close/clear selection/details when appropriate (without breaking dialog Escape behavior).
   - Avoid redundant redraws (single render path on resize/state changes).
+  - Start separating pure logic from Svelte component (viewport math, hit-test, layout, draw state) so it can become package core.
 
 - [ ] **Empty/filter states**
   - Files: `src/routes/+page.svelte`, `src/lib/timeline/components/Timeline/Timeline.svelte`
@@ -74,11 +110,12 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Files: `src/lib/timeline/components/Timeline/TimelineDetails/TimelineDetails.svelte`, `src/lib/timeline/components/Timeline/Timeline.svelte`
   - On mobile, floating Fit button can overlap/compete with details panel area; adjust spacing/z-index/safe-area so both are usable.
 
-- [ ] **Replace Luxon with structured date utilities**
+- [ ] **Replace Luxon with structured date utilities (package adapter)**
   - Files: `src/lib/events/utils/date/*`, `src/lib/events/types/*`, `package.json`
   - Decision: move away from Luxon.
   - Introduce structured date types (discriminated unions), e.g. calendar date (BCE/CE/year/month/day precision) and deep-time value (year/MYA/BYA).
   - Implement small pure utilities for parse/format/compare/validate (prefer `Intl`/native APIs where possible; consider `Temporal` polyfill only if it clearly helps).
+  - Design as date adapters/interfaces so timeline core can accept calendar or deep-time values without a hard dependency.
   - Keep adapters for current ISO `YYYY-MM-DDT00:00:00` values for backward compatibility/migration.
 
 - [ ] **Modernize CSS/layout primitives (where safe)**
@@ -103,8 +140,9 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Right side: stable info only (counts like `X events · Y eras`; optionally small static hints later). Right side must not move when left content changes.
   - Use fixed layout (`display:flex; justify-content:space-between; gap`) with left `min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap`.
 
-- [ ] **Stack event labels into collision-free lanes**
-  - Files: `src/lib/timeline/components/Timeline/Timeline.svelte` (main), maybe small helpers under `src/lib/timeline/utils/`
+- [ ] **Stack event labels into collision-free lanes (pure layout module)**
+  - Files: `src/lib/timeline/components/Timeline/Timeline.svelte` (main), then extract to `src/lib/timeline/utils/` / core layout module
+  - Package note: implement lane packing as pure functions with tests (input items/bounds -> output positioned labels).
   - Reference: `docs/references/World History Timeline.html` (use its greedy `rowEnd[]` lane-packing idea; do not copy code style).
   - Replace single-line label collision skipping with greedy lane packing.
   - Horizontal mode: stack labels above (and/or below if needed) the axis in rows; draw connector lines from point to label.
@@ -120,12 +158,13 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Never hide the event dot; only degrade/compact labels.
 
 - [ ] **Subtle timeline background guide lines/grid**
-  - Files: `src/lib/timeline/components/Timeline/Timeline.svelte`
+  - Files: `src/lib/timeline/components/Timeline/Timeline.svelte` (or canvas renderer module)
   - Reference: `docs/references/World History Timeline.html` uses subtle gridlines for readability.
   - Add subtle vertical/horizontal guide lines aligned to major ticks (theme-aware colors later).
   - Must not overpower events/eras/labels; keep contrast low.
+  - Package note: grid/background should be theme-configurable and drawable via renderer options.
 
-## Stage 5 - Visual & comfort
+## Stage 5 - Visual & comfort / accessibility
 
 - [ ] **Dark theme (system/light/dark)**
   - Files: `src/routes/+layout.svelte`, `src/routes/+layout.ts` (if needed), `src/lib/ui/` (new theme store), `src/app.css` / tokens, timeline canvas colors in `Timeline.svelte`, admin styles
@@ -146,6 +185,22 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Admin: color picker/select + preview.
   - Timeline: render era bars/labels using color; add small legend.
 
+- [ ] **Theming token contract (DOM + canvas)**
+  - Files: global styles/tokens + timeline renderer
+  - Define `--timeline-*` CSS variables used by DOM and read by canvas (`getComputedStyle`).
+  - Document token names as package-friendly contract; support explicit JS theme overrides.
+
+- [ ] **Canvas accessibility baseline**
+  - Files: `src/lib/timeline/components/Timeline/Timeline.svelte`, styles
+  - Keyboard navigation/focus for points/eras, visible focus indicator, ARIA labels/live selection announcements.
+  - Respect `prefers-reduced-motion` for animations/smooth pan where applicable.
+  - Ensure theme contrast (light/dark/high-contrast).
+
+- [ ] **Accessible list/scrubber companion view**
+  - Files: timeline feature components
+  - Add read-only synchronized list (or table) view for keyboard/screen-reader users.
+  - Selecting in list focuses/selects on canvas and vice versa.
+
 - [ ] **Reading comfort options**
   - Files: density/theme/settings UI, global CSS tokens
   - Add reduced-motion toggle (respect OS default initially).
@@ -159,6 +214,21 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Keep current filter, but also support highlight mode: dim non-matches and jump to next/previous match.
   - Add next/prev controls near search (and keyboard support if natural).
   - Selecting a suggestion should focus/select the item and auto-pan/zoom minimally to reveal it.
+
+- [ ] **Quick preview tooltip (lightweight)**
+  - Files: timeline renderer/components
+  - Show small hover/tap-hold preview (title/date/type) without replacing details panel.
+  - Must not hurt canvas pan/zoom performance; disable/adjust on touch as needed.
+
+- [ ] **Fit to selection / fit to results**
+  - Files: timeline controls + viewport API
+  - Add actions to fit selected item, active era, or current search results.
+  - Uses serializable viewport state.
+
+- [ ] **Event clustering for dense zoom levels**
+  - Files: timeline core layout/render
+  - Collapse dense points into "+N" clusters at low zoom; expand on zoom/click.
+  - Works with virtualization/culling and keeps dots/labels readable.
 
 - [ ] **Jump to year/date control**
   - Files: timeline controls/UI + `Timeline.svelte` exposed method/prop
@@ -203,11 +273,17 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Stage 8 - Personal workflow & sharing
 
-- [ ] **Shareable view links (read-only)**
+- [ ] **Shareable view links (read-only, versioned)**
   - Files: `src/routes/+page.svelte`, `src/routes/+page.ts` (if needed), `Timeline.svelte`
   - Encode view state in URL query params (selected item, range/center+zoom, search/filter).
+  - Include versioned params (`v=`) and ignore unknown params safely.
   - Opening link restores the same view on static GitHub Pages.
   - No SEO/indexing changes; just shareable URL state.
+
+- [ ] **PNG export of current view**
+  - Files: timeline UI + canvas export utility
+  - Export current canvas view as PNG (optional small watermark/title/date range).
+  - Personal sharing use; no SEO.
 
 - [ ] **Autosave draft + unsaved-changes warning**
   - Files: `src/lib/admin/components/AdminPanel/AdminPanel.svelte`
@@ -231,6 +307,16 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - [ ] **Schema versioning/migrations for `timeline.json`**
   - Files: `src/lib/events/types/`, validation/parsing, data loading
   - Add optional `version` and migration path; keep backward compatibility.
+  - Plan vNext structured schema: date precision, deep-time values, tags/groups/colors, rich detail fields.
+
+- [ ] **Public package API draft**
+  - Files: docs/TASKS notes or design doc
+  - Draft exports/types for `./`, `./svelte`, `./adapters` (ViewportState, theme, date adapters, item/range types).
+  - Validate against app use cases before extraction.
+
+- [ ] **CI quality gate**
+  - Files: `.github/workflows/*`
+  - Run `pnpm lint`, `pnpm check`, `pnpm test`, `pnpm build` on push/PR.
 
 - [ ] **Validation UX improvements**
   - Files: admin form + validation helpers
@@ -255,6 +341,14 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Add label virtualization/culling (skip offscreen/colliding labels) and avoid unnecessary redraws.
   - Keep pan/zoom smooth for large datasets.
 
+## Later / optional (defer)
+
+- [ ] Distance tool (time between two selected items)
+- [ ] Bookmarks/favorites (star + filter)
+- [ ] Custom markers/icons per event/tag
+- [ ] Compare two ranges/eras
+- [ ] "Today in history" / random jump
+
 ## Completed
 
 - [x] Scaffold SvelteKit project (v1)
@@ -274,7 +368,9 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - [x] Decision: keep local `/admin` as the admin workflow for now; no separate hosted admin panel until further notice
 
 
-## Stage 10 - Package extraction (future)
+## Stage 10 - Package extraction (endgame)
+
+> Do not wait until the end to "make it extractable". Stages 4-9 should produce package-ready modules; Stage 10 is the final split/publish step.
 
 - [ ] **Extract reusable timeline package (Svelte + D3)**
   - Goal: publish a reusable npm package based on this app's timeline engine.
@@ -310,9 +406,15 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Slots/snippets for tooltip/details/controls.
   - Container-query-friendly layout.
 
+- [ ] **Embeddable/widget mode (package demo)**
+  - Files: timeline component/core
+  - Compact embeddable timeline (no page chrome), config-driven props.
+  - Useful in app and as package demo.
+
 - [ ] **Packaging quality**
   - Svelte package build, types, exports map, sideEffects, tree-shaking (verified by consumer smoke test).
   - Ensure core import has zero Svelte runtime dependency; Svelte as peer/optional peer.
+  - Core import smoke test + consumer smoke test.
   - Storybook/demo site, docs, migration guide.
   - Unit tests (layout/scale/date adapters) + visual/e2e smoke tests.
   - Semver/changelogs, license, npm publish workflow.
