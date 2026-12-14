@@ -26,14 +26,17 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - Global settings/toasts: `src/lib/ui/density/density.svelte.ts`, `src/lib/ui/toast/toast.svelte.ts`, `src/lib/ui/components/ToastHost/ToastHost.svelte`
 - Reference for label-lane packing: `docs/references/World History Timeline.html` (untracked local reference; use the stacking idea, not the code style)
 
-## Constraints / product decisions
+## Locked decisions
 
-- Mobile is vertical timeline automatically (`<= 700px`), desktop is horizontal. No manual orientation toggle.
-- Zoom must support day-level detail (including vertical mode). Keep zoom/pan smooth.
-- Bottom of timeline page should not cause unnecessary vertical scroll.
-- Admin remains local-workflow focused. Production is static GitHub Pages.
-- Shareable links are allowed (personal sharing). No SEO metadata/sitemap/indexing work.
-- Dates are day-level inputs (`YYYY-MM-DDT00:00:00` stored for event/era dates). `createdAt`/`updatedAt` are ISO datetimes.
+- **Personal project / no SEO**: do not add SEO/discoverability/indexing features (no sitemap/OG indexing work beyond existing noindex). Shareable links are allowed for friends, but they are read-only view-state links only.
+- **Hosting/admin**: production is static GitHub Pages. Admin is a local workflow (not a public hosted admin product).
+- **Data source**: timeline data lives in separate public GitHub data repo (`siddacool/history-of-data`, `timeline.json` on `main`). Admin saves via GitHub Contents API using a PAT stored in browser localStorage on the admin device.
+- **Timeline UX**: one timeline mode, auto orientation (desktop horizontal, mobile vertical at `<=700px`), no manual orientation toggle. Zoom must reach day-level detail.
+- **Date model (current)**: calendar dates use structured inputs (no native date picker as primary). Event/era dates stored as `YYYY-MM-DDT00:00:00`; `createdAt`/`updatedAt` are ISO datetimes.
+- **Deep time (dinosaurs/future)**: do not model deep time with Luxon/Dayjs/Temporal calendar datetimes. Use numeric-year / deep-time values + numeric axis/formatting. Keep Luxon short-term only for calendar-date helpers.
+- **UI system**: use bits-ui primitives wrapped as reusable app components (Modal/Dialog, Toast, Dropdown/Combobox/Popover patterns) instead of one-off UI.
+- **Styling**: modern CSS/SCSS/TS/JS features are allowed where safe (container queries, `:has()`, `color-mix()`, logical properties, `dvh/svw`, etc.).
+- **Reference**: use `docs/references/World History Timeline.html` as behavior/style reference for label stacking, label priority, subtle gridlines, and era color/legend ideas (do not copy code style).
 
 ## Current
 
