@@ -1,6 +1,39 @@
-﻿# Tasks
+# Tasks
 
 See [PLAN.md](./PLAN.md) for full roadmap.
+
+## How to work (for any OpenCode session)
+
+- Read `AGENTS.md` first. Follow Hashira rules (`hashira` + `hashira-svelte` skills).
+- Use `#lib/` imports (never `$lib/`). Svelte 5 + SvelteKit + TypeScript.
+- For any `.svelte`/`.svelte.ts`/`.svelte.js` change, use Svelte MCP tools (`svelte-autofixer`) and follow `svelte-core-bestpractices` / `svelte-code-writer` guidance.
+- Before UI component work, check `/component-docs` (Storybook components) and follow `/write-stories` when adding/changing components.
+- After a user-visible UI change, mention the `/ui-review` skill.
+- When a task is completed: mark it done here, add a `.changeset/*.md` entry, then commit (include `H:7` in commit body as project convention used in recent commits).
+- Do not add SEO/discoverability features. This is a personal timeline; sharing links are for friends (read-only), not search indexing.
+
+## Key files / context
+
+- Timeline canvas/render/interaction: `src/lib/timeline/components/Timeline/Timeline.svelte`
+- Timeline scale/ticks helpers: `src/lib/timeline/utils/scale/scale.ts`
+- Timeline page: `src/routes/+page.svelte`
+- Admin UI: `src/lib/admin/components/AdminPanel/AdminPanel.svelte`
+- Admin routes: `src/routes/admin/+page.ts`, `src/routes/admin/events/+page.svelte`, `src/routes/admin/eras/+page.svelte`
+- Data model: `src/lib/events/types/timeline-event.ts` (`PointEvent`, `EraEvent`, `TimelineData`)
+- Data load/save API: `src/lib/events/api/timeline-api.ts`
+- Data source config/env: `src/lib/events/config/timeline-source.ts` (GitHub/public JSON source; local `.env` is gitignored)
+- Local fallback data: `src/lib/events/data/timeline.json`
+- Global settings/toasts: `src/lib/ui/density/density.svelte.ts`, `src/lib/ui/toast/toast.svelte.ts`, `src/lib/ui/components/ToastHost/ToastHost.svelte`
+- Reference for label-lane packing: `docs/references/World History Timeline.html` (untracked local reference; use the stacking idea, not the code style)
+
+## Constraints / product decisions
+
+- Mobile is vertical timeline automatically (`<= 700px`), desktop is horizontal. No manual orientation toggle.
+- Zoom must support day-level detail (including vertical mode). Keep zoom/pan smooth.
+- Bottom of timeline page should not cause unnecessary vertical scroll.
+- Admin remains local-workflow focused. Production is static GitHub Pages.
+- Shareable links are allowed (personal sharing). No SEO metadata/sitemap/indexing work.
+- Dates are day-level inputs (`YYYY-MM-DDT00:00:00` stored for event/era dates). `createdAt`/`updatedAt` are ISO datetimes.
 
 ## Current
 
@@ -8,56 +41,156 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Next (Stage 4 - Timeline readability)
 
-- [ ] Bottom status bar: keep dynamic range/selection on left, stable counts/controls info on right; remove "History of" title from bottom (prevents layout shift)
-- [ ] Stack event labels into collision-free lanes (greedy row packing like docs/references/World History Timeline.html) for horizontal + vertical modes
-- [ ] Event label priority by zoom level (show important events when zoomed out, reveal more when zoomed in)
-- [ ] Subtle timeline background guide lines/grid for readability
+- [ ] **Bottom status bar layout (no layout shift)**
+  - Files: `src/lib/timeline/components/Timeline/Timeline.svelte`, `src/routes/+page.svelte`
+  - Remove the "History of" title from the bottom status bar (and remove unused `title` prop/markup/styles if no longer needed).
+  - Left side: dynamic info only (visible range + selected item label). Keep it truncatable.
+  - Right side: stable info only (counts like `X events · Y eras`; optionally small static hints later). Right side must not move when left content changes.
+  - Use fixed layout (`display:flex; justify-content:space-between; gap`) with left `min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap`.
+
+- [ ] **Stack event labels into collision-free lanes**
+  - Files: `src/lib/timeline/components/Timeline/Timeline.svelte` (main), maybe small helpers under `src/lib/timeline/utils/`
+  - Replace single-line label collision skipping with greedy lane packing (see `docs/references/World History Timeline.html`: `rowEnd[]` per lane).
+  - Horizontal mode: stack labels above (and/or below if needed) the axis in rows; draw connector lines from point to label.
+  - Vertical/mobile mode: stack labels into left/right columns/lanes to avoid overlap; keep connectors readable.
+  - Keep dots visible/clickable even when label is hidden/collapsed. Hit-testing must match rendered label bounds.
+  - Preserve performance (no layout thrash in draw loop; precompute label widths using canvas measure once per draw).
+
+- [ ] **Event label priority by zoom level**
+  - Files: `src/lib/timeline/components/Timeline/Timeline.svelte`, `src/lib/events/types/timeline-event.ts` (only if adding optional priority field)
+  - Show important events at low zoom; reveal more labels as zoom increases.
+  - Start without schema change if possible (heuristic: selected, search match, recent/explicitly flagged). If schema field is added, make it optional and backward-compatible.
+  - Never hide the event dot; only degrade/compact labels.
+
+- [ ] **Subtle timeline background guide lines/grid**
+  - Files: `src/lib/timeline/components/Timeline/Timeline.svelte`
+  - Add subtle vertical/horizontal guide lines aligned to major ticks (theme-aware colors later).
+  - Must not overpower events/eras/labels; keep contrast low.
 
 ## Stage 5 - Visual & comfort
 
-- [ ] Dark theme (system/light/dark) in Settings, saved in localStorage (UI + canvas colors)
-- [ ] Theme presets (sepia/dark/high-contrast)
-- [ ] Era/group colors (color in data/admin + legend on timeline)
-- [ ] Reading comfort options (reduced motion, optional font/spacing tweaks)
+- [ ] **Dark theme (system/light/dark)**
+  - Files: `src/routes/+layout.svelte`, `src/routes/+layout.ts` (if needed), `src/lib/ui/` (new theme store), `src/app.css` / tokens, timeline canvas colors in `Timeline.svelte`, admin styles
+  - Add theme setting in Settings modal (System/Light/Dark), persist in `localStorage`.
+  - Define CSS variables/tokens for light/dark; ensure canvas reads theme colors (not hardcoded-only).
+  - Avoid flash of wrong theme on load where practical.
+
+- [ ] **Theme presets (sepia/dark/high-contrast)**
+  - Files: theme token files + settings UI
+  - Build on theme system; presets change token sets (including canvas colors).
+  - Keep high contrast readable and accessible.
+
+- [ ] **Era/group colors**
+  - Files: `src/lib/events/types/timeline-event.ts`, admin era editor, timeline renderer, legend UI
+  - Add optional `color` (and/or `group`) to eras; default to current color when missing.
+  - Admin: color picker/select + preview.
+  - Timeline: render era bars/labels using color; add small legend.
+
+- [ ] **Reading comfort options**
+  - Files: density/theme/settings UI, global CSS tokens
+  - Add reduced-motion toggle (respect OS default initially).
+  - Optional font/spacing tweak only if it fits existing density system.
 
 ## Stage 6 - Interaction
 
-- [ ] Search jump/highlight (next/previous match, dim non-matches, auto-pan to result)
-- [ ] Jump to year/date control
-- [ ] Focus era mode (zoom/filter to selected era range)
-- [ ] Keyboard navigation across events (arrows, Enter open details, Esc close)
-- [ ] Minimap/overview bar (full range + current viewport)
+- [ ] **Search jump/highlight**
+  - Files: `src/routes/+page.svelte`, `src/lib/timeline/components/Timeline/Timeline.svelte`
+  - Keep current filter, but also support highlight mode: dim non-matches and jump to next/previous match.
+  - Add next/prev controls near search (and keyboard support if natural).
+  - Auto-pan/zoom minimally to reveal selected match.
+
+- [ ] **Jump to year/date control**
+  - Files: timeline controls/UI + `Timeline.svelte` exposed method/prop
+  - Input accepts year/date (ISO or simple year) and pans/zooms to it.
+  - Handle out-of-range gracefully (toast/message).
+
+- [ ] **Focus era mode**
+  - Files: `src/routes/+page.svelte`, `Timeline.svelte`, details panel interactions
+  - Clicking an era can "focus" it: zoom to era range and optionally filter events to that era.
+  - Provide clear "exit focus" control.
+
+- [ ] **Keyboard navigation across events**
+  - Files: `Timeline.svelte` / page
+  - Arrow keys move selection across visible events; Enter opens/selects details; Esc clears selection/closes transient UI.
+  - Do not interfere with typing in inputs.
+
+- [ ] **Minimap/overview bar**
+  - Files: `src/lib/timeline/components/Timeline/Timeline.svelte` (or new child component under timeline feature)
+  - Show full timeline range + current viewport window.
+  - Dragging window pans main view; keep it lightweight.
 
 ## Stage 7 - Storytelling & data
 
-- [ ] Rich event/era details (markdown notes, images, source links)
-- [ ] Categories/tags with colors + filters
-- [ ] Era groups/layers with visibility toggles
-- [ ] Story paths (curated sequences through events)
+- [ ] **Rich event/era details**
+  - Files: `src/lib/events/types/timeline-event.ts`, admin form, details panel, markdown rendering utility
+  - Add optional fields (backward-compatible): e.g. `descriptionMarkdown`, `imageUrl`, `links[]`.
+  - Render safely (no raw HTML injection). Images lazy-loaded.
+
+- [ ] **Categories/tags with colors + filters**
+  - Files: types, admin, timeline/page filters
+  - Add optional tags/categories to events/eras; color map + filter UI.
+  - Filters combine with search.
+
+- [ ] **Era groups/layers with visibility toggles**
+  - Files: types, admin, timeline render/filter
+  - Group eras (political/culture/tech etc.) and allow show/hide per group.
+
+- [ ] **Story paths**
+  - Files: data model + new timeline UI
+  - Curated ordered event sequences ("paths") with next/prev playback.
+  - Store in JSON (new top-level key) with schema validation and backward compatibility.
 
 ## Stage 8 - Personal workflow & sharing
 
-- [ ] Shareable view links (selected item + range/filters), read-only
-- [ ] Autosave draft + unsaved-changes warning
-- [ ] Import/export/backup JSON
-- [ ] Undo/redo in admin
-- [ ] Bulk admin actions (multi-select delete/tag)
+- [ ] **Shareable view links (read-only)**
+  - Files: `src/routes/+page.svelte`, `src/routes/+page.ts` (if needed), `Timeline.svelte`
+  - Encode view state in URL query params (selected item, range/center+zoom, search/filter).
+  - Opening link restores the same view on static GitHub Pages.
+  - No SEO/indexing changes; just shareable URL state.
+
+- [ ] **Autosave draft + unsaved-changes warning**
+  - Files: `src/lib/admin/components/AdminPanel/AdminPanel.svelte`
+  - Autosave admin draft to localStorage (separate key) and restore prompt.
+  - Warn before leaving page with unsaved changes.
+
+- [ ] **Import/export/backup JSON**
+  - Files: admin panel + API/util
+  - Export current timeline JSON; import/validate before applying; optional timestamped backup download.
+
+- [ ] **Undo/redo in admin**
+  - Files: admin panel state management
+  - Local undo/redo stack for edits (create/update/delete) before save.
+
+- [ ] **Bulk admin actions**
+  - Files: admin panel table UI
+  - Multi-select rows for delete/tag/batch operations (with confirmation).
 
 ## Stage 9 - Quality
 
-- [ ] Schema versioning/migrations for timeline.json
-- [ ] Validation UX improvements (inline errors, duplicate IDs, bad ranges)
-- [ ] Playwright smoke tests (timeline load/zoom/select, admin save)
-- [ ] Performance pass for large datasets (label culling/smoother redraw)
+- [ ] **Schema versioning/migrations for `timeline.json`**
+  - Files: `src/lib/events/types/`, validation/parsing, data loading
+  - Add optional `version` and migration path; keep backward compatibility.
+
+- [ ] **Validation UX improvements**
+  - Files: admin form + validation helpers
+  - Inline errors, duplicate ID warnings, invalid date/range warnings.
+
+- [ ] **Playwright smoke tests**
+  - Files: `tests/` or e2e setup
+  - Cover timeline load, zoom/select, mobile vertical resize behavior, admin basic save flow.
+
+- [ ] **Performance pass for large datasets**
+  - Files: `Timeline.svelte`, scale utils
+  - Improve label culling/packing, avoid unnecessary redraws, keep pan/zoom smooth.
 
 ## Completed
 
 - [x] Scaffold SvelteKit project (v1)
 - [x] Connect project to Hashira rules
-- [x] Add project plan (PLAN.md)
-- [x] Stage 1A: event types + date parse/format/validation + sample timeline.json
+- [x] Add project plan (`PLAN.md`)
+- [x] Stage 1A: event types + date parse/format/validation + sample `timeline.json`
 - [x] Stage 1B: canvas timeline render (axis, eras, points)
-- [x] Stage 2 (minimal, early): local /admin to CRUD + save directly to timeline.json
+- [x] Stage 2 (minimal, early): local `/admin` to CRUD + save directly to `timeline.json`
 - [x] Stage 1C: drag/pan + wheel/pinch zoom + controls
 - [x] Stage 1D: selection/details panel + style polish
 - [x] Stage 2b: admin/UI polish (structured ancient-date editor, UUID ids, Raleway font, scroll/zoom fixes, stories/mocks)
@@ -65,6 +198,5 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - [x] Stage 3 follow-up: deployed to GitHub Pages (workflow + base path + static build verified live)
 - [x] Admin kept local-only in production build
 - [x] Admin panel redesign: tabs (events/eras), searchable virtualized table, create/edit dialog, delete, createdAt/updatedAt + sorting
-- [x] Switched data source to separate public data repo (siddacool/history-of-data)
-- [x] Decision: keep local /admin as the admin workflow for now; no separate hosted admin panel until further notice
-
+- [x] Switched data source to separate public data repo (`siddacool/history-of-data`)
+- [x] Decision: keep local `/admin` as the admin workflow for now; no separate hosted admin panel until further notice
