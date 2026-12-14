@@ -76,7 +76,7 @@ export default defineConfig({
       adapter: adapter(),
       paths: {
         // BASE_PATH='' can be set explicitly for custom domains/user pages.
-        base: process.env.BASE_PATH ?? (process.env.CI ? '/history-of' : ''),
+        base: (process.env.BASE_PATH ?? (process.env.CI ? '/history-of' : '')) as '' | `/${string}`,
       },
     }),
   ],

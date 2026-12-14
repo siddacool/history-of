@@ -15,6 +15,8 @@
   let { data }: PageProps = $props();
 
   // svelte-ignore state_referenced_locally
+  const isDev = data.isDev;
+  // svelte-ignore state_referenced_locally
   const initialTimeline = data.timeline;
   let pointEvents = $state<PointEvent[]>(structuredClone(initialTimeline.pointEvents));
   let eras = $state<EraEvent[]>(structuredClone(initialTimeline.eras));
@@ -29,6 +31,7 @@
   let githubToken = $state('');
 
   onMount(async () => {
+    if (!isDev) return;
     githubToken = getStoredAdminToken();
 
     if (sourceMode === 'local') return;
@@ -135,6 +138,15 @@
 </svelte:head>
 
 <main class="admin-page">
+  {#if !isDev}
+    <header class="admin-page__header">
+      <p class="admin-page__eyebrow">Unavailable</p>
+      <h1 class="admin-page__title">Admin is local-only</h1>
+      <p class="admin-page__subtitle">
+        This admin panel is available only when running the app locally with <code>pnpm dev</code>.
+      </p>
+    </header>
+  {:else}
   <header class="admin-page__header">
     <p class="admin-page__eyebrow">{sourceMode === 'local' ? 'Local dev' : 'Online admin'}</p>
     <h1 class="admin-page__title">Timeline admin</h1>
@@ -283,6 +295,7 @@
       {/each}
     </div>
   </section>
+  {/if}
 </main>
 
 <style lang="scss">
@@ -480,4 +493,5 @@
     }
   }
 </style>
+
 
