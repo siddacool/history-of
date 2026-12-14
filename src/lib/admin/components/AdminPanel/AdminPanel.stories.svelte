@@ -12,11 +12,14 @@
       sourceMode: 'local',
       sourceLabel: 'Bundled JSON (local dev)',
       isDev: true,
+      activeTab: 'points',
     },
   });
 </script>
 
-<Story name="Default" />
+<Story name="Events" />
+
+<Story name="Eras" args={{ activeTab: 'eras' }} />
 
 <Story
   name="Production blocked"

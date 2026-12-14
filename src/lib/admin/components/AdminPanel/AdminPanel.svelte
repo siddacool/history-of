@@ -6,12 +6,13 @@
     sourceMode: 'local' | 'remote' | 'github';
     sourceLabel: string;
     isDev: boolean;
+    activeTab: 'points' | 'eras';
   }
 </script>
 
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Tabs } from 'bits-ui';
+  import { get } from 'svelte/store';
   import { createVirtualizer } from '@tanstack/svelte-virtual';
   import {
     clearStoredAdminToken,
@@ -23,7 +24,9 @@
   } from '#lib/events';
   import EventDialog, { type EventKind } from '#lib/admin/components/EventDialog/EventDialog.svelte';
 
-  let { initialTimeline, sourceMode, sourceLabel: initialSourceLabel, isDev }: AdminPanelProps = $props();
+  let { initialTimeline, sourceMode, sourceLabel: initialSourceLabel, isDev, activeTab }: AdminPanelProps = $props();
+
+  const appBase = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   type Status = { kind: 'idle' | 'saving' | 'saved' | 'error' | 'loading'; message: string };
 
@@ -35,7 +38,6 @@
   // svelte-ignore state_referenced_locally
   let sourceLabel = $state(initialSourceLabel);
   let githubToken = $state('');
-  let activeTab = $state<'points' | 'eras'>('points');
   let search = $state('');
   let sortKey = $state<string>('createdAt');
   let sortDir = $state<'asc' | 'desc'>('desc');
@@ -121,18 +123,22 @@
   });
 
   $effect(() => {
-    $pointsVirtualizer.setOptions({
-      count: filteredPoints.length,
-      getScrollElement: () => pointsScrollEl,
+    const count = filteredPoints.length;
+    const el = pointsScrollEl;
+    get(pointsVirtualizer).setOptions({
+      count,
+      getScrollElement: () => el,
       estimateSize: () => 56,
       overscan: 8,
     });
   });
 
   $effect(() => {
-    $erasVirtualizer.setOptions({
-      count: filteredEras.length,
-      getScrollElement: () => erasScrollEl,
+    const count = filteredEras.length;
+    const el = erasScrollEl;
+    get(erasVirtualizer).setOptions({
+      count,
+      getScrollElement: () => el,
       estimateSize: () => 56,
       overscan: 8,
     });
@@ -287,100 +293,108 @@
       </div>
     </header>
 
-    <Tabs.Root value={activeTab} onValueChange={(v) => { if (v === 'points' || v === 'eras') { activeTab = v; sortKey = 'createdAt'; sortDir = 'desc'; } }}>
-      <div class="admin-tabs">
-        <Tabs.List class="admin-tabs__list" aria-label="Timeline data">
-          <Tabs.Trigger value="points" class="admin-tabs__trigger">Events ({pointEvents.length})</Tabs.Trigger>
-          <Tabs.Trigger value="eras" class="admin-tabs__trigger">Eras ({eras.length})</Tabs.Trigger>
-        </Tabs.List>
-
-        <div class="admin-toolbar">
-          <label class="admin-toolbar__search">
-            <span>Search</span>
-            <input type="search" bind:value={search} placeholder="Search title, description, date…" />
-          </label>
-          {#if activeTab === 'points'}
-            <button type="button" class="admin-page__button" onclick={() => openCreate('point')}>Create event</button>
-          {:else}
-            <button type="button" class="admin-page__button" onclick={() => openCreate('era')}>Create era</button>
-          {/if}
-        </div>
-
-        <Tabs.Content value="points" class="admin-tabs__content">
-          <div class="admin-table-wrap">
-            <div class="admin-table__head admin-table__row admin-table__row--points">
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>Title{sortMark('title')}</button>
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('date')}>Date{sortMark('date')}</button>
-              <span class="admin-table__label">Description</span>
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('createdAt')}>Created{sortMark('createdAt')}</button>
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('updatedAt')}>Updated{sortMark('updatedAt')}</button>
-              <span class="admin-table__label">Actions</span>
-            </div>
-            <div class="admin-table__body" bind:this={pointsScrollEl}>
-              <div style={`height: ${$pointsVirtualizer.getTotalSize()}px; position: relative;`}>
-                {#each $pointsVirtualizer.getVirtualItems() as row (row.key)}
-                  {@const point = filteredPoints[row.index]}
-                  {#if point}
-                    <div class="admin-table__row admin-table__row--points admin-table__row--virtual" style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}>
-                      <div class="admin-table__cell admin-table__cell--title" title={point.title}>{point.title}</div>
-                      <div class="admin-table__cell">{fmtDate(point.date)}</div>
-                      <div class="admin-table__cell admin-table__cell--desc" title={point.description ?? ''}>{point.description ?? ''}</div>
-                      <div class="admin-table__cell">{fmtDate(point.createdAt)}</div>
-                      <div class="admin-table__cell">{fmtDate(point.updatedAt)}</div>
-                      <div class="admin-table__cell admin-table__cell--actions">
-                        <button type="button" class="admin-table__action" onclick={() => openEdit('point', point)}>Edit</button>
-                        <button type="button" class="admin-table__action admin-table__action--danger" onclick={() => removePoint(point.id)}>Delete</button>
-                      </div>
-                    </div>
-                  {/if}
-                {/each}
-              </div>
-              {#if filteredPoints.length === 0}
-                <p class="admin-table__empty">No events found.</p>
-              {/if}
-            </div>
-          </div>
-        </Tabs.Content>
-
-        <Tabs.Content value="eras" class="admin-tabs__content">
-          <div class="admin-table-wrap">
-            <div class="admin-table__head admin-table__row admin-table__row--eras">
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>Title{sortMark('title')}</button>
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('start')}>Start{sortMark('start')}</button>
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('end')}>End{sortMark('end')}</button>
-              <span class="admin-table__label">Description</span>
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('createdAt')}>Created{sortMark('createdAt')}</button>
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('updatedAt')}>Updated{sortMark('updatedAt')}</button>
-              <span class="admin-table__label">Actions</span>
-            </div>
-            <div class="admin-table__body" bind:this={erasScrollEl}>
-              <div style={`height: ${$erasVirtualizer.getTotalSize()}px; position: relative;`}>
-                {#each $erasVirtualizer.getVirtualItems() as row (row.key)}
-                  {@const era = filteredEras[row.index]}
-                  {#if era}
-                    <div class="admin-table__row admin-table__row--eras admin-table__row--virtual" style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}>
-                      <div class="admin-table__cell admin-table__cell--title" title={era.title}>{era.title}</div>
-                      <div class="admin-table__cell">{fmtDate(era.start)}</div>
-                      <div class="admin-table__cell">{fmtDate(era.end)}</div>
-                      <div class="admin-table__cell admin-table__cell--desc" title={era.description ?? ''}>{era.description ?? ''}</div>
-                      <div class="admin-table__cell">{fmtDate(era.createdAt)}</div>
-                      <div class="admin-table__cell">{fmtDate(era.updatedAt)}</div>
-                      <div class="admin-table__cell admin-table__cell--actions">
-                        <button type="button" class="admin-table__action" onclick={() => openEdit('era', era)}>Edit</button>
-                        <button type="button" class="admin-table__action admin-table__action--danger" onclick={() => removeEra(era.id)}>Delete</button>
-                      </div>
-                    </div>
-                  {/if}
-                {/each}
-              </div>
-              {#if filteredEras.length === 0}
-                <p class="admin-table__empty">No eras found.</p>
-              {/if}
-            </div>
-          </div>
-        </Tabs.Content>
+    <div class="admin-tabs">
+      <div class="admin-tabs__list" aria-label="Timeline data">
+        <a
+          href={`${appBase}/admin/events`}
+          class="admin-tabs__trigger"
+          data-active={activeTab === 'points' ? 'true' : undefined}
+        >
+          Events ({pointEvents.length})
+        </a>
+        <a
+          href={`${appBase}/admin/eras`}
+          class="admin-tabs__trigger"
+          data-active={activeTab === 'eras' ? 'true' : undefined}
+        >
+          Eras ({eras.length})
+        </a>
       </div>
-    </Tabs.Root>
+
+      <div class="admin-toolbar">
+        <label class="admin-toolbar__search">
+          <span>Search</span>
+          <input type="search" bind:value={search} placeholder="Search title, description, date…" />
+        </label>
+        {#if activeTab === 'points'}
+          <button type="button" class="admin-page__button" onclick={() => openCreate('point')}>Create event</button>
+        {:else}
+          <button type="button" class="admin-page__button" onclick={() => openCreate('era')}>Create era</button>
+        {/if}
+      </div>
+
+      {#if activeTab === 'points'}
+        <div class="admin-table-wrap">
+          <div class="admin-table__head admin-table__row admin-table__row--points">
+            <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>Title{sortMark('title')}</button>
+            <button type="button" class="admin-table__sort" onclick={() => toggleSort('date')}>Date{sortMark('date')}</button>
+            <span class="admin-table__label">Description</span>
+            <button type="button" class="admin-table__sort" onclick={() => toggleSort('createdAt')}>Created{sortMark('createdAt')}</button>
+            <button type="button" class="admin-table__sort" onclick={() => toggleSort('updatedAt')}>Updated{sortMark('updatedAt')}</button>
+            <span class="admin-table__label">Actions</span>
+          </div>
+          <div class="admin-table__body" bind:this={pointsScrollEl}>
+            <div style={`height: ${$pointsVirtualizer.getTotalSize()}px; position: relative;`}>
+              {#each $pointsVirtualizer.getVirtualItems() as row (row.key)}
+                {@const point = filteredPoints[row.index]}
+                {#if point}
+                  <div class="admin-table__row admin-table__row--points admin-table__row--virtual" style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}>
+                    <div class="admin-table__cell admin-table__cell--title" title={point.title}>{point.title}</div>
+                    <div class="admin-table__cell">{fmtDate(point.date)}</div>
+                    <div class="admin-table__cell admin-table__cell--desc" title={point.description ?? ''}>{point.description ?? ''}</div>
+                    <div class="admin-table__cell">{fmtDate(point.createdAt)}</div>
+                    <div class="admin-table__cell">{fmtDate(point.updatedAt)}</div>
+                    <div class="admin-table__cell admin-table__cell--actions">
+                      <button type="button" class="admin-table__action" onclick={() => openEdit('point', point)}>Edit</button>
+                      <button type="button" class="admin-table__action admin-table__action--danger" onclick={() => removePoint(point.id)}>Delete</button>
+                    </div>
+                  </div>
+                {/if}
+              {/each}
+            </div>
+            {#if filteredPoints.length === 0}
+              <p class="admin-table__empty">No events found.</p>
+            {/if}
+          </div>
+        </div>
+      {:else}
+        <div class="admin-table-wrap">
+          <div class="admin-table__head admin-table__row admin-table__row--eras">
+            <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>Title{sortMark('title')}</button>
+            <button type="button" class="admin-table__sort" onclick={() => toggleSort('start')}>Start{sortMark('start')}</button>
+            <button type="button" class="admin-table__sort" onclick={() => toggleSort('end')}>End{sortMark('end')}</button>
+            <span class="admin-table__label">Description</span>
+            <button type="button" class="admin-table__sort" onclick={() => toggleSort('createdAt')}>Created{sortMark('createdAt')}</button>
+            <button type="button" class="admin-table__sort" onclick={() => toggleSort('updatedAt')}>Updated{sortMark('updatedAt')}</button>
+            <span class="admin-table__label">Actions</span>
+          </div>
+          <div class="admin-table__body" bind:this={erasScrollEl}>
+            <div style={`height: ${$erasVirtualizer.getTotalSize()}px; position: relative;`}>
+              {#each $erasVirtualizer.getVirtualItems() as row (row.key)}
+                {@const era = filteredEras[row.index]}
+                {#if era}
+                  <div class="admin-table__row admin-table__row--eras admin-table__row--virtual" style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}>
+                    <div class="admin-table__cell admin-table__cell--title" title={era.title}>{era.title}</div>
+                    <div class="admin-table__cell">{fmtDate(era.start)}</div>
+                    <div class="admin-table__cell">{fmtDate(era.end)}</div>
+                    <div class="admin-table__cell admin-table__cell--desc" title={era.description ?? ''}>{era.description ?? ''}</div>
+                    <div class="admin-table__cell">{fmtDate(era.createdAt)}</div>
+                    <div class="admin-table__cell">{fmtDate(era.updatedAt)}</div>
+                    <div class="admin-table__cell admin-table__cell--actions">
+                      <button type="button" class="admin-table__action" onclick={() => openEdit('era', era)}>Edit</button>
+                      <button type="button" class="admin-table__action admin-table__action--danger" onclick={() => removeEra(era.id)}>Delete</button>
+                    </div>
+                  </div>
+                {/if}
+              {/each}
+            </div>
+            {#if filteredEras.length === 0}
+              <p class="admin-table__empty">No eras found.</p>
+            {/if}
+          </div>
+        </div>
+      {/if}
+    </div>
   </main>
 
   <EventDialog open={dialogOpen} kind={dialogKind} {editing} onClose={closeDialog} onSave={handleSave} />
@@ -489,14 +503,14 @@
       gap: 14px;
     }
 
-    :global(.admin-tabs__list) {
+    .admin-tabs__list {
       display: inline-flex;
       gap: 8px;
       border-bottom: 1px solid #d8cfbf;
       padding-bottom: 8px;
     }
 
-    :global(.admin-tabs__trigger) {
+    .admin-tabs__trigger {
       padding: 10px 14px;
       border: 1px solid transparent;
       border-radius: 8px;
@@ -504,9 +518,10 @@
       color: #5f564d;
       font: inherit;
       cursor: pointer;
+      text-decoration: none;
     }
 
-    :global(.admin-tabs__trigger[data-state='active']) {
+    .admin-tabs__trigger[data-active='true'] {
       background: #efe6d7;
       border-color: #d8cfbf;
       color: #2f2a25;

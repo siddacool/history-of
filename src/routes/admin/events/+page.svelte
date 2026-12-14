@@ -6,7 +6,7 @@
 </script>
 
 <svelte:head>
-  <title>Timeline Admin</title>
+  <title>Timeline Admin - Events</title>
 </svelte:head>
 
 <AdminPanel
@@ -14,4 +14,5 @@
   sourceMode={data.sourceMode}
   sourceLabel={data.sourceLabel}
   isDev={data.isDev}
+  activeTab="points"
 />
