@@ -117,8 +117,8 @@
       ctx.stroke();
 
       ctx.font = tick.major
-        ? `${Math.round(12 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`
-        : `${Math.round(11 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
+        ? `${Math.round(14 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`
+        : `${Math.round(12 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
       const labelWidth = ctx.measureText(tick.label).width;
       const minGap = tick.major ? 10 : 6;
       if (x - lastTickLabelX < labelWidth / 2 + minGap + 20) continue;
@@ -149,7 +149,7 @@
       ctx.rect(x1 + 8, y, Math.max(0, w - 16), ERA_HEIGHT);
       ctx.clip();
       ctx.fillStyle = '#3f372f';
-      ctx.font = `${Math.round(13 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
+      ctx.font = `${Math.round(15 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillText(item.era.title, x1 + 10, y + ERA_HEIGHT / 2 + 0.5);
@@ -178,7 +178,7 @@
         ctx.stroke();
       }
 
-      ctx.font = `${Math.round(12 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
+      ctx.font = `${Math.round(14 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
       const labelWidth = ctx.measureText(point.title).width;
       if (selected || x - lastPointLabelX > labelWidth / 2 + 24) {
         ctx.fillStyle = '#3f372f';
@@ -191,7 +191,7 @@
 
     if (pointEvents.length === 0 && eras.length === 0) {
       ctx.fillStyle = '#6b6258';
-      ctx.font = `${Math.round(16 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
+      ctx.font = `${Math.round(18 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('No timeline events yet.', width / 2, height / 2);
@@ -478,7 +478,7 @@
       display: none;
     }
 
-    .hv-timeline__density :global(.density-control__select) {
+    .hv-timeline__density :global(.density-control__trigger) {
       box-shadow: 0 2px 8px rgba(47, 42, 37, 0.06);
     }
 
@@ -524,7 +524,7 @@
       padding: 10px 16px;
       border-top: 1px solid #d8cfbf;
       background: #f1ebe1;
-      font-size: 12px;
+      font-size: 13px;
       color: #5f564d;
       min-height: 40px;
       overflow: hidden;
