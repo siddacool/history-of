@@ -232,7 +232,7 @@
       ctx.strokeStyle = '#6b6258';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(axisX + 0.5, VERTICAL_TOP);
+      ctx.moveTo(axisX + 0.5, VERTICAL_TOP - 24);
       ctx.lineTo(axisX + 0.5, height - VERTICAL_BOTTOM);
       ctx.stroke();
 
