@@ -7,7 +7,7 @@
 </script>
 
 <svelte:head>
-  <link rel="icon" href={asset('/favicon.svg')} />
+  <link rel="icon" href={asset('favicon.svg')} />
   <meta name="robots" content="noindex, nofollow, noarchive" />
   <meta name="googlebot" content="noindex, nofollow, noarchive" />
 </svelte:head>
