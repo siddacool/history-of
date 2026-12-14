@@ -17,3 +17,14 @@ export {
   validatePointEvent,
   validateTimelineData,
 } from './validation/validate-timeline/validate-timeline';
+export type { TimelineSourceConfig, TimelineSourceMode } from './config/timeline-source';
+export { getTimelineSourceConfig } from './config/timeline-source';
+export type { TimelineReadResult, TimelineSaveResult } from './api/timeline-api';
+export {
+  clearStoredAdminToken,
+  getStoredAdminToken,
+  getTimelineSource,
+  readTimeline,
+  saveTimeline,
+  storeAdminToken,
+} from './api/timeline-api';

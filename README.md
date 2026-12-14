@@ -1,54 +1,77 @@
-# sv
+# History of
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A SvelteKit timeline app that renders historical point events and eras on a canvas.
 
-## Creating a project
+## Stack
 
-If you're seeing this, you've probably already done this step. Congrats!
+- SvelteKit + TypeScript
+- `pnpm`
+- Vitest + Storybook
+- Static adapter (`@sveltejs/adapter-static`)
 
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
+## Setup
 
 ```sh
-# recreate this project
-pnpm dlx sv@1.10.0 create --template minimal --types ts --add prettier eslint vitest="usages:unit,component" sveltekit-adapter="adapter:static" storybook ai-tools="ide:opencode+optInSkills:svelte-mcp-feedback" --install pnpm .
+pnpm install
+cp .env.example .env
 ```
 
-## Adding features
-
-Add features to your project with `sv add`:
+## Develop
 
 ```sh
-npx sv add
+pnpm dev
 ```
 
-For example, to add Tailwind CSS:
+- `/` — public timeline
+- `/admin` — admin editor
+
+In local mode (`PUBLIC_TIMELINE_SOURCE=local`), `/admin` saves directly to `src/lib/events/data/timeline.json` through a local Vite dev endpoint.
+
+## Data source (Stage 3)
+
+Timeline data lives in `src/lib/events/data/timeline.json` (repo source of truth). The app can also load from an online source.
+
+Configure via `.env` (see `.env.example`):
+
+- `PUBLIC_TIMELINE_SOURCE=local` (default)
+  - Reads bundled JSON.
+  - Admin saves to local file during `pnpm dev`.
+- `PUBLIC_TIMELINE_SOURCE=remote`
+  - Reads timeline JSON from `PUBLIC_TIMELINE_READ_URL` at runtime.
+  - Useful for a hosted JSON/API endpoint.
+- `PUBLIC_TIMELINE_SOURCE=github`
+  - Reads from the GitHub raw file URL (or configured repo/path/branch).
+  - Admin saves via GitHub Contents API using a fine-grained PAT entered in `/admin`.
+  - The PAT is stored in browser `localStorage` on the admin device only (not committed).
+
+### GitHub mode (free)
+
+1. Keep `src/lib/events/data/timeline.json` in the repo.
+2. Set:
+   ```env
+   PUBLIC_TIMELINE_SOURCE=github
+   PUBLIC_TIMELINE_GITHUB_OWNER=<owner>
+   PUBLIC_TIMELINE_GITHUB_REPO=<repo>
+   PUBLIC_TIMELINE_GITHUB_BRANCH=main
+   PUBLIC_TIMELINE_GITHUB_PATH=src/lib/events/data/timeline.json
+   ```
+3. Deploy the static site.
+4. Open `/admin`, paste a fine-grained GitHub PAT (Contents: Read and write for the repo), save token, then save timeline.
+
+## Scripts
 
 ```sh
-npx sv add tailwindcss
+pnpm dev
+pnpm build
+pnpm preview
+pnpm check
+pnpm lint
+pnpm test
+pnpm storybook
 ```
 
-## Developing
+## Notes
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
+- Project rules follow Hashira (`hashira` + `hashira-svelte`).
+- Use `#lib/` imports (not `$lib/`).
+- Historical dates support BCE/CE structured input in admin.

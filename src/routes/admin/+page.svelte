@@ -1,5 +1,13 @@
 <script lang="ts">
-  import { parseTimelineData } from '#lib/events';
+  import { onMount } from 'svelte';
+  import {
+    clearStoredAdminToken,
+    getStoredAdminToken,
+    parseTimelineData,
+    readTimeline,
+    saveTimeline,
+    storeAdminToken,
+  } from '#lib/events';
   import type { EraEvent, PointEvent, TimelineData } from '#lib/events';
   import DateTimeField from '#lib/admin/components/DateTimeField/DateTimeField.svelte';
   import type { PageProps } from './$types';
@@ -10,9 +18,38 @@
   const initialTimeline = data.timeline;
   let pointEvents = $state<PointEvent[]>(structuredClone(initialTimeline.pointEvents));
   let eras = $state<EraEvent[]>(structuredClone(initialTimeline.eras));
-  let status = $state<{ kind: 'idle' | 'saving' | 'saved' | 'error'; message: string }>({
+  let status = $state<{ kind: 'idle' | 'saving' | 'saved' | 'error' | 'loading'; message: string }>({
     kind: 'idle',
     message: '',
+  });
+  // svelte-ignore state_referenced_locally
+  let sourceLabel = $state(data.sourceLabel);
+  // svelte-ignore state_referenced_locally
+  const sourceMode = data.sourceMode;
+  let githubToken = $state('');
+
+  onMount(async () => {
+    githubToken = getStoredAdminToken();
+
+    if (sourceMode === 'local') return;
+
+    status = { kind: 'loading', message: 'Loading timeline from configured source…' };
+    try {
+      const remote = await readTimeline(fetch);
+      if (remote) {
+        pointEvents = structuredClone(remote.timeline.pointEvents);
+        eras = structuredClone(remote.timeline.eras);
+        sourceLabel = remote.sourceLabel;
+        status = { kind: 'idle', message: '' };
+      } else {
+        status = { kind: 'idle', message: '' };
+      }
+    } catch (err) {
+      status = {
+        kind: 'error',
+        message: err instanceof Error ? err.message : 'Failed to load timeline data.',
+      };
+    }
   });
 
   function createId(prefix: string): string {
@@ -49,6 +86,17 @@
     eras.splice(index, 1);
   }
 
+  function saveToken(): void {
+    storeAdminToken(githubToken);
+    status = { kind: 'saved', message: 'GitHub token saved on this device (localStorage).' };
+  }
+
+  function removeToken(): void {
+    githubToken = '';
+    clearStoredAdminToken();
+    status = { kind: 'idle', message: 'GitHub token removed from this device.' };
+  }
+
   async function save(): Promise<void> {
     status = { kind: 'saving', message: 'Saving…' };
 
@@ -68,25 +116,15 @@
     }
 
     try {
-      const response = await fetch('/__admin/timeline', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      const result = (await response.json()) as { ok?: boolean; error?: string };
-      if (!response.ok || !result.ok) {
-        throw new Error(result.error ?? `Save failed (${response.status})`);
-      }
-
-      status = { kind: 'saved', message: 'Saved to src/lib/events/data/timeline.json' };
+      const result = await saveTimeline(payload, { githubToken, fetchFn: fetch });
+      status = { kind: 'saved', message: result.message };
     } catch (err) {
       status = {
         kind: 'error',
         message:
           err instanceof Error
             ? err.message
-            : 'Save failed. Make sure you are running local dev (pnpm dev).',
+            : 'Save failed. Check your source configuration and access.',
       };
     }
   }
@@ -98,17 +136,50 @@
 
 <main class="admin-page">
   <header class="admin-page__header">
-    <p class="admin-page__eyebrow">Local only</p>
+    <p class="admin-page__eyebrow">{sourceMode === 'local' ? 'Local dev' : 'Online admin'}</p>
     <h1 class="admin-page__title">Timeline admin</h1>
     <p class="admin-page__subtitle">
-      Edit events and eras, then save directly to <code>src/lib/events/data/timeline.json</code>.
+      {#if sourceMode === 'github'}
+        Edit events and eras, then save to the configured GitHub repository.
+      {:else if sourceMode === 'remote'}
+        Edit events and eras. Remote mode reads from a configured URL; saving uses local dev endpoint when available.
+      {:else}
+        Edit events and eras, then save directly to <code>src/lib/events/data/timeline.json</code>.
+      {/if}
     </p>
+    <p class="admin-page__source">Source: {sourceLabel}</p>
+
+    {#if sourceMode === 'github'}
+      <div class="admin-token">
+        <label class="admin-field admin-token__field">
+          <span>GitHub token (stored on this device)</span>
+          <input
+            bind:value={githubToken}
+            type="password"
+            autocomplete="off"
+            placeholder="github_pat_..."
+          />
+        </label>
+        <div class="admin-token__actions">
+          <button type="button" class="admin-page__button admin-page__button--secondary" onclick={saveToken}>
+            Save token
+          </button>
+          <button type="button" class="admin-page__button admin-page__button--secondary" onclick={removeToken}>
+            Remove token
+          </button>
+        </div>
+        <p class="admin-token__hint">
+          Use a fine-grained PAT with Contents read/write access to the configured repo. The token stays in this browser's localStorage.
+        </p>
+      </div>
+    {/if}
+
     <div class="admin-page__actions">
       <button
         type="button"
         class="admin-page__button"
         onclick={save}
-        disabled={status.kind === 'saving'}
+        disabled={status.kind === 'saving' || status.kind === 'loading'}
       >
         {status.kind === 'saving' ? 'Saving…' : 'Save timeline'}
       </button>
@@ -245,6 +316,41 @@
       color: #5f564d;
     }
 
+    .admin-page__source {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: #7a6f62;
+      overflow-wrap: anywhere;
+    }
+
+    .admin-token {
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px solid #d8cfbf;
+      border-radius: 10px;
+      background: #f8f4ec;
+      display: grid;
+      gap: 10px;
+      max-width: 720px;
+    }
+
+    .admin-token__field {
+      min-width: 0;
+    }
+
+    .admin-token__actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .admin-token__hint {
+      margin: 0;
+      font-size: 12px;
+      color: #6f665b;
+      line-height: 1.4;
+    }
+
     .admin-page__actions {
       display: flex;
       align-items: center;
@@ -362,6 +468,7 @@
     }
 
     .admin-page__status--saving,
+    .admin-page__status--loading,
     .admin-page__status--idle {
       color: #5f564d;
     }

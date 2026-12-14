@@ -4,11 +4,12 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Current
 
-- [ ] Stage 3: online admin + API data source (free)
+- [ ] (none)
 
 ## Next
 
-- [ ] Stage 3: pick provider (GitHub-based / Supabase / Cloudflare D1+KV) and implement
+- [ ] Stage 3 follow-up: deployment/env wiring + real GitHub-mode smoke test
+- [ ] Optional: protect `/admin` route (auth/gate) if needed beyond PAT
 
 ## Completed
 
@@ -21,3 +22,4 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - [x] Stage 1C: drag/pan + wheel/pinch zoom + controls
 - [x] Stage 1D: selection/details panel + style polish
 - [x] Stage 2b: admin/UI polish (structured ancient-date editor, UUID ids, Raleway font, scroll/zoom fixes, stories/mocks)
+- [x] Stage 3: online admin + API data source (free) — picked GitHub Contents API (JSON-in-repo) + configurable remote read URL; added source config, runtime data loading, and GitHub PAT save flow in admin
