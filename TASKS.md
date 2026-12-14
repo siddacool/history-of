@@ -33,7 +33,8 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - **Data source**: timeline data lives in separate public GitHub data repo (`siddacool/history-of-data`, `timeline.json` on `main`). Admin saves via GitHub Contents API using a PAT stored in browser localStorage on the admin device.
 - **Timeline UX**: one timeline mode, auto orientation (desktop horizontal, mobile vertical at `<=700px`), no manual orientation toggle. Zoom must reach day-level detail.
 - **Date model (current)**: calendar dates use structured inputs (no native date picker as primary). Event/era dates stored as `YYYY-MM-DDT00:00:00`; `createdAt`/`updatedAt` are ISO datetimes.
-- **Deep time (dinosaurs/future)**: do not model deep time with Luxon/Dayjs/Temporal calendar datetimes. Use numeric-year / deep-time values + numeric axis/formatting. Keep Luxon short-term only for calendar-date helpers.
+- **Deep time (dinosaurs/future)**: do not model deep time with Luxon/Dayjs/Temporal calendar datetimes. Use numeric-year / deep-time values + numeric axis/formatting.
+- **Dates/types direction**: plan to replace Luxon with a better date layer built around structured types (e.g. calendar-date vs deep-time/year values), with small utilities (Temporal polyfill or custom ISO helpers) instead of a heavy calendar-date dependency.
 - **UI system**: use bits-ui primitives wrapped as reusable app components (Modal/Dialog, Toast, Dropdown/Combobox/Popover patterns) instead of one-off UI.
 - **Styling**: modern CSS/SCSS/TS/JS features are allowed where safe (container queries, `:has()`, `color-mix()`, logical properties, `dvh/svw`, etc.).
 - **Reference**: use `docs/references/World History Timeline.html` as behavior/style reference for label stacking, label priority, subtle gridlines, and era color/legend ideas (do not copy code style).
@@ -71,12 +72,12 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Files: `src/lib/timeline/components/Timeline/TimelineDetails/TimelineDetails.svelte`, `src/lib/timeline/components/Timeline/Timeline.svelte`
   - On mobile, floating Fit button can overlap/compete with details panel area; adjust spacing/z-index/safe-area so both are usable.
 
-- [ ] **Date library evaluation (Luxon vs Temporal)**
-  - Files: `src/lib/events/utils/date/*`, `package.json`
-  - Current state: Luxon is used for ISO parse/format/validation and works, but maintenance/update pace is a concern.
-  - Recommendation: keep Luxon short-term (low risk). First isolate/strengthen date helpers + tests.
-  - Evaluate migration path: native `Temporal` (when stable enough for target browsers) or `temporal-polyfill` / `@js-temporal/polyfill`; alternatively minimal `Intl` + custom ISO helpers because app needs mostly UTC ISO day-level values and BCE-safe display.
-  - Do not migrate until browser/support + bundle/SSR impact is checked.
+- [ ] **Replace Luxon with structured date utilities**
+  - Files: `src/lib/events/utils/date/*`, `src/lib/events/types/*`, `package.json`
+  - Decision: move away from Luxon.
+  - Introduce structured date types (discriminated unions), e.g. calendar date (BCE/CE/year/month/day precision) and deep-time value (year/MYA/BYA).
+  - Implement small pure utilities for parse/format/compare/validate (prefer `Intl`/native APIs where possible; consider `Temporal` polyfill only if it clearly helps).
+  - Keep adapters for current ISO `YYYY-MM-DDT00:00:00` values for backward compatibility/migration.
 
 - [ ] **Modernize CSS/layout primitives (where safe)**
   - Files: timeline/admin/page SCSS
@@ -265,3 +266,42 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - [x] Admin panel redesign: tabs (events/eras), searchable virtualized table, create/edit dialog, delete, createdAt/updatedAt + sorting
 - [x] Switched data source to separate public data repo (`siddacool/history-of-data`)
 - [x] Decision: keep local `/admin` as the admin workflow for now; no separate hosted admin panel until further notice
+
+
+## Stage 10 - Package extraction (future)
+
+- [ ] **Extract reusable timeline package (Svelte + D3)**
+  - Goal: publish a reusable npm package based on this app's timeline engine.
+  - Start after core timeline UX stabilizes (label stacking, keyboard nav, theme tokens, date refactor).
+  - Keep this app as the reference/demo consumer.
+
+- [ ] **Define package boundaries**
+  - `timeline-core` (pure TS): types, scale/math, lane-packing/layout, date adapters, hit-testing helpers.
+  - `svelte-timeline` (Svelte 5): Timeline component, markers/eras rendering, controls, slots/snippets.
+  - Optional later: framework-agnostic DOM/canvas core.
+
+- [ ] **Structured public types/API**
+  - Export strict TypeScript types (discriminated unions for date kinds, point/range items, theme/config).
+  - Data-agnostic props with accessors (`getId`, `getLabel`, `getStart`, `getEnd`, `getColor`).
+  - Stable event callbacks (`onSelect`, `onRangeChange`, `onViewportChange`).
+
+- [ ] **Date adapter system**
+  - No hard dependency on Luxon.
+  - Built-in adapters: ISO/calendar-date and numeric/deep-time year.
+  - Allow custom adapters for domain-specific calendars.
+
+- [ ] **Rendering + accessibility modes**
+  - Canvas mode for performance (default).
+  - Accessible fallback/overlay (keyboard-focusable items, list/ARIA descriptions).
+  - Optional SVG/HTML labels mode later.
+
+- [ ] **Theming/customization**
+  - CSS variables/design tokens, dark/light presets, density/size props.
+  - Slots/snippets for tooltip/details/controls.
+  - Container-query-friendly layout.
+
+- [ ] **Packaging quality**
+  - Svelte package build, types, exports map, sideEffects, tree-shaking.
+  - Storybook/demo site, docs, migration guide.
+  - Unit tests (layout/scale/date adapters) + visual/e2e smoke tests.
+  - Semver/changelogs, license, npm publish workflow.
