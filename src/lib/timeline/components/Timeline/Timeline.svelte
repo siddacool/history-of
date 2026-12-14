@@ -54,7 +54,7 @@
   function getLayout(w: number, h: number) {
     const vertical = isVerticalMode(w);
     if (vertical) {
-      const axisX = Math.max(96, Math.round(w * 0.34));
+      const axisX = Math.round(w * 0.46);
       return {
         vertical,
         axisX,
