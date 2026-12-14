@@ -1,4 +1,4 @@
-<script module lang="ts">
+﻿<script module lang="ts">
   import type { EraEvent, PointEvent } from '#lib/events';
 
   export interface TimelineProps {
@@ -224,7 +224,7 @@
     if (!canvas) return;
     const selection = select(canvas);
     zoomBehavior = zoom<HTMLCanvasElement, unknown>()
-      .scaleExtent([0.5, 80])
+      .scaleExtent([0.005, 120])
       .on('zoom', (event: D3ZoomEvent<HTMLCanvasElement, unknown>) => {
         transform = event.transform;
       });
@@ -384,3 +384,5 @@
     }
   }
 </style>
+
+

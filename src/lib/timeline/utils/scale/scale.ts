@@ -31,6 +31,8 @@ interface TickStep {
 }
 
 const TICK_STEPS: TickStep[] = [
+  { ms: 2000 * 365.25 * DAY, unit: 'year', count: 2000 },
+  { ms: 1000 * 365.25 * DAY, unit: 'year', count: 1000 },
   { ms: 500 * 365.25 * DAY, unit: 'year', count: 500 },
   { ms: 200 * 365.25 * DAY, unit: 'year', count: 200 },
   { ms: 100 * 365.25 * DAY, unit: 'year', count: 100 },
@@ -277,4 +279,5 @@ export function padDomain(
   const pad = span * ratio;
   return { minMs: minMs - pad, maxMs: maxMs + pad };
 }
+
 
