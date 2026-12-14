@@ -482,6 +482,41 @@
       box-shadow: 0 2px 8px rgba(47, 42, 37, 0.06);
     }
 
+    @media (max-width: 700px) {
+      .hv-timeline__controls {
+        left: 12px;
+        right: 12px;
+        max-width: none;
+        justify-content: stretch;
+      }
+
+      .hv-timeline__search {
+        order: 1;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .hv-timeline__density {
+        order: 2;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .hv-timeline__density :global(.density-control) {
+        width: 100%;
+      }
+
+      .hv-timeline__density :global(.density-control__trigger) {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .hv-timeline__control {
+        order: 3;
+        flex: 0 0 auto;
+      }
+    }
+
     .hv-timeline__control {
       width: var(--control-size, 38px);
       height: var(--control-size, 38px);
