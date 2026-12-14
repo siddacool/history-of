@@ -100,8 +100,12 @@
   function resize(): void {
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    width = Math.max(320, Math.floor(rect.width));
-    height = Math.max(320, Math.floor(rect.height));
+    const nextW = Math.max(320, Math.floor(rect.width));
+    const nextH = Math.max(320, Math.floor(rect.height));
+    if (nextW === width && nextH === height) return;
+    width = nextW;
+    height = nextH;
+    draw();
   }
 
   function draw(): void {
@@ -620,7 +624,7 @@
   });
 </script>
 
-<svelte:window onkeydown={handleWindowKeydown} />
+<svelte:window onkeydown={handleWindowKeydown} onresize={resize} />
 
 <div class="hv-timeline" bind:this={container}>
   <div class="hv-timeline__controls">
