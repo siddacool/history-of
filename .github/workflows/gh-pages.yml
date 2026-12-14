@@ -43,11 +43,11 @@ jobs:
           # For GitHub project pages (https://<owner>.github.io/<repo>/).
           # Set to '' if you use a custom domain or a user/org pages repo.
           BASE_PATH: /${{ github.event.repository.name }}
-          # Timeline source (local = bundled JSON). Set to github/remote when ready.
-          PUBLIC_TIMELINE_SOURCE: local
+          # Timeline source (local = bundled JSON, github = read from repo raw file).
+          PUBLIC_TIMELINE_SOURCE: github
           PUBLIC_TIMELINE_READ_URL: ''
-          PUBLIC_TIMELINE_GITHUB_OWNER: ''
-          PUBLIC_TIMELINE_GITHUB_REPO: ''
+          PUBLIC_TIMELINE_GITHUB_OWNER: siddacool
+          PUBLIC_TIMELINE_GITHUB_REPO: history-of
           PUBLIC_TIMELINE_GITHUB_PATH: src/lib/events/data/timeline.json
           PUBLIC_TIMELINE_GITHUB_BRANCH: main
 
