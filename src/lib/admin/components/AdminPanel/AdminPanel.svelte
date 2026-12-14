@@ -1,4 +1,4 @@
-﻿<script module lang="ts">
+<script module lang="ts">
   import type { EraEvent, PointEvent, TimelineData } from '#lib/events';
 
   export interface AdminPanelProps {
@@ -15,6 +15,8 @@
   import { get } from 'svelte/store';
   import { Dialog } from 'bits-ui';
   import { createVirtualizer } from '@tanstack/svelte-virtual';
+
+  const browser = typeof window !== 'undefined';
   import {
     checkGithubToken,
     clearStoredAdminToken,
@@ -34,13 +36,13 @@
   type TokenStatus = { kind: 'idle' | 'checking' | 'ok' | 'error'; message: string };
 
   // svelte-ignore state_referenced_locally
-  let pointEvents = $state<PointEvent[]>(structuredClone(initialTimeline.pointEvents));
+  let pointEvents = $state<PointEvent[]>(structuredClone($state.snapshot(initialTimeline.pointEvents)));
   // svelte-ignore state_referenced_locally
-  let eras = $state<EraEvent[]>(structuredClone(initialTimeline.eras));
+  let eras = $state<EraEvent[]>(structuredClone($state.snapshot(initialTimeline.eras)));
   // svelte-ignore state_referenced_locally
-  let savedPointEvents = $state<PointEvent[]>(structuredClone(initialTimeline.pointEvents));
+  let savedPointEvents = $state<PointEvent[]>(structuredClone($state.snapshot(initialTimeline.pointEvents)));
   // svelte-ignore state_referenced_locally
-  let savedEras = $state<EraEvent[]>(structuredClone(initialTimeline.eras));
+  let savedEras = $state<EraEvent[]>(structuredClone($state.snapshot(initialTimeline.eras)));
   let status = $state<Status>({ kind: 'idle', message: '' });
   // svelte-ignore state_referenced_locally
   let sourceLabel = $state(initialSourceLabel);
@@ -102,7 +104,7 @@
   const totalChanges = $derived(pointChanges + eraChanges);
 
   onMount(async () => {
-    if (!isDev) return;
+    if (!browser || !isDev) return;
     githubToken = getStoredAdminToken();
     if (githubToken) {
       tokenStatus = { kind: 'idle', message: 'Token saved on this device. Run a check to confirm access.' };
@@ -113,10 +115,10 @@
     try {
       const remote = await readTimeline(fetch);
       if (remote) {
-        pointEvents = structuredClone(remote.timeline.pointEvents);
-        eras = structuredClone(remote.timeline.eras);
-        savedPointEvents = structuredClone(remote.timeline.pointEvents);
-        savedEras = structuredClone(remote.timeline.eras);
+        pointEvents = structuredClone($state.snapshot(remote.timeline.pointEvents));
+        eras = structuredClone($state.snapshot(remote.timeline.eras));
+        savedPointEvents = structuredClone($state.snapshot(remote.timeline.pointEvents));
+        savedEras = structuredClone($state.snapshot(remote.timeline.eras));
         sourceLabel = remote.sourceLabel;
       }
       status = { kind: 'idle', message: '' };
@@ -301,8 +303,8 @@
 
     try {
       const result = await saveTimeline(payload, { githubToken, fetchFn: fetch });
-      savedPointEvents = structuredClone(pointEvents);
-      savedEras = structuredClone(eras);
+      savedPointEvents = structuredClone($state.snapshot(pointEvents));
+      savedEras = structuredClone($state.snapshot(eras));
       status = { kind: 'saved', message: result.message };
     } catch (err) {
       status = { kind: 'error', message: err instanceof Error ? err.message : 'Save failed.' };
