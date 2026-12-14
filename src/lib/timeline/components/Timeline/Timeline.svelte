@@ -237,7 +237,7 @@
     if (!canvas) return;
     const selection = select(canvas);
     zoomBehavior = zoom<HTMLCanvasElement, unknown>()
-      .scaleExtent([0.005, 120])
+      .scaleExtent([0.005, 5000])
       .on('zoom', (event: D3ZoomEvent<HTMLCanvasElement, unknown>) => {
         transform = event.transform;
       });
@@ -353,46 +353,51 @@
 
 <div class="hv-timeline" bind:this={container}>
   <div class="hv-timeline__controls">
-    <div class="hv-timeline__density">
-      <DensityControl />
+    <div class="hv-timeline__controls-left"></div>
+    <div class="hv-timeline__controls-center">
+      <label class="hv-timeline__search" aria-label="Search timeline">
+        <svg class="hv-timeline__search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M16 16l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <input
+          type="search"
+          bind:value={search}
+          placeholder="Search..."
+          class="hv-timeline__search-input"
+        />
+      </label>
     </div>
-    <label class="hv-timeline__search" aria-label="Search timeline">
-      <svg class="hv-timeline__search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-        <path d="M16 16l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-      </svg>
-      <input
-        type="search"
-        bind:value={search}
-        placeholder="Search..."
-        class="hv-timeline__search-input"
-      />
-    </label>
-    <button type="button" class="hv-timeline__control" onclick={zoomOut} aria-label="Zoom out" title="Zoom out">
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-        <path d="M16 16l4.2 4.2M8 11h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-      </svg>
-    </button>
-    <button type="button" class="hv-timeline__control" onclick={zoomIn} aria-label="Zoom in" title="Zoom in">
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-        <path d="M16 16l4.2 4.2M11 8v6M8 11h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-      </svg>
-    </button>
-    <button type="button" class="hv-timeline__control" onclick={fit} aria-label="Fit to view" title="Fit to view">
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-        <path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4M8 12h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    </button>
-    {#if onInfo}
-      <button type="button" class="hv-timeline__control" onclick={onInfo} aria-label="About this timeline" title="About">
+    <div class="hv-timeline__controls-right">
+      <div class="hv-timeline__density">
+        <DensityControl />
+      </div>
+      <button type="button" class="hv-timeline__control" onclick={zoomOut} aria-label="Zoom out" title="Zoom out">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8" />
-          <path d="M12 10.5v5M12 7.5h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M16 16l4.2 4.2M8 11h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
         </svg>
       </button>
-    {/if}
+      <button type="button" class="hv-timeline__control" onclick={zoomIn} aria-label="Zoom in" title="Zoom in">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M16 16l4.2 4.2M11 8v6M8 11h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </button>
+      <button type="button" class="hv-timeline__control" onclick={fit} aria-label="Fit to view" title="Fit to view">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4M8 12h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      {#if onInfo}
+        <button type="button" class="hv-timeline__control" onclick={onInfo} aria-label="About this timeline" title="About">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path d="M12 10.5v5M12 7.5h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      {/if}
+    </div>
   </div>
   <canvas
     bind:this={canvas}
@@ -437,14 +442,32 @@
     .hv-timeline__controls {
       position: absolute;
       top: 12px;
+      left: 16px;
       right: 16px;
-      display: flex;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: 1fr minmax(240px, 420px) 1fr;
+      align-items: start;
+      gap: 12px;
       z-index: 2;
-      align-items: center;
-      flex-wrap: wrap;
+    }
+
+    .hv-timeline__controls-left {
+      min-width: 0;
+    }
+
+    .hv-timeline__controls-center {
+      display: flex;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .hv-timeline__controls-right {
+      display: flex;
       justify-content: flex-end;
-      max-width: calc(100vw - 32px);
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
     }
 
     .hv-timeline__search {
@@ -458,7 +481,8 @@
       background: rgba(255, 250, 242, 0.96);
       color: #5f564d;
       box-shadow: 0 2px 8px rgba(47, 42, 37, 0.06);
-      min-width: min(240px, 52vw);
+      width: 100%;
+      min-width: 0;
     }
 
     .hv-timeline__search-icon {
@@ -494,18 +518,31 @@
       .hv-timeline__controls {
         left: 12px;
         right: 12px;
-        max-width: none;
-        justify-content: stretch;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
       }
 
-      .hv-timeline__search {
+      .hv-timeline__controls-left {
+        display: none;
+      }
+
+      .hv-timeline__controls-center {
         order: 1;
         width: 100%;
-        min-width: 0;
+        flex: 0 0 100%;
+      }
+
+      .hv-timeline__controls-right {
+        order: 2;
+        width: 100%;
+        flex: 0 0 100%;
+        justify-content: stretch;
+        flex-wrap: nowrap;
       }
 
       .hv-timeline__density {
-        order: 2;
         flex: 1 1 auto;
         min-width: 0;
       }
@@ -520,7 +557,6 @@
       }
 
       .hv-timeline__control {
-        order: 3;
         flex: 0 0 auto;
       }
     }
