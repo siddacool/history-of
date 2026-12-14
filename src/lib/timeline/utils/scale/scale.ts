@@ -1,4 +1,4 @@
-import { DateTime } from 'luxon';
+﻿import { DateTime } from 'luxon';
 
 export interface TimeScale {
   domainMinMs: number;
@@ -214,7 +214,7 @@ function formatTick(dt: DateTime, step: TickStep): string {
     case 'month':
       return dt.toFormat('LLL yyyy');
     case 'day':
-      return dt.toFormat('dd LLL yyyy');
+      return dt.toFormat('dd LLL yy');
     case 'hour':
       return dt.toFormat('dd LLL HH:mm');
     case 'minute':
@@ -277,3 +277,4 @@ export function padDomain(
   const pad = span * ratio;
   return { minMs: minMs - pad, maxMs: maxMs + pad };
 }
+
