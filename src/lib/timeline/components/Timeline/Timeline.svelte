@@ -405,6 +405,8 @@
         zoomBehavior.transform(select(canvas), zoomIdentity);
         transform = zoomIdentity;
       }
+      resize();
+      draw();
     }
   });
 
