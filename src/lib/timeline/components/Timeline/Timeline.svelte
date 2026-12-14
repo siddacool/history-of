@@ -805,7 +805,7 @@
       color: #8a8075;
     }
 
-    .hv-timeline__fit-float {
+    .hv-timeline__control.hv-timeline__fit-float {
       display: none;
     }
 
@@ -852,7 +852,7 @@
         display: inline-flex;
       }
 
-      .hv-timeline__fit-float {
+      .hv-timeline__control.hv-timeline__fit-float {
         display: inline-flex;
         position: absolute;
         right: 12px;
