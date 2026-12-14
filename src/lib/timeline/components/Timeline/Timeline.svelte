@@ -313,9 +313,32 @@
           ctx.fillStyle = '#3f372f';
           ctx.textAlign = 'right';
           ctx.textBaseline = 'middle';
-          const label = point.title;
-          ctx.fillText(label, Math.max(8, axisX - 18), y);
-          lastPointLabelY = y;
+          const maxW = Math.max(40, axisX - 24);
+          const words = point.title.split(/\s+/);
+          let line = '';
+          const lines = [];
+          for (const word of words) {
+            const test = line ? line + ' ' + word : word;
+            if (ctx.measureText(test).width > maxW && line) {
+              lines.push(line);
+              line = word;
+            } else {
+              line = test;
+            }
+          }
+          if (line) lines.push(line);
+          const drawLines = lines.slice(0, 2);
+          if (lines.length > 2) {
+            let last = drawLines[1];
+            while (last.length > 1 && ctx.measureText(last + '…').width > maxW) last = last.slice(0, -1);
+            drawLines[1] = last.trimEnd() + '…';
+          }
+          const lineH = Math.round(15 * ui);
+          const startY = y - ((drawLines.length - 1) * lineH) / 2;
+          for (let i = 0; i < drawLines.length; i++) {
+            ctx.fillText(drawLines[i], axisX - 18, startY + i * lineH);
+          }
+          lastPointLabelY = y + (drawLines.length > 1 ? lineH / 2 : 0);
         }
       }
     }
@@ -466,7 +489,7 @@
         const dxDot = Math.abs(axisX + 34 - x);
         const dyDot = Math.abs(py - y);
         const inDot = Math.sqrt(dxDot * dxDot + dyDot * dyDot) < 14;
-        const inLabel = x <= axisX + 10 && x >= Math.max(0, axisX - 140) && dy < 12;
+        const inLabel = x <= axisX + 10 && x >= Math.max(0, axisX - 140) && dy < 20;
         if ((inDot || inLabel) && dy < closestDist) {
           closestDist = dy;
           closestPoint = point;
