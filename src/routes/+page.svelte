@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { Dialog } from 'bits-ui';
   import { readTimeline } from '#lib/events';
   import { Timeline } from '#lib/timeline';
   import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
@@ -14,6 +15,7 @@
   let sourceLabel = $state(data.sourceLabel);
   let loadError = $state('');
   let search = $state('');
+  let infoOpen = $state(false);
 
   const filteredTimeline = $derived.by(() => {
     const q = search.trim().toLowerCase();
@@ -28,8 +30,8 @@
     };
   });
 
-  const matchCount = $derived(filteredTimeline.pointEvents.length + filteredTimeline.eras.length);
   const totalCount = $derived(timeline.pointEvents.length + timeline.eras.length);
+  const matchCount = $derived(filteredTimeline.pointEvents.length + filteredTimeline.eras.length);
 
   onMount(async () => {
     try {
@@ -51,38 +53,49 @@
 </svelte:head>
 
 <main class="home-page">
-  <header class="home-page__header">
-    <div class="home-page__header-row">
-      <div>
-        <p class="home-page__eyebrow">History of</p>
-        <h1 class="home-page__title">World timeline</h1>
-        <p class="home-page__subtitle">A canvas timeline of events and eras.</p>
-      </div>
-      <div class="home-page__header-right">
-        <label class="home-page__search">
-          <span class="home-page__search-label">Search</span>
-          <input
-            type="search"
-            bind:value={search}
-            placeholder="Search events or eras..."
-            class="home-page__search-input"
-          />
-        </label>
-        <p class="home-page__source" title={sourceLabel}>
-          {#if loadError}
-            {`Data load error: ${loadError}`}
-          {:else if search.trim()}
-            {`Showing ${matchCount} of ${totalCount} · ${sourceLabel}`}
-          {:else}
-            {`Source: ${sourceLabel}`}
-          {/if}
-        </p>
-      </div>
-    </div>
-  </header>
-
-  <Timeline pointEvents={filteredTimeline.pointEvents} eras={filteredTimeline.eras} />
+  <Timeline
+    pointEvents={filteredTimeline.pointEvents}
+    eras={filteredTimeline.eras}
+    bind:search
+    title="History of"
+    onInfo={() => (infoOpen = true)}
+  />
 </main>
+
+<Dialog.Root bind:open={infoOpen}>
+  <Dialog.Portal>
+    <Dialog.Overlay class="info-dialog__overlay" />
+    <Dialog.Content class="info-dialog">
+      <div class="info-dialog__header">
+        <Dialog.Title class="info-dialog__title">History of</Dialog.Title>
+        <Dialog.Close class="info-dialog__close" aria-label="Close">×</Dialog.Close>
+      </div>
+      <p class="info-dialog__text">A visual timeline of historical events and eras.</p>
+      <dl class="info-dialog__meta">
+        <div>
+          <dt>Source</dt>
+          <dd>{sourceLabel}</dd>
+        </div>
+        <div>
+          <dt>Items</dt>
+          <dd>{totalCount} total ({timeline.pointEvents.length} events, {timeline.eras.length} eras)</dd>
+        </div>
+        {#if search.trim()}
+          <div>
+            <dt>Filter</dt>
+            <dd>Showing {matchCount} of {totalCount}</dd>
+          </div>
+        {/if}
+        {#if loadError}
+          <div>
+            <dt>Status</dt>
+            <dd class="info-dialog__error">{loadError}</dd>
+          </div>
+        {/if}
+      </dl>
+    </Dialog.Content>
+  </Dialog.Portal>
+</Dialog.Root>
 
 <style lang="scss">
   @layer components {
@@ -92,83 +105,93 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-    }
-
-    .home-page__header {
-      padding: 20px 56px 10px;
-      border-bottom: 1px solid #d8cfbf;
       background: #f6f1e8;
-      flex: 0 0 auto;
     }
 
-    .home-page__header-row {
+    :global(.info-dialog__overlay) {
+      position: fixed;
+      inset: 0;
+      background: rgba(47, 42, 37, 0.28);
+      z-index: 40;
+    }
+
+    :global(.info-dialog) {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(560px, calc(100vw - 32px));
+      max-height: calc(100dvh - 32px);
+      overflow: auto;
+      background: #fffdf9;
+      border: 1px solid #d8cfbf;
+      border-radius: 14px;
+      padding: 20px;
+      z-index: 41;
+      box-shadow: 0 20px 60px rgba(47, 42, 37, 0.18);
+    }
+
+    .info-dialog__header {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 16px;
-      flex-wrap: wrap;
+      margin-bottom: 10px;
     }
 
-    .home-page__header-right {
-      display: grid;
-      gap: 8px;
-      justify-items: end;
-      margin-left: auto;
-    }
-
-    .home-page__search {
-      display: grid;
-      gap: 4px;
-      min-width: min(320px, 80vw);
-    }
-
-    .home-page__search-label {
-      font-size: 11px;
-      color: #7a6f62;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .home-page__search-input {
-      padding: 9px 12px;
-      border: 1px solid #cfc2ad;
-      border-radius: 8px;
-      background: #fffaf2;
-      color: #2f2a25;
-      font: inherit;
-      font-size: 14px;
-      min-width: 0;
-    }
-
-    .home-page__source {
+    :global(.info-dialog__title) {
       margin: 0;
-      font-size: 12px;
+      font-size: 26px;
+      color: #2f2a25;
+      font-weight: 600;
+    }
+
+    :global(.info-dialog__close) {
+      border: 1px solid #cfc2ad;
+      background: #efe6d7;
+      color: #3f372f;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font: inherit;
+      line-height: 1;
+      flex: 0 0 auto;
+    }
+
+    .info-dialog__text {
+      margin: 0;
+      color: #5f564d;
+      line-height: 1.5;
+    }
+
+    .info-dialog__meta {
+      margin: 16px 0 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .info-dialog__meta div {
+      display: grid;
+      gap: 2px;
+    }
+
+    .info-dialog__meta dt {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       color: #7a6f62;
-      text-align: right;
-      max-width: min(42vw, 520px);
+    }
+
+    .info-dialog__meta dd {
+      margin: 0;
+      font-size: 14px;
+      color: #3f372f;
       overflow-wrap: anywhere;
     }
 
-    .home-page__eyebrow {
-      margin: 0 0 6px;
-      font-size: 12px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #7a6f62;
-    }
-
-    .home-page__title {
-      margin: 0;
-      font-size: clamp(28px, 4vw, 44px);
-      line-height: 1.1;
-      font-weight: 600;
-      color: #2f2a25;
-    }
-
-    .home-page__subtitle {
-      margin: 10px 0 0;
-      font-size: 15px;
-      color: #5f564d;
+    .info-dialog__error {
+      color: #8a2f2f;
     }
   }
 </style>

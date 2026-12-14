@@ -28,6 +28,7 @@
   } from '#lib/events';
   import EventDialog, { type EventKind } from '#lib/admin/components/EventDialog/EventDialog.svelte';
   import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
+  import DensityControl from '#lib/ui/components/DensityControl/DensityControl.svelte';
 
   let { initialTimeline, sourceMode, sourceLabel: initialSourceLabel, isDev, activeTab }: AdminPanelProps = $props();
 
@@ -354,6 +355,7 @@
           {/if}
         </div>
         <div class="admin-topbar__right">
+          <DensityControl />
           {#if sourceMode === 'github'}
             <button type="button" class="admin-page__button admin-page__button--secondary" onclick={() => (tokenModalOpen = true)}>
               Connection

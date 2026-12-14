@@ -4,6 +4,9 @@
   export interface TimelineProps {
     pointEvents: PointEvent[];
     eras: EraEvent[];
+    search?: string;
+    title?: string;
+    onInfo?: () => void;
   }
 </script>
 
@@ -11,6 +14,8 @@
   import { isoToTimestampMs } from '#lib/events';
   import { scaleUtc } from 'd3-scale';
   import { select } from 'd3-selection';
+  import DensityControl from '#lib/ui/components/DensityControl/DensityControl.svelte';
+  import { densityStore } from '#lib/ui/density/density.svelte.ts';
   import {
     zoom,
     zoomIdentity,
@@ -22,7 +27,7 @@
   import TimelineDetails from './TimelineDetails/TimelineDetails.svelte';
   import { getDomainBounds, getTimelineTicks, padDomain } from '../../utils/scale/scale';
 
-  let { pointEvents, eras }: TimelineProps = $props();
+  let { pointEvents, eras, search = $bindable(''), title = '', onInfo }: TimelineProps = $props();
 
   let container: HTMLDivElement | undefined = $state();
   let canvas: HTMLCanvasElement | undefined = $state();
@@ -68,6 +73,7 @@
   function draw(): void {
     if (!canvas) return;
     const dpr = window.devicePixelRatio || 1;
+    const ui = densityStore.scale;
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     canvas.style.width = `${width}px`;
@@ -111,8 +117,8 @@
       ctx.stroke();
 
       ctx.font = tick.major
-        ? "12px 'Raleway', system-ui, -apple-system, sans-serif"
-        : "11px 'Raleway', system-ui, -apple-system, sans-serif";
+        ? `${Math.round(12 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`
+        : `${Math.round(11 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
       const labelWidth = ctx.measureText(tick.label).width;
       const minGap = tick.major ? 10 : 6;
       if (x - lastTickLabelX < labelWidth / 2 + minGap + 20) continue;
@@ -143,7 +149,7 @@
       ctx.rect(x1 + 8, y, Math.max(0, w - 16), ERA_HEIGHT);
       ctx.clip();
       ctx.fillStyle = '#3f372f';
-      ctx.font = "13px 'Raleway', system-ui, -apple-system, sans-serif";
+      ctx.font = `${Math.round(13 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillText(item.era.title, x1 + 10, y + ERA_HEIGHT / 2 + 0.5);
@@ -164,7 +170,7 @@
       const selected = point.id === selectedPointId;
       ctx.fillStyle = selected ? '#8f2f27' : '#a44a3f';
       ctx.beginPath();
-      ctx.arc(x, POINT_AREA_Y, selected ? 7 : 5, 0, Math.PI * 2);
+      ctx.arc(x, POINT_AREA_Y, selected ? 7 * ui : 5 * ui, 0, Math.PI * 2);
       ctx.fill();
       if (selected) {
         ctx.strokeStyle = '#8f2f27';
@@ -172,7 +178,7 @@
         ctx.stroke();
       }
 
-      ctx.font = "12px 'Raleway', system-ui, -apple-system, sans-serif";
+      ctx.font = `${Math.round(12 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
       const labelWidth = ctx.measureText(point.title).width;
       if (selected || x - lastPointLabelX > labelWidth / 2 + 24) {
         ctx.fillStyle = '#3f372f';
@@ -185,7 +191,7 @@
 
     if (pointEvents.length === 0 && eras.length === 0) {
       ctx.fillStyle = '#6b6258';
-      ctx.font = "16px 'Raleway', system-ui, -apple-system, sans-serif";
+      ctx.font = `${Math.round(16 * ui)}px 'Raleway', system-ui, -apple-system, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('No timeline events yet.', width / 2, height / 2);
@@ -339,11 +345,46 @@
 
 <div class="hv-timeline" bind:this={container}>
   <div class="hv-timeline__controls">
-    <button type="button" class="hv-timeline__control" onclick={zoomOut}>-</button>
-    <button type="button" class="hv-timeline__control" onclick={zoomIn}>+</button>
-    <button type="button" class="hv-timeline__control hv-timeline__control--wide" onclick={fit}>
-      Fit
+    <div class="hv-timeline__density">
+      <DensityControl />
+    </div>
+    <label class="hv-timeline__search" aria-label="Search timeline">
+      <svg class="hv-timeline__search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M16 16l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      <input
+        type="search"
+        bind:value={search}
+        placeholder="Search..."
+        class="hv-timeline__search-input"
+      />
+    </label>
+    <button type="button" class="hv-timeline__control" onclick={zoomOut} aria-label="Zoom out" title="Zoom out">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M16 16l4.2 4.2M8 11h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
     </button>
+    <button type="button" class="hv-timeline__control" onclick={zoomIn} aria-label="Zoom in" title="Zoom in">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M16 16l4.2 4.2M11 8v6M8 11h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+    </button>
+    <button type="button" class="hv-timeline__control" onclick={fit} aria-label="Fit to view" title="Fit to view">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4M8 12h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+    {#if onInfo}
+      <button type="button" class="hv-timeline__control" onclick={onInfo} aria-label="About this timeline" title="About">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M12 10.5v5M12 7.5h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </button>
+    {/if}
   </div>
   <canvas
     bind:this={canvas}
@@ -355,15 +396,20 @@
   <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} />
 
   <div class="hv-timeline__statusbar" aria-label="Timeline status">
-    <span class="hv-timeline__status-item"><strong>{visibleRange.start}</strong> to <strong>{visibleRange.end}</strong></span>
-    <span class="hv-timeline__status-sep">·</span>
-    <span class="hv-timeline__status-item">{visibleRange.pointCount} events</span>
-    <span class="hv-timeline__status-sep">·</span>
-    <span class="hv-timeline__status-item">{visibleRange.eraCount} eras</span>
-    <span class="hv-timeline__status-sep">·</span>
-    <span class="hv-timeline__status-item hv-timeline__status-item--muted">
-      {selectedPoint ? `Selected: ${selectedPoint.title}` : selectedEra ? `Selected: ${selectedEra.title}` : 'Click an event or era for details'}
-    </span>
+    <div class="hv-timeline__status-left">
+      <span class="hv-timeline__status-item"><strong>{visibleRange.start}</strong> to <strong>{visibleRange.end}</strong></span>
+      <span class="hv-timeline__status-sep">·</span>
+      <span class="hv-timeline__status-item">{visibleRange.pointCount} events</span>
+      <span class="hv-timeline__status-sep">·</span>
+      <span class="hv-timeline__status-item">{visibleRange.eraCount} eras</span>
+      <span class="hv-timeline__status-sep">·</span>
+      <span class="hv-timeline__status-item hv-timeline__status-item--muted">
+        {selectedPoint ? `Selected: ${selectedPoint.title}` : selectedEra ? `Selected: ${selectedEra.title}` : 'Click an event or era for details'}
+      </span>
+    </div>
+    {#if title}
+      <div class="hv-timeline__status-title" title={title}>{title}</div>
+    {/if}
   </div>
 </div>
 
@@ -387,22 +433,73 @@
       display: flex;
       gap: 8px;
       z-index: 2;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: calc(100vw - 32px);
+    }
+
+    .hv-timeline__search {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: var(--control-size, 38px);
+      padding: 0 12px;
+      border: 1px solid #b9ac99;
+      border-radius: 10px;
+      background: rgba(255, 250, 242, 0.96);
+      color: #5f564d;
+      box-shadow: 0 2px 8px rgba(47, 42, 37, 0.06);
+      min-width: min(240px, 52vw);
+    }
+
+    .hv-timeline__search-icon {
+      flex: 0 0 auto;
+      color: #7a6f62;
+    }
+
+    .hv-timeline__search-input {
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: #2f2a25;
+      font: inherit;
+      font-size: 13px;
+      min-width: 0;
+      width: 100%;
+      padding: 0;
+    }
+
+    .hv-timeline__search-input::placeholder {
+      color: #8a8075;
+    }
+
+    .hv-timeline__density :global(.density-control__label) {
+      display: none;
+    }
+
+    .hv-timeline__density :global(.density-control__select) {
+      box-shadow: 0 2px 8px rgba(47, 42, 37, 0.06);
     }
 
     .hv-timeline__control {
-      min-width: 36px;
-      height: 36px;
-      padding: 0 10px;
+      width: var(--control-size, 38px);
+      height: var(--control-size, 38px);
+      padding: 0;
       border: 1px solid #b9ac99;
-      border-radius: 8px;
-      background: #fffaf2;
+      border-radius: 10px;
+      background: rgba(255, 250, 242, 0.96);
       color: #3f372f;
       font: inherit;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(47, 42, 37, 0.06);
     }
 
-    .hv-timeline__control--wide {
-      min-width: 52px;
+    .hv-timeline__control:hover {
+      background: #fff;
     }
 
     .hv-timeline__canvas {
@@ -422,7 +519,8 @@
       flex: 0 0 auto;
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 16px;
       padding: 10px 16px;
       border-top: 1px solid #d8cfbf;
       background: #f1ebe1;
@@ -430,7 +528,29 @@
       color: #5f564d;
       min-height: 40px;
       overflow: hidden;
+    }
+
+    .hv-timeline__status-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      overflow: hidden;
       white-space: nowrap;
+    }
+
+    .hv-timeline__status-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #5f564d;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    @media (max-width: 700px) {
+      .hv-timeline__status-title {
+        display: none;
+      }
     }
 
     .hv-timeline__status-item strong {
