@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { asset } from '$app/paths';
   import '#lib/common/styles/app.scss';
   import type { LayoutProps } from './$types';
 
@@ -6,7 +7,7 @@
 </script>
 
 <svelte:head>
-  <link rel="icon" href="/favicon.svg" />
+  <link rel="icon" href={asset('/favicon.svg')} />
 </svelte:head>
 
 {@render children()}
