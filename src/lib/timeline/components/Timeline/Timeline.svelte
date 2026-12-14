@@ -43,6 +43,8 @@
 
   const PADDING_X = 56;
   const PADDING_Y = 56;
+  const VERTICAL_TOP = 110;
+  const VERTICAL_BOTTOM = 36;
   const ERA_HEIGHT = 28;
   const ERA_GAP = 10;
   const MOBILE_BP = 700;
@@ -88,7 +90,7 @@
     const padded = padDomain(bounds.minMs, bounds.maxMs, 0.08);
     const vertical = isVerticalMode(width);
     const range = vertical
-      ? [PADDING_Y, Math.max(PADDING_Y + 1, height - PADDING_Y)]
+      ? [VERTICAL_TOP, Math.max(VERTICAL_TOP + 1, height - VERTICAL_BOTTOM)]
       : [PADDING_X, Math.max(PADDING_X + 1, width - PADDING_X)];
     return scaleUtc()
       .domain([new Date(padded.minMs), new Date(padded.maxMs)])
@@ -125,8 +127,8 @@
     const domainMaxMs = d1.getTime();
     lastScaleDomainMin = domainMinMs;
     lastScaleDomainMax = domainMaxMs;
-    lastRangeMin = vertical ? PADDING_Y : PADDING_X;
-    lastRangeMax = vertical ? Math.max(PADDING_Y + 1, height - PADDING_Y) : Math.max(PADDING_X + 1, width - PADDING_X);
+    lastRangeMin = vertical ? VERTICAL_TOP : PADDING_X;
+    lastRangeMax = vertical ? Math.max(VERTICAL_TOP + 1, height - VERTICAL_BOTTOM) : Math.max(PADDING_X + 1, width - PADDING_X);
     const axisSize = vertical ? Math.max(6, Math.floor(height / 120)) : Math.max(6, Math.floor(width / 140));
     const ticks = getTimelineTicks(domainMinMs, domainMaxMs, axisSize);
 
@@ -230,14 +232,14 @@
       ctx.strokeStyle = '#6b6258';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(axisX + 0.5, PADDING_Y);
-      ctx.lineTo(axisX + 0.5, height - PADDING_Y);
+      ctx.moveTo(axisX + 0.5, VERTICAL_TOP);
+      ctx.lineTo(axisX + 0.5, height - VERTICAL_BOTTOM);
       ctx.stroke();
 
       let lastTickLabelY = -Infinity;
       for (const tick of ticks) {
         const y = Math.round(z(new Date(tick.ms))) + 0.5;
-        if (y < PADDING_Y - 30 || y > height - PADDING_Y + 30) continue;
+        if (y < VERTICAL_TOP - 30 || y > height - VERTICAL_BOTTOM + 30) continue;
         ctx.strokeStyle = tick.major ? '#8b8176' : '#c9c0b3';
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -261,7 +263,7 @@
       for (const item of eraLayout.items) {
         const y1 = z(new Date(item.startMs));
         const y2 = z(new Date(item.endMs));
-        if (y2 < PADDING_Y || y1 > height - PADDING_Y) continue;
+        if (y2 < VERTICAL_TOP || y1 > height - VERTICAL_BOTTOM) continue;
         const x = layout.eraLeft + item.lane * (ERA_HEIGHT + ERA_GAP);
         const h = Math.max(2, y2 - y1);
         const selected = item.era.id === selectedEraId;
@@ -289,7 +291,7 @@
       let lastPointLabelY = -Infinity;
       for (const point of pointEvents) {
         const y = Math.round(z(new Date(isoToTimestampMs(point.date)))) + 0.5;
-        if (y < PADDING_Y - 20 || y > height - PADDING_Y + 20) continue;
+        if (y < VERTICAL_TOP - 20 || y > height - VERTICAL_BOTTOM + 20) continue;
         ctx.strokeStyle = '#b8aa98';
         ctx.lineWidth = 1;
         ctx.beginPath();
