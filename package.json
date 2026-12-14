@@ -63,11 +63,5 @@
     "d3-selection": "^3.0.1",
     "d3-zoom": "^3.0.1",
     "luxon": "^3.7.2"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "@parcel/watcher",
-      "esbuild"
-    ]
   }
 }
