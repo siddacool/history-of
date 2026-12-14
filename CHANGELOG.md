@@ -1,5 +1,11 @@
 # history-of-v1
 
+## 0.2.1
+
+### Patch Changes
+
+- Fix mobile/resize timeline behavior, zoom controls, keyboard shortcuts, and vertical timeline label/layout issues.
+
 ## 0.2.0
 
 ### Minor Changes
