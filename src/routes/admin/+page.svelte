@@ -217,11 +217,7 @@
       {#each pointEvents as point, index (point.id + '-' + index)}
         <article class="admin-card">
           <div class="admin-card__grid">
-            <label class="admin-field">
-              <span>ID</span>
-              <input bind:value={point.id} type="text" />
-            </label>
-            <label class="admin-field">
+            <label class="admin-field admin-field--full">
               <span>Title</span>
               <input bind:value={point.title} type="text" />
             </label>
@@ -263,11 +259,7 @@
       {#each eras as era, index (era.id + '-' + index)}
         <article class="admin-card">
           <div class="admin-card__grid">
-            <label class="admin-field">
-              <span>ID</span>
-              <input bind:value={era.id} type="text" />
-            </label>
-            <label class="admin-field">
+            <label class="admin-field admin-field--full">
               <span>Title</span>
               <input bind:value={era.title} type="text" />
             </label>
