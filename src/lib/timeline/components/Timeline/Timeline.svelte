@@ -428,6 +428,37 @@
     zoomBehavior.scaleBy(select(canvas), 1 / 1.3);
   }
 
+  let zoomTimer: ReturnType<typeof setInterval> | undefined;
+  let suppressNextClick = false;
+
+  function startZoom(direction: 'in' | 'out'): void {
+    stopZoom();
+    suppressNextClick = true;
+    const step = () => (direction === 'in' ? zoomIn() : zoomOut());
+    step();
+    zoomTimer = setInterval(step, 160);
+  }
+
+  function stopZoom(): void {
+    if (zoomTimer) {
+      clearInterval(zoomTimer);
+      zoomTimer = undefined;
+    }
+    // keep suppressNextClick for the following click event; reset after a tick as fallback
+    setTimeout(() => {
+      suppressNextClick = false;
+    }, 0);
+  }
+
+  function handleZoomClick(direction: 'in' | 'out'): void {
+    if (suppressNextClick) {
+      suppressNextClick = false;
+      return;
+    }
+    if (direction === 'in') zoomIn();
+    else zoomOut();
+  }
+
   function fit(): void {
     if (!canvas || !zoomBehavior) return;
     zoomBehavior.transform(select(canvas), zoomIdentity);
@@ -571,13 +602,33 @@
       </label>
     </div>
     <div class="hv-timeline__controls-right">
-      <button type="button" class="hv-timeline__control" onclick={zoomOut} aria-label="Zoom out" title="Zoom out">
+      <button
+        type="button"
+        class="hv-timeline__control"
+        aria-label="Zoom out"
+        title="Zoom out"
+        onclick={() => handleZoomClick('out')}
+        onpointerdown={() => startZoom('out')}
+        onpointerup={stopZoom}
+        onpointerleave={stopZoom}
+        onpointercancel={stopZoom}
+      >
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
           <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
           <path d="M16 16l4.2 4.2M8 11h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
         </svg>
       </button>
-      <button type="button" class="hv-timeline__control" onclick={zoomIn} aria-label="Zoom in" title="Zoom in">
+      <button
+        type="button"
+        class="hv-timeline__control"
+        aria-label="Zoom in"
+        title="Zoom in"
+        onclick={() => handleZoomClick('in')}
+        onpointerdown={() => startZoom('in')}
+        onpointerup={stopZoom}
+        onpointerleave={stopZoom}
+        onpointercancel={stopZoom}
+      >
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
           <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
           <path d="M16 16l4.2 4.2M11 8v6M8 11h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
