@@ -4,5 +4,13 @@
     "strict": true,
     "types": ["$app/types", "node"]
   },
-  "include": ["src", "vite.config.ts", "vitest.config.ts", "prettier.config.js", "eslint.config.js"]
+  "include": [
+    "src",
+    ".storybook/**/*.ts",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "vitest.shims.d.ts",
+    "prettier.config.js",
+    "eslint.config.js"
+  ]
 }

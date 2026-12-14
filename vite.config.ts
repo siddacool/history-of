@@ -11,33 +11,35 @@ function localTimelineAdminPlugin(): Plugin {
     name: 'local-timeline-admin',
     apply: 'serve',
     configureServer(server) {
-      server.middlewares.use('/__admin/timeline', async (req, res) => {
-        try {
-          if (req.method === 'GET') {
-            const raw = await readFile(TIMELINE_JSON_PATH, 'utf8');
-            res.setHeader('Content-Type', 'application/json');
-            res.end(raw);
-            return;
-          }
+      server.middlewares.use('/__admin/timeline', (req, res) => {
+        void (async () => {
+          try {
+            if (req.method === 'GET') {
+              const raw = await readFile(TIMELINE_JSON_PATH, 'utf8');
+              res.setHeader('Content-Type', 'application/json');
+              res.end(raw);
+              return;
+            }
 
-          if (req.method === 'PUT') {
-            const body = await readRequestBody(req);
-            const parsed = JSON.parse(body) as unknown;
-            assertTimelineShape(parsed);
-            await writeFile(TIMELINE_JSON_PATH, JSON.stringify(parsed, null, 2) + '\n', 'utf8');
-            res.setHeader('Content-Type', 'application/json');
-            res.end(JSON.stringify({ ok: true }));
-            return;
-          }
+            if (req.method === 'PUT') {
+              const body = await readRequestBody(req);
+              const parsed = JSON.parse(body) as unknown;
+              assertTimelineShape(parsed);
+              await writeFile(TIMELINE_JSON_PATH, JSON.stringify(parsed, null, 2) + '\n', 'utf8');
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify({ ok: true }));
+              return;
+            }
 
-          res.statusCode = 405;
-          res.end('Method not allowed');
-        } catch (err) {
-          const message = err instanceof Error ? err.message : 'Invalid request';
-          res.statusCode = 400;
-          res.setHeader('Content-Type', 'application/json');
-          res.end(JSON.stringify({ ok: false, error: message }));
-        }
+            res.statusCode = 405;
+            res.end('Method not allowed');
+          } catch (err) {
+            const message = err instanceof Error ? err.message : 'Invalid request';
+            res.statusCode = 400;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ ok: false, error: message }));
+          }
+        })();
       });
     },
   };

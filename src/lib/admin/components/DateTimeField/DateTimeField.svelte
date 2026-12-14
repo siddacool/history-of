@@ -82,7 +82,7 @@
   <div class="date-time-field__grid">
     <label class="date-time-field__part">
       <span>Era</span>
-      <select value={parts.era} onchange={(e) => update('era', e.currentTarget.value as Era)}>
+      <select value={parts.era} onchange={(e) => update('era', e.currentTarget.value)}>
         <option value="CE">CE</option>
         <option value="BCE">BCE</option>
       </select>

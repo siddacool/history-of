@@ -8,7 +8,7 @@
 </script>
 
 <script lang="ts">
-  import { formatIsoToDisplayDateTime, isoToTimestampMs } from '#lib/events';
+  import { isoToTimestampMs } from '#lib/events';
   import { scaleUtc } from 'd3-scale';
   import { select } from 'd3-selection';
   import {
@@ -236,27 +236,27 @@
 
   $effect(() => {
     // redraw when these change
-    width;
-    height;
-    transform;
-    pointEvents;
-    eras;
+    void width;
+    void height;
+    void transform;
+    void pointEvents;
+    void eras;
     draw();
   });
 
   function zoomIn(): void {
     if (!canvas || !zoomBehavior) return;
-    select(canvas).call(zoomBehavior.scaleBy, 1.3);
+    zoomBehavior.scaleBy(select(canvas), 1.3);
   }
 
   function zoomOut(): void {
     if (!canvas || !zoomBehavior) return;
-    select(canvas).call(zoomBehavior.scaleBy, 1 / 1.3);
+    zoomBehavior.scaleBy(select(canvas), 1 / 1.3);
   }
 
   function fit(): void {
     if (!canvas || !zoomBehavior) return;
-    select(canvas).call(zoomBehavior.transform, zoomIdentity);
+    zoomBehavior.transform(select(canvas), zoomIdentity);
   }
 
   function handleCanvasClick(event: MouseEvent): void {
@@ -266,7 +266,6 @@
     const y = event.clientY - rect.top;
     const domainSpan = Math.max(lastScaleDomainMax - lastScaleDomainMin, 1);
     const rangeSpan = Math.max(lastRangeMax - lastRangeMin, 1);
-    const timeMs = lastScaleDomainMin + ((x - lastRangeMin) / rangeSpan) * domainSpan;
 
     // Check points first (small targets)
     let closestPoint: PointEvent | null = null;
@@ -384,5 +383,4 @@
     }
   }
 </style>
-
 

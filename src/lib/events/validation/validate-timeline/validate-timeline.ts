@@ -1,5 +1,5 @@
 import { isValidIsoDateTime, isoToTimestampMs } from '../../utils/date/date';
-import type { EraEvent, PointEvent, TimelineData } from '../../types/timeline-event';
+import type { TimelineData } from '../../types/timeline-event';
 
 /** Result of validating timeline data. */
 export interface ValidationResult {
