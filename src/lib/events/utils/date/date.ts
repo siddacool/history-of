@@ -37,22 +37,42 @@ export function parseDisplayDateTime(input: string): DateTime {
  * Formats an ISO datetime string into the timeline display format.
  *
  * @param iso - ISO datetime string (`YYYY-MM-DDTHH:mm:ss` or ISO-compatible).
- * @returns Display-formatted date (`DD-MM-YYYY`).
+ * @returns Display-formatted date (`DD-MM-YYYY`, or `DD-MM-YYYY BCE` for BCE).
  * @throws {Error} When the ISO value is invalid.
  */
 export function formatIsoToDisplayDateTime(iso: string): string {
   const dt = parseIsoDateTime(iso);
+  if (dt.year < 0) {
+    return `${dt.toFormat('dd-MM')}-${String(Math.abs(dt.year)).padStart(4, '0')} BCE`;
+  }
   return dt.toFormat(DISPLAY_DATE_TIME_FORMAT);
 }
 
 /**
  * Parses an ISO datetime string into a Luxon DateTime.
+ * Supports negative years (BCE) which Luxon.fromISO does not parse.
  *
  * @param iso - ISO datetime string.
  * @returns A valid Luxon DateTime.
  * @throws {Error} When the ISO value is invalid.
  */
 export function parseIsoDateTime(iso: string): DateTime {
+  const m = iso.match(/^(-?\d{4,})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?$/);
+  if (m) {
+    const dt = DateTime.fromObject(
+      {
+        year: Number(m[1]),
+        month: Number(m[2]),
+        day: Number(m[3]),
+        hour: Number(m[4]),
+        minute: Number(m[5]),
+        second: Number(m[6]),
+      },
+      { zone: 'utc' },
+    );
+    if (dt.isValid) return dt;
+  }
+
   const dt = DateTime.fromISO(iso);
   if (!dt.isValid) {
     throw new Error(`Invalid ISO date/time: "${iso}" (${dt.invalidReason ?? 'unknown reason'})`);
@@ -117,6 +137,22 @@ export function isValidIsoDateTime(iso: string): boolean {
   if (typeof iso !== 'string' || iso.trim() === '') {
     return false;
   }
+
+  const m = iso.match(/^(-?\d{4,})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?$/);
+  if (m) {
+    return DateTime.fromObject(
+      {
+        year: Number(m[1]),
+        month: Number(m[2]),
+        day: Number(m[3]),
+        hour: Number(m[4]),
+        minute: Number(m[5]),
+        second: Number(m[6]),
+      },
+      { zone: 'utc' },
+    ).isValid;
+  }
+
   return DateTime.fromISO(iso).isValid;
 }
 
