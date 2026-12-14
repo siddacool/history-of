@@ -229,6 +229,14 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Files: admin form + validation helpers
   - Inline errors, duplicate ID warnings, invalid date/range warnings.
 
+- [ ] **Admin date input redesign (calendar + deep time)**
+  - Files: `src/lib/admin/components/AdminPanel/AdminPanel.svelte`, `src/lib/events/utils/date/*`, `src/lib/events/types/timeline-event.ts`
+  - Replace confusing date entry with an explicit mode: `Calendar date` (BCE/CE + year/month/day), `Year only`, and `Deep time` (numeric year or MYA/BYA with unit).
+  - Keep structured inputs (no native date picker as primary). Show live normalized value + human preview.
+  - Support precision metadata (year/month/day/approximate) so display can render "c. 1500 BCE" or "66M years ago".
+  - Add quick actions: Today, Clear, Swap start/end (eras), validate leap days/month lengths.
+  - Make schema backward-compatible; migrate old ISO date-only values.
+
 - [ ] **Playwright smoke tests**
   - Files: `tests/` or e2e setup
   - Cover timeline load, zoom/select, mobile vertical resize behavior, admin basic save flow.
