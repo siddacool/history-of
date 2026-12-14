@@ -150,35 +150,44 @@ async function saveTimelineToGithub(
     .map(encodeURIComponent)
     .join('/')}`;
 
-  const sha = await getGithubFileSha(contentsUrl, branch, token, fetchFn);
   const content = encodeBase64Utf8(JSON.stringify(timeline, null, 2) + '\n');
 
-  const response = await fetchFn(contentsUrl, {
-    method: 'PUT',
-    headers: {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-      'X-GitHub-Api-Version': '2022-11-28',
-    },
-    body: JSON.stringify({
-      message: `chore: update timeline data`,
-      content,
-      sha,
-      branch,
-    }),
-  });
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const sha = await getGithubFileSha(contentsUrl, branch, token, fetchFn);
 
-  const result = (await response.json().catch(() => ({}))) as {
-    content?: { sha?: string };
-    message?: string;
-  };
+    const response = await fetchFn(contentsUrl, {
+      method: 'PUT',
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
+      body: JSON.stringify({
+        message: `chore: update timeline data`,
+        content,
+        sha,
+        branch,
+      }),
+    });
 
-  if (!response.ok) {
-    throw new Error(result.message ?? `GitHub save failed (${response.status}).`);
+    const result = (await response.json().catch(() => ({}))) as {
+      content?: { sha?: string };
+      message?: string;
+    };
+
+    if (response.ok) {
+      return { message: `Saved to GitHub (${owner}/${repo}@${branch})` };
+    }
+
+    const message = result.message ?? `GitHub save failed (${response.status}).`;
+    const isConflict = response.status === 409 || /does not match/i.test(message);
+    if (!isConflict || attempt === 1) {
+      throw new Error(message);
+    }
   }
 
-  return { message: `Saved to GitHub (${owner}/${repo}@${branch})` };
+  throw new Error('GitHub save failed after retry.');
 }
 
 async function getGithubFileSha(
