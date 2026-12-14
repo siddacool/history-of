@@ -80,6 +80,14 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Prefer modern CSS where it simplifies code: container queries for panel/timeline responsive layout, `:has()` for state styling, `color-mix()`/design tokens for theme variants, logical properties, `text-wrap`, `dvh/svw` consistency.
   - Keep fallbacks only where needed for target browsers.
 
+- [ ] **Reusable UI primitives (bits-ui wrappers)**
+  - Files: `src/lib/ui/components/` (new/updated wrappers), replace ad-hoc usages in `src/routes/+page.svelte`, `src/lib/admin/components/AdminPanel/AdminPanel.svelte`
+  - Use `bits-ui` for accessible primitives; wrap them in app-styled reusable components.
+  - **Modal/Dialog**: shared wrapper (title, description/body, footer/actions, close button, open/close state) for settings/admin edit/confirm flows.
+  - **Toast**: standardize existing toast store + host into a clear API (success/error/info, duration, dismiss, optional action); keep one global host.
+  - **Dropdown/Popover/Combobox**: reusable dropdown menu and searchable combobox/listbox for filters/actions and search suggestions.
+  - Follow project rules: `#lib` imports, component folder per component, Storybook stories for each component.
+
 ## Next (Stage 4 - Timeline readability)
 
 - [ ] **Bottom status bar layout (no layout shift)**
@@ -138,11 +146,12 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Stage 6 - Interaction
 
-- [ ] **Search jump/highlight**
-  - Files: `src/routes/+page.svelte`, `src/lib/timeline/components/Timeline/Timeline.svelte`
+- [ ] **Search jump/highlight + suggestions**
+  - Files: `src/routes/+page.svelte`, `src/lib/timeline/components/Timeline/Timeline.svelte`, `src/lib/ui/components/` (Combobox/Dropdown)
+  - Use a bits-ui-based searchable combobox/dropdown for search suggestions (matching event/era titles, optional type badge).
   - Keep current filter, but also support highlight mode: dim non-matches and jump to next/previous match.
   - Add next/prev controls near search (and keyboard support if natural).
-  - Auto-pan/zoom minimally to reveal selected match.
+  - Selecting a suggestion should focus/select the item and auto-pan/zoom minimally to reveal it.
 
 - [ ] **Jump to year/date control**
   - Files: timeline controls/UI + `Timeline.svelte` exposed method/prop
