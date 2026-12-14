@@ -39,6 +39,47 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 - [ ] (none)
 
+## Next (Stage 4 - Audit fixes / foundations)
+
+- [ ] **Fix visible UI text/encoding bugs**
+  - Files: `src/routes/+page.svelte`, `src/lib/timeline/components/Timeline/TimelineDetails/TimelineDetails.svelte`
+  - Settings close button currently renders `A-`; replace with a proper close glyph/icon (`×` or icon) and keep `aria-label="Close"`.
+  - Timeline details close button also renders `A-`; fix it.
+  - Era date range separator in details is garbled (`�+'`); use a clean separator like ` – ` or ` to `.
+
+- [ ] **Fix test/lint hygiene**
+  - Files: `package.json`, formatting across repo (only touched files unless doing a dedicated format pass)
+  - `pnpm run test --run` currently fails because `test` script already passes `--run` (`npm run test:unit -- --run` + extra `--run` => duplicate). Make scripts consistent (pnpm-only) and document the correct command.
+  - `pnpm run lint` fails due Prettier warnings in many files. Do a dedicated formatting pass (or file-by-file) and keep CI green.
+
+- [ ] **Timeline interaction cleanup**
+  - Files: `src/lib/timeline/components/Timeline/Timeline.svelte`
+  - Remove duplicate resize handling (currently `ResizeObserver` + window listener in effect + `<svelte:window onresize>`). Keep one clear path.
+  - Prevent keyboard shortcuts (zoom/fit/search focus) when a modal/dialog is open or focus is inside dialog controls.
+  - Add `Escape` behavior: close/clear selection/details when appropriate (without breaking dialog Escape behavior).
+  - Avoid redundant redraws (single render path on resize/state changes).
+
+- [ ] **Empty/filter states**
+  - Files: `src/routes/+page.svelte`, `src/lib/timeline/components/Timeline/Timeline.svelte`
+  - Show a clear "No matching events/eras" state when search/filter returns nothing.
+  - Add quick clear-search action.
+
+- [ ] **Mobile details overlap**
+  - Files: `src/lib/timeline/components/Timeline/TimelineDetails/TimelineDetails.svelte`, `src/lib/timeline/components/Timeline/Timeline.svelte`
+  - On mobile, floating Fit button can overlap/compete with details panel area; adjust spacing/z-index/safe-area so both are usable.
+
+- [ ] **Date library evaluation (Luxon vs Temporal)**
+  - Files: `src/lib/events/utils/date/*`, `package.json`
+  - Current state: Luxon is used for ISO parse/format/validation and works, but maintenance/update pace is a concern.
+  - Recommendation: keep Luxon short-term (low risk). First isolate/strengthen date helpers + tests.
+  - Evaluate migration path: native `Temporal` (when stable enough for target browsers) or `temporal-polyfill` / `@js-temporal/polyfill`; alternatively minimal `Intl` + custom ISO helpers because app needs mostly UTC ISO day-level values and BCE-safe display.
+  - Do not migrate until browser/support + bundle/SSR impact is checked.
+
+- [ ] **Modernize CSS/layout primitives (where safe)**
+  - Files: timeline/admin/page SCSS
+  - Prefer modern CSS where it simplifies code: container queries for panel/timeline responsive layout, `:has()` for state styling, `color-mix()`/design tokens for theme variants, logical properties, `text-wrap`, `dvh/svw` consistency.
+  - Keep fallbacks only where needed for target browsers.
+
 ## Next (Stage 4 - Timeline readability)
 
 - [ ] **Bottom status bar layout (no layout shift)**
@@ -50,7 +91,8 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 - [ ] **Stack event labels into collision-free lanes**
   - Files: `src/lib/timeline/components/Timeline/Timeline.svelte` (main), maybe small helpers under `src/lib/timeline/utils/`
-  - Replace single-line label collision skipping with greedy lane packing (see `docs/references/World History Timeline.html`: `rowEnd[]` per lane).
+  - Reference: `docs/references/World History Timeline.html` (use its greedy `rowEnd[]` lane-packing idea; do not copy code style).
+  - Replace single-line label collision skipping with greedy lane packing.
   - Horizontal mode: stack labels above (and/or below if needed) the axis in rows; draw connector lines from point to label.
   - Vertical/mobile mode: stack labels into left/right columns/lanes to avoid overlap; keep connectors readable.
   - Keep dots visible/clickable even when label is hidden/collapsed. Hit-testing must match rendered label bounds.
@@ -58,12 +100,14 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 - [ ] **Event label priority by zoom level**
   - Files: `src/lib/timeline/components/Timeline/Timeline.svelte`, `src/lib/events/types/timeline-event.ts` (only if adding optional priority field)
+  - Reference behavior: `docs/references/World History Timeline.html` uses a weight/priority concept to keep key events visible when zoomed out.
   - Show important events at low zoom; reveal more labels as zoom increases.
   - Start without schema change if possible (heuristic: selected, search match, recent/explicitly flagged). If schema field is added, make it optional and backward-compatible.
   - Never hide the event dot; only degrade/compact labels.
 
 - [ ] **Subtle timeline background guide lines/grid**
   - Files: `src/lib/timeline/components/Timeline/Timeline.svelte`
+  - Reference: `docs/references/World History Timeline.html` uses subtle gridlines for readability.
   - Add subtle vertical/horizontal guide lines aligned to major ticks (theme-aware colors later).
   - Must not overpower events/eras/labels; keep contrast low.
 
@@ -82,6 +126,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 - [ ] **Era/group colors**
   - Files: `src/lib/events/types/timeline-event.ts`, admin era editor, timeline renderer, legend UI
+  - Reference: `docs/references/World History Timeline.html` uses per-era colors and a small legend.
   - Add optional `color` (and/or `group`) to eras; default to current color when missing.
   - Admin: color picker/select + preview.
   - Timeline: render era bars/labels using color; add small legend.
