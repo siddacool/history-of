@@ -98,10 +98,13 @@
   }
 
   function resize(): void {
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
+    const el = container ?? canvas;
+    if (!el || !canvas) return;
+    const rect = el.getBoundingClientRect();
     const nextW = Math.max(320, Math.floor(rect.width));
-    const nextH = Math.max(320, Math.floor(rect.height));
+    // subtract status bar height when present
+    const statusH = el.querySelector('.hv-timeline__statusbar')?.getBoundingClientRect().height ?? 0;
+    const nextH = Math.max(320, Math.floor(rect.height - statusH));
     if (nextW === width && nextH === height) return;
     width = nextW;
     height = nextH;
@@ -377,13 +380,18 @@
   }
 
   $effect(() => {
-    if (!canvas) return;
+    const target = container ?? canvas;
+    if (!target) return;
     resize();
     const observer = new ResizeObserver(() => {
       resize();
     });
-    observer.observe(canvas);
-    return () => observer.disconnect();
+    observer.observe(target);
+    window.addEventListener('resize', resize);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', resize);
+    };
   });
 
   $effect(() => {
