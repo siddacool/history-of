@@ -38,6 +38,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - **UI system**: use bits-ui primitives wrapped as reusable app components (Modal/Dialog, Toast, Dropdown/Combobox/Popover patterns) instead of one-off UI.
 - **Styling**: modern CSS/SCSS/TS/JS features are allowed where safe (container queries, `:has()`, `color-mix()`, logical properties, `dvh/svw`, etc.).
 - **Reference**: use `docs/references/World History Timeline.html` as behavior/style reference for label stacking, label priority, subtle gridlines, and era color/legend ideas (do not copy code style).
+- **Package-first architecture**: build features so the timeline engine can be extracted into npm packages later. Keep core logic pure/typed (layout/scale/date adapters/hit-testing/viewport math) separate from Svelte route/app code; avoid app-specific coupling in timeline core; prefer stable props/interfaces and adapters.
 
 ## Current
 
