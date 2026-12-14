@@ -8,7 +8,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Next
 
-- [ ] Real content: add your actual timeline events/eras (via local `/admin` → saves to data repo `history-of-data`)
+- [ ] (none)
 
 ## Completed
 
