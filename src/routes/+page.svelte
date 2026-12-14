@@ -12,6 +12,23 @@
   // svelte-ignore state_referenced_locally
   let sourceLabel = $state(data.sourceLabel);
   let loadError = $state('');
+  let search = $state('');
+
+  const filteredTimeline = $derived.by(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return timeline;
+    return {
+      pointEvents: timeline.pointEvents.filter((p) => {
+        return p.title.toLowerCase().includes(q) || (p.description ?? '').toLowerCase().includes(q);
+      }),
+      eras: timeline.eras.filter((e) => {
+        return e.title.toLowerCase().includes(q) || (e.description ?? '').toLowerCase().includes(q);
+      }),
+    };
+  });
+
+  const matchCount = $derived(filteredTimeline.pointEvents.length + filteredTimeline.eras.length);
+  const totalCount = $derived(timeline.pointEvents.length + timeline.eras.length);
 
   onMount(async () => {
     try {
@@ -39,13 +56,30 @@
         <h1 class="home-page__title">World timeline</h1>
         <p class="home-page__subtitle">A canvas timeline of events and eras.</p>
       </div>
-      <p class="home-page__source" title={sourceLabel}>
-        {loadError ? `Data load error: ${loadError}` : `Source: ${sourceLabel}`}
-      </p>
+      <div class="home-page__header-right">
+        <label class="home-page__search">
+          <span class="home-page__search-label">Search</span>
+          <input
+            type="search"
+            bind:value={search}
+            placeholder="Search events or eras..."
+            class="home-page__search-input"
+          />
+        </label>
+        <p class="home-page__source" title={sourceLabel}>
+          {#if loadError}
+            {`Data load error: ${loadError}`}
+          {:else if search.trim()}
+            {`Showing ${matchCount} of ${totalCount} · ${sourceLabel}`}
+          {:else}
+            {`Source: ${sourceLabel}`}
+          {/if}
+        </p>
+      </div>
     </div>
   </header>
 
-  <Timeline pointEvents={timeline.pointEvents} eras={timeline.eras} />
+  <Timeline pointEvents={filteredTimeline.pointEvents} eras={filteredTimeline.eras} />
 </main>
 
 <style lang="scss">
@@ -70,10 +104,42 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .home-page__header-right {
+      display: grid;
+      gap: 8px;
+      justify-items: end;
+      margin-left: auto;
+    }
+
+    .home-page__search {
+      display: grid;
+      gap: 4px;
+      min-width: min(320px, 80vw);
+    }
+
+    .home-page__search-label {
+      font-size: 11px;
+      color: #7a6f62;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .home-page__search-input {
+      padding: 9px 12px;
+      border: 1px solid #cfc2ad;
+      border-radius: 8px;
+      background: #fffaf2;
+      color: #2f2a25;
+      font: inherit;
+      font-size: 14px;
+      min-width: 0;
     }
 
     .home-page__source {
-      margin: 4px 0 0;
+      margin: 0;
       font-size: 12px;
       color: #7a6f62;
       text-align: right;

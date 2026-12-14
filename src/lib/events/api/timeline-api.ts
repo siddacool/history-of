@@ -229,3 +229,43 @@ function encodeBase64Utf8(value: string): string {
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary);
 }
+export async function checkGithubToken(
+  token: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<{ ok: boolean; message: string }> {
+  const config = getTimelineSourceConfig();
+  const trimmed = token.trim();
+  if (!trimmed) return { ok: false, message: 'No token provided.' };
+
+  const { owner, repo, path, branch } = config.github;
+  if (!owner || !repo) {
+    return { ok: false, message: 'GitHub source is not configured (owner/repo missing).' };
+  }
+
+  const contentsUrl = `${GITHUB_API}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path
+    .split('/')
+    .map(encodeURIComponent)
+    .join('/')}?ref=${encodeURIComponent(branch)}`;
+
+  try {
+    const response = await fetchFn(contentsUrl, {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${trimmed}`,
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
+    });
+
+    if (response.ok) {
+      return { ok: true, message: `Token active. Access OK for ${owner}/${repo}@${branch}.` };
+    }
+
+    const result = (await response.json().catch(() => ({}))) as { message?: string };
+    if (response.status === 401) return { ok: false, message: 'Token is invalid or expired (401).' };
+    if (response.status === 403) return { ok: false, message: `Token lacks access (403): ${result.message ?? 'forbidden'}` };
+    if (response.status === 404) return { ok: false, message: `Repo/file not found or no access (404): ${owner}/${repo}/${path}` };
+    return { ok: false, message: result.message ?? `GitHub check failed (${response.status}).` };
+  } catch (err) {
+    return { ok: false, message: err instanceof Error ? err.message : 'Token check failed.' };
+  }
+}

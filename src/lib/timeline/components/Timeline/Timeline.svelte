@@ -38,11 +38,11 @@
   let lastRangeMax = 1;
 
   const PADDING_X = 56;
-  const AXIS_Y = 96;
-  const ERA_TOP = 128;
+  const AXIS_Y = 170;
+  const ERA_TOP = 206;
   const ERA_HEIGHT = 28;
   const ERA_GAP = 10;
-  const POINT_AREA_Y = 56;
+  const POINT_AREA_Y = 128;
 
   function getBaseScale() {
     const timestamps: number[] = [];
@@ -59,10 +59,10 @@
   }
 
   function resize(): void {
-    if (!container) return;
-    const rect = container.getBoundingClientRect();
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
     width = Math.max(320, Math.floor(rect.width));
-    height = Math.max(420, Math.floor(rect.height));
+    height = Math.max(320, Math.floor(rect.height));
   }
 
   function draw(): void {
@@ -211,12 +211,12 @@
   }
 
   $effect(() => {
-    if (!container) return;
+    if (!canvas) return;
     resize();
     const observer = new ResizeObserver(() => {
       resize();
     });
-    observer.observe(container);
+    observer.observe(canvas);
     return () => observer.disconnect();
   });
 
@@ -313,6 +313,28 @@
     selectedPointId = null;
     selectedEraId = null;
   }
+
+  function formatRangeLabel(ms: number): string {
+    const d = new Date(ms);
+    const y = d.getUTCFullYear();
+    const label = Math.abs(y).toString().padStart(4, '0');
+    return y < 0 ? `${label} BCE` : label;
+  }
+
+  const visibleRange = $derived.by(() => {
+    // depend on transform/width/data
+    void transform;
+    void width;
+    const base = getBaseScale();
+    const z = transform.rescaleX(base);
+    const [d0, d1] = z.domain();
+    return {
+      start: formatRangeLabel(d0.getTime()),
+      end: formatRangeLabel(d1.getTime()),
+      pointCount: pointEvents.length,
+      eraCount: eras.length,
+    };
+  });
 </script>
 
 <div class="hv-timeline" bind:this={container}>
@@ -331,6 +353,18 @@
   ></canvas>
 
   <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} />
+
+  <div class="hv-timeline__statusbar" aria-label="Timeline status">
+    <span class="hv-timeline__status-item"><strong>{visibleRange.start}</strong> to <strong>{visibleRange.end}</strong></span>
+    <span class="hv-timeline__status-sep">·</span>
+    <span class="hv-timeline__status-item">{visibleRange.pointCount} events</span>
+    <span class="hv-timeline__status-sep">·</span>
+    <span class="hv-timeline__status-item">{visibleRange.eraCount} eras</span>
+    <span class="hv-timeline__status-sep">·</span>
+    <span class="hv-timeline__status-item hv-timeline__status-item--muted">
+      {selectedPoint ? `Selected: ${selectedPoint.title}` : selectedEra ? `Selected: ${selectedEra.title}` : 'Click an event or era for details'}
+    </span>
+  </div>
 </div>
 
 <style lang="scss">
@@ -342,6 +376,8 @@
       background: #f6f1e8;
       position: relative;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
 
     .hv-timeline__controls {
@@ -372,7 +408,7 @@
     .hv-timeline__canvas {
       display: block;
       width: 100%;
-      height: 100%;
+      flex: 1 1 auto;
       min-height: 0;
       touch-action: none;
       cursor: grab;
@@ -380,6 +416,36 @@
 
     .hv-timeline__canvas:active {
       cursor: grabbing;
+    }
+
+    .hv-timeline__statusbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-top: 1px solid #d8cfbf;
+      background: #f1ebe1;
+      font-size: 12px;
+      color: #5f564d;
+      min-height: 40px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .hv-timeline__status-item strong {
+      color: #3f372f;
+      font-weight: 600;
+    }
+
+    .hv-timeline__status-sep {
+      color: #b8aa98;
+    }
+
+    .hv-timeline__status-item--muted {
+      color: #7a6f62;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   }
 </style>

@@ -13,8 +13,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { get } from 'svelte/store';
+  import { Dialog } from 'bits-ui';
   import { createVirtualizer } from '@tanstack/svelte-virtual';
   import {
+    checkGithubToken,
     clearStoredAdminToken,
     getStoredAdminToken,
     parseTimelineData,
@@ -29,6 +31,7 @@
   const appBase = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   type Status = { kind: 'idle' | 'saving' | 'saved' | 'error' | 'loading'; message: string };
+  type TokenStatus = { kind: 'idle' | 'checking' | 'ok' | 'error'; message: string };
 
   // svelte-ignore state_referenced_locally
   let pointEvents = $state<PointEvent[]>(structuredClone(initialTimeline.pointEvents));
@@ -38,6 +41,8 @@
   // svelte-ignore state_referenced_locally
   let sourceLabel = $state(initialSourceLabel);
   let githubToken = $state('');
+  let tokenModalOpen = $state(false);
+  let tokenStatus = $state<TokenStatus>({ kind: 'idle', message: 'Token not checked yet.' });
   let search = $state('');
   let sortKey = $state<string>('createdAt');
   let sortDir = $state<'asc' | 'desc'>('desc');
@@ -52,9 +57,12 @@
   onMount(async () => {
     if (!isDev) return;
     githubToken = getStoredAdminToken();
+    if (githubToken) {
+      tokenStatus = { kind: 'idle', message: 'Token saved on this device. Run a check to confirm access.' };
+    }
     if (sourceMode === 'local') return;
 
-    status = { kind: 'loading', message: 'Loading timeline from configured source…' };
+    status = { kind: 'loading', message: 'Loading timeline from configured source.' };
     try {
       const remote = await readTimeline(fetch);
       if (remote) {
@@ -211,17 +219,25 @@
 
   function saveToken(): void {
     storeAdminToken(githubToken);
-    status = { kind: 'saved', message: 'GitHub token saved on this device (localStorage).' };
+    tokenStatus = { kind: 'idle', message: 'Token saved on this device. Run a check to confirm access.' };
+    status = { kind: 'saved', message: 'GitHub token saved on this device.' };
   }
 
   function removeToken(): void {
     githubToken = '';
     clearStoredAdminToken();
+    tokenStatus = { kind: 'idle', message: 'Token removed.' };
     status = { kind: 'idle', message: 'GitHub token removed from this device.' };
   }
 
+  async function runTokenCheck(): Promise<void> {
+    tokenStatus = { kind: 'checking', message: 'Checking token...' };
+    const result = await checkGithubToken(githubToken, fetch);
+    tokenStatus = { kind: result.ok ? 'ok' : 'error', message: result.message };
+  }
+
   async function save(): Promise<void> {
-    status = { kind: 'saving', message: 'Saving…' };
+    status = { kind: 'saving', message: 'Saving...' };
     const payload: TimelineData = {
       pointEvents: $state.snapshot(pointEvents),
       eras: $state.snapshot(eras),
@@ -264,38 +280,31 @@
 {:else}
   <main class="admin-page">
     <header class="admin-page__header">
-      <div>
-        <p class="admin-page__eyebrow">{sourceMode === 'local' ? 'Local dev' : 'Online admin'}</p>
-        <h1 class="admin-page__title">Timeline admin</h1>
-        <p class="admin-page__subtitle">
-          {sourceMode === 'github'
-            ? 'Edit events and eras, then save to the configured GitHub repository.'
-            : 'Edit events and eras, then save to the local timeline JSON file.'}
-        </p>
-        <p class="admin-page__source">Source: {sourceLabel}</p>
-      </div>
-
-      {#if sourceMode === 'github'}
-        <div class="admin-token">
-          <label class="admin-field admin-token__field">
-            <span>GitHub token (stored on this device)</span>
-            <input bind:value={githubToken} type="password" autocomplete="off" placeholder="github_pat_..." />
-          </label>
-          <div class="admin-token__actions">
-            <button type="button" class="admin-page__button admin-page__button--secondary" onclick={saveToken}>Save token</button>
-            <button type="button" class="admin-page__button admin-page__button--secondary" onclick={removeToken}>Remove token</button>
-          </div>
+      <div class="admin-page__header-top">
+        <div class="admin-page__title-wrap">
+          <p class="admin-page__eyebrow">Timeline admin</p>
+          <h1 class="admin-page__title">
+            {activeTab === 'points' ? 'Events' : 'Eras'}
+            <span class="admin-page__count">{activeTab === 'points' ? pointEvents.length : eras.length}</span>
+          </h1>
+          <p class="admin-page__source" title={sourceLabel}>Source: {sourceLabel}</p>
         </div>
-      {/if}
 
-      <div class="admin-page__actions">
-        <button type="button" class="admin-page__button" onclick={save} disabled={status.kind === 'saving' || status.kind === 'loading'}>
-          {status.kind === 'saving' ? 'Saving…' : 'Save timeline'}
-        </button>
-        {#if status.message}
-          <p class={`admin-page__status admin-page__status--${status.kind}`}>{status.message}</p>
-        {/if}
+        <div class="admin-page__actions">
+          {#if sourceMode === 'github'}
+            <button type="button" class="admin-page__button admin-page__button--secondary" onclick={() => (tokenModalOpen = true)}>
+              Connection
+            </button>
+          {/if}
+          <button type="button" class="admin-page__button" onclick={save} disabled={status.kind === 'saving' || status.kind === 'loading'}>
+            {status.kind === 'saving' ? 'Saving...' : 'Save timeline'}
+          </button>
+        </div>
       </div>
+
+      {#if status.message}
+        <p class={`admin-page__status admin-page__status--${status.kind}`}>{status.message}</p>
+      {/if}
     </header>
 
     <div class="admin-tabs">
@@ -305,26 +314,26 @@
           class="admin-tabs__trigger"
           data-active={activeTab === 'points' ? 'true' : undefined}
         >
-          Events ({pointEvents.length})
+          Events <span class="admin-tabs__count">{pointEvents.length}</span>
         </a>
         <a
           href={`${appBase}/admin/eras`}
           class="admin-tabs__trigger"
           data-active={activeTab === 'eras' ? 'true' : undefined}
         >
-          Eras ({eras.length})
+          Eras <span class="admin-tabs__count">{eras.length}</span>
         </a>
       </div>
 
       <div class="admin-toolbar">
         <label class="admin-toolbar__search">
           <span>Search</span>
-          <input type="search" bind:value={search} placeholder="Search title, description, date…" />
+          <input type="search" bind:value={search} placeholder="Search title, description, date..." />
         </label>
         {#if activeTab === 'points'}
-          <button type="button" class="admin-page__button" onclick={() => openCreate('point')}>Create event</button>
+          <button type="button" class="admin-page__button" onclick={() => openCreate('point')}>+ Create event</button>
         {:else}
-          <button type="button" class="admin-page__button" onclick={() => openCreate('era')}>Create era</button>
+          <button type="button" class="admin-page__button" onclick={() => openCreate('era')}>+ Create era</button>
         {/if}
       </div>
 
@@ -403,6 +412,34 @@
   </main>
 
   <EventDialog open={dialogOpen} kind={dialogKind} {editing} onClose={closeDialog} onSave={handleSave} />
+
+  <Dialog.Root bind:open={tokenModalOpen}>
+    <Dialog.Portal>
+      <Dialog.Overlay class="event-dialog__overlay" />
+      <Dialog.Content class="event-dialog event-dialog--token">
+        <div class="event-dialog__header">
+          <Dialog.Title class="event-dialog__title">GitHub connection</Dialog.Title>
+          <Dialog.Close class="event-dialog__close" aria-label="Close">x</Dialog.Close>
+        </div>
+        <p class="admin-token__hint">Token is stored only in this browser's localStorage. It needs Contents: Read and write access to the configured data repo.</p>
+        <label class="admin-field">
+          <span>Personal access token</span>
+          <input bind:value={githubToken} type="password" autocomplete="off" placeholder="github_pat_..." />
+        </label>
+        <div class="admin-token__status" data-kind={tokenStatus.kind}>
+          <span class="admin-token__dot"></span>
+          <span>{tokenStatus.message}</span>
+        </div>
+        <div class="admin-token__actions">
+          <button type="button" class="admin-page__button" onclick={runTokenCheck} disabled={tokenStatus.kind === 'checking'}>
+            {tokenStatus.kind === 'checking' ? 'Checking...' : 'Check token'}
+          </button>
+          <button type="button" class="admin-page__button admin-page__button--secondary" onclick={saveToken}>Save token</button>
+          <button type="button" class="admin-page__button admin-page__button--secondary" onclick={removeToken}>Remove token</button>
+        </div>
+      </Dialog.Content>
+    </Dialog.Portal>
+  </Dialog.Root>
 {/if}
 
 <style lang="scss">
@@ -410,27 +447,55 @@
     .admin-page {
       max-width: 1400px;
       margin: 0 auto;
-      padding: 32px 24px 64px;
+      padding: 24px 24px 40px;
     }
 
     .admin-page__header {
-      margin-bottom: 24px;
+      margin-bottom: 16px;
       display: grid;
-      gap: 12px;
+      gap: 10px;
+      padding: 18px 20px;
+      border: 1px solid #d8cfbf;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #fffaf2 0%, #f6f0e4 100%);
     }
 
+    .admin-page__header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .admin-page__title-wrap { min-width: 0; }
+
     .admin-page__eyebrow {
-      margin: 0 0 6px;
-      font-size: 12px;
-      letter-spacing: 0.12em;
+      margin: 0 0 4px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: #7a6f62;
     }
 
     .admin-page__title {
       margin: 0;
-      font-size: 36px;
+      font-size: 30px;
       color: #2f2a25;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .admin-page__count {
+      font-size: 13px;
+      font-weight: 600;
+      color: #7a5a3a;
+      background: #efe3d1;
+      border: 1px solid #dccfb8;
+      border-radius: 999px;
+      padding: 2px 10px;
+      line-height: 1.4;
     }
 
     .admin-page__subtitle {
@@ -439,36 +504,16 @@
     }
 
     .admin-page__source {
-      margin: 8px 0 0;
-      font-size: 13px;
+      margin: 6px 0 0;
+      font-size: 12px;
       color: #7a6f62;
       overflow-wrap: anywhere;
-    }
-
-    .admin-token {
-      padding: 14px;
-      border: 1px solid #d8cfbf;
-      border-radius: 10px;
-      background: #f8f4ec;
-      display: grid;
-      gap: 10px;
-      max-width: 720px;
-    }
-
-    .admin-token__field {
-      min-width: 0;
-    }
-
-    .admin-token__actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
     }
 
     .admin-page__actions {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
@@ -482,10 +527,7 @@
       cursor: pointer;
     }
 
-    .admin-page__button:disabled {
-      opacity: 0.7;
-      cursor: default;
-    }
+    .admin-page__button:disabled { opacity: 0.7; cursor: default; }
 
     .admin-page__button--secondary {
       background: #efe6d7;
@@ -493,20 +535,14 @@
       color: #3f372f;
     }
 
-    .admin-page__status {
-      margin: 0;
-      font-size: 14px;
-    }
+    .admin-page__status { margin: 0; font-size: 13px; }
     .admin-page__status--saved { color: #2f6a43; }
     .admin-page__status--error { color: #8a2f2f; }
     .admin-page__status--saving,
     .admin-page__status--loading,
     .admin-page__status--idle { color: #5f564d; }
 
-    .admin-tabs {
-      display: grid;
-      gap: 14px;
-    }
+    .admin-tabs { display: grid; gap: 12px; }
 
     .admin-tabs__list {
       display: inline-flex;
@@ -516,7 +552,7 @@
     }
 
     .admin-tabs__trigger {
-      padding: 10px 14px;
+      padding: 9px 14px;
       border: 1px solid transparent;
       border-radius: 8px;
       background: transparent;
@@ -524,6 +560,9 @@
       font: inherit;
       cursor: pointer;
       text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .admin-tabs__trigger[data-active='true'] {
@@ -531,6 +570,20 @@
       border-color: #d8cfbf;
       color: #2f2a25;
       font-weight: 600;
+    }
+
+    .admin-tabs__count {
+      font-size: 11px;
+      background: #e6ddd0;
+      color: #5f564d;
+      padding: 1px 7px;
+      border-radius: 999px;
+      line-height: 1.4;
+    }
+
+    .admin-tabs__trigger[data-active='true'] .admin-tabs__count {
+      background: #dccfb8;
+      color: #3f372f;
     }
 
     .admin-toolbar {
@@ -545,7 +598,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: 14px;
+      font-size: 13px;
       color: #4d453d;
       min-width: min(420px, 100%);
     }
@@ -564,6 +617,7 @@
       border-radius: 12px;
       background: #fffdf9;
       overflow: hidden;
+      box-shadow: 0 4px 14px rgba(47, 42, 37, 0.04);
     }
 
     .admin-table__head {
@@ -575,7 +629,7 @@
     }
 
     .admin-table__body {
-      height: min(60vh, 640px);
+      height: min(66vh, 720px);
       overflow: auto;
       position: relative;
     }
@@ -597,9 +651,8 @@
       grid-template-columns: minmax(160px, 1.2fr) 120px 120px minmax(160px, 1.5fr) 170px 170px 140px;
     }
 
-    .admin-table__row--virtual {
-      background: #fffdf9;
-    }
+    .admin-table__row--virtual { background: #fffdf9; }
+    .admin-table__row--virtual:hover { background: #fbf7f0; }
 
     .admin-table__sort,
     .admin-table__label {
@@ -613,9 +666,8 @@
       background: transparent;
     }
 
-    .admin-table__sort {
-      cursor: pointer;
-    }
+    .admin-table__sort { cursor: pointer; }
+    .admin-table__sort:hover { color: #2f2a25; }
 
     .admin-table__cell {
       font-size: 14px;
@@ -626,20 +678,9 @@
       white-space: nowrap;
     }
 
-    .admin-table__cell--title {
-      font-weight: 500;
-      color: #2f2a25;
-    }
-
-    .admin-table__cell--desc {
-      color: #5f564d;
-    }
-
-    .admin-table__cell--actions {
-      display: flex;
-      gap: 8px;
-      overflow: visible;
-    }
+    .admin-table__cell--title { font-weight: 500; color: #2f2a25; }
+    .admin-table__cell--desc { color: #5f564d; }
+    .admin-table__cell--actions { display: flex; gap: 8px; overflow: visible; }
 
     .admin-table__action {
       padding: 6px 10px;
@@ -652,17 +693,11 @@
       cursor: pointer;
     }
 
-    .admin-table__action--danger {
-      background: #f8efec;
-      border-color: #d8b9b2;
-      color: #8a2f2f;
-    }
+    .admin-table__action:hover { background: #e8dcc8; }
+    .admin-table__action--danger { background: #f8efec; border-color: #d8b9b2; color: #8a2f2f; }
+    .admin-table__action--danger:hover { background: #f3e3de; }
 
-    .admin-table__empty {
-      padding: 20px 14px;
-      margin: 0;
-      color: #6f665b;
-    }
+    .admin-table__empty { padding: 20px 14px; margin: 0; color: #6f665b; }
 
     .admin-field {
       display: flex;
@@ -680,7 +715,47 @@
       color: #2f2a25;
       font: inherit;
     }
+
+    .admin-token__hint {
+      margin: 0;
+      font-size: 13px;
+      color: #5f564d;
+      line-height: 1.5;
+    }
+
+    .admin-token__status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f6f1e8;
+      border: 1px solid #e3d8c8;
+      font-size: 13px;
+      color: #4d453d;
+    }
+
+    .admin-token__dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #b9ac99;
+      flex: 0 0 auto;
+    }
+
+    .admin-token__status[data-kind='ok'] .admin-token__dot { background: #3f8a57; }
+    .admin-token__status[data-kind='error'] .admin-token__dot { background: #b34a3c; }
+    .admin-token__status[data-kind='checking'] .admin-token__dot { background: #c29a3a; }
+
+    .admin-token__actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    :global(.event-dialog--token) {
+      max-width: 560px;
+    }
   }
 </style>
-
-

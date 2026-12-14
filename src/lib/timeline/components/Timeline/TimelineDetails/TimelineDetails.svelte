@@ -64,7 +64,7 @@
     .timeline-details {
       position: absolute;
       left: 16px;
-      bottom: 16px;
+      bottom: 56px;
       max-width: min(420px, calc(100vw - 32px));
       padding: 16px 18px;
       border: 1px solid #d8cfbf;

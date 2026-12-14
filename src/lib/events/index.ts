@@ -21,6 +21,7 @@ export type { TimelineSourceConfig, TimelineSourceMode } from './config/timeline
 export { getTimelineSourceConfig } from './config/timeline-source';
 export type { TimelineReadResult, TimelineSaveResult } from './api/timeline-api';
 export {
+  checkGithubToken,
   clearStoredAdminToken,
   getStoredAdminToken,
   getTimelineSource,
