@@ -152,7 +152,7 @@ async function saveTimelineToGithub(
 
   const content = encodeBase64Utf8(JSON.stringify(timeline, null, 2) + '\n');
 
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
     const sha = await getGithubFileSha(contentsUrl, branch, token, fetchFn);
 
     const response = await fetchFn(contentsUrl, {
@@ -182,7 +182,7 @@ async function saveTimelineToGithub(
 
     const message = result.message ?? `GitHub save failed (${response.status}).`;
     const isConflict = response.status === 409 || /does not match/i.test(message);
-    if (!isConflict || attempt === 1) {
+    if (!isConflict || attempt === 2) {
       throw new Error(message);
     }
   }
