@@ -108,7 +108,7 @@ function parseDisplayParts(input: string): ParsedDisplay | null {
   for (const { re, precision } of DISPLAY_PARSE_PATTERNS) {
     const m = trimmed.match(re);
     if (!m) continue;
-    let year = 0;
+    let year: number;
     let month = 1;
     let day = 1;
     let hour = 0;
@@ -224,7 +224,6 @@ function utcMs(
   // Use Date.UTC for years 100-9999 safely-ish by shifting, and for normal years directly.
   // Date.UTC uses 1900+year for 0-99, so handle all years via astronomical year math.
   // Astronomical year: 1 BCE = 0, 2 BCE = -1, etc. JS Date uses same system.
-  const jsYear = year;
   // For safety across ranges, compute via Date.UTC with a base year then adjust days.
   // Easier: use Date.UTC but correct for <100 and very negative years manually.
   if (year >= 100 && year <= 9999) {
