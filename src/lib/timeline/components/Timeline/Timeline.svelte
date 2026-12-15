@@ -48,7 +48,6 @@
   import TimelineControls from './TimelineControls/TimelineControls.svelte';
   import TimelineStatusBar from './TimelineStatusBar/TimelineStatusBar.svelte';
   import TimelineListView from './TimelineListView/TimelineListView.svelte';
-  import TimelineOverview from './TimelineOverview/TimelineOverview.svelte';
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
   import TimelineBreadcrumbs from './TimelineBreadcrumbs/TimelineBreadcrumbs.svelte';
@@ -748,17 +747,6 @@
             />
           </div>
         {/if}
-
-        <div class="hv-timeline__overview">
-          <TimelineOverview
-            {...minimapState}
-            minLabel={domainLabels.start}
-            maxLabel={domainLabels.end}
-            value={scrubValue}
-            onViewportChange={handleMinimapChange}
-            onScrub={handleScrub}
-          />
-        </div>
 
         <TimelineStatusBar
           start={visibleRange.start}
