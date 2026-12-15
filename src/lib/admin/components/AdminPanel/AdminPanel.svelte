@@ -30,6 +30,7 @@
   import AdminToolbar from '#lib/admin/components/AdminToolbar/AdminToolbar.svelte';
   import AdminTabs from '#lib/admin/components/AdminTabs/AdminTabs.svelte';
   import AdminPointsTable from '#lib/admin/components/AdminPointsTable/AdminPointsTable.svelte';
+  import AdminErasTable from '#lib/admin/components/AdminErasTable/AdminErasTable.svelte';
   import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
   import DensityControl from '#lib/ui/components/DensityControl/DensityControl.svelte';
 
@@ -430,90 +431,18 @@
             onDelete={removePoint}
           />
         {:else}
-          <div class="admin-table-wrap">
-            <div class="admin-table__head admin-table__row admin-table__row--eras">
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>
-                Title{sortMark('title')}
-              </button>
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('start')}>
-                Start{sortMark('start')}
-              </button>
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('end')}>
-                End{sortMark('end')}
-              </button>
-              <span class="admin-table__label">Description</span>
-              <button
-                type="button"
-                class="admin-table__sort"
-                onclick={() => toggleSort('createdAt')}
-              >
-                Created{sortMark('createdAt')}
-              </button>
-              <button
-                type="button"
-                class="admin-table__sort"
-                onclick={() => toggleSort('updatedAt')}
-              >
-                Updated{sortMark('updatedAt')}
-              </button>
-              <span class="admin-table__label">Actions</span>
-            </div>
-            <div class="admin-table__body" bind:this={erasScrollEl}>
-              <div style={`height: ${$erasVirtualizer.getTotalSize()}px; position: relative;`}>
-                {#each $erasVirtualizer.getVirtualItems() as row (row.key)}
-                  {@const era = filteredEras[row.index]}
-                  {#if era}
-                    {@const change = eraChangeState(era)}
-                    <div
-                      class="admin-table__row admin-table__row--eras admin-table__row--virtual"
-                      data-changed={change ?? undefined}
-                      style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}
-                    >
-                      <div class="admin-table__cell admin-table__cell--title" title={era.title}>
-                        {#if change}<span class="admin-table__badge" data-kind={change}>
-                            {change === 'new' ? 'New' : 'Edited'}
-                          </span>{/if}
-                        <span class="admin-table__title-text">{era.title}</span>
-                      </div>
-                      <div class="admin-table__cell">{fmtDate(era.start)}</div>
-                      <div class="admin-table__cell">{fmtDate(era.end)}</div>
-                      <div
-                        class="admin-table__cell admin-table__cell--desc"
-                        title={era.description ?? ''}
-                      >
-                        {era.description ?? ''}
-                      </div>
-                      <div class="admin-table__cell" title={era.createdAt}>
-                        {fmtDateTime(era.createdAt)}
-                      </div>
-                      <div class="admin-table__cell" title={era.updatedAt}>
-                        {fmtDateTime(era.updatedAt)}
-                      </div>
-                      <div class="admin-table__cell admin-table__cell--actions">
-                        <button
-                          type="button"
-                          class="admin-table__action"
-                          onclick={() => openEdit('era', era)}
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          class="admin-table__action admin-table__action--danger"
-                          onclick={() => removeEra(era.id)}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </div>
-                  {/if}
-                {/each}
-              </div>
-              {#if filteredEras.length === 0}
-                <p class="admin-table__empty">No eras found.</p>
-              {/if}
-            </div>
-          </div>
+          <AdminErasTable
+            eras={filteredEras}
+            virtualizer={erasVirtualizer}
+            bind:scrollEl={erasScrollEl}
+            {sortMark}
+            {toggleSort}
+            changeState={eraChangeState}
+            {fmtDate}
+            {fmtDateTime}
+            onEdit={(era) => openEdit('era', era)}
+            onDelete={removeEra}
+          />
         {/if}
     </main>
   </div>
@@ -700,153 +629,21 @@
       color: var(--text);
     }
 
-    .admin-table-wrap {
-      border: 1px solid #d8cfbf;
-      border-radius: 12px;
-      background: #fffdf9;
-      overflow: hidden;
-      box-shadow: 0 4px 14px rgba(47, 42, 37, 0.04);
-    }
 
-    .admin-table__head {
-      background: #f3ece1;
-      border-bottom: 1px solid #d8cfbf;
-      position: sticky;
-      top: 0;
-      z-index: 1;
-    }
 
-    .admin-table__body {
-      height: min(68vh, 760px);
-      overflow: auto;
-      position: relative;
-    }
 
-    .admin-table__row {
-      display: grid;
-      gap: 12px;
-      align-items: center;
-      padding: 10px 14px;
-      border-bottom: 1px solid #ebe3d6;
-      min-height: 56px;
-    }
 
-    .admin-table__row--eras {
-      grid-template-columns:
-        minmax(160px, 1.2fr) 120px 120px minmax(160px, 1.5fr)
-        170px 170px 140px;
-    }
 
-    .admin-table__row--virtual {
-      background: #fffdf9;
-    }
-    .admin-table__row--virtual:hover {
-      background: #fbf7f0;
-    }
-    .admin-table__row--virtual[data-changed] {
-      background: #fff9f1;
-    }
-    .admin-table__row--virtual[data-changed]:hover {
-      background: #fff4e7;
-    }
 
     .admin-table__sort,
-    .admin-table__label {
-      font: inherit;
-      font-size: 13px;
-      color: #4d453d;
-      font-weight: 600;
-      text-align: left;
-      padding: 0;
-      border: 0;
-      background: transparent;
-    }
 
-    .admin-table__sort {
-      cursor: pointer;
-    }
-    .admin-table__sort:hover {
-      color: var(--text);
-    }
 
-    .admin-table__cell {
-      font-size: 14px;
-      color: var(--text);
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
 
-    .admin-table__cell--title {
-      font-weight: 500;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow: hidden;
-    }
-    .admin-table__title-text {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      min-width: 0;
-    }
-    .admin-table__cell--desc {
-      color: var(--text-muted);
-    }
-    .admin-table__cell--actions {
-      display: flex;
-      gap: 8px;
-      overflow: visible;
-    }
 
-    .admin-table__badge {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      padding: 2px 7px;
-      border-radius: 999px;
-      border: 1px solid #e2cdb2;
-      background: #f3e7d8;
-      color: #8a5a3a;
-      flex: 0 0 auto;
-    }
 
-    .admin-table__badge[data-kind='new'] {
-      background: #e8f2ea;
-      border-color: #bfd8c7;
-      color: #2f6a43;
-    }
 
-    .admin-table__action {
-      padding: 6px 10px;
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      background: var(--bg-muted);
-      color: var(--text);
-      font: inherit;
-      font-size: 12px;
-      cursor: pointer;
-    }
 
-    .admin-table__action:hover {
-      background: #e8dcc8;
-    }
-    .admin-table__action--danger {
-      background: #f8efec;
-      border-color: #d8b9b2;
-      color: #8a2f2f;
-    }
-    .admin-table__action--danger:hover {
-      background: #f3e3de;
-    }
 
-    .admin-table__empty {
-      padding: 20px 14px;
-      margin: 0;
-      color: #6f665b;
-    }
 
     .admin-field {
       display: flex;
