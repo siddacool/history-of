@@ -4,9 +4,7 @@
 	const options: Array<{ value: ThemePreference; label: string }> = [
 		{ value: 'system', label: 'System' },
 		{ value: 'light', label: 'Light' },
-		{ value: 'dark', label: 'Dark' },
-		{ value: 'sepia', label: 'Sepia' },
-		{ value: 'high-contrast', label: 'High contrast' }
+		{ value: 'dark', label: 'Dark' }
 	];
 </script>
 
