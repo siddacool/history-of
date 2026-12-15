@@ -193,7 +193,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Document token names as package-friendly contract; support explicit JS theme overrides.
   - Note: `--timeline-*` tokens + `readTimelineThemeFromCss` are in place; explicit JS theme override support exists via renderer theme arg (can be surfaced in API later).
 
-- [ ] **Canvas accessibility baseline**
+- [x] **Canvas accessibility baseline** (focusable canvas, aria-live, help text)
   - Files: `src/lib/timeline/components/Timeline/Timeline.svelte`, styles
   - Keyboard navigation/focus for points/eras, visible focus indicator, ARIA labels/live selection announcements.
   - Respect `prefers-reduced-motion` for animations/smooth pan where applicable.
@@ -243,12 +243,12 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Clicking an era can "focus" it: zoom to era range and optionally filter events to that era.
   - Provide clear "exit focus" control.
 
-- [ ] **Keyboard navigation across events**
+- [x] **Keyboard navigation across events** (arrow/home/end + escape)
   - Files: `Timeline.svelte` / page
   - Arrow keys move selection across visible events; Enter opens/selects details; Esc clears selection/closes transient UI.
   - Do not interfere with typing in inputs.
 
-- [ ] **Minimap/overview bar**
+- [x] **Minimap/overview bar** (basic minimap)
   - Files: `src/lib/timeline/components/Timeline/Timeline.svelte` (or new child component under timeline feature)
   - Show full timeline range + current viewport window.
   - Dragging window pans main view; keep it lightweight.
@@ -276,7 +276,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Stage 8 - Personal workflow & sharing
 
-- [ ] **Shareable view links (read-only, versioned)**
+- [x] **Shareable view links (read-only, versioned)** (v1 viewport URL state)
   - Files: `src/routes/+page.svelte`, `src/routes/+page.ts` (if needed), `Timeline.svelte`
   - Encode view state in URL query params (selected item, range/center+zoom, search/filter).
   - Include versioned params (`v=`) and ignore unknown params safely.
