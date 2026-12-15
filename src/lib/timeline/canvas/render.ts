@@ -125,15 +125,21 @@ export function renderTimeline(args: RenderTimelineArgs): void {
   }
 }
 
-interface Cluster<T> { x: number; y: number; items: T[]; }
-function clusterByPixel<T>(items: T[], getPos: (t:T)=>number, threshold: number): Cluster<T>[] {
-  const sorted = [...items].sort((a,b)=>getPos(a)-getPos(b));
+interface Cluster<T> {
+  x: number;
+  y: number;
+  items: T[];
+}
+function clusterByPixel<T>(items: T[], getPos: (t: T) => number, threshold: number): Cluster<T>[] {
+  const sorted = [...items].sort((a, b) => getPos(a) - getPos(b));
   const out: Cluster<T>[] = [];
   for (const it of sorted) {
     const p = getPos(it);
-    const last = out[out.length-1];
-    if (last && Math.abs(p - last.x) <= threshold) { last.items.push(it); last.x = (last.x*(last.items.length-1)+p)/last.items.length; }
-    else out.push({ x: p, y: 0, items: [it] });
+    const last = out[out.length - 1];
+    if (last && Math.abs(p - last.x) <= threshold) {
+      last.items.push(it);
+      last.x = (last.x * (last.items.length - 1) + p) / last.items.length;
+    } else out.push({ x: p, y: 0, items: [it] });
   }
   return out;
 }
@@ -183,7 +189,7 @@ function drawHorizontal(args: DrawArgs): void {
     timeToPixel,
   } = args;
   const axisY = layout.axisY;
-  const focusedEra = focusedEraId ? eras.find((e) => e.id === focusedEraId) ?? null : null;
+  const focusedEra = focusedEraId ? (eras.find((e) => e.id === focusedEraId) ?? null) : null;
   const focusedStart = focusedEra ? isoToTimestampMs(focusedEra.start) : null;
   const focusedEnd = focusedEra ? isoToTimestampMs(focusedEra.end) : null;
 
@@ -245,7 +251,11 @@ function drawHorizontal(args: DrawArgs): void {
     ctx.globalAlpha = dimmed ? 0.2 : 1;
     const baseColor = item.era.color || (selected ? theme.eraFillSelected : theme.eraFill);
     ctx.fillStyle = baseColor;
-    ctx.strokeStyle = selected ? theme.eraStrokeSelected : (item.era.color ? theme.eraStroke : theme.eraStroke);
+    ctx.strokeStyle = selected
+      ? theme.eraStrokeSelected
+      : item.era.color
+        ? theme.eraStroke
+        : theme.eraStroke;
     ctx.lineWidth = selected ? 2 : 1;
     drawRoundedRect(ctx, x1, y, w, ERA_HEIGHT, 6);
     ctx.fill();
@@ -297,7 +307,9 @@ function drawHorizontal(args: DrawArgs): void {
     const point = placed.item;
     const isSelected = point.id === selectedPointId;
     const pms = isoToTimestampMs(point.date);
-    const dimmed = !!focusedEra && (focusedStart == null || focusedEnd == null || pms < focusedStart || pms > focusedEnd);
+    const dimmed =
+      !!focusedEra &&
+      (focusedStart == null || focusedEnd == null || pms < focusedStart || pms > focusedEnd);
     ctx.globalAlpha = dimmed ? 0.2 : 1;
     const x = Math.round(timeToPixel(pms)) + 0.5;
     const laneY = layout.pointAreaY - 10 - placed.lane * (placed.height + 6);
@@ -319,16 +331,26 @@ function drawHorizontal(args: DrawArgs): void {
   }
 
   const clusterThreshold = zoomK < 0.8 ? 14 : zoomK < 1.5 ? 10 : 6;
-  const pointClusters = clusterByPixel(visiblePoints, (p) => timeToPixel(isoToTimestampMs(p.date)), clusterThreshold);
+  const pointClusters = clusterByPixel(
+    visiblePoints,
+    (p) => timeToPixel(isoToTimestampMs(p.date)),
+    clusterThreshold,
+  );
   for (const cluster of pointClusters) {
     const clusterHasSelected = cluster.items.some((p) => p.id === selectedPointId);
-    const rep = clusterHasSelected ? (cluster.items.find((p) => p.id === selectedPointId) ?? cluster.items[0]) : cluster.items[0];
+    const rep = clusterHasSelected
+      ? (cluster.items.find((p) => p.id === selectedPointId) ?? cluster.items[0])
+      : cluster.items[0];
     const pms = isoToTimestampMs(rep.date);
-    const dimmed = !!focusedEra && (focusedStart == null || focusedEnd == null || pms < focusedStart || pms > focusedEnd);
+    const dimmed =
+      !!focusedEra &&
+      (focusedStart == null || focusedEnd == null || pms < focusedStart || pms > focusedEnd);
     ctx.globalAlpha = dimmed ? 0.2 : 1;
     const cx = Math.round(cluster.x);
     const selected = clusterHasSelected;
-    const radius = (selected ? 6 : 4.5) * uiScale + (cluster.items.length > 1 ? Math.min(4, cluster.items.length * 0.4) : 0);
+    const radius =
+      (selected ? 6 : 4.5) * uiScale +
+      (cluster.items.length > 1 ? Math.min(4, cluster.items.length * 0.4) : 0);
     ctx.fillStyle = selected ? theme.pointSelected : theme.point;
     ctx.beginPath();
     ctx.arc(cx, axisY, radius, 0, Math.PI * 2);
@@ -377,11 +399,16 @@ function drawHorizontal(args: DrawArgs): void {
       const x = Math.round(timeToPixel(isoToTimestampMs(p.date))) + 0.5;
       ctx.save();
       ctx.strokeStyle = theme.pointSelected;
-      ctx.setLineDash([4,3]);
+      ctx.setLineDash([4, 3]);
       ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(x, axisY); ctx.lineTo(x, layout.pointAreaY - 8); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x, axisY);
+      ctx.lineTo(x, layout.pointAreaY - 8);
+      ctx.stroke();
       ctx.setLineDash([]);
-      ctx.beginPath(); ctx.arc(x, axisY, 7 * uiScale, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, axisY, 7 * uiScale, 0, Math.PI * 2);
+      ctx.stroke();
       ctx.restore();
     }
   }
@@ -392,9 +419,9 @@ function drawHorizontal(args: DrawArgs): void {
       const x2 = timeToPixel(isoToTimestampMs(e.end));
       ctx.save();
       ctx.strokeStyle = theme.eraStrokeSelected;
-      ctx.setLineDash([5,4]);
+      ctx.setLineDash([5, 4]);
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(x1, layout.eraTop, Math.max(2, x2-x1), ERA_HEIGHT);
+      ctx.strokeRect(x1, layout.eraTop, Math.max(2, x2 - x1), ERA_HEIGHT);
       ctx.restore();
     }
   }
@@ -422,21 +449,23 @@ function drawVertical(args: DrawArgs): void {
     timeToPixel,
   } = args;
   const axisX = layout.axisX;
-  const focusedEra = focusedEraId ? eras.find((e) => e.id === focusedEraId) ?? null : null;
+  const focusedEra = focusedEraId ? (eras.find((e) => e.id === focusedEraId) ?? null) : null;
   const focusedStart = focusedEra ? isoToTimestampMs(focusedEra.start) : null;
   const focusedEnd = focusedEra ? isoToTimestampMs(focusedEra.end) : null;
 
   // subtle gridlines
-  ctx.strokeStyle = theme.grid;
-  ctx.lineWidth = 1;
-  for (const tick of ticks) {
-    if (!tick.major) continue;
-    const y = Math.round(timeToPixel(tick.ms)) + 0.5;
-    if (y < VERTICAL_TOP - 30 || y > height - VERTICAL_BOTTOM + 30) continue;
-    ctx.beginPath();
-    ctx.moveTo(12, y);
-    ctx.lineTo(width, y);
-    ctx.stroke();
+  if (showGrid) {
+    ctx.strokeStyle = theme.grid;
+    ctx.lineWidth = 1;
+    for (const tick of ticks) {
+      if (!tick.major) continue;
+      const y = Math.round(timeToPixel(tick.ms)) + 0.5;
+      if (y < VERTICAL_TOP - 30 || y > height - VERTICAL_BOTTOM + 30) continue;
+      ctx.beginPath();
+      ctx.moveTo(12, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
   }
 
   ctx.strokeStyle = theme.axis;
@@ -481,7 +510,11 @@ function drawVertical(args: DrawArgs): void {
     ctx.globalAlpha = dimmed ? 0.2 : 1;
     const baseColor = item.era.color || (selected ? theme.eraFillSelected : theme.eraFill);
     ctx.fillStyle = baseColor;
-    ctx.strokeStyle = selected ? theme.eraStrokeSelected : (item.era.color ? theme.eraStroke : theme.eraStroke);
+    ctx.strokeStyle = selected
+      ? theme.eraStrokeSelected
+      : item.era.color
+        ? theme.eraStroke
+        : theme.eraStroke;
     ctx.lineWidth = 1;
     drawRoundedRect(ctx, x, y1, ERA_HEIGHT, h, 6);
     ctx.fill();
@@ -525,7 +558,9 @@ function drawVertical(args: DrawArgs): void {
     if (placed.hidden) continue;
     const point = placed.item;
     const pms = isoToTimestampMs(point.date);
-    const dimmed = !!focusedEra && (focusedStart == null || focusedEnd == null || pms < focusedStart || pms > focusedEnd);
+    const dimmed =
+      !!focusedEra &&
+      (focusedStart == null || focusedEnd == null || pms < focusedStart || pms > focusedEnd);
     ctx.globalAlpha = dimmed ? 0.2 : 1;
     const y = Math.round(timeToPixel(pms)) + 0.5;
     const lane = Math.max(0, placed.lane);
@@ -553,16 +588,26 @@ function drawVertical(args: DrawArgs): void {
   }
 
   const clusterThresholdV = zoomK < 0.8 ? 14 : zoomK < 1.5 ? 10 : 6;
-  const pointClustersV = clusterByPixel(visiblePoints, (p) => timeToPixel(isoToTimestampMs(p.date)), clusterThresholdV);
+  const pointClustersV = clusterByPixel(
+    visiblePoints,
+    (p) => timeToPixel(isoToTimestampMs(p.date)),
+    clusterThresholdV,
+  );
   for (const cluster of pointClustersV) {
     const clusterHasSelected = cluster.items.some((p) => p.id === selectedPointId);
-    const rep = clusterHasSelected ? (cluster.items.find((p) => p.id === selectedPointId) ?? cluster.items[0]) : cluster.items[0];
+    const rep = clusterHasSelected
+      ? (cluster.items.find((p) => p.id === selectedPointId) ?? cluster.items[0])
+      : cluster.items[0];
     const pms = isoToTimestampMs(rep.date);
-    const dimmed = !!focusedEra && (focusedStart == null || focusedEnd == null || pms < focusedStart || pms > focusedEnd);
+    const dimmed =
+      !!focusedEra &&
+      (focusedStart == null || focusedEnd == null || pms < focusedStart || pms > focusedEnd);
     ctx.globalAlpha = dimmed ? 0.2 : 1;
     const y = Math.round(cluster.x) + 0.5;
     const selected = clusterHasSelected;
-    const radius = (selected ? 6 : 4.5) * uiScale + (cluster.items.length > 1 ? Math.min(4, cluster.items.length * 0.4) : 0);
+    const radius =
+      (selected ? 6 : 4.5) * uiScale +
+      (cluster.items.length > 1 ? Math.min(4, cluster.items.length * 0.4) : 0);
     ctx.fillStyle = selected ? theme.pointSelected : theme.point;
     ctx.beginPath();
     ctx.arc(axisX, y, radius, 0, Math.PI * 2);
@@ -608,11 +653,16 @@ function drawVertical(args: DrawArgs): void {
       const y = Math.round(timeToPixel(isoToTimestampMs(p.date))) + 0.5;
       ctx.save();
       ctx.strokeStyle = theme.pointSelected;
-      ctx.setLineDash([4,3]);
+      ctx.setLineDash([4, 3]);
       ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(axisX, y); ctx.lineTo(axisX - 16, y); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(axisX, y);
+      ctx.lineTo(axisX - 16, y);
+      ctx.stroke();
       ctx.setLineDash([]);
-      ctx.beginPath(); ctx.arc(axisX, y, 7 * uiScale, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(axisX, y, 7 * uiScale, 0, Math.PI * 2);
+      ctx.stroke();
       ctx.restore();
     }
   }
@@ -623,9 +673,9 @@ function drawVertical(args: DrawArgs): void {
       const y2 = timeToPixel(isoToTimestampMs(e.end));
       ctx.save();
       ctx.strokeStyle = theme.eraStrokeSelected;
-      ctx.setLineDash([5,4]);
+      ctx.setLineDash([5, 4]);
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(layout.eraLeft, y1, ERA_HEIGHT, Math.max(2, y2-y1));
+      ctx.strokeRect(layout.eraLeft, y1, ERA_HEIGHT, Math.max(2, y2 - y1));
       ctx.restore();
     }
   }

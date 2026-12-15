@@ -1,13 +1,14 @@
 ﻿<script lang="ts">
+  /* eslint-disable @typescript-eslint/no-explicit-any */
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import type { EraEvent } from '#lib/events';
   interface Props {
     eras: EraEvent[];
-    virtualizer: { getTotalSize: () => number; getVirtualItems: () => Array<{ index: number; start: number; size: number }>; scrollToIndex: (i: number, opts?: { align: string }) => void };
+    virtualizer: any;
     scrollEl?: HTMLDivElement | null;
     selectedIds?: string[];
     sortMark: (col: string) => string;
-    toggleSort: (col: 'title' | 'date' | 'start' | 'end' | 'change') => void;
+    toggleSort: (col: any) => void;
     changeState: (item: EraEvent) => 'new' | 'edited' | null;
     fmtDate: (iso: string) => string;
     fmtDateTime: (iso: string) => string;
@@ -53,7 +54,7 @@
       <input
         type="checkbox"
         checked={allSelected}
-        onchange={(e) => onToggleAll?.((e.currentTarget as HTMLInputElement).checked)}
+        onchange={(e) => onToggleAll?.(e.currentTarget.checked)}
         aria-label="Select all eras"
       />
     </label>
@@ -90,7 +91,7 @@
               <input
                 type="checkbox"
                 checked={selectedIds.includes(era.id)}
-                onchange={(e) => onToggle?.(era.id, (e.currentTarget as HTMLInputElement).checked)}
+                onchange={(e) => onToggle?.(era.id, e.currentTarget.checked)}
                 aria-label={'Select ' + era.title}
               />
             </label>

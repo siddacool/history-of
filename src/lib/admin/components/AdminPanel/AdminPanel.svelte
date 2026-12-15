@@ -1,4 +1,4 @@
-<script module lang="ts">
+﻿<script module lang="ts">
   import type { EraEvent, PointEvent, TimelineData } from '#lib/events';
 
   export interface AdminPanelProps {
@@ -82,7 +82,7 @@
   let sortKey = $state<string>('createdAt');
   let sortDir = $state<'asc' | 'desc'>('desc');
   const DRAFT_KEY = 'history-of.admin.draft.v1';
-  let draftRestored = $state(false);
+  let _draftRestored = $state(false); void _draftRestored;
   let selectedPointIds = $state<string[]>([]);
   let selectedEraIds = $state<string[]>([]);
   type HistoryEntry = { pointEvents: PointEvent[]; eras: EraEvent[] };
@@ -226,7 +226,7 @@
     if (!browser) return;
     try {
       localStorage.removeItem(DRAFT_KEY);
-    } catch {}
+    } catch { /* ignore */ }
   }
 
   onMount(() => {
@@ -272,7 +272,7 @@
         if (!same) {
           pointEvents = structuredClone(draft.pointEvents);
           eras = structuredClone(draft.eras);
-          draftRestored = true;
+          _draftRestored = true;
           toastStore.push('Restored local admin draft (unsaved changes).', 'success', 3500);
         } else {
           clearDraft();
@@ -401,7 +401,7 @@
 
   function sortMark(key: string): string {
     if (sortKey !== key) return '';
-    return sortDir === 'asc' ? ' ↑' : ' ↓';
+    return sortDir === 'asc' ? ' â†‘' : ' â†“';
   }
 
   function makeId(prefix: 'point' | 'era'): string {
@@ -652,7 +652,7 @@
   async function importJsonFile(file: File): Promise<void> {
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text);
+      const parsed: unknown = JSON.parse(text);
       const data = parseTimelineData(parsed);
       const msg = `Import ${data.pointEvents.length} events and ${data.eras.length} eras? This replaces current admin data (you can Undo).`;
       if (!confirm(msg)) return;
@@ -1035,3 +1035,5 @@
     }
   }
 </style>
+
+

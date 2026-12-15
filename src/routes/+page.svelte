@@ -31,7 +31,7 @@
       const b64 = raw.replace(/-/g, '+').replace(/_/g, '/');
       const pad = b64.length % 4 === 0 ? '' : '='.repeat(4 - (b64.length % 4));
       const json = decodeURIComponent(escape(atob(b64 + pad)));
-      const parsed = JSON.parse(json);
+      const parsed: unknown = JSON.parse(json);
       return isViewportState(parsed) ? parsed : null;
     } catch {
       return null;
@@ -78,7 +78,7 @@
       const raw = new URL(window.location.href).searchParams.get('v');
       if (raw) pendingViewport = decodeViewportState(raw);
       if (pendingViewport?.search) search = pendingViewport.search;
-    } catch {}
+    } catch { /* ignore */ }
     try {
       const remote = await readTimeline(fetch);
       if (remote) {
@@ -92,7 +92,7 @@
     if (pendingViewport && timelineApi) {
       // wait a tick for layout
       setTimeout(() => {
-        if (pendingViewport && timelineApi) timelineApi.setViewportState(pendingViewport);
+        if (pendingViewport && timelineApi) (timelineApi as TimelineViewportApi).setViewportState(pendingViewport);
       }, 0);
     }
   });
@@ -173,6 +173,5 @@
       font-size: 13px;
       color: var(--text-muted);
     }
-
   }
 </style>

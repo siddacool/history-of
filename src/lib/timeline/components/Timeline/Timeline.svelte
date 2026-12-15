@@ -499,12 +499,7 @@
       rangeMin: r0,
       rangeMax: r1,
     });
-    if (hit?.kind === 'point') {
-      const p = displayPointEvents.find((x) => x.id === hit.id);
-    } else if (hit?.kind === 'era') {
-      const e = displayEras.find((x) => x.id === hit.id);
-    } else {
-    }
+    canvas.style.cursor = hit ? 'pointer' : 'grab';
   }
 
   function handlePointerLeave(): void {
@@ -1009,7 +1004,6 @@
       padding: 0 16px 8px;
       margin-top: -4px;
     }
-
 
     .hv-sr-only {
       position: absolute;
