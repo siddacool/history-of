@@ -314,6 +314,19 @@ function drawHorizontal(args: DrawArgs): void {
     ctx.beginPath();
     ctx.arc(x, axisY, radius, 0, Math.PI * 2);
     ctx.fill();
+    if ((rep as any).important) {
+      ctx.strokeStyle = selected ? theme.pointSelected : theme.point;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(x, axisY, radius + 3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if ((rep as any).startEvent) {
+      ctx.fillStyle = theme.background;
+      ctx.beginPath();
+      ctx.arc(x, axisY, Math.max(1.5, radius - 2), 0, Math.PI * 2);
+      ctx.fill();
+    }
     if (selected) {
       ctx.strokeStyle = theme.pointSelected;
       ctx.lineWidth = 1.5;
@@ -532,6 +545,19 @@ function drawVertical(args: DrawArgs): void {
     ctx.beginPath();
     ctx.arc(axisX, y, radius, 0, Math.PI * 2);
     ctx.fill();
+    if ((rep as any).important) {
+      ctx.strokeStyle = selected ? theme.pointSelected : theme.point;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(axisX, y, radius + 3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if ((rep as any).startEvent) {
+      ctx.fillStyle = theme.background;
+      ctx.beginPath();
+      ctx.arc(axisX, y, Math.max(1.5, radius - 2), 0, Math.PI * 2);
+      ctx.fill();
+    }
     if (selected) {
       ctx.strokeStyle = theme.pointSelected;
       ctx.lineWidth = 1.5;
