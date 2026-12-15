@@ -95,6 +95,9 @@
 	</div>
 	<div class="hv-timeline-controls__right">
 		<span class="hv-timeline-controls__desktop-only">
+			<IconButton label="Admin panel" variant="default" class="hv-timeline-controls__float-btn" href={`${appBase}/admin/events`} target="_blank" rel="noreferrer"><Icon role="admin" /></IconButton>
+		</span>
+		<span class="hv-timeline-controls__desktop-only">
 			<ButtonGroup>
 				<IconButton label="Zoom out" variant="ghost" onclick={() => onZoomClick('out')} onpointerdown={() => onZoomStart('out')} onpointerup={onZoomStop} onpointerleave={onZoomStop} onpointercancel={onZoomStop}><Icon role="zoomOut" /></IconButton>
 				<IconButton label="Zoom in" variant="ghost" onclick={() => onZoomClick('in')} onpointerdown={() => onZoomStart('in')} onpointerup={onZoomStop} onpointerleave={onZoomStop} onpointercancel={onZoomStop}><Icon role="zoomIn" /></IconButton>
@@ -108,9 +111,6 @@
 					<IconButton label="Settings" variant="ghost" onclick={onSettings}><Icon role="settings" /></IconButton>
 				{/if}
 			</ButtonGroup>
-		</span>
-		<span class="hv-timeline-controls__desktop-only">
-			<IconButton label="Admin panel" variant="default" class="hv-timeline-controls__float-btn" href={`${appBase}/admin/events`} target="_blank" rel="noreferrer"><Icon role="admin" /></IconButton>
 		</span>
 	</div>
 </div>
