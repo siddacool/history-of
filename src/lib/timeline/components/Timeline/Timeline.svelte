@@ -48,8 +48,7 @@
   import TimelineControls from './TimelineControls/TimelineControls.svelte';
   import TimelineStatusBar from './TimelineStatusBar/TimelineStatusBar.svelte';
   import TimelineListView from './TimelineListView/TimelineListView.svelte';
-  import TimelineScrubber from './TimelineScrubber/TimelineScrubber.svelte';
-  import TimelineMinimap from './TimelineMinimap/TimelineMinimap.svelte';
+  import TimelineOverview from './TimelineOverview/TimelineOverview.svelte';
   import TimelineBreadcrumbs from './TimelineBreadcrumbs/TimelineBreadcrumbs.svelte';
 
   let {
@@ -747,8 +746,14 @@
 
   <TimelineBreadcrumbs rangeStart={visibleRange.start} rangeEnd={visibleRange.end} onFit={fit} />
   <div class="hv-timeline__overview">
-    <TimelineMinimap {...minimapState} onChange={handleMinimapChange} />
-    <TimelineScrubber minLabel={domainLabels.start} maxLabel={domainLabels.end} value={scrubValue} onChange={handleScrub} />
+    <TimelineOverview
+      {...minimapState}
+      minLabel={domainLabels.start}
+      maxLabel={domainLabels.end}
+      value={scrubValue}
+      onViewportChange={handleMinimapChange}
+      onScrub={handleScrub}
+    />
   </div>
 
   <TimelineStatusBar
