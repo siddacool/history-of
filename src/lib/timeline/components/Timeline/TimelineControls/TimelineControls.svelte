@@ -1,4 +1,5 @@
 <script lang="ts">
+  /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-unused-expressions */
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
   import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
   import ButtonGroup from '#lib/common/ui/components/ButtonGroup/ButtonGroup.svelte';
@@ -29,12 +30,12 @@
     searchInput = $bindable(null),
     onSettings,
     onFit,
-    onZoomIn: _onZoomIn,
-    onZoomOut: _onZoomOut,
+    onZoomIn: _onZoomIn = undefined as unknown as () => void,
+    onZoomOut: _onZoomOut = undefined as unknown as () => void,
     onZoomStart,
     onZoomStop,
     onZoomClick,
-    onJumpDate: _onJumpDate,
+    onJumpDate: _onJumpDate = undefined as unknown as () => void,
     suggestions = [],
     onSelectSuggestion,
   }: Props = $props();

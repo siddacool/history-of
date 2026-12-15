@@ -40,9 +40,6 @@
   import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
   import ThemeControl from '#lib/ui/components/ThemeControl/ThemeControl.svelte';
   import MotionControl from '#lib/ui/components/MotionControl/MotionControl.svelte';
-  import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
-  import Icon from '#lib/common/ui/components/icons/Icon.svelte';
-  import Separator from '#lib/common/ui/components/Separator/Separator.svelte';
 
   type EventKind = 'point' | 'era';
 
@@ -82,7 +79,8 @@
   let sortKey = $state<string>('createdAt');
   let sortDir = $state<'asc' | 'desc'>('desc');
   const DRAFT_KEY = 'history-of.admin.draft.v1';
-  let _draftRestored = $state(false); void _draftRestored;
+  let _draftRestored = $state(false);
+  void _draftRestored;
   let selectedPointIds = $state<string[]>([]);
   let selectedEraIds = $state<string[]>([]);
   type HistoryEntry = { pointEvents: PointEvent[]; eras: EraEvent[] };
@@ -226,7 +224,9 @@
     if (!browser) return;
     try {
       localStorage.removeItem(DRAFT_KEY);
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }
 
   onMount(() => {
@@ -1035,5 +1035,3 @@
     }
   }
 </style>
-
-

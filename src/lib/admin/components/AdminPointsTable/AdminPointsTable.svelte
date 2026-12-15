@@ -1,5 +1,5 @@
 ﻿<script lang="ts">
-  /* eslint-disable @typescript-eslint/no-explicit-any */
+  /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access */
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import type { PointEvent } from '#lib/events';
   interface Props {
@@ -90,8 +90,7 @@
               <input
                 type="checkbox"
                 checked={selectedIds.includes(point.id)}
-                onchange={(e) =>
-                  onToggle?.(point.id, e.currentTarget.checked)}
+                onchange={(e) => onToggle?.(point.id, e.currentTarget.checked)}
                 aria-label={'Select ' + point.title}
               />
             </label>

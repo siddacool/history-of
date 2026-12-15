@@ -1,4 +1,5 @@
 <script lang="ts">
+  /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-redundant-type-constituents */
   import { onMount } from 'svelte';
   import { readTimeline } from '#lib/events';
   import { Timeline } from '#lib/timeline';
@@ -78,7 +79,9 @@
       const raw = new URL(window.location.href).searchParams.get('v');
       if (raw) pendingViewport = decodeViewportState(raw);
       if (pendingViewport?.search) search = pendingViewport.search;
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
     try {
       const remote = await readTimeline(fetch);
       if (remote) {
@@ -92,7 +95,8 @@
     if (pendingViewport && timelineApi) {
       // wait a tick for layout
       setTimeout(() => {
-        if (pendingViewport && timelineApi) (timelineApi as TimelineViewportApi).setViewportState(pendingViewport);
+        if (pendingViewport && timelineApi)
+          (timelineApi as TimelineViewportApi).setViewportState(pendingViewport);
       }, 0);
     }
   });

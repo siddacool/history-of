@@ -15,9 +15,6 @@
 
 <script lang="ts">
   import Button from '#lib/common/ui/components/Button/Button.svelte';
-  import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
-  import Icon from '#lib/common/ui/components/icons/Icon.svelte';
-  import Separator from '#lib/common/ui/components/Separator/Separator.svelte';
   import { Dialog } from 'bits-ui';
   import DateTimeField from '#lib/admin/components/DateTimeField/DateTimeField.svelte';
 

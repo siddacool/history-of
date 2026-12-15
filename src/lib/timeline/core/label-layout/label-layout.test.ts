@@ -30,8 +30,8 @@ describe('layoutHorizontalPointLabels', () => {
       measureText: (label) => label.length * 8,
       fontHeight: 12,
     });
-    const a = result.items.find((i) => (i.item as any).id === 'a');
-    const b = result.items.find((i) => (i.item as any).id === 'b');
+    const a = result.items.find((i) => (i.item as { id: string }).id === 'a');
+    const b = result.items.find((i) => (i.item as { id: string }).id === 'b');
     expect(a?.hidden).toBe(false);
     expect(b?.hidden).toBe(false);
     expect(a?.lane).not.toBe(b?.lane);
