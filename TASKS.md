@@ -152,7 +152,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Keep dots visible/clickable even when label is hidden/collapsed. Hit-testing must match rendered label bounds.
   - Preserve performance (no layout thrash in draw loop; precompute label widths using canvas measure once per draw).
 
-- [ ] **Event label priority by zoom level**
+- [x] **Event label priority by zoom level**
   - Files: `src/lib/timeline/components/Timeline/Timeline.svelte`, `src/lib/events/types/timeline-event.ts` (only if adding optional priority field)
   - Reference behavior: `docs/references/World History Timeline.html` uses a weight/priority concept to keep key events visible when zoomed out.
   - Show important events at low zoom; reveal more labels as zoom increases.

@@ -21,6 +21,8 @@ export interface RenderTimelineArgs {
   theme: TimelineTheme;
   selectedPointId: string | null;
   selectedEraId: string | null;
+  /** Current zoom scale (1 = default). Used for label priority/declutter. */
+  zoomK?: number;
   /** Maps a timestamp (ms) to a pixel coordinate on the main axis. */
   timeToPixel: (ms: number) => number;
 }
@@ -41,6 +43,7 @@ export function renderTimeline(args: RenderTimelineArgs): void {
     theme,
     selectedPointId,
     selectedEraId,
+    zoomK = 1,
     timeToPixel,
   } = args;
   const vertical = layout.vertical;
@@ -66,6 +69,7 @@ export function renderTimeline(args: RenderTimelineArgs): void {
       theme,
       selectedPointId,
       selectedEraId,
+      zoomK,
       timeToPixel,
       rangeMin,
       rangeMax,
@@ -83,6 +87,7 @@ export function renderTimeline(args: RenderTimelineArgs): void {
       theme,
       selectedPointId,
       selectedEraId,
+      zoomK,
       timeToPixel,
       rangeMin,
       rangeMax,
@@ -110,6 +115,7 @@ interface DrawArgs {
   theme: TimelineTheme;
   selectedPointId: string | null;
   selectedEraId: string | null;
+  zoomK: number;
   timeToPixel: (ms: number) => number;
   rangeMin: number;
   rangeMax: number;
@@ -127,6 +133,7 @@ function drawHorizontal(args: DrawArgs): void {
     theme,
     selectedPointId,
     selectedEraId,
+    zoomK,
     timeToPixel,
   } = args;
   const axisY = layout.axisY;
@@ -196,6 +203,7 @@ function drawHorizontal(args: DrawArgs): void {
   const pointFont = `${Math.round(14 * uiScale)}px ${theme.fontFamily}`;
   ctx.font = pointFont;
   const priorityIds = new Set<string>(selectedPointId ? [selectedPointId] : []);
+  const maxLanes = zoomK < 0.8 ? 1 : zoomK < 1.6 ? 2 : zoomK < 3 ? 3 : 5;
   const pointLabelLayout = layoutHorizontalPointLabels({
     items: visiblePoints,
     getId: (p) => p.id,
@@ -203,7 +211,7 @@ function drawHorizontal(args: DrawArgs): void {
     getLabel: (p) => p.title,
     measureText: (label) => ctx.measureText(label).width,
     fontHeight: Math.round(14 * uiScale),
-    maxLanes: 5,
+    maxLanes,
     priorityIds,
   });
 
@@ -255,6 +263,7 @@ function drawVertical(args: DrawArgs): void {
     theme,
     selectedPointId,
     selectedEraId,
+    zoomK,
     timeToPixel,
   } = args;
   const axisX = layout.axisX;
@@ -325,6 +334,7 @@ function drawVertical(args: DrawArgs): void {
   const pointFont = `${Math.round(13 * uiScale)}px ${theme.fontFamily}`;
   ctx.font = pointFont;
   const priorityIds = new Set<string>(selectedPointId ? [selectedPointId] : []);
+  const maxLanesV = zoomK < 0.8 ? 1 : zoomK < 1.8 ? 2 : 3;
   const pointLabelLayout = layoutVerticalPointLabels({
     items: visiblePoints,
     getId: (p) => p.id,
@@ -332,7 +342,7 @@ function drawVertical(args: DrawArgs): void {
     getLabel: (p) => p.title,
     measureText: (label) => ctx.measureText(label).width,
     fontHeight: Math.round(14 * uiScale),
-    maxLanes: 3,
+    maxLanes: maxLanesV,
     priorityIds,
   });
 

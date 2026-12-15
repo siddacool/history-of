@@ -132,6 +132,7 @@
       theme: DEFAULT_TIMELINE_THEME,
       selectedPointId,
       selectedEraId,
+      zoomK: transform.k,
       timeToPixel: (ms: number) => z(new Date(ms)),
     });
   }
