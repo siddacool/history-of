@@ -51,6 +51,7 @@
   import TimelineListView from '../TimelineListView/TimelineListView.svelte';
   import TimelineScrubber from '../TimelineScrubber/TimelineScrubber.svelte';
   import TimelineMinimap from '../TimelineMinimap/TimelineMinimap.svelte';
+  import TimelineBreadcrumbs from '../TimelineBreadcrumbs/TimelineBreadcrumbs.svelte';
 
   let {
     pointEvents,
@@ -735,6 +736,7 @@
     />
   {/if}
 
+  <TimelineBreadcrumbs rangeStart={visibleRange.start} rangeEnd={visibleRange.end} onFit={fit} />
   <TimelineMinimap {...minimapState} onChange={handleMinimapChange} />
   <TimelineScrubber minLabel={domainLabels.start} maxLabel={domainLabels.end} value={scrubValue} onChange={handleScrub} />
 
