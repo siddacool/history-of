@@ -1,4 +1,4 @@
-<script module lang="ts">
+﻿<script module lang="ts">
   import type { EraEvent, PointEvent } from '#lib/events';
   import { isoToTimestampMs, formatIsoToDisplayDateTime } from '#lib/events';
   import type { ViewportState } from '../../core';
@@ -48,6 +48,7 @@
   import TimelineControls from './TimelineControls/TimelineControls.svelte';
   import TimelineStatusBar from './TimelineStatusBar/TimelineStatusBar.svelte';
   import { gridStore } from '#lib/ui/grid/grid.svelte.ts';
+  import { Popover } from 'bits-ui';
   import TimelineListView from './TimelineListView/TimelineListView.svelte';
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
@@ -538,7 +539,7 @@
     }
     for (const e of displayEras) {
       const hay = `${e.title} ${e.description ?? ''}`.toLowerCase();
-      if (hay.includes(q)) items.push({ kind: 'era', id: e.id, label: e.title, meta: `${formatIsoToDisplayDateTime(e.start)} → ${formatIsoToDisplayDateTime(e.end)}` });
+      if (hay.includes(q)) items.push({ kind: 'era', id: e.id, label: e.title, meta: `${formatIsoToDisplayDateTime(e.start)} â†’ ${formatIsoToDisplayDateTime(e.end)}` });
       if (items.length >= 6) return items;
     }
     return items;
@@ -728,22 +729,27 @@
     {/if}
 
     <div class="hv-timeline__overlay-bottom">
-      {#if showListView}
-        <div class="hv-timeline__list-panel">
-          <TimelineListView
-            pointEvents={displayPointEvents}
-            eras={displayEras}
-            {selectedPointId}
-            {selectedEraId}
-            onSelectPoint={(id) => { selectedPointId = id; selectedEraId = null; showListView = false; }}
-            onSelectEra={(id) => { selectedEraId = id; selectedPointId = null; showListView = false; }}
-          />
-        </div>
-      {/if}
-
       <div class="hv-timeline__overlay-row">
         <div class="hv-timeline__list-toggle-row">
-          <Button size="sm" variant="default" pressed={showListView} onclick={() => { showListView = !showListView; if (showListView) { selectedPointId = null; selectedEraId = null; comparePointId = null; compareEraId = null; } }}><Icon name="list" size={15}/>{showListView ? 'Hide list' : 'List'}</Button>
+          <Popover.Root bind:open={showListView} onOpenChange={(open) => { if (open) { selectedPointId = null; selectedEraId = null; comparePointId = null; compareEraId = null; } }}>
+            <Popover.Trigger>
+              {#snippet child({ props })}
+                <Button {...props} size="sm" variant="default" pressed={showListView}><Icon name="list" size={15}/>{showListView ? 'Hide list' : 'List'}</Button>
+              {/snippet}
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Content class="hv-timeline__list-popover" side="top" align="end" sideOffset={8} collisionPadding={16}>
+                <TimelineListView
+                  pointEvents={displayPointEvents}
+                  eras={displayEras}
+                  {selectedPointId}
+                  {selectedEraId}
+                  onSelectPoint={(id) => { selectedPointId = id; selectedEraId = null; showListView = false; }}
+                  onSelectEra={(id) => { selectedEraId = id; selectedPointId = null; showListView = false; }}
+                />
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
           <Button size="sm" variant="default" onclick={exportPng}><Icon name="download" size={15}/>PNG</Button>
         </div>
       </div>
@@ -795,16 +801,16 @@
     }
     .hv-timeline__overlay-bottom > * { pointer-events: auto; }
     .hv-timeline__overlay-row { display:flex; justify-content:flex-end; gap:8px; align-items:end; flex-wrap:wrap; }
-    .hv-timeline__list-panel {
-      justify-self: end;
+    :global(.hv-timeline__list-popover) {
       width: min(420px, calc(100vw - 32px));
       max-height: min(42vh, 420px);
       overflow: auto;
       border: 1px solid var(--border);
       border-radius: 12px;
-      background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
+      background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
       backdrop-filter: blur(8px);
       box-shadow: 0 8px 24px var(--shadow-color);
+      z-index: 30;
     }
     .hv-timeline__list-toggle-row {
       display: flex;
@@ -862,3 +868,4 @@
     }
   }
 </style>
+
