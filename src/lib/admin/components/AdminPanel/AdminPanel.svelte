@@ -28,6 +28,7 @@
   } from '#lib/events';
   import EventDialog from '#lib/admin/components/EventDialog/EventDialog.svelte';
   import AdminToolbar from '#lib/admin/components/AdminToolbar/AdminToolbar.svelte';
+  import AdminTabs from '#lib/admin/components/AdminTabs/AdminTabs.svelte';
   import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
   import DensityControl from '#lib/ui/components/DensityControl/DensityControl.svelte';
 
@@ -410,27 +411,7 @@
         <p class="admin-page__source" title={sourceLabel}>Source: {sourceLabel}</p>
       </div>
 
-      <div class="admin-tabs">
-        <div class="admin-tabs__list" aria-label="Timeline data">
-          <!-- eslint-disable svelte/no-navigation-without-resolve -->
-          <a
-            href={`${appBase}/admin/events`}
-            class="admin-tabs__trigger"
-            data-active={activeTab === 'points' ? 'true' : undefined}
-          >
-            Events <span class="admin-tabs__count">{pointEvents.length}</span>
-            {#if pointChanges > 0}<span class="admin-tabs__dirty">{pointChanges}</span>{/if}
-          </a>
-          <a
-            href={`${appBase}/admin/eras`}
-            class="admin-tabs__trigger"
-            data-active={activeTab === 'eras' ? 'true' : undefined}
-          >
-            Eras <span class="admin-tabs__count">{eras.length}</span>
-            {#if eraChanges > 0}<span class="admin-tabs__dirty">{eraChanges}</span>{/if}
-          </a>
-          <!-- eslint-enable svelte/no-navigation-without-resolve -->
-        </div>
+      <AdminTabs {appBase} {activeTab} pointCount={pointEvents.length} eraCount={eras.length} {pointChanges} {eraChanges} />
 
         <AdminToolbar bind:search {activeTab} onCreatePoint={() => openCreate('point')} onCreateEra={() => openCreate('era')} />
 
@@ -601,7 +582,6 @@
             </div>
           </div>
         {/if}
-      </div>
     </main>
   </div>
 
