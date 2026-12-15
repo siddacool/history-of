@@ -2,6 +2,7 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import pkg from './package.json' with { type: 'json' };
 import { defineConfig, type Plugin } from 'vite';
 
 const TIMELINE_JSON_PATH = path.resolve('src/lib/events/data/timeline.json');
@@ -67,6 +68,9 @@ function assertTimelineShape(value: unknown): void {
 }
 
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+  },
   envPrefix: ['VITE_', 'PUBLIC_'],
   plugins: [
     localTimelineAdminPlugin(),
