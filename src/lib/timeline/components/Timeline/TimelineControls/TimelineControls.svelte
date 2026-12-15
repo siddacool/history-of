@@ -151,7 +151,7 @@
 		.hv-timeline-controls__suggestion { width: 100%; text-align: left; border: 0; background: transparent; padding: 9px 10px; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 10px; cursor: pointer; font: inherit; border-radius: 8px; }
 		.hv-timeline-controls__suggestion:hover, .hv-timeline-controls__suggestion:focus-visible, .hv-timeline-controls__suggestion.is-active { background: var(--bg-muted); outline: none; }
 		.hv-timeline-controls__suggestion-mark { width: 10px; height: 10px; border-radius: 50%; background: var(--timeline-event-color, #2ea043); flex: none; }
-		.hv-timeline-controls__suggestion-mark.is-era { border-radius: 3px; background: var(--amber-9, #f59e0b); }
+		.hv-timeline-controls__suggestion-mark.is-era { border-radius: 3px; background: #2ea043; }
 		.hv-timeline-controls__suggestion-main { display:grid; gap:2px; min-width:0; }
 		.hv-timeline-controls__suggestion-label { font-size: 13px; color: var(--text); font-weight: 600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 		.hv-timeline-controls__suggestion-meta { font-size: 11px; color: var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
