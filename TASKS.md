@@ -59,11 +59,11 @@ See [PLAN.md](./PLAN.md) for full roadmap.
     - [ ] Icon roles/tokens in `common/ui/components/icons` (swap icons by role).
     - [ ] Bits-UI wrappers styled to tokens: `Button`, `IconButton`, `ButtonGroup`, `Tabs` (segmented), `Switch`, `Select`, `Combobox`, `Tooltip`, `Modal`, `SidePanel`, `SearchInput`.
     - [ ] Button states: hover/active/focus-visible/pressed/disabled consistent; ghost/icon buttons no border where appropriate.
-  - [ ] **U2. Settings modal (match reference quality)**
-    - [ ] Modal header/body spacing like reference; close button ghost (no border).
-    - [ ] Row layout: label + description left, control right; sections with headings.
-    - [ ] Theme control = Tabs/segmented with icons (System/Light/Dark). Add single outside theme toggle button (cycles 3 options) like reference.
-    - [ ] Motion control = segmented/tabs (System/Reduce/Full). Use Switch for boolean settings when added.
+  - [x] **U2. Settings modal (match reference quality)**
+    - [x] Modal header/body spacing like reference; close button ghost (no border).
+    - [x] Row layout: label + description left, control right; sections with headings.
+    - [x] Theme control = Tabs/segmented with icons (System/Light/Dark). Add single outside theme toggle button (cycles 3 options) like reference.
+    - [x] Motion control = segmented/tabs (System/Reduce/Full). Use Switch for boolean settings when added.
   - [ ] **U3. Timeline top controls (match reference)**
     - [ ] Center search field: icon, placeholder, result count, custom clear button (no native webkit cancel), focus ring.
     - [ ] Search results panel: marker dot (event/era), title/meta, kind, hover/active, no-results state.
