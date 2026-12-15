@@ -1,5 +1,6 @@
 <script module lang="ts">
   import type { EraEvent, PointEvent } from '#lib/events';
+  import { isoToTimestampMs } from '#lib/events';
   import type { ViewportState } from '../../core';
 
   export interface TimelineViewportApi {
@@ -215,6 +216,51 @@
     return () => obs.disconnect();
   });
 
+  function selectNavigable(offset: number): void {
+    if (navigableItems.length === 0) return;
+    const currentIndex = navigableItems.findIndex((item) =>
+      item.kind === 'point' ? item.id === selectedPointId : item.id === selectedEraId
+    );
+    const nextIndex = currentIndex === -1
+      ? (offset > 0 ? 0 : navigableItems.length - 1)
+      : Math.max(0, Math.min(navigableItems.length - 1, currentIndex + offset));
+    const next = navigableItems[nextIndex];
+    if (!next) return;
+    selectedPointId = next.kind === 'point' ? next.id : null;
+    selectedEraId = next.kind === 'era' ? next.id : null;
+  }
+
+  function handleCanvasKeydown(event: KeyboardEvent): void {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const vertical = isVerticalMode(width);
+    if (event.key === 'ArrowRight' || (!vertical && event.key === 'ArrowDown')) {
+      event.preventDefault();
+      selectNavigable(1);
+    } else if (event.key === 'ArrowLeft' || (!vertical && event.key === 'ArrowUp')) {
+      event.preventDefault();
+      selectNavigable(-1);
+    } else if (vertical && event.key === 'ArrowDown') {
+      event.preventDefault();
+      selectNavigable(1);
+    } else if (vertical && event.key === 'ArrowUp') {
+      event.preventDefault();
+      selectNavigable(-1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      const first = navigableItems[0];
+      selectedPointId = first?.kind === 'point' ? first.id : null;
+      selectedEraId = first?.kind === 'era' ? first.id : null;
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      const last = navigableItems[navigableItems.length - 1];
+      selectedPointId = last?.kind === 'point' ? last.id : null;
+      selectedEraId = last?.kind === 'era' ? last.id : null;
+    } else if (event.key === 'Escape') {
+      selectedPointId = null;
+      selectedEraId = null;
+    }
+  }
+
   function handleWindowKeydown(event: KeyboardEvent): void {
     const target = event.target as HTMLElement | null;
     const typing =
@@ -378,6 +424,13 @@
 
   const selectedPoint = $derived(pointEvents.find((point) => point.id === selectedPointId) ?? null);
   const selectedEra = $derived(eras.find((era) => era.id === selectedEraId) ?? null);
+  const navigableItems = $derived([
+    ...pointEvents.map((p) => ({ kind: 'point' as const, id: p.id, ms: isoToTimestampMs(p.date), label: p.title })),
+    ...eras.map((e) => ({ kind: 'era' as const, id: e.id, ms: isoToTimestampMs(e.start), label: e.title })),
+  ].sort((a, b) => a.ms - b.ms));
+  const selectionAnnouncement = $derived(
+    selectedPoint ? `Selected event: ${selectedPoint.title}` : selectedEra ? `Selected era: ${selectedEra.title}` : 'No selection'
+  );
 
   function closeDetails(): void {
     selectedPointId = null;
@@ -418,9 +471,14 @@
   <canvas
     bind:this={canvas}
     class="hv-timeline__canvas"
-    aria-label="History timeline"
+    tabindex="0"
+    aria-label="History timeline. Use arrow keys to move selection, plus and minus to zoom, F to fit, slash to search."
+    aria-describedby="hv-timeline-a11y-help"
     onclick={handleCanvasClick}
+    onkeydown={handleCanvasKeydown}
   ></canvas>
+  <p id="hv-timeline-a11y-help" class="hv-sr-only">Arrow keys move selection. Plus and minus zoom. F fits view. Slash focuses search. Escape clears selection.</p>
+  <div class="hv-sr-only" aria-live="polite" aria-atomic="true">{selectionAnnouncement}. {visibleRange.start} to {visibleRange.end}.</div>
 
   <TimelineLegend {eras} />
   <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} />
@@ -461,5 +519,23 @@
       cursor: grabbing;
     }
 
+    .hv-sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 1px, 1px);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hv-timeline,
+      .hv-timeline * {
+        scroll-behavior: auto;
+      }
+    }
   }
 </style>
