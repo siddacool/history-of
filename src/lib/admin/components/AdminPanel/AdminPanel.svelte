@@ -42,6 +42,7 @@
   import MotionControl from '#lib/ui/components/MotionControl/MotionControl.svelte';
   import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
+  import Separator from '#lib/common/ui/components/Separator/Separator.svelte';
 
   type EventKind = 'point' | 'era';
 
