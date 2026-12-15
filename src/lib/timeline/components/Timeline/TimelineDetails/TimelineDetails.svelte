@@ -106,7 +106,7 @@
 
     {#if selectedPoint?.url}
       <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-          <a class="timeline-details__link" href={selectedPoint.url} target="_blank" rel="noreferrer">
+      <a class="timeline-details__link" href={selectedPoint.url} target="_blank" rel="noreferrer">
         Open link
       </a>
     {/if}

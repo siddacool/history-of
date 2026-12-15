@@ -1,17 +1,17 @@
-﻿@import "@radix-ui/colors/sand.css";
-@import "@radix-ui/colors/sand-dark.css";
-@import "@radix-ui/colors/sand-alpha.css";
-@import "@radix-ui/colors/sand-dark-alpha.css";
-@import "@radix-ui/colors/tomato.css";
-@import "@radix-ui/colors/tomato-dark.css";
-@import "@radix-ui/colors/amber.css";
-@import "@radix-ui/colors/amber-dark.css";
-@import "@radix-ui/colors/green.css";
-@import "@radix-ui/colors/green-dark.css";
-@import "@radix-ui/colors/red.css";
-@import "@radix-ui/colors/red-dark.css";
-@import "@radix-ui/colors/black-alpha.css";
-@import "@radix-ui/colors/white-alpha.css";
+﻿@import '@radix-ui/colors/sand.css';
+@import '@radix-ui/colors/sand-dark.css';
+@import '@radix-ui/colors/sand-alpha.css';
+@import '@radix-ui/colors/sand-dark-alpha.css';
+@import '@radix-ui/colors/tomato.css';
+@import '@radix-ui/colors/tomato-dark.css';
+@import '@radix-ui/colors/amber.css';
+@import '@radix-ui/colors/amber-dark.css';
+@import '@radix-ui/colors/green.css';
+@import '@radix-ui/colors/green-dark.css';
+@import '@radix-ui/colors/red.css';
+@import '@radix-ui/colors/red-dark.css';
+@import '@radix-ui/colors/black-alpha.css';
+@import '@radix-ui/colors/white-alpha.css';
 
 @layer base {
   :root {
@@ -74,10 +74,10 @@
     --timeline-era-stroke-selected: var(--tomato-9);
     --timeline-era-label: var(--sand-12);
     --timeline-point: #f4a261; /* lighter orange (unselected) */
-  --timeline-event-color: var(--tomato-9);
-  --timeline-event-bg: #ccfbf1;
-  --timeline-era-color: #2ea043;
-  --timeline-era-bg: #dcfce7;
+    --timeline-event-color: var(--tomato-9);
+    --timeline-event-bg: #ccfbf1;
+    --timeline-era-color: #2ea043;
+    --timeline-era-bg: #dcfce7;
     --timeline-point-selected: var(--tomato-10);
     --timeline-point-connector: var(--sand-8);
     --timeline-label: var(--sand-12);
@@ -94,7 +94,8 @@
     --timeline-grid: var(--sand-a3);
   }
 
-  html, body {
+  html,
+  body {
     background: var(--bg);
     color: var(--text);
   }

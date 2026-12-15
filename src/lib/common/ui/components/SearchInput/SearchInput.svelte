@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
-  import Icon from "../icons/Icon.svelte";
-  import IconButton from "../IconButton/IconButton.svelte";
+  import Icon from '../icons/Icon.svelte';
+  import IconButton from '../IconButton/IconButton.svelte';
 
   interface Props {
     value?: string;
@@ -10,7 +10,14 @@
     inputEl?: HTMLInputElement | null;
     oninput?: (e: Event) => void;
   }
-  let { value = $bindable(""), placeholder = "Search...", label = "Search", class: className = "", inputEl = $bindable(null), oninput }: Props = $props();
+  let {
+    value = $bindable(''),
+    placeholder = 'Search...',
+    label = 'Search',
+    class: className = '',
+    inputEl = $bindable(null),
+    oninput,
+  }: Props = $props();
 </script>
 
 <label class={`ui-search ${className}`.trim()} aria-label={label}>
@@ -24,7 +31,15 @@
     {oninput}
   />
   {#if value}
-    <IconButton label="Clear search" size="sm" variant="ghost" onclick={() => { value = ""; inputEl?.focus(); }}>
+    <IconButton
+      label="Clear search"
+      size="sm"
+      variant="ghost"
+      onclick={() => {
+        value = '';
+        inputEl?.focus();
+      }}
+    >
       <Icon name="close" size={14} />
     </IconButton>
   {/if}
@@ -32,12 +47,41 @@
 
 <style lang="scss">
   @layer components {
-    .ui-search { display:flex; align-items:center; gap:8px; min-height:42px; padding:0 8px 0 12px; border:1px solid var(--border-strong); border-radius:10px; background:var(--bg-elevated); color:var(--text); }
-    .ui-search__icon { color: var(--text-muted); display:flex; }
-    .ui-search__input { flex:1; min-width:0; border:0; background:transparent; color:var(--text); font:inherit; font-size:14px; padding:10px 0; outline:none; }
+    .ui-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 8px 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      color: var(--text);
+    }
+    .ui-search__icon {
+      color: var(--text-muted);
+      display: flex;
+    }
+    .ui-search__input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      padding: 10px 0;
+      outline: none;
+    }
     /* hide native browser clear/cancel button */
     .ui-search__input::-webkit-search-cancel-button,
-    .ui-search__input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display:none; }
-    .ui-search__input::placeholder { color: var(--text-faint); }
+    .ui-search__input::-webkit-search-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+      display: none;
+    }
+    .ui-search__input::placeholder {
+      color: var(--text-faint);
+    }
   }
 </style>

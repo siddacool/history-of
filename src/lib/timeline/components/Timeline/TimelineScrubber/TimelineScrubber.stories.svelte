@@ -1,14 +1,14 @@
 ﻿<script module lang="ts">
-  import { defineMeta } from "@storybook/sveltekit";
-  import TimelineScrubber from "./TimelineScrubber.svelte";
+  import { defineMeta } from '@storybook/sveltekit';
+  import TimelineScrubber from './TimelineScrubber.svelte';
 
   const { Story } = defineMeta({
-    title: "Timeline/TimelineScrubber",
+    title: 'Timeline/TimelineScrubber',
     component: TimelineScrubber,
-    tags: ["autodocs"],
+    tags: ['autodocs'],
     args: {
-      minLabel: "1900",
-      maxLabel: "2000",
+      minLabel: '1900',
+      maxLabel: '2000',
       value: 500,
       onChange: () => {},
     },

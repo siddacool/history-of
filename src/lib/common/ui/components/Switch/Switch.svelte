@@ -1,5 +1,5 @@
 ﻿<script lang="ts">
-  import { Switch as BitsSwitch } from "bits-ui";
+  import { Switch as BitsSwitch } from 'bits-ui';
 
   interface Props {
     checked?: boolean;
@@ -32,14 +32,22 @@
       cursor: pointer;
       padding: 0;
       flex: none;
-      transition: background 150ms ease, border-color 150ms ease;
+      transition:
+        background 150ms ease,
+        border-color 150ms ease;
     }
-    :global(.ui-switch[data-state="checked"]) {
+    :global(.ui-switch[data-state='checked']) {
       background: var(--accent);
       border-color: var(--accent);
     }
-    :global(.ui-switch:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-    :global(.ui-switch:disabled) { opacity: 0.5; cursor: default; }
+    :global(.ui-switch:focus-visible) {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+    :global(.ui-switch:disabled) {
+      opacity: 0.5;
+      cursor: default;
+    }
     :global(.ui-switch__thumb) {
       display: block;
       width: 20px;
@@ -47,10 +55,12 @@
       border-radius: 999px;
       background: var(--bg-elevated);
       box-shadow: 0 1px 2px var(--shadow-color);
-      transition: transform 150ms ease, background 150ms ease;
+      transition:
+        transform 150ms ease,
+        background 150ms ease;
       transform: translateX(2px);
     }
-    :global(.ui-switch[data-state="checked"] .ui-switch__thumb) {
+    :global(.ui-switch[data-state='checked'] .ui-switch__thumb) {
       transform: translateX(20px);
       background: white;
     }

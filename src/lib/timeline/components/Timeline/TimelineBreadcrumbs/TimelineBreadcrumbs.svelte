@@ -15,10 +15,38 @@
 
 <style lang="scss">
   @layer components {
-    .timeline-breadcrumbs { display: flex; align-items: center; gap: 8px; padding: 6px 16px; border-top: 1px solid var(--border); background: var(--bg-elevated); font-size: 12px; color: var(--text-muted); }
-    .timeline-breadcrumbs__link { border: 0; background: none; padding: 0; font: inherit; color: var(--text-muted); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
-    .timeline-breadcrumbs__link:hover { color: var(--text); }
-    .timeline-breadcrumbs__sep { color: var(--text-faint); }
-    .timeline-breadcrumbs__current { color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .timeline-breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .timeline-breadcrumbs__link {
+      border: 0;
+      background: none;
+      padding: 0;
+      font: inherit;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .timeline-breadcrumbs__link:hover {
+      color: var(--text);
+    }
+    .timeline-breadcrumbs__sep {
+      color: var(--text-faint);
+    }
+    .timeline-breadcrumbs__current {
+      color: var(--text);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 </style>

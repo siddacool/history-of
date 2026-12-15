@@ -11,7 +11,7 @@
 </script>
 
 <script lang="ts">
-  /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument */
+  /* eslint-disable @typescript-eslint/no-unsafe-argument */
   import { onMount } from 'svelte';
   import { get } from 'svelte/store';
   import { Dialog } from 'bits-ui';
@@ -41,6 +41,7 @@
   import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
   import ThemeControl from '#lib/ui/components/ThemeControl/ThemeControl.svelte';
   import MotionControl from '#lib/ui/components/MotionControl/MotionControl.svelte';
+  import { SvelteSet } from 'svelte/reactivity';
 
   type EventKind = 'point' | 'era';
 
@@ -272,7 +273,7 @@
         if (!same) {
           pointEvents = structuredClone(draft.pointEvents);
           eras = structuredClone(draft.eras);
-              toastStore.push('Restored local admin draft (unsaved changes).', 'success', 3500);
+          toastStore.push('Restored local admin draft (unsaved changes).', 'success', 3500);
         } else {
           clearDraft();
         }

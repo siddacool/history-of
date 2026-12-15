@@ -1,14 +1,14 @@
 ﻿<script lang="ts">
-  import { Tooltip as BitsTooltip } from "bits-ui";
-  import type { Snippet } from "svelte";
+  import { Tooltip as BitsTooltip } from 'bits-ui';
+  import type { Snippet } from 'svelte';
 
   interface Props {
     text: string;
-    side?: "top" | "bottom" | "left" | "right";
+    side?: 'top' | 'bottom' | 'left' | 'right';
     delayDuration?: number;
     children: Snippet;
   }
-  let { text, side = "top", delayDuration = 300, children }: Props = $props();
+  let { text, side = 'top', delayDuration = 300, children }: Props = $props();
 </script>
 
 <BitsTooltip.Provider>
@@ -28,7 +28,9 @@
 
 <style lang="scss">
   @layer components {
-    .ui-tooltip__trigger-wrap { display: inline-flex; }
+    .ui-tooltip__trigger-wrap {
+      display: inline-flex;
+    }
     :global(.ui-tooltip__content) {
       z-index: 90;
       background: var(--text);

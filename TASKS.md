@@ -86,6 +86,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 ## Approved plan (locked) — do only after explicit "start/build" approval
 
 ### Admin panel (full-fledged, page-based editor)
+
 Goal: make /admin a real admin workspace. Default editor is a **separate page** (future-proof for long descriptions/images). Side panel is not the default.
 
 - [ ] **A1. Admin shell layout** — sidebar nav (Events, Eras, Data, Settings) + top bar (title, source badge `Local: timeline.json`, save state, Undo/Redo/Save/Settings).
@@ -100,6 +101,7 @@ Goal: make /admin a real admin workspace. Default editor is a **separate page** 
 - [ ] **A10. Responsive + shortcuts + empty states** — mobile-friendly layout, keyboard shortcuts, polished empty states.
 
 ### Parked (suggestion, not approved to build now)
+
 - [ ] **B1. Timeline-page quick add/edit (local-dev only)** — small HUD action; opens editor; same save/validation flow.
 - [ ] **B2. Add-at-time prefill** — prefill date from cursor/selected timeline position.
 - [ ] **B3. Edit selected event from timeline details panel**.

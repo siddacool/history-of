@@ -1,8 +1,8 @@
 ﻿<script module lang="ts">
-  import { defineMeta } from "@storybook/sveltekit";
-  import { writable } from "svelte/store";
-  import AdminErasTable from "./AdminErasTable.svelte";
-  import { timelineDataMock } from "../../../events/mocks/timeline.mock";
+  import { defineMeta } from '@storybook/sveltekit';
+  import { writable } from 'svelte/store';
+  import AdminErasTable from './AdminErasTable.svelte';
+  import { timelineDataMock } from '../../../events/mocks/timeline.mock';
 
   const eras = timelineDataMock.eras.slice(0, 2);
   const virtualizer = writable({
@@ -11,13 +11,13 @@
   });
 
   const { Story } = defineMeta({
-    title: "Admin/AdminErasTable",
+    title: 'Admin/AdminErasTable',
     component: AdminErasTable,
-    tags: ["autodocs"],
+    tags: ['autodocs'],
     args: {
       eras,
       virtualizer,
-      sortMark: () => "",
+      sortMark: () => '',
       toggleSort: () => {},
       changeState: () => null,
       fmtDate: (iso: string) => iso,

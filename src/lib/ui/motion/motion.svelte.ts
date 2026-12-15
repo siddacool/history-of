@@ -1,16 +1,16 @@
-﻿export type MotionPreference = "system" | "reduce" | "full";
+﻿export type MotionPreference = 'system' | 'reduce' | 'full';
 
-const STORAGE_KEY = "history-of.motion";
+const STORAGE_KEY = 'history-of.motion';
 
 function isMotionPreference(value: string | null): value is MotionPreference {
-  return value === "system" || value === "reduce" || value === "full";
+  return value === 'system' || value === 'reduce' || value === 'full';
 }
 
 class MotionStore {
-  preference = $state<MotionPreference>("system");
+  preference = $state<MotionPreference>('system');
 
   init(): void {
-    if (typeof window === "undefined") return;
+    if (typeof window === 'undefined') return;
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (isMotionPreference(saved)) this.preference = saved;
     this.apply();
@@ -18,12 +18,12 @@ class MotionStore {
 
   set(preference: MotionPreference): void {
     this.preference = preference;
-    if (typeof window !== "undefined") window.localStorage.setItem(STORAGE_KEY, preference);
+    if (typeof window !== 'undefined') window.localStorage.setItem(STORAGE_KEY, preference);
     this.apply();
   }
 
   apply(): void {
-    if (typeof document === "undefined") return;
+    if (typeof document === 'undefined') return;
     document.documentElement.dataset.motion = this.preference;
   }
 }

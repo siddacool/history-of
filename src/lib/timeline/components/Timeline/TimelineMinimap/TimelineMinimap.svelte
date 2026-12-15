@@ -27,24 +27,33 @@
     const dpr = window.devicePixelRatio || 1;
     const bw = Math.max(1, Math.floor(w * dpr));
     const bh = Math.max(1, Math.floor(h * dpr));
-    if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.clearRect(0,0,w,h);
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
     const style = getComputedStyle(canvas);
     ctx.fillStyle = style.getPropertyValue('--bg-muted').trim() || '#eee';
-    ctx.fillRect(0,0,w,h);
+    ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = style.getPropertyValue('--border').trim() || '#bbb';
-    ctx.strokeRect(0.5,0.5,w-1,h-1);
+    ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
     const x1 = Math.max(0, Math.min(w, toX(viewStartMs, w)));
     const x2 = Math.max(0, Math.min(w, toX(viewEndMs, w)));
     ctx.fillStyle = style.getPropertyValue('--accent').trim() || '#888';
     ctx.globalAlpha = 0.18;
-    ctx.fillRect(x1, 1, Math.max(2, x2-x1), h-2);
+    ctx.fillRect(x1, 1, Math.max(2, x2 - x1), h - 2);
     ctx.globalAlpha = 1;
     ctx.strokeStyle = style.getPropertyValue('--focus').trim() || '#666';
-    ctx.strokeRect(x1+0.5, 1.5, Math.max(2, x2-x1)-1, h-3);
+    ctx.strokeRect(x1 + 0.5, 1.5, Math.max(2, x2 - x1) - 1, h - 3);
   }
-  $effect(() => { void domainStartMs; void domainEndMs; void viewStartMs; void viewEndMs; draw(); });
+  $effect(() => {
+    void domainStartMs;
+    void domainEndMs;
+    void viewStartMs;
+    void viewEndMs;
+    draw();
+  });
 
   function setFromClientX(clientX: number) {
     if (!canvas) return;
@@ -52,11 +61,19 @@
     const x = clientX - rect.left;
     const center = fromX(x, rect.width);
     const span = Math.max(viewEndMs - viewStartMs, 1);
-    onChange(center - span/2, center + span/2);
+    onChange(center - span / 2, center + span / 2);
   }
-  function onPointerDown(e: PointerEvent) { dragging = true; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); setFromClientX(e.clientX); }
-  function onPointerMove(e: PointerEvent) { if (dragging) setFromClientX(e.clientX); }
-  function onPointerUp() { dragging = false; }
+  function onPointerDown(e: PointerEvent) {
+    dragging = true;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    setFromClientX(e.clientX);
+  }
+  function onPointerMove(e: PointerEvent) {
+    if (dragging) setFromClientX(e.clientX);
+  }
+  function onPointerUp() {
+    dragging = false;
+  }
 </script>
 
 <canvas
@@ -73,6 +90,14 @@
 
 <style lang="scss">
   @layer components {
-    .timeline-minimap { width: 100%; height: 28px; display: block; border-top: 1px solid var(--border); background: var(--bg-muted); cursor: pointer; touch-action: none; }
+    .timeline-minimap {
+      width: 100%;
+      height: 28px;
+      display: block;
+      border-top: 1px solid var(--border);
+      background: var(--bg-muted);
+      cursor: pointer;
+      touch-action: none;
+    }
   }
 </style>

@@ -1,11 +1,12 @@
 ﻿<script module lang="ts">
-  import { defineMeta } from "@storybook/sveltekit";
-  import AdminDataActions from "./AdminDataActions.svelte";
+  import { defineMeta } from '@storybook/sveltekit';
+  import AdminDataActions from './AdminDataActions.svelte';
   const { Story } = defineMeta({
-    title: "Admin/AdminDataActions",
+    title: 'Admin/AdminDataActions',
     component: AdminDataActions,
-    tags: ["autodocs"],
+    tags: ['autodocs'],
     args: { onExportJson: () => {}, onExportCsv: () => {}, onImportFile: () => {} },
   });
 </script>
+
 <Story name="Default" />

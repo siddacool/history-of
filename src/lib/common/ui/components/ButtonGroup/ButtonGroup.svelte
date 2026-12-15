@@ -1,7 +1,10 @@
 ﻿<script lang="ts">
-  import type { Snippet } from "svelte";
-  interface Props { class?: string; children?: Snippet; }
-  let { class: className = "", children }: Props = $props();
+  import type { Snippet } from 'svelte';
+  interface Props {
+    class?: string;
+    children?: Snippet;
+  }
+  let { class: className = '', children }: Props = $props();
 </script>
 
 <div class={`ui-button-group ${className}`.trim()} role="group">
@@ -30,6 +33,8 @@
     .ui-button-group :global(.ui-icon-btn + .ui-icon-btn) {
       border-left: 1px solid var(--border);
     }
-    .ui-button-group :global(.ui-btn:hover) { background: var(--bg-muted); }
+    .ui-button-group :global(.ui-btn:hover) {
+      background: var(--bg-muted);
+    }
   }
 </style>

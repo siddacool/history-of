@@ -122,10 +122,16 @@ export function validateTimelineData(value: unknown): ValidationResult {
   }
 
   if ('schemaVersion' in value && value.schemaVersion !== undefined) {
-    if (typeof value.schemaVersion !== 'number' || !Number.isInteger(value.schemaVersion) || value.schemaVersion < 1) {
+    if (
+      typeof value.schemaVersion !== 'number' ||
+      !Number.isInteger(value.schemaVersion) ||
+      value.schemaVersion < 1
+    ) {
       errors.push('schemaVersion: must be a positive integer');
     } else if (value.schemaVersion > TIMELINE_SCHEMA_VERSION) {
-      errors.push(`schemaVersion: unsupported version ${value.schemaVersion} (max supported: ${TIMELINE_SCHEMA_VERSION})`);
+      errors.push(
+        `schemaVersion: unsupported version ${value.schemaVersion} (max supported: ${TIMELINE_SCHEMA_VERSION})`,
+      );
     }
   }
 
@@ -174,7 +180,6 @@ function validateRequiredString(
     errors.push(`${label}.${field}: is required`);
   }
 }
-
 
 function validateOptionalBoolean(
   value: Record<string, unknown>,

@@ -1,318 +1,1074 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Timeline UI Kit</title>
-<meta name="claude:search" content="A UI kit and style guide for the timeline app: Radix Colors tokens in light and dark, icon buttons, buttons, segmented control, switch, search field, chips, panel, tooltip and modal, each with copyable HTML and a copyable CSS file for AI tools.">
-<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  /* Radix Colors (https://www.radix-ui.com/colors): sand = neutrals, tomato = events, orange = accent */
-  --sand-1:#fdfdfc;
-  --sand-2:#f9f9f8;
-  --sand-3:#f1f0ef;
-  --sand-4:#e9e8e6;
-  --sand-5:#e2e1de;
-  --sand-6:#dad9d6;
-  --sand-7:#cfceca;
-  --sand-8:#bcbbb5;
-  --sand-9:#8d8d86;
-  --sand-10:#82827c;
-  --sand-11:#63635e;
-  --sand-12:#21201c;
-  --tomato-3:#feebe7;
-  --tomato-9:#e54d2e;
-  --tomato-11:#d13415;
-  --orange-3:#ffefd6;
-  --orange-8:#ec9455;
-  --orange-9:#f76b15;
-  --orange-10:#ef5f00;
-  --orange-11:#cc4e00;
-  --blue-9:#0090ff;
-  --grass-9:#46a758;
-  --plum-9:#ab4aba;
-  --amber-9:#ffc53d;
-  color-scheme:light;
-  --font:Raleway,system-ui,sans-serif;
-  --radius-sm:6px;--radius:8px;--radius-lg:12px;--radius-xl:16px;
-  --shadow-1:0 1px 2px rgb(0 0 0/.06),0 1px 3px rgb(0 0 0/.06);
-  --shadow-2:0 10px 32px rgb(0 0 0/.16),0 2px 8px rgb(0 0 0/.08);
-  /* semantic tokens: use these in components, never the raw steps */
-  --bg:var(--sand-1);--surface:var(--sand-2);--hover:var(--sand-3);--active:var(--sand-4);--grid:var(--sand-4);
-  --bd:var(--sand-6);--bd-strong:var(--sand-7);--bd-hover:var(--sand-8);--line:var(--sand-9);--mute:var(--sand-11);--ink:var(--sand-12);
-  --era:var(--sand-3);--accent:var(--orange-9);--accent-hi:var(--orange-10);--accent-bg:var(--orange-3);--accent-bd:var(--orange-8);--accent-ink:var(--orange-11);
-  --event:var(--tomato-9);--event-bg:var(--tomato-3);--event-ink:var(--tomato-11);
-  --e1:var(--blue-9);--e2:var(--grass-9);--e3:var(--plum-9);--e4:var(--amber-9);
-  /* spacing (4px base) */
-  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
-  /* radius */
-  --radius-md:10px;
-  /* type */
-  --text-xs:12px;--text-sm:13px;--text-base:14px;--text-md:16px;--text-lg:17px;--text-xl:22px;--text-2xl:26px;--text-3xl:30px;
-  --weight-regular:500;--weight-semibold:600;--weight-bold:700;--leading-tight:1.15;--leading-normal:1.45;--leading-relaxed:1.55;
-  /* sizes */
-  --control:36px;--control-sm:30px;--field:38px;--icon:18px;--icon-stroke:1.75;
-  /* motion */
-  --dur-fast:.12s;--dur:.18s;--dur-slow:.42s;--ease:cubic-bezier(.33,1,.68,1);
-  /* layers */
-  --z-bar:3;--z-pop:10;--z-tip:30;
-  --on-accent:#fff;
-}
-@supports (color:color(display-p3 1 1 1)){@media (color-gamut:p3){:root{
-  /* Radix P3 values for wide-gamut screens */
-  --sand-1:color(display-p3 0.992 0.992 0.989);
-  --sand-2:color(display-p3 0.977 0.977 0.973);
-  --sand-3:color(display-p3 0.943 0.942 0.936);
-  --sand-4:color(display-p3 0.913 0.912 0.903);
-  --sand-5:color(display-p3 0.885 0.883 0.873);
-  --sand-6:color(display-p3 0.854 0.852 0.839);
-  --sand-7:color(display-p3 0.813 0.81 0.794);
-  --sand-8:color(display-p3 0.738 0.734 0.713);
-  --sand-9:color(display-p3 0.553 0.553 0.528);
-  --sand-10:color(display-p3 0.511 0.511 0.488);
-  --sand-11:color(display-p3 0.388 0.388 0.37);
-  --sand-12:color(display-p3 0.129 0.126 0.111);
-  --tomato-3:color(display-p3 0.985 0.924 0.909);
-  --tomato-9:color(display-p3 0.831 0.345 0.231);
-  --tomato-11:color(display-p3 0.755 0.259 0.152);
-  --orange-3:color(display-p3 0.989 0.938 0.85);
-  --orange-8:color(display-p3 0.877 0.597 0.379);
-  --orange-9:color(display-p3 0.9 0.45 0.2);
-  --orange-10:color(display-p3 0.87 0.409 0.164);
-  --orange-11:color(display-p3 0.76 0.34 0);
-  --blue-9:color(display-p3 0.247 0.556 0.969);
-  --grass-9:color(display-p3 0.38 0.647 0.378);
-  --plum-9:color(display-p3 0.624 0.313 0.708);
-  --amber-9:color(display-p3 1 0.77 0.26);
-}}}
-:root[data-theme="dark"]{
-  --sand-1:#111110;
-  --sand-2:#191918;
-  --sand-3:#222221;
-  --sand-4:#2a2a28;
-  --sand-5:#31312e;
-  --sand-6:#3b3a37;
-  --sand-7:#494844;
-  --sand-8:#62605b;
-  --sand-9:#6f6d66;
-  --sand-10:#7c7b74;
-  --sand-11:#b5b3ad;
-  --sand-12:#eeeeec;
-  --tomato-3:#391714;
-  --tomato-9:#e54d2e;
-  --tomato-11:#ff977d;
-  --orange-3:#331e0b;
-  --orange-8:#a35829;
-  --orange-9:#f76b15;
-  --orange-10:#ff801f;
-  --orange-11:#ffa057;
-  --blue-9:#0090ff;
-  --grass-9:#46a758;
-  --plum-9:#ab4aba;
-  --amber-9:#ffc53d;
-  color-scheme:dark;--shadow-1:0 1px 2px rgb(0 0 0/.4);--shadow-2:0 10px 32px rgb(0 0 0/.55),0 2px 8px rgb(0 0 0/.4);
-}
-@supports (color:color(display-p3 1 1 1)){@media (color-gamut:p3){:root[data-theme="dark"]{
-  --sand-1:color(display-p3 0.067 0.067 0.063);
-  --sand-2:color(display-p3 0.098 0.098 0.094);
-  --sand-3:color(display-p3 0.135 0.135 0.129);
-  --sand-4:color(display-p3 0.164 0.163 0.156);
-  --sand-5:color(display-p3 0.193 0.192 0.183);
-  --sand-6:color(display-p3 0.23 0.229 0.217);
-  --sand-7:color(display-p3 0.285 0.282 0.267);
-  --sand-8:color(display-p3 0.384 0.378 0.357);
-  --sand-9:color(display-p3 0.434 0.428 0.403);
-  --sand-10:color(display-p3 0.487 0.481 0.456);
-  --sand-11:color(display-p3 0.707 0.703 0.68);
-  --sand-12:color(display-p3 0.933 0.933 0.926);
-  --tomato-3:color(display-p3 0.205 0.097 0.083);
-  --tomato-9:color(display-p3 0.831 0.345 0.231);
-  --tomato-11:color(display-p3 1 0.585 0.455);
-  --orange-3:color(display-p3 0.189 0.12 0.056);
-  --orange-8:color(display-p3 0.601 0.359 0.201);
-  --orange-9:color(display-p3 0.9 0.45 0.2);
-  --orange-10:color(display-p3 0.98 0.51 0.23);
-  --orange-11:color(display-p3 1 0.63 0.38);
-  --blue-9:color(display-p3 0.247 0.556 0.969);
-  --grass-9:color(display-p3 0.38 0.647 0.378);
-  --plum-9:color(display-p3 0.624 0.313 0.708);
-  --amber-9:color(display-p3 1 0.77 0.26);
-}}}
-@media (prefers-color-scheme:dark){:root:not([data-theme]){
-  --sand-1:#111110;
-  --sand-2:#191918;
-  --sand-3:#222221;
-  --sand-4:#2a2a28;
-  --sand-5:#31312e;
-  --sand-6:#3b3a37;
-  --sand-7:#494844;
-  --sand-8:#62605b;
-  --sand-9:#6f6d66;
-  --sand-10:#7c7b74;
-  --sand-11:#b5b3ad;
-  --sand-12:#eeeeec;
-  --tomato-3:#391714;
-  --tomato-9:#e54d2e;
-  --tomato-11:#ff977d;
-  --orange-3:#331e0b;
-  --orange-8:#a35829;
-  --orange-9:#f76b15;
-  --orange-10:#ff801f;
-  --orange-11:#ffa057;
-  --blue-9:#0090ff;
-  --grass-9:#46a758;
-  --plum-9:#ab4aba;
-  --amber-9:#ffc53d;
-  color-scheme:dark;--shadow-1:0 1px 2px rgb(0 0 0/.4);--shadow-2:0 10px 32px rgb(0 0 0/.55),0 2px 8px rgb(0 0 0/.4);
-}}
-@supports (color:color(display-p3 1 1 1)){@media (color-gamut:p3) and (prefers-color-scheme:dark){:root:not([data-theme]){
-  --sand-1:color(display-p3 0.067 0.067 0.063);
-  --sand-2:color(display-p3 0.098 0.098 0.094);
-  --sand-3:color(display-p3 0.135 0.135 0.129);
-  --sand-4:color(display-p3 0.164 0.163 0.156);
-  --sand-5:color(display-p3 0.193 0.192 0.183);
-  --sand-6:color(display-p3 0.23 0.229 0.217);
-  --sand-7:color(display-p3 0.285 0.282 0.267);
-  --sand-8:color(display-p3 0.384 0.378 0.357);
-  --sand-9:color(display-p3 0.434 0.428 0.403);
-  --sand-10:color(display-p3 0.487 0.481 0.456);
-  --sand-11:color(display-p3 0.707 0.703 0.68);
-  --sand-12:color(display-p3 0.933 0.933 0.926);
-  --tomato-3:color(display-p3 0.205 0.097 0.083);
-  --tomato-9:color(display-p3 0.831 0.345 0.231);
-  --tomato-11:color(display-p3 1 0.585 0.455);
-  --orange-3:color(display-p3 0.189 0.12 0.056);
-  --orange-8:color(display-p3 0.601 0.359 0.201);
-  --orange-9:color(display-p3 0.9 0.45 0.2);
-  --orange-10:color(display-p3 0.98 0.51 0.23);
-  --orange-11:color(display-p3 1 0.63 0.38);
-  --blue-9:color(display-p3 0.247 0.556 0.969);
-  --grass-9:color(display-p3 0.38 0.647 0.378);
-  --plum-9:color(display-p3 0.624 0.313 0.708);
-  --amber-9:color(display-p3 1 0.77 0.26);
-}}}
-/* ---------- components ---------- */
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.btn,.icon-btn{font:500 14px/1 var(--font);color:var(--ink);background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);height:36px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:var(--shadow-1);transition:background .12s,border-color .12s,transform .12s}
-.btn{padding:0 14px}.icon-btn{width:36px;padding:0}
-.btn:hover,.icon-btn:hover{background:var(--hover);border-color:var(--bd-strong)}
-.btn:active,.icon-btn:active{background:var(--active);transform:translateY(.5px)}
-.btn:focus-visible,.icon-btn:focus-visible,.seg button:focus-visible,.switch:focus-visible,.pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.btn:disabled,.icon-btn:disabled{opacity:.4;pointer-events:none}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.primary:hover{background:var(--accent-hi);border-color:var(--accent-hi)}
-.btn.ghost,.icon-btn.ghost{background:transparent;border-color:transparent;box-shadow:none}
-.btn.ghost:hover,.icon-btn.ghost:hover{background:var(--hover)}
-.btn.sm{height:30px;padding:0 10px;font-size:13px}.icon-btn.sm{width:30px;height:30px}
-.btn[aria-pressed="true"],.icon-btn[aria-pressed="true"]{background:var(--accent-bg);border-color:var(--accent-bd);color:var(--accent-ink)}
-.group{display:inline-flex;background:var(--surface);border:1px solid var(--bd);border-radius:10px;box-shadow:var(--shadow-1)}
-.group .icon-btn{border:0;border-radius:0;box-shadow:none;background:transparent;height:34px;width:38px}
-.group .icon-btn:first-child{border-radius:9px 0 0 9px}.group .icon-btn:last-child{border-radius:0 9px 9px 0}
-.group .icon-btn+.icon-btn{border-left:1px solid var(--bd)}
-.group .icon-btn:hover{background:var(--hover)}.group .icon-btn:active{background:var(--active)}
-.seg{display:inline-flex;gap:2px;padding:3px;background:var(--hover);border:1px solid var(--bd);border-radius:10px}
-.seg button{font:500 13px/1 var(--font);color:var(--mute);background:transparent;border:1px solid transparent;border-radius:7px;height:30px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-.seg button:hover{color:var(--ink)}
-.seg button[aria-checked="true"]{background:var(--surface);color:var(--ink);border-color:var(--accent-bd);box-shadow:var(--shadow-1);font-weight:600}
-.seg .icon{width:16px;height:16px}
-.switch{width:40px;height:24px;border-radius:999px;border:1px solid var(--bd-strong);background:var(--active);position:relative;cursor:pointer;padding:0;flex:none;transition:background .15s}
-.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow-1);transition:transform .15s}
-.switch[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
-.switch[aria-checked="true"]::after{transform:translateX(16px);background:#fff}
-.field{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;background:var(--surface);border:1px solid var(--bd);border-radius:10px;color:var(--mute);box-shadow:var(--shadow-1)}
-.field:focus-within{border-color:var(--accent);outline:2px solid color-mix(in srgb,var(--accent) 30%,transparent)}
-.field input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;color:var(--ink)}
-.chip{display:inline-block;font:600 12px/1 var(--font);padding:5px 10px;border-radius:999px;background:var(--event-bg);color:var(--event-ink)}
-.chip.era,.chip.neutral{background:var(--hover);color:var(--ink)}
-.chip.accent{background:var(--accent-bg);color:var(--accent-ink)}
-.pill,.chipbtn{font:500 13px/1 var(--font);color:var(--ink);background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:7px 12px;cursor:pointer}
-.pill:hover,.chipbtn:hover{border-color:var(--accent-bd);background:var(--accent-bg)}
-.panel{background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius-lg);box-shadow:var(--shadow-2)}
-.kbd{font:600 12px/1 var(--font);padding:3px 6px;border:1px solid var(--bd-strong);border-bottom-width:2px;border-radius:5px;background:var(--bg);color:var(--ink)}
-[data-tip]{position:relative}
-[data-tip]:hover::after,[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:500 12px/1 var(--font);padding:7px 9px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:30}
-[data-tip-pos="top"]:hover::after,[data-tip-pos="top"]:focus-visible::after{top:auto;bottom:calc(100% + 8px)}
-[data-tip-align="end"]:hover::after,[data-tip-align="end"]:focus-visible::after{left:auto;right:0;transform:none}
-dialog.modal{border:1px solid var(--bd);border-radius:var(--radius-xl);padding:0;background:var(--surface);color:var(--ink);width:min(540px,calc(100% - 32px));max-height:min(88vh,740px);box-shadow:var(--shadow-2);font-family:var(--font);overflow:hidden}
-dialog.modal[open]{display:flex;flex-direction:column;animation:mpop .18s ease-out}
-dialog.modal::backdrop{background:rgb(0 0 0/.45);backdrop-filter:blur(2px)}
-@keyframes mpop{from{opacity:0;transform:translateY(8px) scale(.98)}}
-.modal header{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 14px 22px;border-bottom:1px solid var(--bd)}
-.modal h2{margin:0;font-size:22px;font-weight:700}
-.mbody{overflow:auto;padding:0 22px 8px}
-.mbody section{padding:18px 0;border-top:1px solid var(--bd)}
-.mbody section:first-child{border-top:0}
-.mbody h3{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--mute)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 0}
-.row .lbl{font-weight:600}.row .desc{margin:2px 0 0;color:var(--mute);font-size:13px}
-.kv{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;margin:0}.kv dt{color:var(--mute)}.kv dd{margin:0}
-@media (max-width:520px){.row{flex-direction:column;align-items:flex-start}}
-@media (prefers-reduced-motion:reduce){:root:not([data-motion="full"]) *{animation:none!important;transition:none!important}}
-:root[data-motion="reduce"] *{animation:none!important;transition:none!important}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Timeline UI Kit</title>
+    <meta
+      name="claude:search"
+      content="A UI kit and style guide for the timeline app: Radix Colors tokens in light and dark, icon buttons, buttons, segmented control, switch, search field, chips, panel, tooltip and modal, each with copyable HTML and a copyable CSS file for AI tools."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        /* Radix Colors (https://www.radix-ui.com/colors): sand = neutrals, tomato = events, orange = accent */
+        --sand-1: #fdfdfc;
+        --sand-2: #f9f9f8;
+        --sand-3: #f1f0ef;
+        --sand-4: #e9e8e6;
+        --sand-5: #e2e1de;
+        --sand-6: #dad9d6;
+        --sand-7: #cfceca;
+        --sand-8: #bcbbb5;
+        --sand-9: #8d8d86;
+        --sand-10: #82827c;
+        --sand-11: #63635e;
+        --sand-12: #21201c;
+        --tomato-3: #feebe7;
+        --tomato-9: #e54d2e;
+        --tomato-11: #d13415;
+        --orange-3: #ffefd6;
+        --orange-8: #ec9455;
+        --orange-9: #f76b15;
+        --orange-10: #ef5f00;
+        --orange-11: #cc4e00;
+        --blue-9: #0090ff;
+        --grass-9: #46a758;
+        --plum-9: #ab4aba;
+        --amber-9: #ffc53d;
+        color-scheme: light;
+        --font: Raleway, system-ui, sans-serif;
+        --radius-sm: 6px;
+        --radius: 8px;
+        --radius-lg: 12px;
+        --radius-xl: 16px;
+        --shadow-1: 0 1px 2px rgb(0 0 0/0.06), 0 1px 3px rgb(0 0 0/0.06);
+        --shadow-2: 0 10px 32px rgb(0 0 0/0.16), 0 2px 8px rgb(0 0 0/0.08);
+        /* semantic tokens: use these in components, never the raw steps */
+        --bg: var(--sand-1);
+        --surface: var(--sand-2);
+        --hover: var(--sand-3);
+        --active: var(--sand-4);
+        --grid: var(--sand-4);
+        --bd: var(--sand-6);
+        --bd-strong: var(--sand-7);
+        --bd-hover: var(--sand-8);
+        --line: var(--sand-9);
+        --mute: var(--sand-11);
+        --ink: var(--sand-12);
+        --era: var(--sand-3);
+        --accent: var(--orange-9);
+        --accent-hi: var(--orange-10);
+        --accent-bg: var(--orange-3);
+        --accent-bd: var(--orange-8);
+        --accent-ink: var(--orange-11);
+        --event: var(--tomato-9);
+        --event-bg: var(--tomato-3);
+        --event-ink: var(--tomato-11);
+        --e1: var(--blue-9);
+        --e2: var(--grass-9);
+        --e3: var(--plum-9);
+        --e4: var(--amber-9);
+        /* spacing (4px base) */
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-5: 20px;
+        --space-6: 24px;
+        --space-8: 32px;
+        --space-10: 40px;
+        --space-12: 48px;
+        /* radius */
+        --radius-md: 10px;
+        /* type */
+        --text-xs: 12px;
+        --text-sm: 13px;
+        --text-base: 14px;
+        --text-md: 16px;
+        --text-lg: 17px;
+        --text-xl: 22px;
+        --text-2xl: 26px;
+        --text-3xl: 30px;
+        --weight-regular: 500;
+        --weight-semibold: 600;
+        --weight-bold: 700;
+        --leading-tight: 1.15;
+        --leading-normal: 1.45;
+        --leading-relaxed: 1.55;
+        /* sizes */
+        --control: 36px;
+        --control-sm: 30px;
+        --field: 38px;
+        --icon: 18px;
+        --icon-stroke: 1.75;
+        /* motion */
+        --dur-fast: 0.12s;
+        --dur: 0.18s;
+        --dur-slow: 0.42s;
+        --ease: cubic-bezier(0.33, 1, 0.68, 1);
+        /* layers */
+        --z-bar: 3;
+        --z-pop: 10;
+        --z-tip: 30;
+        --on-accent: #fff;
+      }
+      @supports (color: color(display-p3 1 1 1)) {
+        @media (color-gamut: p3) {
+          :root {
+            /* Radix P3 values for wide-gamut screens */
+            --sand-1: color(display-p3 0.992 0.992 0.989);
+            --sand-2: color(display-p3 0.977 0.977 0.973);
+            --sand-3: color(display-p3 0.943 0.942 0.936);
+            --sand-4: color(display-p3 0.913 0.912 0.903);
+            --sand-5: color(display-p3 0.885 0.883 0.873);
+            --sand-6: color(display-p3 0.854 0.852 0.839);
+            --sand-7: color(display-p3 0.813 0.81 0.794);
+            --sand-8: color(display-p3 0.738 0.734 0.713);
+            --sand-9: color(display-p3 0.553 0.553 0.528);
+            --sand-10: color(display-p3 0.511 0.511 0.488);
+            --sand-11: color(display-p3 0.388 0.388 0.37);
+            --sand-12: color(display-p3 0.129 0.126 0.111);
+            --tomato-3: color(display-p3 0.985 0.924 0.909);
+            --tomato-9: color(display-p3 0.831 0.345 0.231);
+            --tomato-11: color(display-p3 0.755 0.259 0.152);
+            --orange-3: color(display-p3 0.989 0.938 0.85);
+            --orange-8: color(display-p3 0.877 0.597 0.379);
+            --orange-9: color(display-p3 0.9 0.45 0.2);
+            --orange-10: color(display-p3 0.87 0.409 0.164);
+            --orange-11: color(display-p3 0.76 0.34 0);
+            --blue-9: color(display-p3 0.247 0.556 0.969);
+            --grass-9: color(display-p3 0.38 0.647 0.378);
+            --plum-9: color(display-p3 0.624 0.313 0.708);
+            --amber-9: color(display-p3 1 0.77 0.26);
+          }
+        }
+      }
+      :root[data-theme='dark'] {
+        --sand-1: #111110;
+        --sand-2: #191918;
+        --sand-3: #222221;
+        --sand-4: #2a2a28;
+        --sand-5: #31312e;
+        --sand-6: #3b3a37;
+        --sand-7: #494844;
+        --sand-8: #62605b;
+        --sand-9: #6f6d66;
+        --sand-10: #7c7b74;
+        --sand-11: #b5b3ad;
+        --sand-12: #eeeeec;
+        --tomato-3: #391714;
+        --tomato-9: #e54d2e;
+        --tomato-11: #ff977d;
+        --orange-3: #331e0b;
+        --orange-8: #a35829;
+        --orange-9: #f76b15;
+        --orange-10: #ff801f;
+        --orange-11: #ffa057;
+        --blue-9: #0090ff;
+        --grass-9: #46a758;
+        --plum-9: #ab4aba;
+        --amber-9: #ffc53d;
+        color-scheme: dark;
+        --shadow-1: 0 1px 2px rgb(0 0 0/0.4);
+        --shadow-2: 0 10px 32px rgb(0 0 0/0.55), 0 2px 8px rgb(0 0 0/0.4);
+      }
+      @supports (color: color(display-p3 1 1 1)) {
+        @media (color-gamut: p3) {
+          :root[data-theme='dark'] {
+            --sand-1: color(display-p3 0.067 0.067 0.063);
+            --sand-2: color(display-p3 0.098 0.098 0.094);
+            --sand-3: color(display-p3 0.135 0.135 0.129);
+            --sand-4: color(display-p3 0.164 0.163 0.156);
+            --sand-5: color(display-p3 0.193 0.192 0.183);
+            --sand-6: color(display-p3 0.23 0.229 0.217);
+            --sand-7: color(display-p3 0.285 0.282 0.267);
+            --sand-8: color(display-p3 0.384 0.378 0.357);
+            --sand-9: color(display-p3 0.434 0.428 0.403);
+            --sand-10: color(display-p3 0.487 0.481 0.456);
+            --sand-11: color(display-p3 0.707 0.703 0.68);
+            --sand-12: color(display-p3 0.933 0.933 0.926);
+            --tomato-3: color(display-p3 0.205 0.097 0.083);
+            --tomato-9: color(display-p3 0.831 0.345 0.231);
+            --tomato-11: color(display-p3 1 0.585 0.455);
+            --orange-3: color(display-p3 0.189 0.12 0.056);
+            --orange-8: color(display-p3 0.601 0.359 0.201);
+            --orange-9: color(display-p3 0.9 0.45 0.2);
+            --orange-10: color(display-p3 0.98 0.51 0.23);
+            --orange-11: color(display-p3 1 0.63 0.38);
+            --blue-9: color(display-p3 0.247 0.556 0.969);
+            --grass-9: color(display-p3 0.38 0.647 0.378);
+            --plum-9: color(display-p3 0.624 0.313 0.708);
+            --amber-9: color(display-p3 1 0.77 0.26);
+          }
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme]) {
+          --sand-1: #111110;
+          --sand-2: #191918;
+          --sand-3: #222221;
+          --sand-4: #2a2a28;
+          --sand-5: #31312e;
+          --sand-6: #3b3a37;
+          --sand-7: #494844;
+          --sand-8: #62605b;
+          --sand-9: #6f6d66;
+          --sand-10: #7c7b74;
+          --sand-11: #b5b3ad;
+          --sand-12: #eeeeec;
+          --tomato-3: #391714;
+          --tomato-9: #e54d2e;
+          --tomato-11: #ff977d;
+          --orange-3: #331e0b;
+          --orange-8: #a35829;
+          --orange-9: #f76b15;
+          --orange-10: #ff801f;
+          --orange-11: #ffa057;
+          --blue-9: #0090ff;
+          --grass-9: #46a758;
+          --plum-9: #ab4aba;
+          --amber-9: #ffc53d;
+          color-scheme: dark;
+          --shadow-1: 0 1px 2px rgb(0 0 0/0.4);
+          --shadow-2: 0 10px 32px rgb(0 0 0/0.55), 0 2px 8px rgb(0 0 0/0.4);
+        }
+      }
+      @supports (color: color(display-p3 1 1 1)) {
+        @media (color-gamut: p3) and (prefers-color-scheme: dark) {
+          :root:not([data-theme]) {
+            --sand-1: color(display-p3 0.067 0.067 0.063);
+            --sand-2: color(display-p3 0.098 0.098 0.094);
+            --sand-3: color(display-p3 0.135 0.135 0.129);
+            --sand-4: color(display-p3 0.164 0.163 0.156);
+            --sand-5: color(display-p3 0.193 0.192 0.183);
+            --sand-6: color(display-p3 0.23 0.229 0.217);
+            --sand-7: color(display-p3 0.285 0.282 0.267);
+            --sand-8: color(display-p3 0.384 0.378 0.357);
+            --sand-9: color(display-p3 0.434 0.428 0.403);
+            --sand-10: color(display-p3 0.487 0.481 0.456);
+            --sand-11: color(display-p3 0.707 0.703 0.68);
+            --sand-12: color(display-p3 0.933 0.933 0.926);
+            --tomato-3: color(display-p3 0.205 0.097 0.083);
+            --tomato-9: color(display-p3 0.831 0.345 0.231);
+            --tomato-11: color(display-p3 1 0.585 0.455);
+            --orange-3: color(display-p3 0.189 0.12 0.056);
+            --orange-8: color(display-p3 0.601 0.359 0.201);
+            --orange-9: color(display-p3 0.9 0.45 0.2);
+            --orange-10: color(display-p3 0.98 0.51 0.23);
+            --orange-11: color(display-p3 1 0.63 0.38);
+            --blue-9: color(display-p3 0.247 0.556 0.969);
+            --grass-9: color(display-p3 0.38 0.647 0.378);
+            --plum-9: color(display-p3 0.624 0.313 0.708);
+            --amber-9: color(display-p3 1 0.77 0.26);
+          }
+        }
+      }
+      /* ---------- components ---------- */
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .icon {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      .btn,
+      .icon-btn {
+        font: 500 14px/1 var(--font);
+        color: var(--ink);
+        background: var(--surface);
+        border: 1px solid var(--bd);
+        border-radius: var(--radius);
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        box-shadow: var(--shadow-1);
+        transition:
+          background 0.12s,
+          border-color 0.12s,
+          transform 0.12s;
+      }
+      .btn {
+        padding: 0 14px;
+      }
+      .icon-btn {
+        width: 36px;
+        padding: 0;
+      }
+      .btn:hover,
+      .icon-btn:hover {
+        background: var(--hover);
+        border-color: var(--bd-strong);
+      }
+      .btn:active,
+      .icon-btn:active {
+        background: var(--active);
+        transform: translateY(0.5px);
+      }
+      .btn:focus-visible,
+      .icon-btn:focus-visible,
+      .seg button:focus-visible,
+      .switch:focus-visible,
+      .pill:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .btn:disabled,
+      .icon-btn:disabled {
+        opacity: 0.4;
+        pointer-events: none;
+      }
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .btn.primary:hover {
+        background: var(--accent-hi);
+        border-color: var(--accent-hi);
+      }
+      .btn.ghost,
+      .icon-btn.ghost {
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
+      }
+      .btn.ghost:hover,
+      .icon-btn.ghost:hover {
+        background: var(--hover);
+      }
+      .btn.sm {
+        height: 30px;
+        padding: 0 10px;
+        font-size: 13px;
+      }
+      .icon-btn.sm {
+        width: 30px;
+        height: 30px;
+      }
+      .btn[aria-pressed='true'],
+      .icon-btn[aria-pressed='true'] {
+        background: var(--accent-bg);
+        border-color: var(--accent-bd);
+        color: var(--accent-ink);
+      }
+      .group {
+        display: inline-flex;
+        background: var(--surface);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        box-shadow: var(--shadow-1);
+      }
+      .group .icon-btn {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        background: transparent;
+        height: 34px;
+        width: 38px;
+      }
+      .group .icon-btn:first-child {
+        border-radius: 9px 0 0 9px;
+      }
+      .group .icon-btn:last-child {
+        border-radius: 0 9px 9px 0;
+      }
+      .group .icon-btn + .icon-btn {
+        border-left: 1px solid var(--bd);
+      }
+      .group .icon-btn:hover {
+        background: var(--hover);
+      }
+      .group .icon-btn:active {
+        background: var(--active);
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 3px;
+        background: var(--hover);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+      }
+      .seg button {
+        font: 500 13px/1 var(--font);
+        color: var(--mute);
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        height: 30px;
+        padding: 0 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+      }
+      .seg button:hover {
+        color: var(--ink);
+      }
+      .seg button[aria-checked='true'] {
+        background: var(--surface);
+        color: var(--ink);
+        border-color: var(--accent-bd);
+        box-shadow: var(--shadow-1);
+        font-weight: 600;
+      }
+      .seg .icon {
+        width: 16px;
+        height: 16px;
+      }
+      .switch {
+        width: 40px;
+        height: 24px;
+        border-radius: 999px;
+        border: 1px solid var(--bd-strong);
+        background: var(--active);
+        position: relative;
+        cursor: pointer;
+        padding: 0;
+        flex: none;
+        transition: background 0.15s;
+      }
+      .switch::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--surface);
+        box-shadow: var(--shadow-1);
+        transition: transform 0.15s;
+      }
+      .switch[aria-checked='true'] {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .switch[aria-checked='true']::after {
+        transform: translateX(16px);
+        background: #fff;
+      }
+      .field {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 38px;
+        padding: 0 12px;
+        background: var(--surface);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        color: var(--mute);
+        box-shadow: var(--shadow-1);
+      }
+      .field:focus-within {
+        border-color: var(--accent);
+        outline: 2px solid color-mix(in srgb, var(--accent) 30%, transparent);
+      }
+      .field input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        background: none;
+        outline: 0;
+        font: inherit;
+        color: var(--ink);
+      }
+      .chip {
+        display: inline-block;
+        font: 600 12px/1 var(--font);
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: var(--event-bg);
+        color: var(--event-ink);
+      }
+      .chip.era,
+      .chip.neutral {
+        background: var(--hover);
+        color: var(--ink);
+      }
+      .chip.accent {
+        background: var(--accent-bg);
+        color: var(--accent-ink);
+      }
+      .pill,
+      .chipbtn {
+        font: 500 13px/1 var(--font);
+        color: var(--ink);
+        background: var(--bg);
+        border: 1px solid var(--bd);
+        border-radius: 999px;
+        padding: 7px 12px;
+        cursor: pointer;
+      }
+      .pill:hover,
+      .chipbtn:hover {
+        border-color: var(--accent-bd);
+        background: var(--accent-bg);
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--bd);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-2);
+      }
+      .kbd {
+        font: 600 12px/1 var(--font);
+        padding: 3px 6px;
+        border: 1px solid var(--bd-strong);
+        border-bottom-width: 2px;
+        border-radius: 5px;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      [data-tip] {
+        position: relative;
+      }
+      [data-tip]:hover::after,
+      [data-tip]:focus-visible::after {
+        content: attr(data-tip);
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: var(--bg);
+        font: 500 12px/1 var(--font);
+        padding: 7px 9px;
+        border-radius: 6px;
+        white-space: nowrap;
+        pointer-events: none;
+        z-index: 30;
+      }
+      [data-tip-pos='top']:hover::after,
+      [data-tip-pos='top']:focus-visible::after {
+        top: auto;
+        bottom: calc(100% + 8px);
+      }
+      [data-tip-align='end']:hover::after,
+      [data-tip-align='end']:focus-visible::after {
+        left: auto;
+        right: 0;
+        transform: none;
+      }
+      dialog.modal {
+        border: 1px solid var(--bd);
+        border-radius: var(--radius-xl);
+        padding: 0;
+        background: var(--surface);
+        color: var(--ink);
+        width: min(540px, calc(100% - 32px));
+        max-height: min(88vh, 740px);
+        box-shadow: var(--shadow-2);
+        font-family: var(--font);
+        overflow: hidden;
+      }
+      dialog.modal[open] {
+        display: flex;
+        flex-direction: column;
+        animation: mpop 0.18s ease-out;
+      }
+      dialog.modal::backdrop {
+        background: rgb(0 0 0/0.45);
+        backdrop-filter: blur(2px);
+      }
+      @keyframes mpop {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.98);
+        }
+      }
+      .modal header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 16px 14px 22px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .modal h2 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .mbody {
+        overflow: auto;
+        padding: 0 22px 8px;
+      }
+      .mbody section {
+        padding: 18px 0;
+        border-top: 1px solid var(--bd);
+      }
+      .mbody section:first-child {
+        border-top: 0;
+      }
+      .mbody h3 {
+        margin: 0 0 8px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--mute);
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 8px 0;
+      }
+      .row .lbl {
+        font-weight: 600;
+      }
+      .row .desc {
+        margin: 2px 0 0;
+        color: var(--mute);
+        font-size: 13px;
+      }
+      .kv {
+        display: grid;
+        grid-template-columns: 96px 1fr;
+        gap: 8px 12px;
+        margin: 0;
+      }
+      .kv dt {
+        color: var(--mute);
+      }
+      .kv dd {
+        margin: 0;
+      }
+      @media (max-width: 520px) {
+        .row {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        :root:not([data-motion='full']) * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+      :root[data-motion='reduce'] * {
+        animation: none !important;
+        transition: none !important;
+      }
 
-body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.5 var(--font)}
-:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-main{max-width:900px;margin:0 auto;padding:32px 20px 80px}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-h1{margin:0 0 6px;font-size:30px;line-height:1.1}h1+p{margin:0;color:var(--mute);max-width:56ch}
-h2.sec{margin:44px 0 6px;font-size:20px}p.lead{margin:0 0 16px;color:var(--mute);max-width:64ch}
-.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
-.sw div{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--bd);border-radius:10px;background:var(--surface)}
-.sw i{width:34px;height:34px;border-radius:8px;border:1px solid var(--bd);flex:none}
-.sw b{display:block;font-size:13px}.sw span{color:var(--mute);font-size:12px}
-.comp{border:1px solid var(--bd);border-radius:12px;background:var(--surface);margin-bottom:16px;overflow:hidden}
-.comp>header{padding:14px 16px 0}.comp h3{margin:0;font-size:16px}.comp header p{margin:4px 0 0;color:var(--mute);font-size:13px;max-width:70ch}
-.prev{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:20px 16px;background:var(--bg);border-block:1px solid var(--bd);margin-top:14px;min-height:84px}
-.code{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px}
-.code pre{margin:0;flex:1;overflow:auto;max-height:120px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute);white-space:pre-wrap;word-break:break-all}
-.type div{display:flex;gap:16px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--bd)}.type span{width:150px;color:var(--mute);font-size:12px;flex:none}
-textarea.big{width:100%;height:130px;font:12px/1.5 ui-monospace,Menlo,monospace;background:var(--surface);color:var(--ink);border:1px solid var(--bd);border-radius:10px;padding:10px;resize:vertical}
-.acts{display:flex;gap:8px;margin:10px 0 0;flex-wrap:wrap}
-</style></head><body><main>
-<div class="top"><div><h1>Timeline UI kit</h1><p>Radix Colors tokens and the components used by the timeline. Copy the CSS once, then copy any component’s HTML.</p></div>
-<div class="group"><button class="icon-btn" id="tm" data-tip="Switch theme" data-tip-align="end" aria-label="Switch theme"></button></div></div>
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 500 14px/1.5 var(--font);
+      }
+      :root {
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      main {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 32px 20px 80px;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 30px;
+        line-height: 1.1;
+      }
+      h1 + p {
+        margin: 0;
+        color: var(--mute);
+        max-width: 56ch;
+      }
+      h2.sec {
+        margin: 44px 0 6px;
+        font-size: 20px;
+      }
+      p.lead {
+        margin: 0 0 16px;
+        color: var(--mute);
+        max-width: 64ch;
+      }
+      .sw {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 10px;
+      }
+      .sw div {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 8px;
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+      .sw i {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: 1px solid var(--bd);
+        flex: none;
+      }
+      .sw b {
+        display: block;
+        font-size: 13px;
+      }
+      .sw span {
+        color: var(--mute);
+        font-size: 12px;
+      }
+      .comp {
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        background: var(--surface);
+        margin-bottom: 16px;
+        overflow: hidden;
+      }
+      .comp > header {
+        padding: 14px 16px 0;
+      }
+      .comp h3 {
+        margin: 0;
+        font-size: 16px;
+      }
+      .comp header p {
+        margin: 4px 0 0;
+        color: var(--mute);
+        font-size: 13px;
+        max-width: 70ch;
+      }
+      .prev {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        padding: 20px 16px;
+        background: var(--bg);
+        border-block: 1px solid var(--bd);
+        margin-top: 14px;
+        min-height: 84px;
+      }
+      .code {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 12px;
+      }
+      .code pre {
+        margin: 0;
+        flex: 1;
+        overflow: auto;
+        max-height: 120px;
+        font:
+          12px/1.5 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        color: var(--mute);
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+      .type div {
+        display: flex;
+        gap: 16px;
+        align-items: baseline;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--bd);
+      }
+      .type span {
+        width: 150px;
+        color: var(--mute);
+        font-size: 12px;
+        flex: none;
+      }
+      textarea.big {
+        width: 100%;
+        height: 130px;
+        font:
+          12px/1.5 ui-monospace,
+          Menlo,
+          monospace;
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 10px;
+        resize: vertical;
+      }
+      .acts {
+        display: flex;
+        gap: 8px;
+        margin: 10px 0 0;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="top">
+        <div>
+          <h1>Timeline UI kit</h1>
+          <p>
+            Radix Colors tokens and the components used by the timeline. Copy the CSS once, then
+            copy any component’s HTML.
+          </p>
+        </div>
+        <div class="group">
+          <button
+            class="icon-btn"
+            id="tm"
+            data-tip="Switch theme"
+            data-tip-align="end"
+            aria-label="Switch theme"
+          ></button>
+        </div>
+      </div>
 
-<h2 class="sec">Use with your AI</h2>
-<p class="lead">Give your AI the full CSS and this instruction so new screens match.</p>
-<textarea class="big" id="prompt" readonly></textarea>
-<div class="acts"><button class="btn primary" data-copy="prompt">Copy instruction</button><button class="btn" data-copy="css">Copy full CSS (tokens + components)</button><button class="btn" data-copy="tok">Copy tokens only</button></div>
+      <h2 class="sec">Use with your AI</h2>
+      <p class="lead">Give your AI the full CSS and this instruction so new screens match.</p>
+      <textarea class="big" id="prompt" readonly></textarea>
+      <div class="acts">
+        <button class="btn primary" data-copy="prompt">Copy instruction</button
+        ><button class="btn" data-copy="css">Copy full CSS (tokens + components)</button
+        ><button class="btn" data-copy="tok">Copy tokens only</button>
+      </div>
 
-<h2 class="sec">Colors</h2>
-<p class="lead">Radix Colors 3.x with sRGB and Display P3 values (P3 is used automatically on wide-gamut screens). Sand for neutrals, orange for the accent, tomato for events. Components use the semantic names on the left, which point at Radix steps and switch automatically in dark mode.</p>
-<div class="sw" id="sw"></div>
+      <h2 class="sec">Colors</h2>
+      <p class="lead">
+        Radix Colors 3.x with sRGB and Display P3 values (P3 is used automatically on wide-gamut
+        screens). Sand for neutrals, orange for the accent, tomato for events. Components use the
+        semantic names on the left, which point at Radix steps and switch automatically in dark
+        mode.
+      </p>
+      <div class="sw" id="sw"></div>
 
-<h2 class="sec">Type</h2>
-<p class="lead">Raleway from Google Fonts, weights 500, 600 and 700. Sentence case everywhere.</p>
-<div class="type"><div><span>26 / 700 panel title</span><b style="font-size:26px">Roman Empire</b></div><div><span>22 / 700 modal title</span><b style="font-size:22px">Settings</b></div><div><span>16 / 600 key line</span><b style="font-size:16px">27 BCE → 476 CE</b></div><div><span>14 / 500 body</span><span style="width:auto;font-size:14px;color:var(--ink)">Imperial period of ancient Rome.</span></div><div><span>13 / 500 secondary</span><span style="width:auto;font-size:13px">Choose system, light, or dark appearance.</span></div></div>
+      <h2 class="sec">Type</h2>
+      <p class="lead">
+        Raleway from Google Fonts, weights 500, 600 and 700. Sentence case everywhere.
+      </p>
+      <div class="type">
+        <div><span>26 / 700 panel title</span><b style="font-size: 26px">Roman Empire</b></div>
+        <div><span>22 / 700 modal title</span><b style="font-size: 22px">Settings</b></div>
+        <div><span>16 / 600 key line</span><b style="font-size: 16px">27 BCE → 476 CE</b></div>
+        <div>
+          <span>14 / 500 body</span
+          ><span style="width: auto; font-size: 14px; color: var(--ink)"
+            >Imperial period of ancient Rome.</span
+          >
+        </div>
+        <div>
+          <span>13 / 500 secondary</span
+          ><span style="width: auto; font-size: 13px"
+            >Choose system, light, or dark appearance.</span
+          >
+        </div>
+      </div>
 
-<h2 class="sec">Spacing, radius, motion</h2>
-<p class="lead">All defined as CSS variables in the token CSS. Spacing uses a 4px base.</p>
-<div class="type"><div><span>--space-1 … 12</span>4, 8, 12, 16, 20, 24, 32, 40, 48 px</div><div><span>--radius-*</span>sm 6, default 8, md 10 (fields, groups), lg 12 (panels), xl 16 (modals)</div><div><span>--control</span>36px buttons, 30px small, 38px fields, 18px icons</div><div><span>--dur-*</span>fast .12s, default .18s, slow .42s, ease-out cubic</div></div>
-<h2 class="sec">Components</h2>
-<p class="lead">Radius 8px for controls, 10px for fields and groups, 12px for panels, 16px for modals. Each preview is live.</p>
-<div id="comps"></div>
-</main>
-<script>
-const CSS=":root{\n  /* Radix Colors (https://www.radix-ui.com/colors): sand = neutrals, tomato = events, orange = accent */\n  --sand-1:#fdfdfc;\n  --sand-2:#f9f9f8;\n  --sand-3:#f1f0ef;\n  --sand-4:#e9e8e6;\n  --sand-5:#e2e1de;\n  --sand-6:#dad9d6;\n  --sand-7:#cfceca;\n  --sand-8:#bcbbb5;\n  --sand-9:#8d8d86;\n  --sand-10:#82827c;\n  --sand-11:#63635e;\n  --sand-12:#21201c;\n  --tomato-3:#feebe7;\n  --tomato-9:#e54d2e;\n  --tomato-11:#d13415;\n  --orange-3:#ffefd6;\n  --orange-8:#ec9455;\n  --orange-9:#f76b15;\n  --orange-10:#ef5f00;\n  --orange-11:#cc4e00;\n  --blue-9:#0090ff;\n  --grass-9:#46a758;\n  --plum-9:#ab4aba;\n  --amber-9:#ffc53d;\n  color-scheme:light;\n  --font:Raleway,system-ui,sans-serif;\n  --radius-sm:6px;--radius:8px;--radius-lg:12px;--radius-xl:16px;\n  --shadow-1:0 1px 2px rgb(0 0 0/.06),0 1px 3px rgb(0 0 0/.06);\n  --shadow-2:0 10px 32px rgb(0 0 0/.16),0 2px 8px rgb(0 0 0/.08);\n  /* semantic tokens: use these in components, never the raw steps */\n  --bg:var(--sand-1);--surface:var(--sand-2);--hover:var(--sand-3);--active:var(--sand-4);--grid:var(--sand-4);\n  --bd:var(--sand-6);--bd-strong:var(--sand-7);--bd-hover:var(--sand-8);--line:var(--sand-9);--mute:var(--sand-11);--ink:var(--sand-12);\n  --era:var(--sand-3);--accent:var(--orange-9);--accent-hi:var(--orange-10);--accent-bg:var(--orange-3);--accent-bd:var(--orange-8);--accent-ink:var(--orange-11);\n  --event:var(--tomato-9);--event-bg:var(--tomato-3);--event-ink:var(--tomato-11);\n  --e1:var(--blue-9);--e2:var(--grass-9);--e3:var(--plum-9);--e4:var(--amber-9);\n  /* spacing (4px base) */\n  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;\n  /* radius */\n  --radius-md:10px;\n  /* type */\n  --text-xs:12px;--text-sm:13px;--text-base:14px;--text-md:16px;--text-lg:17px;--text-xl:22px;--text-2xl:26px;--text-3xl:30px;\n  --weight-regular:500;--weight-semibold:600;--weight-bold:700;--leading-tight:1.15;--leading-normal:1.45;--leading-relaxed:1.55;\n  /* sizes */\n  --control:36px;--control-sm:30px;--field:38px;--icon:18px;--icon-stroke:1.75;\n  /* motion */\n  --dur-fast:.12s;--dur:.18s;--dur-slow:.42s;--ease:cubic-bezier(.33,1,.68,1);\n  /* layers */\n  --z-bar:3;--z-pop:10;--z-tip:30;\n  --on-accent:#fff;\n}\n@supports (color:color(display-p3 1 1 1)){@media (color-gamut:p3){:root{\n  /* Radix P3 values for wide-gamut screens */\n  --sand-1:color(display-p3 0.992 0.992 0.989);\n  --sand-2:color(display-p3 0.977 0.977 0.973);\n  --sand-3:color(display-p3 0.943 0.942 0.936);\n  --sand-4:color(display-p3 0.913 0.912 0.903);\n  --sand-5:color(display-p3 0.885 0.883 0.873);\n  --sand-6:color(display-p3 0.854 0.852 0.839);\n  --sand-7:color(display-p3 0.813 0.81 0.794);\n  --sand-8:color(display-p3 0.738 0.734 0.713);\n  --sand-9:color(display-p3 0.553 0.553 0.528);\n  --sand-10:color(display-p3 0.511 0.511 0.488);\n  --sand-11:color(display-p3 0.388 0.388 0.37);\n  --sand-12:color(display-p3 0.129 0.126 0.111);\n  --tomato-3:color(display-p3 0.985 0.924 0.909);\n  --tomato-9:color(display-p3 0.831 0.345 0.231);\n  --tomato-11:color(display-p3 0.755 0.259 0.152);\n  --orange-3:color(display-p3 0.989 0.938 0.85);\n  --orange-8:color(display-p3 0.877 0.597 0.379);\n  --orange-9:color(display-p3 0.9 0.45 0.2);\n  --orange-10:color(display-p3 0.87 0.409 0.164);\n  --orange-11:color(display-p3 0.76 0.34 0);\n  --blue-9:color(display-p3 0.247 0.556 0.969);\n  --grass-9:color(display-p3 0.38 0.647 0.378);\n  --plum-9:color(display-p3 0.624 0.313 0.708);\n  --amber-9:color(display-p3 1 0.77 0.26);\n}}}\n:root[data-theme=\"dark\"]{\n  --sand-1:#111110;\n  --sand-2:#191918;\n  --sand-3:#222221;\n  --sand-4:#2a2a28;\n  --sand-5:#31312e;\n  --sand-6:#3b3a37;\n  --sand-7:#494844;\n  --sand-8:#62605b;\n  --sand-9:#6f6d66;\n  --sand-10:#7c7b74;\n  --sand-11:#b5b3ad;\n  --sand-12:#eeeeec;\n  --tomato-3:#391714;\n  --tomato-9:#e54d2e;\n  --tomato-11:#ff977d;\n  --orange-3:#331e0b;\n  --orange-8:#a35829;\n  --orange-9:#f76b15;\n  --orange-10:#ff801f;\n  --orange-11:#ffa057;\n  --blue-9:#0090ff;\n  --grass-9:#46a758;\n  --plum-9:#ab4aba;\n  --amber-9:#ffc53d;\n  color-scheme:dark;--shadow-1:0 1px 2px rgb(0 0 0/.4);--shadow-2:0 10px 32px rgb(0 0 0/.55),0 2px 8px rgb(0 0 0/.4);\n}\n@supports (color:color(display-p3 1 1 1)){@media (color-gamut:p3){:root[data-theme=\"dark\"]{\n  --sand-1:color(display-p3 0.067 0.067 0.063);\n  --sand-2:color(display-p3 0.098 0.098 0.094);\n  --sand-3:color(display-p3 0.135 0.135 0.129);\n  --sand-4:color(display-p3 0.164 0.163 0.156);\n  --sand-5:color(display-p3 0.193 0.192 0.183);\n  --sand-6:color(display-p3 0.23 0.229 0.217);\n  --sand-7:color(display-p3 0.285 0.282 0.267);\n  --sand-8:color(display-p3 0.384 0.378 0.357);\n  --sand-9:color(display-p3 0.434 0.428 0.403);\n  --sand-10:color(display-p3 0.487 0.481 0.456);\n  --sand-11:color(display-p3 0.707 0.703 0.68);\n  --sand-12:color(display-p3 0.933 0.933 0.926);\n  --tomato-3:color(display-p3 0.205 0.097 0.083);\n  --tomato-9:color(display-p3 0.831 0.345 0.231);\n  --tomato-11:color(display-p3 1 0.585 0.455);\n  --orange-3:color(display-p3 0.189 0.12 0.056);\n  --orange-8:color(display-p3 0.601 0.359 0.201);\n  --orange-9:color(display-p3 0.9 0.45 0.2);\n  --orange-10:color(display-p3 0.98 0.51 0.23);\n  --orange-11:color(display-p3 1 0.63 0.38);\n  --blue-9:color(display-p3 0.247 0.556 0.969);\n  --grass-9:color(display-p3 0.38 0.647 0.378);\n  --plum-9:color(display-p3 0.624 0.313 0.708);\n  --amber-9:color(display-p3 1 0.77 0.26);\n}}}\n@media (prefers-color-scheme:dark){:root:not([data-theme]){\n  --sand-1:#111110;\n  --sand-2:#191918;\n  --sand-3:#222221;\n  --sand-4:#2a2a28;\n  --sand-5:#31312e;\n  --sand-6:#3b3a37;\n  --sand-7:#494844;\n  --sand-8:#62605b;\n  --sand-9:#6f6d66;\n  --sand-10:#7c7b74;\n  --sand-11:#b5b3ad;\n  --sand-12:#eeeeec;\n  --tomato-3:#391714;\n  --tomato-9:#e54d2e;\n  --tomato-11:#ff977d;\n  --orange-3:#331e0b;\n  --orange-8:#a35829;\n  --orange-9:#f76b15;\n  --orange-10:#ff801f;\n  --orange-11:#ffa057;\n  --blue-9:#0090ff;\n  --grass-9:#46a758;\n  --plum-9:#ab4aba;\n  --amber-9:#ffc53d;\n  color-scheme:dark;--shadow-1:0 1px 2px rgb(0 0 0/.4);--shadow-2:0 10px 32px rgb(0 0 0/.55),0 2px 8px rgb(0 0 0/.4);\n}}\n@supports (color:color(display-p3 1 1 1)){@media (color-gamut:p3) and (prefers-color-scheme:dark){:root:not([data-theme]){\n  --sand-1:color(display-p3 0.067 0.067 0.063);\n  --sand-2:color(display-p3 0.098 0.098 0.094);\n  --sand-3:color(display-p3 0.135 0.135 0.129);\n  --sand-4:color(display-p3 0.164 0.163 0.156);\n  --sand-5:color(display-p3 0.193 0.192 0.183);\n  --sand-6:color(display-p3 0.23 0.229 0.217);\n  --sand-7:color(display-p3 0.285 0.282 0.267);\n  --sand-8:color(display-p3 0.384 0.378 0.357);\n  --sand-9:color(display-p3 0.434 0.428 0.403);\n  --sand-10:color(display-p3 0.487 0.481 0.456);\n  --sand-11:color(display-p3 0.707 0.703 0.68);\n  --sand-12:color(display-p3 0.933 0.933 0.926);\n  --tomato-3:color(display-p3 0.205 0.097 0.083);\n  --tomato-9:color(display-p3 0.831 0.345 0.231);\n  --tomato-11:color(display-p3 1 0.585 0.455);\n  --orange-3:color(display-p3 0.189 0.12 0.056);\n  --orange-8:color(display-p3 0.601 0.359 0.201);\n  --orange-9:color(display-p3 0.9 0.45 0.2);\n  --orange-10:color(display-p3 0.98 0.51 0.23);\n  --orange-11:color(display-p3 1 0.63 0.38);\n  --blue-9:color(display-p3 0.247 0.556 0.969);\n  --grass-9:color(display-p3 0.38 0.647 0.378);\n  --plum-9:color(display-p3 0.624 0.313 0.708);\n  --amber-9:color(display-p3 1 0.77 0.26);\n}}}\n/* ---------- components ---------- */\n*{box-sizing:border-box}\n[hidden]{display:none!important}\n.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}\n.btn,.icon-btn{font:500 14px/1 var(--font);color:var(--ink);background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);height:36px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:var(--shadow-1);transition:background .12s,border-color .12s,transform .12s}\n.btn{padding:0 14px}.icon-btn{width:36px;padding:0}\n.btn:hover,.icon-btn:hover{background:var(--hover);border-color:var(--bd-strong)}\n.btn:active,.icon-btn:active{background:var(--active);transform:translateY(.5px)}\n.btn:focus-visible,.icon-btn:focus-visible,.seg button:focus-visible,.switch:focus-visible,.pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}\n.btn:disabled,.icon-btn:disabled{opacity:.4;pointer-events:none}\n.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}\n.btn.primary:hover{background:var(--accent-hi);border-color:var(--accent-hi)}\n.btn.ghost,.icon-btn.ghost{background:transparent;border-color:transparent;box-shadow:none}\n.btn.ghost:hover,.icon-btn.ghost:hover{background:var(--hover)}\n.btn.sm{height:30px;padding:0 10px;font-size:13px}.icon-btn.sm{width:30px;height:30px}\n.btn[aria-pressed=\"true\"],.icon-btn[aria-pressed=\"true\"]{background:var(--accent-bg);border-color:var(--accent-bd);color:var(--accent-ink)}\n.group{display:inline-flex;background:var(--surface);border:1px solid var(--bd);border-radius:10px;box-shadow:var(--shadow-1)}\n.group .icon-btn{border:0;border-radius:0;box-shadow:none;background:transparent;height:34px;width:38px}\n.group .icon-btn:first-child{border-radius:9px 0 0 9px}.group .icon-btn:last-child{border-radius:0 9px 9px 0}\n.group .icon-btn+.icon-btn{border-left:1px solid var(--bd)}\n.group .icon-btn:hover{background:var(--hover)}.group .icon-btn:active{background:var(--active)}\n.seg{display:inline-flex;gap:2px;padding:3px;background:var(--hover);border:1px solid var(--bd);border-radius:10px}\n.seg button{font:500 13px/1 var(--font);color:var(--mute);background:transparent;border:1px solid transparent;border-radius:7px;height:30px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}\n.seg button:hover{color:var(--ink)}\n.seg button[aria-checked=\"true\"]{background:var(--surface);color:var(--ink);border-color:var(--accent-bd);box-shadow:var(--shadow-1);font-weight:600}\n.seg .icon{width:16px;height:16px}\n.switch{width:40px;height:24px;border-radius:999px;border:1px solid var(--bd-strong);background:var(--active);position:relative;cursor:pointer;padding:0;flex:none;transition:background .15s}\n.switch::after{content:\"\";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow-1);transition:transform .15s}\n.switch[aria-checked=\"true\"]{background:var(--accent);border-color:var(--accent)}\n.switch[aria-checked=\"true\"]::after{transform:translateX(16px);background:#fff}\n.field{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;background:var(--surface);border:1px solid var(--bd);border-radius:10px;color:var(--mute);box-shadow:var(--shadow-1)}\n.field:focus-within{border-color:var(--accent);outline:2px solid color-mix(in srgb,var(--accent) 30%,transparent)}\n.field input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;color:var(--ink)}\n.chip{display:inline-block;font:600 12px/1 var(--font);padding:5px 10px;border-radius:999px;background:var(--event-bg);color:var(--event-ink)}\n.chip.era,.chip.neutral{background:var(--hover);color:var(--ink)}\n.chip.accent{background:var(--accent-bg);color:var(--accent-ink)}\n.pill,.chipbtn{font:500 13px/1 var(--font);color:var(--ink);background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:7px 12px;cursor:pointer}\n.pill:hover,.chipbtn:hover{border-color:var(--accent-bd);background:var(--accent-bg)}\n.panel{background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius-lg);box-shadow:var(--shadow-2)}\n.kbd{font:600 12px/1 var(--font);padding:3px 6px;border:1px solid var(--bd-strong);border-bottom-width:2px;border-radius:5px;background:var(--bg);color:var(--ink)}\n[data-tip]{position:relative}\n[data-tip]:hover::after,[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:500 12px/1 var(--font);padding:7px 9px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:30}\n[data-tip-pos=\"top\"]:hover::after,[data-tip-pos=\"top\"]:focus-visible::after{top:auto;bottom:calc(100% + 8px)}\n[data-tip-align=\"end\"]:hover::after,[data-tip-align=\"end\"]:focus-visible::after{left:auto;right:0;transform:none}\ndialog.modal{border:1px solid var(--bd);border-radius:var(--radius-xl);padding:0;background:var(--surface);color:var(--ink);width:min(540px,calc(100% - 32px));max-height:min(88vh,740px);box-shadow:var(--shadow-2);font-family:var(--font);overflow:hidden}\ndialog.modal[open]{display:flex;flex-direction:column;animation:mpop .18s ease-out}\ndialog.modal::backdrop{background:rgb(0 0 0/.45);backdrop-filter:blur(2px)}\n@keyframes mpop{from{opacity:0;transform:translateY(8px) scale(.98)}}\n.modal header{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 14px 22px;border-bottom:1px solid var(--bd)}\n.modal h2{margin:0;font-size:22px;font-weight:700}\n.mbody{overflow:auto;padding:0 22px 8px}\n.mbody section{padding:18px 0;border-top:1px solid var(--bd)}\n.mbody section:first-child{border-top:0}\n.mbody h3{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--mute)}\n.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 0}\n.row .lbl{font-weight:600}.row .desc{margin:2px 0 0;color:var(--mute);font-size:13px}\n.kv{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;margin:0}.kv dt{color:var(--mute)}.kv dd{margin:0}\n@media (max-width:520px){.row{flex-direction:column;align-items:flex-start}}\n@media (prefers-reduced-motion:reduce){:root:not([data-motion=\"full\"]) *{animation:none!important;transition:none!important}}\n:root[data-motion=\"reduce\"] *{animation:none!important;transition:none!important}\n",TOK=":root{\n  /* Radix Colors (https://www.radix-ui.com/colors): sand = neutrals, tomato = events, orange = accent */\n  --sand-1:#fdfdfc;\n  --sand-2:#f9f9f8;\n  --sand-3:#f1f0ef;\n  --sand-4:#e9e8e6;\n  --sand-5:#e2e1de;\n  --sand-6:#dad9d6;\n  --sand-7:#cfceca;\n  --sand-8:#bcbbb5;\n  --sand-9:#8d8d86;\n  --sand-10:#82827c;\n  --sand-11:#63635e;\n  --sand-12:#21201c;\n  --tomato-3:#feebe7;\n  --tomato-9:#e54d2e;\n  --tomato-11:#d13415;\n  --orange-3:#ffefd6;\n  --orange-8:#ec9455;\n  --orange-9:#f76b15;\n  --orange-10:#ef5f00;\n  --orange-11:#cc4e00;\n  --blue-9:#0090ff;\n  --grass-9:#46a758;\n  --plum-9:#ab4aba;\n  --amber-9:#ffc53d;\n  color-scheme:light;\n  --font:Raleway,system-ui,sans-serif;\n  --radius-sm:6px;--radius:8px;--radius-lg:12px;--radius-xl:16px;\n  --shadow-1:0 1px 2px rgb(0 0 0/.06),0 1px 3px rgb(0 0 0/.06);\n  --shadow-2:0 10px 32px rgb(0 0 0/.16),0 2px 8px rgb(0 0 0/.08);\n  /* semantic tokens: use these in components, never the raw steps */\n  --bg:var(--sand-1);--surface:var(--sand-2);--hover:var(--sand-3);--active:var(--sand-4);--grid:var(--sand-4);\n  --bd:var(--sand-6);--bd-strong:var(--sand-7);--bd-hover:var(--sand-8);--line:var(--sand-9);--mute:var(--sand-11);--ink:var(--sand-12);\n  --era:var(--sand-3);--accent:var(--orange-9);--accent-hi:var(--orange-10);--accent-bg:var(--orange-3);--accent-bd:var(--orange-8);--accent-ink:var(--orange-11);\n  --event:var(--tomato-9);--event-bg:var(--tomato-3);--event-ink:var(--tomato-11);\n  --e1:var(--blue-9);--e2:var(--grass-9);--e3:var(--plum-9);--e4:var(--amber-9);\n  /* spacing (4px base) */\n  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;\n  /* radius */\n  --radius-md:10px;\n  /* type */\n  --text-xs:12px;--text-sm:13px;--text-base:14px;--text-md:16px;--text-lg:17px;--text-xl:22px;--text-2xl:26px;--text-3xl:30px;\n  --weight-regular:500;--weight-semibold:600;--weight-bold:700;--leading-tight:1.15;--leading-normal:1.45;--leading-relaxed:1.55;\n  /* sizes */\n  --control:36px;--control-sm:30px;--field:38px;--icon:18px;--icon-stroke:1.75;\n  /* motion */\n  --dur-fast:.12s;--dur:.18s;--dur-slow:.42s;--ease:cubic-bezier(.33,1,.68,1);\n  /* layers */\n  --z-bar:3;--z-pop:10;--z-tip:30;\n  --on-accent:#fff;\n}\n@supports (color:color(display-p3 1 1 1)){@media (color-gamut:p3){:root{\n  /* Radix P3 values for wide-gamut screens */\n  --sand-1:color(display-p3 0.992 0.992 0.989);\n  --sand-2:color(display-p3 0.977 0.977 0.973);\n  --sand-3:color(display-p3 0.943 0.942 0.936);\n  --sand-4:color(display-p3 0.913 0.912 0.903);\n  --sand-5:color(display-p3 0.885 0.883 0.873);\n  --sand-6:color(display-p3 0.854 0.852 0.839);\n  --sand-7:color(display-p3 0.813 0.81 0.794);\n  --sand-8:color(display-p3 0.738 0.734 0.713);\n  --sand-9:color(display-p3 0.553 0.553 0.528);\n  --sand-10:color(display-p3 0.511 0.511 0.488);\n  --sand-11:color(display-p3 0.388 0.388 0.37);\n  --sand-12:color(display-p3 0.129 0.126 0.111);\n  --tomato-3:color(display-p3 0.985 0.924 0.909);\n  --tomato-9:color(display-p3 0.831 0.345 0.231);\n  --tomato-11:color(display-p3 0.755 0.259 0.152);\n  --orange-3:color(display-p3 0.989 0.938 0.85);\n  --orange-8:color(display-p3 0.877 0.597 0.379);\n  --orange-9:color(display-p3 0.9 0.45 0.2);\n  --orange-10:color(display-p3 0.87 0.409 0.164);\n  --orange-11:color(display-p3 0.76 0.34 0);\n  --blue-9:color(display-p3 0.247 0.556 0.969);\n  --grass-9:color(display-p3 0.38 0.647 0.378);\n  --plum-9:color(display-p3 0.624 0.313 0.708);\n  --amber-9:color(display-p3 1 0.77 0.26);\n}}}\n:root[data-theme=\"dark\"]{\n  --sand-1:#111110;\n  --sand-2:#191918;\n  --sand-3:#222221;\n  --sand-4:#2a2a28;\n  --sand-5:#31312e;\n  --sand-6:#3b3a37;\n  --sand-7:#494844;\n  --sand-8:#62605b;\n  --sand-9:#6f6d66;\n  --sand-10:#7c7b74;\n  --sand-11:#b5b3ad;\n  --sand-12:#eeeeec;\n  --tomato-3:#391714;\n  --tomato-9:#e54d2e;\n  --tomato-11:#ff977d;\n  --orange-3:#331e0b;\n  --orange-8:#a35829;\n  --orange-9:#f76b15;\n  --orange-10:#ff801f;\n  --orange-11:#ffa057;\n  --blue-9:#0090ff;\n  --grass-9:#46a758;\n  --plum-9:#ab4aba;\n  --amber-9:#ffc53d;\n  color-scheme:dark;--shadow-1:0 1px 2px rgb(0 0 0/.4);--shadow-2:0 10px 32px rgb(0 0 0/.55),0 2px 8px rgb(0 0 0/.4);\n}\n@supports (color:color(display-p3 1 1 1)){@media (color-gamut:p3){:root[data-theme=\"dark\"]{\n  --sand-1:color(display-p3 0.067 0.067 0.063);\n  --sand-2:color(display-p3 0.098 0.098 0.094);\n  --sand-3:color(display-p3 0.135 0.135 0.129);\n  --sand-4:color(display-p3 0.164 0.163 0.156);\n  --sand-5:color(display-p3 0.193 0.192 0.183);\n  --sand-6:color(display-p3 0.23 0.229 0.217);\n  --sand-7:color(display-p3 0.285 0.282 0.267);\n  --sand-8:color(display-p3 0.384 0.378 0.357);\n  --sand-9:color(display-p3 0.434 0.428 0.403);\n  --sand-10:color(display-p3 0.487 0.481 0.456);\n  --sand-11:color(display-p3 0.707 0.703 0.68);\n  --sand-12:color(display-p3 0.933 0.933 0.926);\n  --tomato-3:color(display-p3 0.205 0.097 0.083);\n  --tomato-9:color(display-p3 0.831 0.345 0.231);\n  --tomato-11:color(display-p3 1 0.585 0.455);\n  --orange-3:color(display-p3 0.189 0.12 0.056);\n  --orange-8:color(display-p3 0.601 0.359 0.201);\n  --orange-9:color(display-p3 0.9 0.45 0.2);\n  --orange-10:color(display-p3 0.98 0.51 0.23);\n  --orange-11:color(display-p3 1 0.63 0.38);\n  --blue-9:color(display-p3 0.247 0.556 0.969);\n  --grass-9:color(display-p3 0.38 0.647 0.378);\n  --plum-9:color(display-p3 0.624 0.313 0.708);\n  --amber-9:color(display-p3 1 0.77 0.26);\n}}}\n@media (prefers-color-scheme:dark){:root:not([data-theme]){\n  --sand-1:#111110;\n  --sand-2:#191918;\n  --sand-3:#222221;\n  --sand-4:#2a2a28;\n  --sand-5:#31312e;\n  --sand-6:#3b3a37;\n  --sand-7:#494844;\n  --sand-8:#62605b;\n  --sand-9:#6f6d66;\n  --sand-10:#7c7b74;\n  --sand-11:#b5b3ad;\n  --sand-12:#eeeeec;\n  --tomato-3:#391714;\n  --tomato-9:#e54d2e;\n  --tomato-11:#ff977d;\n  --orange-3:#331e0b;\n  --orange-8:#a35829;\n  --orange-9:#f76b15;\n  --orange-10:#ff801f;\n  --orange-11:#ffa057;\n  --blue-9:#0090ff;\n  --grass-9:#46a758;\n  --plum-9:#ab4aba;\n  --amber-9:#ffc53d;\n  color-scheme:dark;--shadow-1:0 1px 2px rgb(0 0 0/.4);--shadow-2:0 10px 32px rgb(0 0 0/.55),0 2px 8px rgb(0 0 0/.4);\n}}\n@supports (color:color(display-p3 1 1 1)){@media (color-gamut:p3) and (prefers-color-scheme:dark){:root:not([data-theme]){\n  --sand-1:color(display-p3 0.067 0.067 0.063);\n  --sand-2:color(display-p3 0.098 0.098 0.094);\n  --sand-3:color(display-p3 0.135 0.135 0.129);\n  --sand-4:color(display-p3 0.164 0.163 0.156);\n  --sand-5:color(display-p3 0.193 0.192 0.183);\n  --sand-6:color(display-p3 0.23 0.229 0.217);\n  --sand-7:color(display-p3 0.285 0.282 0.267);\n  --sand-8:color(display-p3 0.384 0.378 0.357);\n  --sand-9:color(display-p3 0.434 0.428 0.403);\n  --sand-10:color(display-p3 0.487 0.481 0.456);\n  --sand-11:color(display-p3 0.707 0.703 0.68);\n  --sand-12:color(display-p3 0.933 0.933 0.926);\n  --tomato-3:color(display-p3 0.205 0.097 0.083);\n  --tomato-9:color(display-p3 0.831 0.345 0.231);\n  --tomato-11:color(display-p3 1 0.585 0.455);\n  --orange-3:color(display-p3 0.189 0.12 0.056);\n  --orange-8:color(display-p3 0.601 0.359 0.201);\n  --orange-9:color(display-p3 0.9 0.45 0.2);\n  --orange-10:color(display-p3 0.98 0.51 0.23);\n  --orange-11:color(display-p3 1 0.63 0.38);\n  --blue-9:color(display-p3 0.247 0.556 0.969);\n  --grass-9:color(display-p3 0.38 0.647 0.378);\n  --plum-9:color(display-p3 0.624 0.313 0.708);\n  --amber-9:color(display-p3 1 0.77 0.26);\n}}}",PROMPT="Use the attached ui-kit CSS as the single source of styling. Use only its semantic tokens (var(--bg), var(--surface), var(--ink), var(--accent), ...) and its classes (.btn, .icon-btn, .group, .seg, .switch, .field, .chip, .pill, .panel, .kbd, dialog.modal). Do not add new colors, radii or shadows. Icons are 24px Lucide-style paths with stroke-width 1.75 and class .icon. Font is Raleway. Support light and dark through the data-theme attribute on :root (or none for system).";
-const COMPS=[["Icon buttons", "Square, 36px, Lucide-style 1.75 stroke icons. Group related ones. Always add aria-label and a data-tip tooltip. Use data-tip-align=\"end\" near the right edge and data-tip-pos=\"top\" near the bottom.", "<div class=\"group\"><button class=\"icon-btn\" data-tip=\"Zoom out\" aria-label=\"Zoom out\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><\/svg><\/button><button class=\"icon-btn\" data-tip=\"Zoom in\" aria-label=\"Zoom in\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5v14\"/><\/svg><\/button><button class=\"icon-btn\" data-tip=\"Fit everything\" aria-label=\"Fit everything\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3\"/><\/svg><\/button><\/div>\n<button class=\"icon-btn\" data-tip=\"Settings\" aria-label=\"Settings\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4\"/><\/svg><\/button>\n<button class=\"icon-btn ghost\" aria-label=\"Close\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18M6 6l12 12\"/><\/svg><\/button>\n<button class=\"icon-btn\" aria-pressed=\"true\" aria-label=\"Pressed\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/><\/svg><\/button>"], ["Buttons", "Default, primary (accent), ghost, with icon, pressed, small and disabled.", "<button class=\"btn\">Default<\/button>\n<button class=\"btn primary\">Primary<\/button>\n<button class=\"btn ghost\">Ghost<\/button>\n<button class=\"btn\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3\"/><\/svg>PNG<\/button>\n<button class=\"btn\" aria-pressed=\"true\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/><\/svg>List<\/button>\n<button class=\"btn sm\">Small<\/button>\n<button class=\"btn\" disabled>Disabled<\/button>"], ["Segmented control", "One choice from a few. role=\"radiogroup\" with aria-checked on each button. The checked item gets a surface and an accent border.", "<div class=\"seg\" role=\"radiogroup\" aria-label=\"Theme\" data-seg=\"demo\"><button role=\"radio\" aria-checked=\"false\" data-v=\"system\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/><\/svg>System<\/button><button role=\"radio\" aria-checked=\"false\" data-v=\"light\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/><\/svg>Light<\/button><button role=\"radio\" aria-checked=\"false\" data-v=\"dark\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/><\/svg>Dark<\/button><\/div>"], ["Switch", "On/off setting. Pair with a label and one line of description in a .row.", "<div class=\"row\" style=\"width:100%\"><div><div class=\"lbl\">Gridlines<\/div><p class=\"desc\">Draw a vertical line at every year tick.<\/p><\/div><button class=\"switch\" role=\"switch\" aria-checked=\"true\" aria-label=\"Gridlines\" data-sw=\"demo\"><\/button><\/div>"], ["Search field", "A .field wraps an icon, a bare input and an optional result count.", "<div class=\"field\" style=\"width:320px;max-width:100%\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m21 21-4.3-4.3\"/><\/svg><input type=\"search\" placeholder=\"Search events and eras\u2026\" aria-label=\"Search\"><small style=\"color:var(--mute)\">3 found<\/small><\/div>"], ["Chips and pills", "Chips label a type (event is tomato, era is neutral, accent is orange). Pills are small clickable links.", "<span class=\"chip\">Event<\/span>\n<span class=\"chip era\">Era<\/span>\n<span class=\"chip accent\">New<\/span>\n<button class=\"pill\">Moon Landing (1969 CE)<\/button>\n<button class=\"pill\">Roman Empire<\/button>"], ["Panel", "Floating surface for detail cards and menus: surface fill, 1px border, 12px radius, large shadow.", "<div class=\"panel\" style=\"padding:18px 20px;width:360px;max-width:100%;display:grid;gap:8px\"><span class=\"chip era\" style=\"justify-self:start\">Era<\/span><h3 style=\"margin:0;font-size:26px;line-height:1.15\">Roman Empire<\/h3><div style=\"font-size:16px;font-weight:600\">27 BCE \u2192 476 CE<\/div><p style=\"margin:0;color:var(--mute)\">503 years long<\/p><div style=\"display:flex;gap:8px;margin-top:6px\"><button class=\"btn sm\">Fit<\/button><button class=\"btn sm\">Compare<\/button><\/div><\/div>"], ["Keyboard keys", "Inline key hints for shortcuts.", "<kbd class=\"kbd\">/<\/kbd> <kbd class=\"kbd\">+<\/kbd> <kbd class=\"kbd\">\u2212<\/kbd> <kbd class=\"kbd\">Esc<\/kbd>"], ["Modal", "Native dialog with header, scrolling body and sections separated by hairlines. Close with the X, Esc or a click on the backdrop. Add data-close to any closing button.", "<button class=\"btn\" data-open>Open modal<\/button>\n<dialog class=\"modal\"><header><h2>Settings<\/h2><button class=\"icon-btn ghost\" data-close aria-label=\"Close\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18M6 6l12 12\"/><\/svg><\/button><\/header><div class=\"mbody\"><section><h3>Appearance<\/h3><div class=\"row\"><div><div class=\"lbl\">Theme<\/div><p class=\"desc\">Choose system, light, or dark appearance.<\/p><\/div><div class=\"seg\" role=\"radiogroup\" aria-label=\"Theme\" data-seg=\"demo2\"><button role=\"radio\" aria-checked=\"false\" data-v=\"system\">System<\/button><button role=\"radio\" aria-checked=\"false\" data-v=\"light\">Light<\/button><button role=\"radio\" aria-checked=\"false\" data-v=\"dark\">Dark<\/button><\/div><\/div><\/section><section><h3>About<\/h3><dl class=\"kv\"><dt>Source<\/dt><dd>Built-in sample data<\/dd><\/dl><\/section><\/div><\/dialog>"]],SW=[["bg", "sand-1", "Page background"], ["surface", "sand-2", "Cards, modals, inputs"], ["hover", "sand-3", "Hover fill, era bars"], ["active", "sand-4", "Pressed fill, gridlines"], ["bd", "sand-6", "Default border"], ["bd-strong", "sand-7", "Hover border"], ["line", "sand-9", "Axis line"], ["mute", "sand-11", "Secondary text"], ["ink", "sand-12", "Primary text"], ["accent", "orange-9", "Selection, primary action"], ["accent-bg", "orange-3", "Selected fill"], ["event", "tomato-9", "Event dots"], ["e1", "blue-9", "Era tab 1"], ["e2", "grass-9", "Era tab 2"], ["e3", "plum-9", "Era tab 3"], ["e4", "amber-9", "Era tab 4"]],ICON={"minus": "<svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><\/svg>", "plus": "<svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5v14\"/><\/svg>", "fit": "<svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3\"/><\/svg>", "sun": "<svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/><\/svg>", "moon": "<svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/><\/svg>", "sliders": "<svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4\"/><\/svg>", "list": "<svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/><\/svg>", "download": "<svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3\"/><\/svg>", "search": "<svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m21 21-4.3-4.3\"/><\/svg>", "x": "<svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18M6 6l12 12\"/><\/svg>", "left": "<svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m15 18-6-6 6-6\"/><\/svg>", "right": "<svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/><\/svg>", "monitor": "<svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/><\/svg>"};
-const $=s=>document.querySelector(s);
-$('#prompt').value=PROMPT;
-$('#sw').innerHTML=SW.map(([n,r,d])=>`<div><i style="background:var(--${n})"></i><p style="margin:0"><b>--${n}</b><span>Radix ${r}. ${d}</span></p></div>`).join('');
-$('#comps').innerHTML=COMPS.map(([t,d,h],i)=>`<section class="comp"><header><h3>${t}</h3><p>${d}</p></header><div class="prev">${h}</div><div class="code"><pre></pre><button class="btn sm" data-copyc="${i}">Copy HTML</button></div></section>`).join('');
-document.querySelectorAll('.comp pre').forEach((p,i)=>p.textContent=COMPS[i][2]);
-function copy(t,b){const f=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()};try{navigator.clipboard.writeText(t).catch(f)}catch(e){f()}const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1300)}
-let theme=null;
-const dark=()=>theme?theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
-function ap(){if(theme)document.documentElement.dataset.theme=theme;$('#tm').innerHTML=dark()?ICON.sun:ICON.moon}
-$('#tm').onclick=()=>{theme=dark()?'light':'dark';ap()};ap();
-document.addEventListener('click',e=>{
-  let b=e.target.closest('[data-copy]');if(b)return copy({prompt:PROMPT,css:CSS,tok:TOK}[b.dataset.copy],b);
-  b=e.target.closest('[data-copyc]');if(b)return copy(COMPS[b.dataset.copyc][2],b);
-  b=e.target.closest('[data-seg] button');if(b){b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)));return}
-  b=e.target.closest('[data-sw]');if(b){b.setAttribute('aria-checked',String(b.getAttribute('aria-checked')!=='true'));return}
-  b=e.target.closest('[data-open]');if(b){b.nextElementSibling.showModal();return}
-  b=e.target.closest('[data-close]');if(b){b.closest('dialog').close();return}
-  if(e.target.tagName==='DIALOG')e.target.close();
-});
-document.querySelectorAll('.prev [data-seg] button:nth-child(2)').forEach(b=>b.setAttribute('aria-checked','true'));
-</script></body></html>
+      <h2 class="sec">Spacing, radius, motion</h2>
+      <p class="lead">All defined as CSS variables in the token CSS. Spacing uses a 4px base.</p>
+      <div class="type">
+        <div><span>--space-1 … 12</span>4, 8, 12, 16, 20, 24, 32, 40, 48 px</div>
+        <div>
+          <span>--radius-*</span>sm 6, default 8, md 10 (fields, groups), lg 12 (panels), xl 16
+          (modals)
+        </div>
+        <div><span>--control</span>36px buttons, 30px small, 38px fields, 18px icons</div>
+        <div><span>--dur-*</span>fast .12s, default .18s, slow .42s, ease-out cubic</div>
+      </div>
+      <h2 class="sec">Components</h2>
+      <p class="lead">
+        Radius 8px for controls, 10px for fields and groups, 12px for panels, 16px for modals. Each
+        preview is live.
+      </p>
+      <div id="comps"></div>
+    </main>
+    <script>
+      const CSS =
+          ':root{\n  /* Radix Colors (https://www.radix-ui.com/colors): sand = neutrals, tomato = events, orange = accent */\n  --sand-1:#fdfdfc;\n  --sand-2:#f9f9f8;\n  --sand-3:#f1f0ef;\n  --sand-4:#e9e8e6;\n  --sand-5:#e2e1de;\n  --sand-6:#dad9d6;\n  --sand-7:#cfceca;\n  --sand-8:#bcbbb5;\n  --sand-9:#8d8d86;\n  --sand-10:#82827c;\n  --sand-11:#63635e;\n  --sand-12:#21201c;\n  --tomato-3:#feebe7;\n  --tomato-9:#e54d2e;\n  --tomato-11:#d13415;\n  --orange-3:#ffefd6;\n  --orange-8:#ec9455;\n  --orange-9:#f76b15;\n  --orange-10:#ef5f00;\n  --orange-11:#cc4e00;\n  --blue-9:#0090ff;\n  --grass-9:#46a758;\n  --plum-9:#ab4aba;\n  --amber-9:#ffc53d;\n  color-scheme:light;\n  --font:Raleway,system-ui,sans-serif;\n  --radius-sm:6px;--radius:8px;--radius-lg:12px;--radius-xl:16px;\n  --shadow-1:0 1px 2px rgb(0 0 0/.06),0 1px 3px rgb(0 0 0/.06);\n  --shadow-2:0 10px 32px rgb(0 0 0/.16),0 2px 8px rgb(0 0 0/.08);\n  /* semantic tokens: use these in components, never the raw steps */\n  --bg:var(--sand-1);--surface:var(--sand-2);--hover:var(--sand-3);--active:var(--sand-4);--grid:var(--sand-4);\n  --bd:var(--sand-6);--bd-strong:var(--sand-7);--bd-hover:var(--sand-8);--line:var(--sand-9);--mute:var(--sand-11);--ink:var(--sand-12);\n  --era:var(--sand-3);--accent:var(--orange-9);--accent-hi:var(--orange-10);--accent-bg:var(--orange-3);--accent-bd:var(--orange-8);--accent-ink:var(--orange-11);\n  --event:var(--tomato-9);--event-bg:var(--tomato-3);--event-ink:var(--tomato-11);\n  --e1:var(--blue-9);--e2:var(--grass-9);--e3:var(--plum-9);--e4:var(--amber-9);\n  /* spacing (4px base) */\n  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;\n  /* radius */\n  --radius-md:10px;\n  /* type */\n  --text-xs:12px;--text-sm:13px;--text-base:14px;--text-md:16px;--text-lg:17px;--text-xl:22px;--text-2xl:26px;--text-3xl:30px;\n  --weight-regular:500;--weight-semibold:600;--weight-bold:700;--leading-tight:1.15;--leading-normal:1.45;--leading-relaxed:1.55;\n  /* sizes */\n  --control:36px;--control-sm:30px;--field:38px;--icon:18px;--icon-stroke:1.75;\n  /* motion */\n  --dur-fast:.12s;--dur:.18s;--dur-slow:.42s;--ease:cubic-bezier(.33,1,.68,1);\n  /* layers */\n  --z-bar:3;--z-pop:10;--z-tip:30;\n  --on-accent:#fff;\n}\n@supports (color:color(display-p3 1 1 1)){@media (color-gamut:p3){:root{\n  /* Radix P3 values for wide-gamut screens */\n  --sand-1:color(display-p3 0.992 0.992 0.989);\n  --sand-2:color(display-p3 0.977 0.977 0.973);\n  --sand-3:color(display-p3 0.943 0.942 0.936);\n  --sand-4:color(display-p3 0.913 0.912 0.903);\n  --sand-5:color(display-p3 0.885 0.883 0.873);\n  --sand-6:color(display-p3 0.854 0.852 0.839);\n  --sand-7:color(display-p3 0.813 0.81 0.794);\n  --sand-8:color(display-p3 0.738 0.734 0.713);\n  --sand-9:color(display-p3 0.553 0.553 0.528);\n  --sand-10:color(display-p3 0.511 0.511 0.488);\n  --sand-11:color(display-p3 0.388 0.388 0.37);\n  --sand-12:color(display-p3 0.129 0.126 0.111);\n  --tomato-3:color(display-p3 0.985 0.924 0.909);\n  --tomato-9:color(display-p3 0.831 0.345 0.231);\n  --tomato-11:color(display-p3 0.755 0.259 0.152);\n  --orange-3:color(display-p3 0.989 0.938 0.85);\n  --orange-8:color(display-p3 0.877 0.597 0.379);\n  --orange-9:color(display-p3 0.9 0.45 0.2);\n  --orange-10:color(display-p3 0.87 0.409 0.164);\n  --orange-11:color(display-p3 0.76 0.34 0);\n  --blue-9:color(display-p3 0.247 0.556 0.969);\n  --grass-9:color(display-p3 0.38 0.647 0.378);\n  --plum-9:color(display-p3 0.624 0.313 0.708);\n  --amber-9:color(display-p3 1 0.77 0.26);\n}}}\n:root[data-theme="dark"]{\n  --sand-1:#111110;\n  --sand-2:#191918;\n  --sand-3:#222221;\n  --sand-4:#2a2a28;\n  --sand-5:#31312e;\n  --sand-6:#3b3a37;\n  --sand-7:#494844;\n  --sand-8:#62605b;\n  --sand-9:#6f6d66;\n  --sand-10:#7c7b74;\n  --sand-11:#b5b3ad;\n  --sand-12:#eeeeec;\n  --tomato-3:#391714;\n  --tomato-9:#e54d2e;\n  --tomato-11:#ff977d;\n  --orange-3:#331e0b;\n  --orange-8:#a35829;\n  --orange-9:#f76b15;\n  --orange-10:#ff801f;\n  --orange-11:#ffa057;\n  --blue-9:#0090ff;\n  --grass-9:#46a758;\n  --plum-9:#ab4aba;\n  --amber-9:#ffc53d;\n  color-scheme:dark;--shadow-1:0 1px 2px rgb(0 0 0/.4);--shadow-2:0 10px 32px rgb(0 0 0/.55),0 2px 8px rgb(0 0 0/.4);\n}\n@supports (color:color(display-p3 1 1 1)){@media (color-gamut:p3){:root[data-theme="dark"]{\n  --sand-1:color(display-p3 0.067 0.067 0.063);\n  --sand-2:color(display-p3 0.098 0.098 0.094);\n  --sand-3:color(display-p3 0.135 0.135 0.129);\n  --sand-4:color(display-p3 0.164 0.163 0.156);\n  --sand-5:color(display-p3 0.193 0.192 0.183);\n  --sand-6:color(display-p3 0.23 0.229 0.217);\n  --sand-7:color(display-p3 0.285 0.282 0.267);\n  --sand-8:color(display-p3 0.384 0.378 0.357);\n  --sand-9:color(display-p3 0.434 0.428 0.403);\n  --sand-10:color(display-p3 0.487 0.481 0.456);\n  --sand-11:color(display-p3 0.707 0.703 0.68);\n  --sand-12:color(display-p3 0.933 0.933 0.926);\n  --tomato-3:color(display-p3 0.205 0.097 0.083);\n  --tomato-9:color(display-p3 0.831 0.345 0.231);\n  --tomato-11:color(display-p3 1 0.585 0.455);\n  --orange-3:color(display-p3 0.189 0.12 0.056);\n  --orange-8:color(display-p3 0.601 0.359 0.201);\n  --orange-9:color(display-p3 0.9 0.45 0.2);\n  --orange-10:color(display-p3 0.98 0.51 0.23);\n  --orange-11:color(display-p3 1 0.63 0.38);\n  --blue-9:color(display-p3 0.247 0.556 0.969);\n  --grass-9:color(display-p3 0.38 0.647 0.378);\n  --plum-9:color(display-p3 0.624 0.313 0.708);\n  --amber-9:color(display-p3 1 0.77 0.26);\n}}}\n@media (prefers-color-scheme:dark){:root:not([data-theme]){\n  --sand-1:#111110;\n  --sand-2:#191918;\n  --sand-3:#222221;\n  --sand-4:#2a2a28;\n  --sand-5:#31312e;\n  --sand-6:#3b3a37;\n  --sand-7:#494844;\n  --sand-8:#62605b;\n  --sand-9:#6f6d66;\n  --sand-10:#7c7b74;\n  --sand-11:#b5b3ad;\n  --sand-12:#eeeeec;\n  --tomato-3:#391714;\n  --tomato-9:#e54d2e;\n  --tomato-11:#ff977d;\n  --orange-3:#331e0b;\n  --orange-8:#a35829;\n  --orange-9:#f76b15;\n  --orange-10:#ff801f;\n  --orange-11:#ffa057;\n  --blue-9:#0090ff;\n  --grass-9:#46a758;\n  --plum-9:#ab4aba;\n  --amber-9:#ffc53d;\n  color-scheme:dark;--shadow-1:0 1px 2px rgb(0 0 0/.4);--shadow-2:0 10px 32px rgb(0 0 0/.55),0 2px 8px rgb(0 0 0/.4);\n}}\n@supports (color:color(display-p3 1 1 1)){@media (color-gamut:p3) and (prefers-color-scheme:dark){:root:not([data-theme]){\n  --sand-1:color(display-p3 0.067 0.067 0.063);\n  --sand-2:color(display-p3 0.098 0.098 0.094);\n  --sand-3:color(display-p3 0.135 0.135 0.129);\n  --sand-4:color(display-p3 0.164 0.163 0.156);\n  --sand-5:color(display-p3 0.193 0.192 0.183);\n  --sand-6:color(display-p3 0.23 0.229 0.217);\n  --sand-7:color(display-p3 0.285 0.282 0.267);\n  --sand-8:color(display-p3 0.384 0.378 0.357);\n  --sand-9:color(display-p3 0.434 0.428 0.403);\n  --sand-10:color(display-p3 0.487 0.481 0.456);\n  --sand-11:color(display-p3 0.707 0.703 0.68);\n  --sand-12:color(display-p3 0.933 0.933 0.926);\n  --tomato-3:color(display-p3 0.205 0.097 0.083);\n  --tomato-9:color(display-p3 0.831 0.345 0.231);\n  --tomato-11:color(display-p3 1 0.585 0.455);\n  --orange-3:color(display-p3 0.189 0.12 0.056);\n  --orange-8:color(display-p3 0.601 0.359 0.201);\n  --orange-9:color(display-p3 0.9 0.45 0.2);\n  --orange-10:color(display-p3 0.98 0.51 0.23);\n  --orange-11:color(display-p3 1 0.63 0.38);\n  --blue-9:color(display-p3 0.247 0.556 0.969);\n  --grass-9:color(display-p3 0.38 0.647 0.378);\n  --plum-9:color(display-p3 0.624 0.313 0.708);\n  --amber-9:color(display-p3 1 0.77 0.26);\n}}}\n/* ---------- components ---------- */\n*{box-sizing:border-box}\n[hidden]{display:none!important}\n.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}\n.btn,.icon-btn{font:500 14px/1 var(--font);color:var(--ink);background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);height:36px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:var(--shadow-1);transition:background .12s,border-color .12s,transform .12s}\n.btn{padding:0 14px}.icon-btn{width:36px;padding:0}\n.btn:hover,.icon-btn:hover{background:var(--hover);border-color:var(--bd-strong)}\n.btn:active,.icon-btn:active{background:var(--active);transform:translateY(.5px)}\n.btn:focus-visible,.icon-btn:focus-visible,.seg button:focus-visible,.switch:focus-visible,.pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}\n.btn:disabled,.icon-btn:disabled{opacity:.4;pointer-events:none}\n.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}\n.btn.primary:hover{background:var(--accent-hi);border-color:var(--accent-hi)}\n.btn.ghost,.icon-btn.ghost{background:transparent;border-color:transparent;box-shadow:none}\n.btn.ghost:hover,.icon-btn.ghost:hover{background:var(--hover)}\n.btn.sm{height:30px;padding:0 10px;font-size:13px}.icon-btn.sm{width:30px;height:30px}\n.btn[aria-pressed="true"],.icon-btn[aria-pressed="true"]{background:var(--accent-bg);border-color:var(--accent-bd);color:var(--accent-ink)}\n.group{display:inline-flex;background:var(--surface);border:1px solid var(--bd);border-radius:10px;box-shadow:var(--shadow-1)}\n.group .icon-btn{border:0;border-radius:0;box-shadow:none;background:transparent;height:34px;width:38px}\n.group .icon-btn:first-child{border-radius:9px 0 0 9px}.group .icon-btn:last-child{border-radius:0 9px 9px 0}\n.group .icon-btn+.icon-btn{border-left:1px solid var(--bd)}\n.group .icon-btn:hover{background:var(--hover)}.group .icon-btn:active{background:var(--active)}\n.seg{display:inline-flex;gap:2px;padding:3px;background:var(--hover);border:1px solid var(--bd);border-radius:10px}\n.seg button{font:500 13px/1 var(--font);color:var(--mute);background:transparent;border:1px solid transparent;border-radius:7px;height:30px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}\n.seg button:hover{color:var(--ink)}\n.seg button[aria-checked="true"]{background:var(--surface);color:var(--ink);border-color:var(--accent-bd);box-shadow:var(--shadow-1);font-weight:600}\n.seg .icon{width:16px;height:16px}\n.switch{width:40px;height:24px;border-radius:999px;border:1px solid var(--bd-strong);background:var(--active);position:relative;cursor:pointer;padding:0;flex:none;transition:background .15s}\n.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow-1);transition:transform .15s}\n.switch[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}\n.switch[aria-checked="true"]::after{transform:translateX(16px);background:#fff}\n.field{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;background:var(--surface);border:1px solid var(--bd);border-radius:10px;color:var(--mute);box-shadow:var(--shadow-1)}\n.field:focus-within{border-color:var(--accent);outline:2px solid color-mix(in srgb,var(--accent) 30%,transparent)}\n.field input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;color:var(--ink)}\n.chip{display:inline-block;font:600 12px/1 var(--font);padding:5px 10px;border-radius:999px;background:var(--event-bg);color:var(--event-ink)}\n.chip.era,.chip.neutral{background:var(--hover);color:var(--ink)}\n.chip.accent{background:var(--accent-bg);color:var(--accent-ink)}\n.pill,.chipbtn{font:500 13px/1 var(--font);color:var(--ink);background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:7px 12px;cursor:pointer}\n.pill:hover,.chipbtn:hover{border-color:var(--accent-bd);background:var(--accent-bg)}\n.panel{background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius-lg);box-shadow:var(--shadow-2)}\n.kbd{font:600 12px/1 var(--font);padding:3px 6px;border:1px solid var(--bd-strong);border-bottom-width:2px;border-radius:5px;background:var(--bg);color:var(--ink)}\n[data-tip]{position:relative}\n[data-tip]:hover::after,[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:500 12px/1 var(--font);padding:7px 9px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:30}\n[data-tip-pos="top"]:hover::after,[data-tip-pos="top"]:focus-visible::after{top:auto;bottom:calc(100% + 8px)}\n[data-tip-align="end"]:hover::after,[data-tip-align="end"]:focus-visible::after{left:auto;right:0;transform:none}\ndialog.modal{border:1px solid var(--bd);border-radius:var(--radius-xl);padding:0;background:var(--surface);color:var(--ink);width:min(540px,calc(100% - 32px));max-height:min(88vh,740px);box-shadow:var(--shadow-2);font-family:var(--font);overflow:hidden}\ndialog.modal[open]{display:flex;flex-direction:column;animation:mpop .18s ease-out}\ndialog.modal::backdrop{background:rgb(0 0 0/.45);backdrop-filter:blur(2px)}\n@keyframes mpop{from{opacity:0;transform:translateY(8px) scale(.98)}}\n.modal header{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 14px 22px;border-bottom:1px solid var(--bd)}\n.modal h2{margin:0;font-size:22px;font-weight:700}\n.mbody{overflow:auto;padding:0 22px 8px}\n.mbody section{padding:18px 0;border-top:1px solid var(--bd)}\n.mbody section:first-child{border-top:0}\n.mbody h3{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--mute)}\n.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 0}\n.row .lbl{font-weight:600}.row .desc{margin:2px 0 0;color:var(--mute);font-size:13px}\n.kv{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;margin:0}.kv dt{color:var(--mute)}.kv dd{margin:0}\n@media (max-width:520px){.row{flex-direction:column;align-items:flex-start}}\n@media (prefers-reduced-motion:reduce){:root:not([data-motion="full"]) *{animation:none!important;transition:none!important}}\n:root[data-motion="reduce"] *{animation:none!important;transition:none!important}\n',
+        TOK =
+          ':root{\n  /* Radix Colors (https://www.radix-ui.com/colors): sand = neutrals, tomato = events, orange = accent */\n  --sand-1:#fdfdfc;\n  --sand-2:#f9f9f8;\n  --sand-3:#f1f0ef;\n  --sand-4:#e9e8e6;\n  --sand-5:#e2e1de;\n  --sand-6:#dad9d6;\n  --sand-7:#cfceca;\n  --sand-8:#bcbbb5;\n  --sand-9:#8d8d86;\n  --sand-10:#82827c;\n  --sand-11:#63635e;\n  --sand-12:#21201c;\n  --tomato-3:#feebe7;\n  --tomato-9:#e54d2e;\n  --tomato-11:#d13415;\n  --orange-3:#ffefd6;\n  --orange-8:#ec9455;\n  --orange-9:#f76b15;\n  --orange-10:#ef5f00;\n  --orange-11:#cc4e00;\n  --blue-9:#0090ff;\n  --grass-9:#46a758;\n  --plum-9:#ab4aba;\n  --amber-9:#ffc53d;\n  color-scheme:light;\n  --font:Raleway,system-ui,sans-serif;\n  --radius-sm:6px;--radius:8px;--radius-lg:12px;--radius-xl:16px;\n  --shadow-1:0 1px 2px rgb(0 0 0/.06),0 1px 3px rgb(0 0 0/.06);\n  --shadow-2:0 10px 32px rgb(0 0 0/.16),0 2px 8px rgb(0 0 0/.08);\n  /* semantic tokens: use these in components, never the raw steps */\n  --bg:var(--sand-1);--surface:var(--sand-2);--hover:var(--sand-3);--active:var(--sand-4);--grid:var(--sand-4);\n  --bd:var(--sand-6);--bd-strong:var(--sand-7);--bd-hover:var(--sand-8);--line:var(--sand-9);--mute:var(--sand-11);--ink:var(--sand-12);\n  --era:var(--sand-3);--accent:var(--orange-9);--accent-hi:var(--orange-10);--accent-bg:var(--orange-3);--accent-bd:var(--orange-8);--accent-ink:var(--orange-11);\n  --event:var(--tomato-9);--event-bg:var(--tomato-3);--event-ink:var(--tomato-11);\n  --e1:var(--blue-9);--e2:var(--grass-9);--e3:var(--plum-9);--e4:var(--amber-9);\n  /* spacing (4px base) */\n  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;\n  /* radius */\n  --radius-md:10px;\n  /* type */\n  --text-xs:12px;--text-sm:13px;--text-base:14px;--text-md:16px;--text-lg:17px;--text-xl:22px;--text-2xl:26px;--text-3xl:30px;\n  --weight-regular:500;--weight-semibold:600;--weight-bold:700;--leading-tight:1.15;--leading-normal:1.45;--leading-relaxed:1.55;\n  /* sizes */\n  --control:36px;--control-sm:30px;--field:38px;--icon:18px;--icon-stroke:1.75;\n  /* motion */\n  --dur-fast:.12s;--dur:.18s;--dur-slow:.42s;--ease:cubic-bezier(.33,1,.68,1);\n  /* layers */\n  --z-bar:3;--z-pop:10;--z-tip:30;\n  --on-accent:#fff;\n}\n@supports (color:color(display-p3 1 1 1)){@media (color-gamut:p3){:root{\n  /* Radix P3 values for wide-gamut screens */\n  --sand-1:color(display-p3 0.992 0.992 0.989);\n  --sand-2:color(display-p3 0.977 0.977 0.973);\n  --sand-3:color(display-p3 0.943 0.942 0.936);\n  --sand-4:color(display-p3 0.913 0.912 0.903);\n  --sand-5:color(display-p3 0.885 0.883 0.873);\n  --sand-6:color(display-p3 0.854 0.852 0.839);\n  --sand-7:color(display-p3 0.813 0.81 0.794);\n  --sand-8:color(display-p3 0.738 0.734 0.713);\n  --sand-9:color(display-p3 0.553 0.553 0.528);\n  --sand-10:color(display-p3 0.511 0.511 0.488);\n  --sand-11:color(display-p3 0.388 0.388 0.37);\n  --sand-12:color(display-p3 0.129 0.126 0.111);\n  --tomato-3:color(display-p3 0.985 0.924 0.909);\n  --tomato-9:color(display-p3 0.831 0.345 0.231);\n  --tomato-11:color(display-p3 0.755 0.259 0.152);\n  --orange-3:color(display-p3 0.989 0.938 0.85);\n  --orange-8:color(display-p3 0.877 0.597 0.379);\n  --orange-9:color(display-p3 0.9 0.45 0.2);\n  --orange-10:color(display-p3 0.87 0.409 0.164);\n  --orange-11:color(display-p3 0.76 0.34 0);\n  --blue-9:color(display-p3 0.247 0.556 0.969);\n  --grass-9:color(display-p3 0.38 0.647 0.378);\n  --plum-9:color(display-p3 0.624 0.313 0.708);\n  --amber-9:color(display-p3 1 0.77 0.26);\n}}}\n:root[data-theme="dark"]{\n  --sand-1:#111110;\n  --sand-2:#191918;\n  --sand-3:#222221;\n  --sand-4:#2a2a28;\n  --sand-5:#31312e;\n  --sand-6:#3b3a37;\n  --sand-7:#494844;\n  --sand-8:#62605b;\n  --sand-9:#6f6d66;\n  --sand-10:#7c7b74;\n  --sand-11:#b5b3ad;\n  --sand-12:#eeeeec;\n  --tomato-3:#391714;\n  --tomato-9:#e54d2e;\n  --tomato-11:#ff977d;\n  --orange-3:#331e0b;\n  --orange-8:#a35829;\n  --orange-9:#f76b15;\n  --orange-10:#ff801f;\n  --orange-11:#ffa057;\n  --blue-9:#0090ff;\n  --grass-9:#46a758;\n  --plum-9:#ab4aba;\n  --amber-9:#ffc53d;\n  color-scheme:dark;--shadow-1:0 1px 2px rgb(0 0 0/.4);--shadow-2:0 10px 32px rgb(0 0 0/.55),0 2px 8px rgb(0 0 0/.4);\n}\n@supports (color:color(display-p3 1 1 1)){@media (color-gamut:p3){:root[data-theme="dark"]{\n  --sand-1:color(display-p3 0.067 0.067 0.063);\n  --sand-2:color(display-p3 0.098 0.098 0.094);\n  --sand-3:color(display-p3 0.135 0.135 0.129);\n  --sand-4:color(display-p3 0.164 0.163 0.156);\n  --sand-5:color(display-p3 0.193 0.192 0.183);\n  --sand-6:color(display-p3 0.23 0.229 0.217);\n  --sand-7:color(display-p3 0.285 0.282 0.267);\n  --sand-8:color(display-p3 0.384 0.378 0.357);\n  --sand-9:color(display-p3 0.434 0.428 0.403);\n  --sand-10:color(display-p3 0.487 0.481 0.456);\n  --sand-11:color(display-p3 0.707 0.703 0.68);\n  --sand-12:color(display-p3 0.933 0.933 0.926);\n  --tomato-3:color(display-p3 0.205 0.097 0.083);\n  --tomato-9:color(display-p3 0.831 0.345 0.231);\n  --tomato-11:color(display-p3 1 0.585 0.455);\n  --orange-3:color(display-p3 0.189 0.12 0.056);\n  --orange-8:color(display-p3 0.601 0.359 0.201);\n  --orange-9:color(display-p3 0.9 0.45 0.2);\n  --orange-10:color(display-p3 0.98 0.51 0.23);\n  --orange-11:color(display-p3 1 0.63 0.38);\n  --blue-9:color(display-p3 0.247 0.556 0.969);\n  --grass-9:color(display-p3 0.38 0.647 0.378);\n  --plum-9:color(display-p3 0.624 0.313 0.708);\n  --amber-9:color(display-p3 1 0.77 0.26);\n}}}\n@media (prefers-color-scheme:dark){:root:not([data-theme]){\n  --sand-1:#111110;\n  --sand-2:#191918;\n  --sand-3:#222221;\n  --sand-4:#2a2a28;\n  --sand-5:#31312e;\n  --sand-6:#3b3a37;\n  --sand-7:#494844;\n  --sand-8:#62605b;\n  --sand-9:#6f6d66;\n  --sand-10:#7c7b74;\n  --sand-11:#b5b3ad;\n  --sand-12:#eeeeec;\n  --tomato-3:#391714;\n  --tomato-9:#e54d2e;\n  --tomato-11:#ff977d;\n  --orange-3:#331e0b;\n  --orange-8:#a35829;\n  --orange-9:#f76b15;\n  --orange-10:#ff801f;\n  --orange-11:#ffa057;\n  --blue-9:#0090ff;\n  --grass-9:#46a758;\n  --plum-9:#ab4aba;\n  --amber-9:#ffc53d;\n  color-scheme:dark;--shadow-1:0 1px 2px rgb(0 0 0/.4);--shadow-2:0 10px 32px rgb(0 0 0/.55),0 2px 8px rgb(0 0 0/.4);\n}}\n@supports (color:color(display-p3 1 1 1)){@media (color-gamut:p3) and (prefers-color-scheme:dark){:root:not([data-theme]){\n  --sand-1:color(display-p3 0.067 0.067 0.063);\n  --sand-2:color(display-p3 0.098 0.098 0.094);\n  --sand-3:color(display-p3 0.135 0.135 0.129);\n  --sand-4:color(display-p3 0.164 0.163 0.156);\n  --sand-5:color(display-p3 0.193 0.192 0.183);\n  --sand-6:color(display-p3 0.23 0.229 0.217);\n  --sand-7:color(display-p3 0.285 0.282 0.267);\n  --sand-8:color(display-p3 0.384 0.378 0.357);\n  --sand-9:color(display-p3 0.434 0.428 0.403);\n  --sand-10:color(display-p3 0.487 0.481 0.456);\n  --sand-11:color(display-p3 0.707 0.703 0.68);\n  --sand-12:color(display-p3 0.933 0.933 0.926);\n  --tomato-3:color(display-p3 0.205 0.097 0.083);\n  --tomato-9:color(display-p3 0.831 0.345 0.231);\n  --tomato-11:color(display-p3 1 0.585 0.455);\n  --orange-3:color(display-p3 0.189 0.12 0.056);\n  --orange-8:color(display-p3 0.601 0.359 0.201);\n  --orange-9:color(display-p3 0.9 0.45 0.2);\n  --orange-10:color(display-p3 0.98 0.51 0.23);\n  --orange-11:color(display-p3 1 0.63 0.38);\n  --blue-9:color(display-p3 0.247 0.556 0.969);\n  --grass-9:color(display-p3 0.38 0.647 0.378);\n  --plum-9:color(display-p3 0.624 0.313 0.708);\n  --amber-9:color(display-p3 1 0.77 0.26);\n}}}',
+        PROMPT =
+          'Use the attached ui-kit CSS as the single source of styling. Use only its semantic tokens (var(--bg), var(--surface), var(--ink), var(--accent), ...) and its classes (.btn, .icon-btn, .group, .seg, .switch, .field, .chip, .pill, .panel, .kbd, dialog.modal). Do not add new colors, radii or shadows. Icons are 24px Lucide-style paths with stroke-width 1.75 and class .icon. Font is Raleway. Support light and dark through the data-theme attribute on :root (or none for system).';
+      const COMPS = [
+          [
+            'Icon buttons',
+            'Square, 36px, Lucide-style 1.75 stroke icons. Group related ones. Always add aria-label and a data-tip tooltip. Use data-tip-align="end" near the right edge and data-tip-pos="top" near the bottom.',
+            '<div class="group"><button class="icon-btn" data-tip="Zoom out" aria-label="Zoom out"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><\/svg><\/button><button class="icon-btn" data-tip="Zoom in" aria-label="Zoom in"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/><\/svg><\/button><button class="icon-btn" data-tip="Fit everything" aria-label="Fit everything"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/><\/svg><\/button><\/div>\n<button class="icon-btn" data-tip="Settings" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/><\/svg><\/button>\n<button class="icon-btn ghost" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/><\/svg><\/button>\n<button class="icon-btn" aria-pressed="true" aria-label="Pressed"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/><\/svg><\/button>',
+          ],
+          [
+            'Buttons',
+            'Default, primary (accent), ghost, with icon, pressed, small and disabled.',
+            '<button class="btn">Default<\/button>\n<button class="btn primary">Primary<\/button>\n<button class="btn ghost">Ghost<\/button>\n<button class="btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/><\/svg>PNG<\/button>\n<button class="btn" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/><\/svg>List<\/button>\n<button class="btn sm">Small<\/button>\n<button class="btn" disabled>Disabled<\/button>',
+          ],
+          [
+            'Segmented control',
+            'One choice from a few. role="radiogroup" with aria-checked on each button. The checked item gets a surface and an accent border.',
+            '<div class="seg" role="radiogroup" aria-label="Theme" data-seg="demo"><button role="radio" aria-checked="false" data-v="system"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/><\/svg>System<\/button><button role="radio" aria-checked="false" data-v="light"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><\/svg>Light<\/button><button role="radio" aria-checked="false" data-v="dark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/><\/svg>Dark<\/button><\/div>',
+          ],
+          [
+            'Switch',
+            'On/off setting. Pair with a label and one line of description in a .row.',
+            '<div class="row" style="width:100%"><div><div class="lbl">Gridlines<\/div><p class="desc">Draw a vertical line at every year tick.<\/p><\/div><button class="switch" role="switch" aria-checked="true" aria-label="Gridlines" data-sw="demo"><\/button><\/div>',
+          ],
+          [
+            'Search field',
+            'A .field wraps an icon, a bare input and an optional result count.',
+            '<div class="field" style="width:320px;max-width:100%"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><\/svg><input type="search" placeholder="Search events and eras\u2026" aria-label="Search"><small style="color:var(--mute)">3 found<\/small><\/div>',
+          ],
+          [
+            'Chips and pills',
+            'Chips label a type (event is tomato, era is neutral, accent is orange). Pills are small clickable links.',
+            '<span class="chip">Event<\/span>\n<span class="chip era">Era<\/span>\n<span class="chip accent">New<\/span>\n<button class="pill">Moon Landing (1969 CE)<\/button>\n<button class="pill">Roman Empire<\/button>',
+          ],
+          [
+            'Panel',
+            'Floating surface for detail cards and menus: surface fill, 1px border, 12px radius, large shadow.',
+            '<div class="panel" style="padding:18px 20px;width:360px;max-width:100%;display:grid;gap:8px"><span class="chip era" style="justify-self:start">Era<\/span><h3 style="margin:0;font-size:26px;line-height:1.15">Roman Empire<\/h3><div style="font-size:16px;font-weight:600">27 BCE \u2192 476 CE<\/div><p style="margin:0;color:var(--mute)">503 years long<\/p><div style="display:flex;gap:8px;margin-top:6px"><button class="btn sm">Fit<\/button><button class="btn sm">Compare<\/button><\/div><\/div>',
+          ],
+          [
+            'Keyboard keys',
+            'Inline key hints for shortcuts.',
+            '<kbd class="kbd">/<\/kbd> <kbd class="kbd">+<\/kbd> <kbd class="kbd">\u2212<\/kbd> <kbd class="kbd">Esc<\/kbd>',
+          ],
+          [
+            'Modal',
+            'Native dialog with header, scrolling body and sections separated by hairlines. Close with the X, Esc or a click on the backdrop. Add data-close to any closing button.',
+            '<button class="btn" data-open>Open modal<\/button>\n<dialog class="modal"><header><h2>Settings<\/h2><button class="icon-btn ghost" data-close aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/><\/svg><\/button><\/header><div class="mbody"><section><h3>Appearance<\/h3><div class="row"><div><div class="lbl">Theme<\/div><p class="desc">Choose system, light, or dark appearance.<\/p><\/div><div class="seg" role="radiogroup" aria-label="Theme" data-seg="demo2"><button role="radio" aria-checked="false" data-v="system">System<\/button><button role="radio" aria-checked="false" data-v="light">Light<\/button><button role="radio" aria-checked="false" data-v="dark">Dark<\/button><\/div><\/div><\/section><section><h3>About<\/h3><dl class="kv"><dt>Source<\/dt><dd>Built-in sample data<\/dd><\/dl><\/section><\/div><\/dialog>',
+          ],
+        ],
+        SW = [
+          ['bg', 'sand-1', 'Page background'],
+          ['surface', 'sand-2', 'Cards, modals, inputs'],
+          ['hover', 'sand-3', 'Hover fill, era bars'],
+          ['active', 'sand-4', 'Pressed fill, gridlines'],
+          ['bd', 'sand-6', 'Default border'],
+          ['bd-strong', 'sand-7', 'Hover border'],
+          ['line', 'sand-9', 'Axis line'],
+          ['mute', 'sand-11', 'Secondary text'],
+          ['ink', 'sand-12', 'Primary text'],
+          ['accent', 'orange-9', 'Selection, primary action'],
+          ['accent-bg', 'orange-3', 'Selected fill'],
+          ['event', 'tomato-9', 'Event dots'],
+          ['e1', 'blue-9', 'Era tab 1'],
+          ['e2', 'grass-9', 'Era tab 2'],
+          ['e3', 'plum-9', 'Era tab 3'],
+          ['e4', 'amber-9', 'Era tab 4'],
+        ],
+        ICON = {
+          minus:
+            '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><\/svg>',
+          plus: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/><\/svg>',
+          fit: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/><\/svg>',
+          sun: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><\/svg>',
+          moon: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/><\/svg>',
+          sliders:
+            '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/><\/svg>',
+          list: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/><\/svg>',
+          download:
+            '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/><\/svg>',
+          search:
+            '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><\/svg>',
+          x: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/><\/svg>',
+          left: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/><\/svg>',
+          right:
+            '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/><\/svg>',
+          monitor:
+            '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/><\/svg>',
+        };
+      const $ = (s) => document.querySelector(s);
+      $('#prompt').value = PROMPT;
+      $('#sw').innerHTML = SW.map(
+        ([n, r, d]) =>
+          `<div><i style="background:var(--${n})"></i><p style="margin:0"><b>--${n}</b><span>Radix ${r}. ${d}</span></p></div>`,
+      ).join('');
+      $('#comps').innerHTML = COMPS.map(
+        ([t, d, h], i) =>
+          `<section class="comp"><header><h3>${t}</h3><p>${d}</p></header><div class="prev">${h}</div><div class="code"><pre></pre><button class="btn sm" data-copyc="${i}">Copy HTML</button></div></section>`,
+      ).join('');
+      document.querySelectorAll('.comp pre').forEach((p, i) => (p.textContent = COMPS[i][2]));
+      function copy(t, b) {
+        const f = () => {
+          const a = document.createElement('textarea');
+          a.value = t;
+          document.body.appendChild(a);
+          a.select();
+          try {
+            document.execCommand('copy');
+          } catch (e) {}
+          a.remove();
+        };
+        try {
+          navigator.clipboard.writeText(t).catch(f);
+        } catch (e) {
+          f();
+        }
+        const o = b.textContent;
+        b.textContent = 'Copied';
+        setTimeout(() => (b.textContent = o), 1300);
+      }
+      let theme = null;
+      const dark = () =>
+        theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      function ap() {
+        if (theme) document.documentElement.dataset.theme = theme;
+        $('#tm').innerHTML = dark() ? ICON.sun : ICON.moon;
+      }
+      $('#tm').onclick = () => {
+        theme = dark() ? 'light' : 'dark';
+        ap();
+      };
+      ap();
+      document.addEventListener('click', (e) => {
+        let b = e.target.closest('[data-copy]');
+        if (b) return copy({ prompt: PROMPT, css: CSS, tok: TOK }[b.dataset.copy], b);
+        b = e.target.closest('[data-copyc]');
+        if (b) return copy(COMPS[b.dataset.copyc][2], b);
+        b = e.target.closest('[data-seg] button');
+        if (b) {
+          b.parentElement
+            .querySelectorAll('button')
+            .forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+          return;
+        }
+        b = e.target.closest('[data-sw]');
+        if (b) {
+          b.setAttribute('aria-checked', String(b.getAttribute('aria-checked') !== 'true'));
+          return;
+        }
+        b = e.target.closest('[data-open]');
+        if (b) {
+          b.nextElementSibling.showModal();
+          return;
+        }
+        b = e.target.closest('[data-close]');
+        if (b) {
+          b.closest('dialog').close();
+          return;
+        }
+        if (e.target.tagName === 'DIALOG') e.target.close();
+      });
+      document
+        .querySelectorAll('.prev [data-seg] button:nth-child(2)')
+        .forEach((b) => b.setAttribute('aria-checked', 'true'));
+    </script>
+  </body>
+</html>

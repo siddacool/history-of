@@ -2,7 +2,9 @@
   import Timeline from '#lib/timeline/components/Timeline/Timeline.svelte';
   import type { TimelineData } from '#lib/events';
 
-  interface Props { data: { timeline: TimelineData }; }
+  interface Props {
+    data: { timeline: TimelineData };
+  }
   let { data }: Props = $props();
 </script>
 
@@ -17,6 +19,11 @@
 
 <style lang="scss">
   @layer components {
-    .embed { block-size: 100vh; min-block-size: 400px; padding: 8px; background: var(--bg); }
+    .embed {
+      block-size: 100vh;
+      min-block-size: 400px;
+      padding: 8px;
+      background: var(--bg);
+    }
   }
 </style>

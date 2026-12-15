@@ -1,11 +1,11 @@
 ﻿<script module lang="ts">
-  import { defineMeta } from "@storybook/sveltekit";
-  import MotionControl from "./MotionControl.svelte";
+  import { defineMeta } from '@storybook/sveltekit';
+  import MotionControl from './MotionControl.svelte';
 
   const { Story } = defineMeta({
-    title: "UI/MotionControl",
+    title: 'UI/MotionControl',
     component: MotionControl,
-    tags: ["autodocs"],
+    tags: ['autodocs'],
   });
 </script>
 

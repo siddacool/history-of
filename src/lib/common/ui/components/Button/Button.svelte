@@ -1,12 +1,12 @@
 ﻿<script lang="ts">
-  import { Button as BitsButton } from "bits-ui";
-  import type { Snippet } from "svelte";
+  import { Button as BitsButton } from 'bits-ui';
+  import type { Snippet } from 'svelte';
 
   interface Props {
     href?: string;
-    variant?: "default" | "primary" | "ghost" | "danger";
-    size?: "sm" | "md" | "icon";
-    type?: "button" | "submit" | "reset";
+    variant?: 'default' | 'primary' | 'ghost' | 'danger';
+    size?: 'sm' | 'md' | 'icon';
+    type?: 'button' | 'submit' | 'reset';
     disabled?: boolean;
     pressed?: boolean;
     class?: string;
@@ -16,23 +16,70 @@
     onpointerleave?: (e: PointerEvent) => void;
     onpointercancel?: (e: PointerEvent) => void;
     title?: string;
-    "aria-label"?: string;
+    'aria-label'?: string;
     target?: string;
     rel?: string;
     children?: Snippet;
     [key: string]: unknown;
   }
 
-  let { href, variant = "default", size = "md", type = "button", disabled = false, pressed, class: className = "", onclick, onpointerdown, onpointerup, onpointerleave, onpointercancel, title, "aria-label": ariaLabel, target, rel, children, ...rest }: Props = $props();
+  let {
+    href,
+    variant = 'default',
+    size = 'md',
+    type = 'button',
+    disabled = false,
+    pressed,
+    class: className = '',
+    onclick,
+    onpointerdown,
+    onpointerup,
+    onpointerleave,
+    onpointercancel,
+    title,
+    'aria-label': ariaLabel,
+    target,
+    rel,
+    children,
+    ...rest
+  }: Props = $props();
   const cls = $derived(`ui-btn ui-btn--${variant} ui-btn--${size} ${className}`.trim());
 </script>
 
 {#if href}
-  <BitsButton.Root {href} {disabled} {onclick} {onpointerdown} {onpointerup} {onpointerleave} {onpointercancel} {title} aria-label={ariaLabel} aria-pressed={pressed} {target} {rel} class={cls} {...rest}>
+  <BitsButton.Root
+    {href}
+    {disabled}
+    {onclick}
+    {onpointerdown}
+    {onpointerup}
+    {onpointerleave}
+    {onpointercancel}
+    {title}
+    aria-label={ariaLabel}
+    aria-pressed={pressed}
+    {target}
+    {rel}
+    class={cls}
+    {...rest}
+  >
     {@render children?.()}
   </BitsButton.Root>
 {:else}
-  <BitsButton.Root {type} {disabled} {onclick} {onpointerdown} {onpointerup} {onpointerleave} {onpointercancel} {title} aria-label={ariaLabel} aria-pressed={pressed} class={cls} {...rest}>
+  <BitsButton.Root
+    {type}
+    {disabled}
+    {onclick}
+    {onpointerdown}
+    {onpointerup}
+    {onpointerleave}
+    {onpointercancel}
+    {title}
+    aria-label={ariaLabel}
+    aria-pressed={pressed}
+    class={cls}
+    {...rest}
+  >
     {@render children?.()}
   </BitsButton.Root>
 {/if}
@@ -53,17 +100,53 @@
       cursor: pointer;
       text-decoration: none;
       white-space: nowrap;
-      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+      transition:
+        background 120ms ease,
+        border-color 120ms ease,
+        color 120ms ease;
     }
-    :global(.ui-btn:hover) { background: var(--bg-muted); }
-    :global(.ui-btn:disabled) { opacity: 0.5; cursor: default; }
-    :global(.ui-btn--md) { padding: 10px 16px; font-size: 14px; min-height: 42px; }
-    :global(.ui-btn--sm) { padding: 8px 12px; font-size: 13px; min-height: 36px; }
-    :global(.ui-btn--icon) { padding: 8px; width: 42px; height: 42px; }
-    :global(.ui-btn--primary) { background: var(--accent); border-color: var(--accent); color: white; }
-    :global(.ui-btn--primary:hover) { background: var(--accent-hover); }
-    :global(.ui-btn--ghost) { background: transparent; border-color: transparent; }
-    :global(.ui-btn--danger) { color: var(--danger-text); border-color: var(--danger-border); background: var(--danger-bg); }
-    :global(.ui-btn[aria-pressed='true']) { background: var(--bg-ui-active); border-color: var(--border-strong); }
+    :global(.ui-btn:hover) {
+      background: var(--bg-muted);
+    }
+    :global(.ui-btn:disabled) {
+      opacity: 0.5;
+      cursor: default;
+    }
+    :global(.ui-btn--md) {
+      padding: 10px 16px;
+      font-size: 14px;
+      min-height: 42px;
+    }
+    :global(.ui-btn--sm) {
+      padding: 8px 12px;
+      font-size: 13px;
+      min-height: 36px;
+    }
+    :global(.ui-btn--icon) {
+      padding: 8px;
+      width: 42px;
+      height: 42px;
+    }
+    :global(.ui-btn--primary) {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    :global(.ui-btn--primary:hover) {
+      background: var(--accent-hover);
+    }
+    :global(.ui-btn--ghost) {
+      background: transparent;
+      border-color: transparent;
+    }
+    :global(.ui-btn--danger) {
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+    :global(.ui-btn[aria-pressed='true']) {
+      background: var(--bg-ui-active);
+      border-color: var(--border-strong);
+    }
   }
 </style>
