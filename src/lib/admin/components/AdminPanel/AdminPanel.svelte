@@ -18,6 +18,8 @@
 
   const browser = typeof window !== 'undefined';
   import {
+    isValidIsoDateTime,
+    isoToTimestampMs,
     checkGithubToken,
     clearStoredAdminToken,
     getStoredAdminToken,
@@ -156,6 +158,26 @@
   });
 
   const totalChanges = $derived(pointChanges + eraChanges);
+
+  const validationIssues = $derived.by(() => {
+    const issues: string[] = [];
+    const pointIds = new Set<string>();
+    for (const p of pointEvents) {
+      if (pointIds.has(p.id)) issues.push(`Duplicate event id: ${p.id}`);
+      pointIds.add(p.id);
+      if (!p.title.trim()) issues.push(`Event missing title (${p.id})`);
+      if (!isValidIsoDateTime(p.date)) issues.push(`Invalid event date: ${p.title || p.id}`);
+    }
+    const eraIds = new Set<string>();
+    for (const e of eras) {
+      if (eraIds.has(e.id)) issues.push(`Duplicate era id: ${e.id}`);
+      eraIds.add(e.id);
+      if (!e.title.trim()) issues.push(`Era missing title (${e.id})`);
+      if (!isValidIsoDateTime(e.start) || !isValidIsoDateTime(e.end)) issues.push(`Invalid era dates: ${e.title || e.id}`);
+      else if (isoToTimestampMs(e.start) > isoToTimestampMs(e.end)) issues.push(`Era start is after end: ${e.title || e.id}`);
+    }
+    return issues.slice(0, 8);
+  });
 
   function saveDraft(): void {
     if (!browser) return;
@@ -460,6 +482,11 @@
   }
 
   async function save(): Promise<void> {
+    if (validationIssues.length > 0) {
+      statusKind = 'error';
+      toastStore.push(validationIssues[0], 'error', 5000);
+      return;
+    }
     statusKind = 'saving';
     const payload: TimelineData = {
       pointEvents: $state.snapshot(pointEvents),
@@ -547,6 +574,12 @@
     <main class="admin-page">
       <div class="admin-page__meta">
         <p class="admin-page__source" title={sourceLabel}>Source: {sourceLabel}</p>
+        {#if validationIssues.length > 0}
+          <div class="admin-page__issues" role="alert">
+            <strong>Validation issues:</strong>
+            <ul>{#each validationIssues as issue}<li>{issue}</li>{/each}</ul>
+          </div>
+        {/if}
       </div>
 
       <AdminTabs {appBase} {activeTab} pointCount={pointEvents.length} eraCount={eras.length} {pointChanges} {eraChanges} />

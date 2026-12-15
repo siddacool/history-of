@@ -321,7 +321,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Files: `.github/workflows/*`
   - Run `pnpm lint`, `pnpm check`, `pnpm test`, `pnpm build` on push/PR.
 
-- [ ] **Validation UX improvements**
+- [x] **Validation UX improvements** (inline issue list + save guard for invalid/duplicate data)
   - Files: admin form + validation helpers
   - Inline errors, duplicate ID warnings, invalid date/range warnings.
 
