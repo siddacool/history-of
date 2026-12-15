@@ -293,7 +293,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Autosave admin draft to localStorage (separate key) and restore prompt.
   - Warn before leaving page with unsaved changes.
 
-- [ ] **Import/export/backup JSON**
+- [x] **Import/export/backup JSON** (JSON/CSV export + JSON import with validation/confirm)
   - Files: admin panel + API/util
   - Export current timeline JSON; import/validate before applying; optional timestamped backup download.
 

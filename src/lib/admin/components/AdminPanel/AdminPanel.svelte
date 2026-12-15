@@ -33,6 +33,7 @@
   import AdminTabs from '#lib/admin/components/AdminTabs/AdminTabs.svelte';
   import AdminPointsTable from '#lib/admin/components/AdminPointsTable/AdminPointsTable.svelte';
   import AdminErasTable from '#lib/admin/components/AdminErasTable/AdminErasTable.svelte';
+  import AdminDataActions from '#lib/admin/components/AdminDataActions/AdminDataActions.svelte';
   import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
   import DensityControl from '#lib/ui/components/DensityControl/DensityControl.svelte';
 
@@ -533,6 +534,54 @@
     if (!iso) return '';
     return iso.replace('T', ' ').slice(0, 19);
   }
+
+  function downloadBlob(name: string, blob: Blob): void {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportJson(): void {
+    const payload: TimelineData = { pointEvents: $state.snapshot(pointEvents), eras: $state.snapshot(eras) };
+    downloadBlob('timeline.json', new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' }));
+    toastStore.push('Exported timeline JSON.', 'success');
+  }
+
+  function csvEscape(value: string): string {
+    const v = value ?? '';
+    return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+
+  function exportCsv(): void {
+    const rows = [
+      ['kind','id','title','date','start','end','description','color','createdAt','updatedAt'],
+      ...pointEvents.map((p) => ['point', p.id, p.title, p.date, '', '', p.description ?? '', '', p.createdAt, p.updatedAt]),
+      ...eras.map((e) => ['era', e.id, e.title, '', e.start, e.end, e.description ?? '', e.color ?? '', e.createdAt, e.updatedAt]),
+    ];
+    const csv = rows.map((r) => r.map((c) => csvEscape(String(c ?? ''))).join(',')).join('\n');
+    downloadBlob('timeline.csv', new Blob([csv + '\n'], { type: 'text/csv;charset=utf-8' }));
+    toastStore.push('Exported timeline CSV.', 'success');
+  }
+
+  async function importJsonFile(file: File): Promise<void> {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const data = parseTimelineData(parsed);
+      const msg = `Import ${data.pointEvents.length} events and ${data.eras.length} eras? This replaces current admin data (you can Undo).`;
+      if (!confirm(msg)) return;
+      pushHistory();
+      pointEvents = structuredClone(data.pointEvents);
+      eras = structuredClone(data.eras);
+      toastStore.push('Imported timeline JSON.', 'success');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Import failed.';
+      toastStore.push(message, 'error', 5000);
+    }
+  }
 </script>
 
 {#if !isDev}
@@ -582,7 +631,10 @@
 
     <main class="admin-page">
       <div class="admin-page__meta">
-        <p class="admin-page__source" title={sourceLabel}>Source: {sourceLabel}</p>
+        <div class="admin-page__meta-row">
+          <p class="admin-page__source" title={sourceLabel}>Source: {sourceLabel}</p>
+          <AdminDataActions onExportJson={exportJson} onExportCsv={exportCsv} onImportFile={importJsonFile} />
+        </div>
         {#if validationIssues.length > 0}
           <div class="admin-page__issues" role="alert">
             <strong>Validation issues:</strong>
@@ -798,6 +850,7 @@
       color: var(--text-muted);
     }
 
+    .admin-page__meta-row { display:flex; gap:12px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; }
     .admin-page__source {
       margin: 0;
       font-size: 12px;
