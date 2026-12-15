@@ -111,7 +111,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Files: `src/lib/timeline/components/Timeline/TimelineDetails/TimelineDetails.svelte`, `src/lib/timeline/components/Timeline/Timeline.svelte`
   - On mobile, floating Fit button can overlap/compete with details panel area; adjust spacing/z-index/safe-area so both are usable.
 
-- [ ] **Replace Luxon with structured date utilities (package adapter)**
+- [x] **Replace Luxon with structured date utilities (package adapter)**
   - Files: `src/lib/events/utils/date/*`, `src/lib/events/types/*`, `package.json`
   - Decision: move away from Luxon.
   - Introduce structured date types (discriminated unions), e.g. calendar date (BCE/CE/year/month/day precision) and deep-time value (year/MYA/BYA).

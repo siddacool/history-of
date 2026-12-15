@@ -36,7 +36,6 @@
     "@types/d3-scale": "^4.0.9",
     "@types/d3-selection": "^3.0.14",
     "@types/d3-zoom": "^3.0.9",
-    "@types/luxon": "^3.7.6",
     "@types/node": "^26",
     "@vitest/browser-playwright": "^5.1.0",
     "@vitest/coverage-v8": "^5.1.0",
@@ -64,7 +63,6 @@
     "bits-ui": "^2.24.1",
     "d3-scale": "^4.0.3",
     "d3-selection": "^3.0.1",
-    "d3-zoom": "^3.0.1",
-    "luxon": "^3.7.2"
+    "d3-zoom": "^3.0.1"
   }
 }

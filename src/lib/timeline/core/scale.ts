@@ -1,5 +1,3 @@
-import { DateTime } from 'luxon';
-
 export interface TimeScale {
   domainMinMs: number;
   domainMaxMs: number;
@@ -102,16 +100,15 @@ export function getTimelineTicks(
 
   const ticks: TimelineTick[] = [];
   let cursor = start;
-  // Guard against infinite loops.
   let guard = 0;
 
-  while (cursor.toMillis() <= endMs + 1 && guard < 500) {
-    const ms = cursor.toMillis();
+  while (cursor <= endMs + 1 && guard < 500) {
+    const ms = cursor;
     if (ms >= domainMinMs - span * 0.05) {
       ticks.push({
         ms,
-        label: formatTick(cursor, step),
-        major: isMajorTick(cursor, step),
+        label: formatTick(ms, step),
+        major: isMajorTick(ms, step),
       });
     }
     cursor = advanceByStep(cursor, step);
@@ -135,111 +132,115 @@ function pickTickStep(spanMs: number, targetCount: number): TickStep {
   return best;
 }
 
-function alignToStep(ms: number, step: TickStep): DateTime {
-  const dt = DateTime.fromMillis(ms);
-
+function alignToStep(ms: number, step: TickStep): number {
+  const d = utcParts(ms);
   if (step.unit === 'year') {
-    const year = Math.floor(dt.year / step.count) * step.count;
-    return DateTime.fromObject({
-      year,
-      month: 1,
-      day: 1,
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0,
-    });
+    const year = Math.floor(d.year / step.count) * step.count;
+    return utcMs(year, 1, 1, 0, 0, 0);
   }
-
   if (step.unit === 'month') {
-    const monthIndex = dt.month - 1; // 0-based
+    const monthIndex = d.month - 1;
     const aligned = Math.floor(monthIndex / step.count) * step.count;
-    return DateTime.fromObject({
-      year: dt.year,
-      month: aligned + 1,
-      day: 1,
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0,
-    });
+    return utcMs(d.year, aligned + 1, 1, 0, 0, 0);
   }
-
   if (step.unit === 'day') {
-    const day = Math.floor((dt.day - 1) / step.count) * step.count + 1;
-    return DateTime.fromObject({
-      year: dt.year,
-      month: dt.month,
-      day,
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0,
-    });
+    const day = Math.floor((d.day - 1) / step.count) * step.count + 1;
+    return utcMs(d.year, d.month, day, 0, 0, 0);
   }
-
   if (step.unit === 'hour') {
-    const hour = Math.floor(dt.hour / step.count) * step.count;
-    return dt.set({ hour, minute: 0, second: 0, millisecond: 0 });
+    const hour = Math.floor(d.hour / step.count) * step.count;
+    return utcMs(d.year, d.month, d.day, hour, 0, 0);
   }
-
   if (step.unit === 'minute') {
-    const minute = Math.floor(dt.minute / step.count) * step.count;
-    return dt.set({ minute, second: 0, millisecond: 0 });
+    const minute = Math.floor(d.minute / step.count) * step.count;
+    return utcMs(d.year, d.month, d.day, d.hour, minute, 0);
   }
-
-  const second = Math.floor(dt.second / step.count) * step.count;
-  return dt.set({ second, millisecond: 0 });
+  const second = Math.floor(d.second / step.count) * step.count;
+  return utcMs(d.year, d.month, d.day, d.hour, d.minute, second);
 }
 
-function advanceByStep(dt: DateTime, step: TickStep): DateTime {
+function advanceByStep(ms: number, step: TickStep): number {
+  const d = utcParts(ms);
   switch (step.unit) {
     case 'year':
-      return dt.plus({ years: step.count });
-    case 'month':
-      return dt.plus({ months: step.count });
+      return utcMs(d.year + step.count, d.month, d.day, d.hour, d.minute, d.second);
+    case 'month': {
+      const total = d.year * 12 + (d.month - 1) + step.count;
+      const year = Math.floor(total / 12);
+      const month = (((total % 12) + 12) % 12) + 1;
+      return utcMs(
+        year,
+        month,
+        Math.min(d.day, daysInMonth(year, month)),
+        d.hour,
+        d.minute,
+        d.second,
+      );
+    }
     case 'day':
-      return dt.plus({ days: step.count });
+      return ms + step.count * DAY;
     case 'hour':
-      return dt.plus({ hours: step.count });
+      return ms + step.count * HOUR;
     case 'minute':
-      return dt.plus({ minutes: step.count });
+      return ms + step.count * MINUTE;
     case 'second':
-      return dt.plus({ seconds: step.count });
-  }
-}
-
-function formatTick(dt: DateTime, step: TickStep): string {
-  switch (step.unit) {
-    case 'year':
-      return dt.year <= 0 ? `${Math.abs(dt.year - 1)} BC` : String(dt.year);
-    case 'month':
-      return dt.toFormat('LLL yyyy');
-    case 'day':
-      return dt.toFormat('dd LLL yy');
-    case 'hour':
-      return dt.toFormat('dd LLL HH:mm');
-    case 'minute':
-      return dt.toFormat('dd LLL HH:mm');
-    case 'second':
-      return dt.toFormat('HH:mm:ss');
+      return ms + step.count * SECOND;
   }
 }
 
-function isMajorTick(dt: DateTime, step: TickStep): boolean {
+function formatTick(ms: number, step: TickStep): string {
+  const d = utcParts(ms);
+  const monthNames = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  const mon = monthNames[d.month - 1] ?? 'Jan';
+  const yr = formatYear(d.year);
   switch (step.unit) {
     case 'year':
-      return dt.year % 100 === 0 || step.count >= 10;
+      return yr;
     case 'month':
-      return dt.month === 1;
+      return `${mon} ${yr}`;
     case 'day':
-      return dt.day === 1;
+      return `${pad2(d.day)} ${mon} ${String(Math.abs(d.year % 100)).padStart(2, '0')}`;
     case 'hour':
-      return dt.hour === 0;
     case 'minute':
-      return dt.minute === 0;
+      return `${pad2(d.day)} ${mon} ${pad2(d.hour)}:${pad2(d.minute)}`;
     case 'second':
-      return dt.second === 0;
+      return `${pad2(d.hour)}:${pad2(d.minute)}:${pad2(d.second)}`;
+  }
+}
+
+function formatYear(year: number): string {
+  if (year <= 0) return `${Math.abs(year - 1)} BC`;
+  return String(year);
+}
+
+function isMajorTick(ms: number, step: TickStep): boolean {
+  const d = utcParts(ms);
+  switch (step.unit) {
+    case 'year':
+      return d.year % 100 === 0 || step.count >= 10;
+    case 'month':
+      return d.month === 1;
+    case 'day':
+      return d.day === 1;
+    case 'hour':
+      return d.hour === 0;
+    case 'minute':
+      return d.minute === 0;
+    case 'second':
+      return d.second === 0;
   }
 }
 
@@ -278,4 +279,96 @@ export function padDomain(
   const span = Math.max(maxMs - minMs, 1);
   const pad = span * ratio;
   return { minMs: minMs - pad, maxMs: maxMs + pad };
+}
+
+function pad2(n: number): string {
+  return String(Math.abs(n)).padStart(2, '0');
+}
+
+function daysInMonth(year: number, month: number): number {
+  if (month === 2) return isLeapYear(year) ? 29 : 28;
+  if ([4, 6, 9, 11].includes(month)) return 30;
+  return 31;
+}
+
+function isLeapYear(year: number): boolean {
+  if (year % 400 === 0) return true;
+  if (year % 100 === 0) return false;
+  return year % 4 === 0;
+}
+
+function utcMs(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+  second: number,
+): number {
+  if (year >= 100 && year <= 9999) {
+    return Date.UTC(year, month - 1, day, hour, minute, second);
+  }
+  const days = daysSinceEpoch(year, month, day);
+  return days * 86400000 + hour * 3600000 + minute * 60000 + second * 1000;
+}
+
+function utcParts(ms: number): {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  second: number;
+} {
+  // For normal range, use Date UTC getters
+  if (ms >= Date.UTC(100, 0, 1) && ms <= Date.UTC(9999, 11, 31, 23, 59, 59)) {
+    const d = new Date(ms);
+    return {
+      year: d.getUTCFullYear(),
+      month: d.getUTCMonth() + 1,
+      day: d.getUTCDate(),
+      hour: d.getUTCHours(),
+      minute: d.getUTCMinutes(),
+      second: d.getUTCSeconds(),
+    };
+  }
+  return civilFromDays(Math.floor(ms / 86400000), ms);
+}
+
+function civilFromDays(
+  days: number,
+  ms: number,
+): { year: number; month: number; day: number; hour: number; minute: number; second: number } {
+  // Algorithm from Howard Hinnant (civil_from_days)
+  const z = days + 719468;
+  const era = Math.floor((z >= 0 ? z : z - 146096) / 146097);
+  const doe = z - era * 146097;
+  const yoe = Math.floor(
+    (doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365,
+  );
+  let year = yoe + era * 400;
+  const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+  const mp = Math.floor((5 * doy + 2) / 153);
+  const day = doy - Math.floor((153 * mp + 2) / 5) + 1;
+  const month = mp < 10 ? mp + 3 : mp - 9;
+  year = year + (month <= 2 ? 1 : 0);
+
+  let rem = ms - days * 86400000;
+  if (rem < 0) rem += 86400000;
+  const hour = Math.floor(rem / 3600000);
+  rem %= 3600000;
+  const minute = Math.floor(rem / 60000);
+  rem %= 60000;
+  const second = Math.floor(rem / 1000);
+  return { year, month, day, hour, minute, second };
+}
+
+function daysSinceEpoch(year: number, month: number, day: number): number {
+  const y = year - (month <= 2 ? 1 : 0);
+  const era = Math.floor((y >= 0 ? y : y - 399) / 400);
+  const yoe = y - era * 400;
+  const mp = month + (month > 2 ? -3 : 9);
+  const doy = Math.floor((153 * mp + 2) / 5) + day - 1;
+  const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+  return era * 146097 + doe - 719468;
 }

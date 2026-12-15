@@ -11,10 +11,10 @@ import {
 } from './date';
 
 describe('date utils', () => {
-  it('parses a display date/time into a DateTime', () => {
+  it('parses a display date/time into a structured value', () => {
     const dt = parseDisplayDateTime('20-07-1969 20:17:00');
 
-    expect(dt.isValid).toBe(true);
+    expect(dt.kind).toBe('calendar');
     expect(dt.year).toBe(1969);
     expect(dt.month).toBe(7);
     expect(dt.day).toBe(20);
@@ -24,15 +24,9 @@ describe('date utils', () => {
   });
 
   it('parses variable-precision display dates', () => {
-    expect(parseDisplayDateTime('20-07-1969').toFormat("yyyy-MM-dd'T'HH:mm:ss")).toBe(
-      '1969-07-20T00:00:00',
-    );
-    expect(parseDisplayDateTime('07-1969').toFormat("yyyy-MM-dd'T'HH:mm:ss")).toBe(
-      '1969-07-01T00:00:00',
-    );
-    expect(parseDisplayDateTime('1969').toFormat("yyyy-MM-dd'T'HH:mm:ss")).toBe(
-      '1969-01-01T00:00:00',
-    );
+    expect(dateTimeToIso(parseDisplayDateTime('20-07-1969'))).toBe('1969-07-20T00:00:00');
+    expect(dateTimeToIso(parseDisplayDateTime('07-1969'))).toBe('1969-07-01T00:00:00');
+    expect(dateTimeToIso(parseDisplayDateTime('1969'))).toBe('1969-01-01T00:00:00');
   });
 
   it('throws on invalid display date/time', () => {
@@ -58,7 +52,7 @@ describe('date utils', () => {
     expect(() => parseIsoDateTime('1945-99-99T00:00:00')).toThrow(/Invalid ISO date\/time/);
   });
 
-  it('converts DateTime to ISO seconds', () => {
+  it('converts structured DateTime to ISO seconds', () => {
     const dt = parseDisplayDateTime('01-01-2000 01:02:03');
     expect(dateTimeToIso(dt)).toBe('2000-01-01T01:02:03');
   });
