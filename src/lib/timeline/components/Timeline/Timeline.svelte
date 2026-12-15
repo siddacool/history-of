@@ -49,6 +49,7 @@
   import TimelineStatusBar from '../TimelineStatusBar/TimelineStatusBar.svelte';
   import TimelineLegend from '../TimelineLegend/TimelineLegend.svelte';
   import TimelineListView from '../TimelineListView/TimelineListView.svelte';
+  import TimelineScrubber from '../TimelineScrubber/TimelineScrubber.svelte';
 
   let {
     pointEvents,
@@ -439,6 +440,33 @@
     selectedEraId = null;
   }
 
+  const scrubValue = $derived.by(() => {
+    void transform; void width; void height;
+    const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
+    const state = getViewportState();
+    const center = (state.startMs + state.endMs) / 2;
+    const span = Math.max(domainMaxMs - domainMinMs, 1);
+    return Math.round(((center - domainMinMs) / span) * 1000);
+  });
+
+  function handleScrub(value: number): void {
+    if (!canvas || !zoomBehavior) return;
+    const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
+    const span = Math.max(domainMaxMs - domainMinMs, 1);
+    const center = domainMinMs + (value / 1000) * span;
+    const current = getViewportState();
+    const half = Math.max((current.endMs - current.startMs) / 2, span / 2000);
+    const nextStart = center - half;
+    const nextEnd = center + half;
+    // reuse setViewportState logic by constructing a state
+    setViewportState({ ...current, startMs: nextStart, endMs: nextEnd });
+  }
+
+  const domainLabels = $derived.by(() => {
+    const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
+    return { start: formatRangeLabel(domainMinMs), end: formatRangeLabel(domainMaxMs) };
+  });
+
   const visibleRange = $derived.by(() => {
     // depend on transform/width/data
     void transform;
@@ -501,6 +529,8 @@
       onSelectEra={(id) => { selectedEraId = id; selectedPointId = null; }}
     />
   {/if}
+
+  <TimelineScrubber minLabel={domainLabels.start} maxLabel={domainLabels.end} value={scrubValue} onChange={handleScrub} />
 
   <TimelineStatusBar
     start={visibleRange.start}

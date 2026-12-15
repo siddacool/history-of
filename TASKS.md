@@ -199,7 +199,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Respect `prefers-reduced-motion` for animations/smooth pan where applicable.
   - Ensure theme contrast (light/dark/high-contrast).
 
-- [ ] **Accessible list/scrubber companion view** (list view + selection sync added; scrubber still pending)
+- [x] **Accessible list/scrubber companion view** (list view + selection sync + basic scrubber added)
   - Files: timeline feature components
   - Add read-only synchronized list (or table) view for keyboard/screen-reader users.
   - Selecting in list focuses/selects on canvas and vice versa.
