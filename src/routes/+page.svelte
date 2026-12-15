@@ -1,10 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Dialog } from 'bits-ui';
   import { readTimeline } from '#lib/events';
   import { Timeline } from '#lib/timeline';
   import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
   import DensityControl from '#lib/ui/components/DensityControl/DensityControl.svelte';
+  import Modal from '#lib/ui/components/Modal/Modal.svelte';
   import type { TimelineData } from '#lib/events';
   import type { PageProps } from './$types';
 
@@ -35,7 +35,9 @@
   const matchCount = $derived(filteredTimeline.pointEvents.length + filteredTimeline.eras.length);
   const hasActiveSearch = $derived(search.trim().length > 0);
   const isNoResults = $derived(
-    hasActiveSearch && filteredTimeline.pointEvents.length === 0 && filteredTimeline.eras.length === 0,
+    hasActiveSearch &&
+      filteredTimeline.pointEvents.length === 0 &&
+      filteredTimeline.eras.length === 0,
   );
 
   function clearSearch(): void {
@@ -73,59 +75,51 @@
     <div class="home-page__no-results" role="status" aria-live="polite">
       <p class="home-page__no-results-title">No matching events or eras</p>
       <p class="home-page__no-results-text">Try a different search term.</p>
-      <button type="button" class="home-page__clear-search" onclick={clearSearch}>Clear search</button>
+      <button type="button" class="home-page__clear-search" onclick={clearSearch}>
+        Clear search
+      </button>
     </div>
   {/if}
 </main>
 
-<Dialog.Root bind:open={settingsOpen}>
-  <Dialog.Portal>
-    <Dialog.Overlay class="info-dialog__overlay" />
-    <Dialog.Content class="info-dialog">
-      <div class="info-dialog__header">
-        <Dialog.Title class="info-dialog__title">Settings</Dialog.Title>
-        <Dialog.Close class="info-dialog__close" aria-label="Close">×</Dialog.Close>
-      </div>
+<Modal bind:open={settingsOpen} title="Settings">
+  <div class="settings-section">
+    <h3 class="settings-section__title">Display</h3>
+    <p class="settings-section__text">
+      Adjust UI size. Comfortable is useful on larger or distant screens.
+    </p>
+    <DensityControl />
+  </div>
 
-      <div class="settings-section">
-        <h3 class="settings-section__title">Display</h3>
-        <p class="settings-section__text">
-          Adjust UI size. Comfortable is useful on larger or distant screens.
-        </p>
-        <DensityControl />
+  <div class="settings-section">
+    <h3 class="settings-section__title">About</h3>
+    <p class="info-dialog__text">A visual timeline of historical events and eras.</p>
+    <dl class="info-dialog__meta">
+      <div>
+        <dt>Source</dt>
+        <dd>{sourceLabel}</dd>
       </div>
-
-      <div class="settings-section">
-        <h3 class="settings-section__title">About</h3>
-        <p class="info-dialog__text">A visual timeline of historical events and eras.</p>
-        <dl class="info-dialog__meta">
-          <div>
-            <dt>Source</dt>
-            <dd>{sourceLabel}</dd>
-          </div>
-          <div>
-            <dt>Items</dt>
-            <dd>
-              {totalCount} total ({timeline.pointEvents.length} events, {timeline.eras.length} eras)
-            </dd>
-          </div>
-          {#if search.trim()}
-            <div>
-              <dt>Filter</dt>
-              <dd>Showing {matchCount} of {totalCount}</dd>
-            </div>
-          {/if}
-          {#if loadError}
-            <div>
-              <dt>Status</dt>
-              <dd class="info-dialog__error">{loadError}</dd>
-            </div>
-          {/if}
-        </dl>
+      <div>
+        <dt>Items</dt>
+        <dd>
+          {totalCount} total ({timeline.pointEvents.length} events, {timeline.eras.length} eras)
+        </dd>
       </div>
-    </Dialog.Content>
-  </Dialog.Portal>
-</Dialog.Root>
+      {#if search.trim()}
+        <div>
+          <dt>Filter</dt>
+          <dd>Showing {matchCount} of {totalCount}</dd>
+        </div>
+      {/if}
+      {#if loadError}
+        <div>
+          <dt>Status</dt>
+          <dd class="info-dialog__error">{loadError}</dd>
+        </div>
+      {/if}
+    </dl>
+  </div>
+</Modal>
 
 <style lang="scss">
   @layer components {
@@ -182,56 +176,7 @@
       cursor: pointer;
     }
 
-    :global(.info-dialog__overlay) {
-      position: fixed;
-      inset: 0;
-      background: rgba(47, 42, 37, 0.28);
-      z-index: 40;
-    }
 
-    :global(.info-dialog) {
-      position: fixed;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      width: min(560px, calc(100vw - 32px));
-      max-height: calc(100dvh - 32px);
-      overflow: auto;
-      background: #fffdf9;
-      border: 1px solid #d8cfbf;
-      border-radius: 14px;
-      padding: 20px;
-      z-index: 41;
-      box-shadow: 0 20px 60px rgba(47, 42, 37, 0.18);
-    }
-
-    .info-dialog__header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 10px;
-    }
-
-    :global(.info-dialog__title) {
-      margin: 0;
-      font-size: 26px;
-      color: #2f2a25;
-      font-weight: 600;
-    }
-
-    :global(.info-dialog__close) {
-      border: 1px solid #cfc2ad;
-      background: #efe6d7;
-      color: #3f372f;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      cursor: pointer;
-      font: inherit;
-      line-height: 1;
-      flex: 0 0 auto;
-    }
 
     .info-dialog__text {
       margin: 0;
