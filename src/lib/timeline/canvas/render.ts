@@ -147,8 +147,8 @@ function drawHorizontal(args: DrawArgs): void {
     const x = Math.round(timeToPixel(tick.ms)) + 0.5;
     if (x < PADDING_X - 40 || x > width - PADDING_X + 40) continue;
     ctx.beginPath();
-    ctx.moveTo(x, 72);
-    ctx.lineTo(x, height - 8);
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, height);
     ctx.stroke();
   }
 
