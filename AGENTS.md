@@ -37,6 +37,7 @@ Changeset (task completion record) format:
 - Use `#lib/` imports (package import map). Do not use `$lib/`.
 - Feature structure follows Hashira: `src/lib/<feature>/...` (no `src/lib/features/` nesting).
 - Each component lives in its own folder and gets a Storybook story alongside it.
+- Split large components into smaller focused components/modules when practical (better for git diffs and readability). Keep files cohesive; avoid god components.
 - Storybook stories use Svelte CSF format: `*.stories.svelte` (not `*.stories.ts`). Use `defineMeta` from `@storybook/sveltekit` (Storybook 10 built-in Svelte CSF; do not add `@storybook/addon-svelte-csf`).
 - Add mock data under the relevant feature `mocks/` folder for stories/tests.
 - Use Raleway variable font for the whole app.
