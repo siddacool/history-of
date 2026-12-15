@@ -61,6 +61,7 @@ export function renderTimeline(args: RenderTimelineArgs): void {
     drawHorizontal({
       ctx,
       width,
+      height,
       layout,
       ticks,
       pointEvents,
