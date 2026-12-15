@@ -14,6 +14,7 @@
 </script>
 
 <script lang="ts">
+  import Button from "#lib/common/ui/components/Button/Button.svelte";
   import { Dialog } from 'bits-ui';
   import DateTimeField from '#lib/admin/components/DateTimeField/DateTimeField.svelte';
 
@@ -205,16 +206,8 @@
         {/if}
 
         <div class="event-dialog__actions">
-          <button
-            type="button"
-            class="event-dialog__button event-dialog__button--secondary"
-            onclick={onClose}
-          >
-            Cancel
-          </button>
-          <button type="submit" class="event-dialog__button">
-            {editing ? 'Save changes' : 'Create'}
-          </button>
+          <Button variant="ghost" onclick={onClose}>Cancel</Button>
+          <Button type="submit" variant="primary">{editing ? 'Save changes' : 'Create'}</Button>
         </div>
       </form>
     </Dialog.Content>

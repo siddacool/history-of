@@ -1,4 +1,5 @@
 ﻿<script lang="ts">
+  import Button from "#lib/common/ui/components/Button/Button.svelte";
   import type { PointEvent } from "#lib/events";
   interface Props {
     points: PointEvent[];
@@ -61,8 +62,8 @@
             <div class="admin-table__cell" title={point.createdAt}>{fmtDateTime(point.createdAt)}</div>
             <div class="admin-table__cell" title={point.updatedAt}>{fmtDateTime(point.updatedAt)}</div>
             <div class="admin-table__cell admin-table__cell--actions">
-              <button type="button" class="admin-table__action" onclick={() => onEdit(point)}>Edit</button>
-              <button type="button" class="admin-table__action admin-table__action--danger" onclick={() => onDelete(point.id)}>Delete</button>
+              <Button size="sm" variant="ghost" onclick={() => onEdit(point)}>Edit</Button>
+              <Button size="sm" variant="danger" onclick={() => onDelete(point.id)}>Delete</Button>
             </div>
           </div>
         {/if}

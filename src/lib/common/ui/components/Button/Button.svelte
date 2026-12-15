@@ -11,21 +11,25 @@
     pressed?: boolean;
     class?: string;
     onclick?: (e: MouseEvent) => void;
+    onpointerdown?: (e: PointerEvent) => void;
+    onpointerup?: (e: PointerEvent) => void;
+    onpointerleave?: (e: PointerEvent) => void;
+    onpointercancel?: (e: PointerEvent) => void;
     title?: string;
     "aria-label"?: string;
     children?: Snippet;
   }
 
-  let { href, variant = "default", size = "md", type = "button", disabled = false, pressed, class: className = "", onclick, title, "aria-label": ariaLabel, children }: Props = $props();
+  let { href, variant = "default", size = "md", type = "button", disabled = false, pressed, class: className = "", onclick, onpointerdown, onpointerup, onpointerleave, onpointercancel, title, "aria-label": ariaLabel, children }: Props = $props();
   const cls = $derived(`ui-btn ui-btn--${variant} ui-btn--${size} ${className}`.trim());
 </script>
 
 {#if href}
-  <BitsButton.Root {href} {disabled} {onclick} {title} aria-label={ariaLabel} aria-pressed={pressed} class={cls}>
+  <BitsButton.Root {href} {disabled} {onclick} {onpointerdown} {onpointerup} {onpointerleave} {onpointercancel} {title} aria-label={ariaLabel} aria-pressed={pressed} class={cls}>
     {@render children?.()}
   </BitsButton.Root>
 {:else}
-  <BitsButton.Root {type} {disabled} {onclick} {title} aria-label={ariaLabel} aria-pressed={pressed} class={cls}>
+  <BitsButton.Root {type} {disabled} {onclick} {onpointerdown} {onpointerup} {onpointerleave} {onpointercancel} {title} aria-label={ariaLabel} aria-pressed={pressed} class={cls}>
     {@render children?.()}
   </BitsButton.Root>
 {/if}

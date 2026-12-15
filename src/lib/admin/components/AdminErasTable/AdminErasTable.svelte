@@ -1,4 +1,5 @@
 ﻿<script lang="ts">
+  import Button from "#lib/common/ui/components/Button/Button.svelte";
   import type { EraEvent } from "#lib/events";
   interface Props {
     eras: EraEvent[];
@@ -63,8 +64,8 @@
             <div class="admin-table__cell" title={era.createdAt}>{fmtDateTime(era.createdAt)}</div>
             <div class="admin-table__cell" title={era.updatedAt}>{fmtDateTime(era.updatedAt)}</div>
             <div class="admin-table__cell admin-table__cell--actions">
-              <button type="button" class="admin-table__action" onclick={() => onEdit(era)}>Edit</button>
-              <button type="button" class="admin-table__action admin-table__action--danger" onclick={() => onDelete(era.id)}>Delete</button>
+              <Button size="sm" variant="ghost" onclick={() => onEdit(era)}>Edit</Button>
+              <Button size="sm" variant="danger" onclick={() => onDelete(era.id)}>Delete</Button>
             </div>
           </div>
         {/if}
