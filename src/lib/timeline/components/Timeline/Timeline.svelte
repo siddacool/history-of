@@ -47,7 +47,6 @@
   import TimelineDetails from './TimelineDetails/TimelineDetails.svelte';
   import TimelineControls from './TimelineControls/TimelineControls.svelte';
   import TimelineStatusBar from './TimelineStatusBar/TimelineStatusBar.svelte';
-  import TimelineLegend from './TimelineLegend/TimelineLegend.svelte';
   import TimelineListView from './TimelineListView/TimelineListView.svelte';
   import TimelineScrubber from './TimelineScrubber/TimelineScrubber.svelte';
   import TimelineMinimap from './TimelineMinimap/TimelineMinimap.svelte';
@@ -228,7 +227,6 @@
   let searchInput = $state<HTMLInputElement | null>(null);
   let themeVersion = $state(0);
   let showListView = $state(false);
-  let hiddenEraIds = $state<string[]>([]);
   let hoverTip = $state<{ x: number; y: number; title: string; meta: string } | null>(null);
   let focusedEraId = $state<string | null>(null);
   let comparePointId = $state<string | null>(null);
@@ -524,7 +522,7 @@
   }
 
   const displayPointEvents = $derived(pointEvents);
-  const displayEras = $derived(eras.filter((e) => !hiddenEraIds.includes(e.id)));
+  const displayEras = $derived(eras);
   const selectedPoint = $derived(displayPointEvents.find((point) => point.id === selectedPointId) ?? null);
   const selectedEra = $derived(displayEras.find((era) => era.id === selectedEraId) ?? null);
   const navigableItems = $derived([
@@ -727,7 +725,6 @@
     </div>
   {/if}
 
-  <TimelineLegend eras={eras} {hiddenEraIds} onToggle={(id) => { hiddenEraIds = hiddenEraIds.includes(id) ? hiddenEraIds.filter((x) => x !== id) : [...hiddenEraIds, id]; }} />
   <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} onFocusEra={toggleFocusEra} focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId} onCompare={toggleCompare} compareActive={(comparePointId !== null && comparePointId === selectedPointId) || (compareEraId !== null && compareEraId === selectedEraId)} />
 
   <div class="hv-timeline__list-toggle-row">
