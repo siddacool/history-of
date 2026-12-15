@@ -105,7 +105,8 @@
     .timeline-details__nav { display:inline-flex; align-items:center; gap:2px; }
     .timeline-details__heading { display: grid; gap: 6px; min-width: 0; }
     .timeline-details__chip { display:inline-flex; width: fit-content; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; }
-    .timeline-details__chip--event { background: color-mix(in srgb, #8b5cf6 14%, var(--bg-muted)); color: #7c3aed; border: 1px solid color-mix(in srgb, #8b5cf6 24%, transparent); }
+    .timeline-details__chip--event { background: color-mix(in srgb, #2ea043 14%, var(--bg-muted)); color: #1f7a34; border: 1px solid color-mix(in srgb, #2ea043 24%, transparent); }
+    :global([data-theme="dark"]) .timeline-details__chip--event { color: #7ee787; }
     .timeline-details__chip--era { background: color-mix(in srgb, var(--amber-9, #f59e0b) 18%, var(--bg-muted)); color: var(--amber-11, #b45309); border: 1px solid color-mix(in srgb, var(--amber-9, #f59e0b) 28%, transparent); }
     .timeline-details__title { margin: 0; font-size: 24px; line-height: 1.15; color: var(--text); }
     .timeline-details__meta { margin: 0; font-size: 14px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
