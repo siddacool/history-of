@@ -58,13 +58,13 @@
     --text: var(--sand-12);
 
     /* Overlays / shadows (alpha) */
-    --overlay: var(--black-a8);
+    --overlay: rgb(0 0 0 / 0.28);
     --shadow-color: var(--black-a3);
 
     /* Timeline semantic tokens */
     --timeline-bg: var(--sand-1);
     --timeline-axis: var(--sand-11);
-    --timeline-grid: var(--sand-a4);
+    --timeline-grid: var(--sand-a3);
     --timeline-tick-major: var(--sand-10);
     --timeline-tick-minor: var(--sand-7);
     --timeline-tick-label: var(--sand-11);
@@ -89,9 +89,9 @@
   .dark-theme {
     /* Radix dark scale values are provided by imported *-dark.css under .dark/.dark-theme.
        We keep semantic alias names stable; only override tokens that need different alpha choices. */
-    --overlay: var(--black-a10);
+    --overlay: rgb(0 0 0 / 0.4);
     --shadow-color: var(--black-a6);
-    --timeline-grid: var(--sand-a4);
+    --timeline-grid: var(--sand-a3);
   }
 
   html, body {

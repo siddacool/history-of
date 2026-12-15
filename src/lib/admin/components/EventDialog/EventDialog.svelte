@@ -222,7 +222,7 @@
     :global(.event-dialog__overlay) {
       position: fixed;
       inset: 0;
-      background: rgba(47, 42, 37, 0.35);
+      background: var(--overlay); backdrop-filter: blur(2px);
       z-index: 40;
     }
 
