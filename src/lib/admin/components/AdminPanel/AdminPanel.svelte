@@ -177,14 +177,14 @@
 
   const validationIssues = $derived.by(() => {
     const issues: string[] = [];
-    const pointIds = new Set<string>();
+    const pointIds = new SvelteSet<string>();
     for (const p of pointEvents) {
       if (pointIds.has(p.id)) issues.push(`Duplicate event id: ${p.id}`);
       pointIds.add(p.id);
       if (!p.title.trim()) issues.push(`Event missing title (${p.id})`);
       if (!isValidIsoDateTime(p.date)) issues.push(`Invalid event date: ${p.title || p.id}`);
     }
-    const eraIds = new Set<string>();
+    const eraIds = new SvelteSet<string>();
     for (const e of eras) {
       if (eraIds.has(e.id)) issues.push(`Duplicate era id: ${e.id}`);
       eraIds.add(e.id);
@@ -726,7 +726,9 @@
           <div class="admin-page__issues" role="alert">
             <strong>Validation issues:</strong>
             <ul>
-              {#each validationIssues as issue}<li>{issue}</li>{/each}
+              {#each validationIssues as issue, i (i)}
+                <li>{issue}</li>
+              {/each}
             </ul>
           </div>
         {/if}
