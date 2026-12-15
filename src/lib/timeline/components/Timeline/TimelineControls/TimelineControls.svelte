@@ -63,28 +63,24 @@
 			{/if}
 		</div>
 		{#if onSettings}
-			<IconButton label="Settings" variant="default" class="hv-timeline-controls__btn--mobile-only" onclick={onSettings}><Icon name="settings" /></IconButton>
+			<span class="hv-timeline-controls__mobile-only">
+				<IconButton label="Settings" variant="default" class="hv-timeline-controls__float-btn" onclick={onSettings}><Icon name="settings" /></IconButton>
+			</span>
 		{/if}
 	</div>
 	<div class="hv-timeline-controls__right">
-		<IconButton label="Zoom out" class="hv-timeline-controls__btn--desktop-only" onclick={() => onZoomClick('out')} onpointerdown={() => onZoomStart('out')} onpointerup={onZoomStop} onpointerleave={onZoomStop} onpointercancel={onZoomStop}><Icon name="minus" /></IconButton>
-		<IconButton label="Zoom in" class="hv-timeline-controls__btn--desktop-only" onclick={() => onZoomClick('in')} onpointerdown={() => onZoomStart('in')} onpointerup={onZoomStop} onpointerleave={onZoomStop} onpointercancel={onZoomStop}><Icon name="plus" /></IconButton>
-		<IconButton label="Fit to view" class="hv-timeline-controls__btn--desktop-only" onclick={onFit}><Icon name="fit" /></IconButton>
-		<IconButton label="Admin" href={`${appBase}/admin/events`} class="hv-timeline-controls__btn--desktop-only"><Icon name="edit" /></IconButton>
+		<span class="hv-timeline-controls__desktop-only"><IconButton label="Zoom out" variant="default" class="hv-timeline-controls__float-btn" onclick={() => onZoomClick('out')} onpointerdown={() => onZoomStart('out')} onpointerup={onZoomStop} onpointerleave={onZoomStop} onpointercancel={onZoomStop}><Icon name="minus" /></IconButton></span>
+		<span class="hv-timeline-controls__desktop-only"><IconButton label="Zoom in" variant="default" class="hv-timeline-controls__float-btn" onclick={() => onZoomClick('in')} onpointerdown={() => onZoomStart('in')} onpointerup={onZoomStop} onpointerleave={onZoomStop} onpointercancel={onZoomStop}><Icon name="plus" /></IconButton></span>
+		<span class="hv-timeline-controls__desktop-only"><IconButton label="Fit to view" variant="default" class="hv-timeline-controls__float-btn" onclick={onFit}><Icon name="fit" /></IconButton></span>
+		<span class="hv-timeline-controls__desktop-only"><IconButton label="Admin" variant="default" class="hv-timeline-controls__float-btn" href={`${appBase}/admin/events`}><Icon name="edit" /></IconButton></span>
 		{#if onSettings}
-			<button type="button" class="hv-timeline-controls__btn hv-timeline-controls__btn--desktop-only" onclick={onSettings} aria-label="Settings" title="Settings">
-				<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-					<path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-				</svg>
-			</button>
+			<span class="hv-timeline-controls__desktop-only"><IconButton label="Settings" variant="default" class="hv-timeline-controls__float-btn" onclick={onSettings}><Icon name="settings" /></IconButton></span>
 		{/if}
 	</div>
 </div>
 
 <button type="button" class="hv-timeline-controls__btn hv-timeline-controls__fit-float" onclick={onFit} aria-label="Fit to view" title="Fit to view">
-	<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-		<path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4M8 12h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-	</svg>
+	<Icon name="fit" />
 </button>
 
 <style lang="scss">
@@ -118,9 +114,12 @@
 		.hv-timeline-controls__search-icon { flex: 0 0 auto; color: var(--text-faint); }
 		.hv-timeline-controls__search-input { border: 0; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 13px; min-width: 0; width: 100%; padding: 0; }
 		.hv-timeline-controls__search-input::placeholder { color: var(--text-faint); }
-		.hv-timeline-controls__btn { width: var(--control-size, 38px); height: var(--control-size, 38px); padding: 0; border: 1px solid var(--border-strong); border-radius: 10px; background: color-mix(in srgb, var(--bg-elevated) 96%, transparent); color: var(--text); font: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px var(--shadow-color); }
+		.hv-timeline-controls__search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+		.hv-timeline-controls__btn { width: var(--control-size, 42px); height: var(--control-size, 42px); padding: 0; border: 1px solid var(--border-strong); border-radius: 10px; background: color-mix(in srgb, var(--bg-elevated) 96%, transparent); color: var(--text); font: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px var(--shadow-color); }
 		.hv-timeline-controls__btn:hover { background: var(--bg-muted); }
-		.hv-timeline-controls__btn--mobile-only { display: none; }
+		:global(.hv-timeline-controls__float-btn) { box-shadow: 0 2px 8px var(--shadow-color) !important; background: color-mix(in srgb, var(--bg-elevated) 96%, transparent) !important; }
+		.hv-timeline-controls__mobile-only { display: none; }
+		.hv-timeline-controls__desktop-only { display: inline-flex; }
 		.hv-timeline-controls__fit-float { display: none; }
 
 		@container (max-width: 980px) {
@@ -136,8 +135,8 @@
 			.hv-timeline-controls__center { order: 1; width: 100%; flex: 0 0 100%; display: flex; align-items: center; gap: 8px; }
 			.hv-timeline-controls__search { flex: 1 1 auto; }
 			.hv-timeline-controls__right { display: none; }
-			.hv-timeline-controls__btn--desktop-only { display: none; }
-			.hv-timeline-controls__btn--mobile-only { display: inline-flex; }
+			.hv-timeline-controls__desktop-only { display: none; }
+			.hv-timeline-controls__mobile-only { display: inline-flex; }
 			.hv-timeline-controls__fit-float { display: inline-flex; position: absolute; right: 12px; bottom: calc(60px + env(safe-area-inset-bottom, 0px)); z-index: 3; }
 		}
 	}
