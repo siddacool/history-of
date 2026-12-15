@@ -228,7 +228,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Add actions to fit selected item, active era, or current search results.
   - Uses serializable viewport state.
 
-- [ ] **Event clustering for dense zoom levels**
+- [x] **Event clustering for dense zoom levels** (basic horizontal clustering; vertical follow-up)
   - Files: timeline core layout/render
   - Collapse dense points into "+N" clusters at low zoom; expand on zoom/click.
   - Works with virtualization/culling and keeps dots/labels readable.

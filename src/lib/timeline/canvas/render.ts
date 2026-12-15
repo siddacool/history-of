@@ -109,6 +109,19 @@ export function renderTimeline(args: RenderTimelineArgs): void {
   }
 }
 
+interface Cluster<T> { x: number; y: number; items: T[]; }
+function clusterByPixel<T>(items: T[], getPos: (t:T)=>number, threshold: number): Cluster<T>[] {
+  const sorted = [...items].sort((a,b)=>getPos(a)-getPos(b));
+  const out: Cluster<T>[] = [];
+  for (const it of sorted) {
+    const p = getPos(it);
+    const last = out[out.length-1];
+    if (last && Math.abs(p - last.x) <= threshold) { last.items.push(it); last.x = (last.x*(last.items.length-1)+p)/last.items.length; }
+    else out.push({ x: p, y: 0, items: [it] });
+  }
+  return out;
+}
+
 interface DrawArgs {
   ctx: CanvasRenderingContext2D;
   width: number;
@@ -268,25 +281,32 @@ function drawHorizontal(args: DrawArgs): void {
     ctx.globalAlpha = 1;
   }
 
-  for (const point of visiblePoints) {
-    const pms = isoToTimestampMs(point.date);
+  const clusterThreshold = zoomK < 0.8 ? 14 : zoomK < 1.5 ? 10 : 6;
+  const pointClusters = clusterByPixel(visiblePoints, (p) => timeToPixel(isoToTimestampMs(p.date)), clusterThreshold);
+  for (const cluster of pointClusters) {
+    const clusterHasSelected = cluster.items.some((p) => p.id === selectedPointId);
+    const rep = clusterHasSelected ? (cluster.items.find((p) => p.id === selectedPointId) ?? cluster.items[0]) : cluster.items[0];
+    const pms = isoToTimestampMs(rep.date);
     const dimmed = !!focusedEra && (focusedStart == null || focusedEnd == null || pms < focusedStart || pms > focusedEnd);
     ctx.globalAlpha = dimmed ? 0.2 : 1;
-    const x = Math.round(timeToPixel(pms)) + 0.5;
-    const selected = point.id === selectedPointId;
+    const x = Math.round(cluster.x) + 0.5;
+    const selected = clusterHasSelected;
+    const radius = (selected ? 6 : 4.5) * uiScale + (cluster.items.length > 1 ? Math.min(4, cluster.items.length * 0.4) : 0);
     ctx.fillStyle = selected ? theme.pointSelected : theme.point;
     ctx.beginPath();
-    ctx.arc(x, axisY, selected ? 6 * uiScale : 4.5 * uiScale, 0, Math.PI * 2);
+    ctx.arc(x, axisY, radius, 0, Math.PI * 2);
     ctx.fill();
     if (selected) {
       ctx.strokeStyle = theme.pointSelected;
       ctx.lineWidth = 1.5;
       ctx.stroke();
-      ctx.strokeStyle = theme.background;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(x, axisY, selected ? 6 * uiScale : 4.5 * uiScale, 0, Math.PI * 2);
-      ctx.stroke();
+    }
+    if (cluster.items.length > 1) {
+      ctx.fillStyle = theme.background;
+      ctx.font = `${Math.round(9 * uiScale)}px ${theme.fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(cluster.items.length), x, axisY + 0.5);
     }
     ctx.globalAlpha = 1;
   }
