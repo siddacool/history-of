@@ -26,6 +26,7 @@ export function validatePointEvent(value: unknown, index: number): string[] {
   validateRequiredString(value, 'title', label, errors);
   validateOptionalString(value, 'description', label, errors);
   validateOptionalString(value, 'url', label, errors);
+  validateOptionalStringArray(value, 'tags', label, errors);
 
   if (!hasRequiredString(value, 'date')) {
     errors.push(`${label}.date: is required`);
@@ -58,6 +59,7 @@ export function validateEraEvent(value: unknown, index: number): string[] {
   validateRequiredString(value, 'title', label, errors);
   validateOptionalString(value, 'description', label, errors);
   validateOptionalString(value, 'url', label, errors);
+  validateOptionalStringArray(value, 'tags', label, errors);
 
   const hasStart = hasRequiredString(value, 'start');
   const hasEnd = hasRequiredString(value, 'end');
@@ -169,6 +171,19 @@ function validateRequiredString(
   }
 }
 
+
+function validateOptionalStringArray(
+  value: Record<string, unknown>,
+  field: string,
+  label: string,
+  errors: string[],
+): void {
+  if (!(field in value) || value[field] === undefined) return;
+  const v = value[field];
+  if (!Array.isArray(v) || !v.every((x) => typeof x === 'string')) {
+    errors.push(`${label}.${field}: must be an array of strings`);
+  }
+}
 function validateOptionalString(
   value: Record<string, unknown>,
   field: string,

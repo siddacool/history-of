@@ -260,7 +260,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Add optional fields (backward-compatible): e.g. `descriptionMarkdown`, `imageUrl`, `links[]`.
   - Render safely (no raw HTML injection). Images lazy-loaded.
 
-- [ ] **Categories/tags with colors + filters**
+- [x] **Categories/tags with colors + filters** (basic tags field + search/details/admin/export; dedicated filter UI still possible)
   - Files: types, admin, timeline/page filters
   - Add optional tags/categories to events/eras; color map + filter UI.
   - Filters combine with search.

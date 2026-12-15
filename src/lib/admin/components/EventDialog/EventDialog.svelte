@@ -23,6 +23,7 @@
     title: string;
     description: string;
     url: string;
+    tags: string;
     date: string;
     start: string;
     end: string;
@@ -34,6 +35,7 @@
       title: '',
       description: '',
       url: '',
+      tags: '',
       date: '',
       start: '',
       end: '',
@@ -45,13 +47,14 @@
     if (!value) return emptyForm();
     if (currentKind === 'point') {
       const p = value as PointEvent;
-      return { title: p.title, description: p.description ?? '', url: p.url ?? '', date: p.date, start: '', end: '', color: '' };
+      return { title: p.title, description: p.description ?? '', url: p.url ?? '', tags: (p.tags ?? []).join(', '), date: p.date, start: '', end: '', color: '' };
     }
     const e = value as EraEvent;
     return {
       title: e.title,
       description: e.description ?? '',
       url: e.url ?? '',
+      tags: (e.tags ?? []).join(', '),
       color: e.color ?? '',
       start: e.start,
       end: e.end,
@@ -178,6 +181,11 @@
         <label class="event-dialog__field">
           <span>Link (optional)</span>
           <input type="url" bind:value={form.url} placeholder="https://..." />
+        </label>
+
+        <label class="event-dialog__field">
+          <span>Tags (comma separated)</span>
+          <input type="text" bind:value={form.tags} placeholder="science, war, europe" />
         </label>
 
         {#if error}
