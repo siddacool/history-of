@@ -44,6 +44,8 @@ class ThemeStore {
 	apply(): void {
 		if (typeof document === 'undefined') return;
 		document.documentElement.dataset.theme = this.resolved;
+		document.documentElement.classList.toggle('dark', this.resolved === 'dark');
+		document.documentElement.classList.toggle('light', this.resolved === 'light');
 		document.documentElement.style.colorScheme = this.resolved;
 	}
 }

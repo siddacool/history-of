@@ -1,77 +1,51 @@
+﻿@import "@radix-ui/colors/sand.css";
+@import "@radix-ui/colors/sand-dark.css";
+@import "@radix-ui/colors/tomato.css";
+@import "@radix-ui/colors/tomato-dark.css";
+@import "@radix-ui/colors/amber.css";
+@import "@radix-ui/colors/amber-dark.css";
+
 @layer base {
   :root {
-    /* Radix Sand-inspired */
-    --bg: #f9f9f8;
-    --bg-elevated: #fdfdfc;
-    --bg-muted: #f1f0ef;
-    --text: #21201c;
-    --text-muted: #63635e;
-    --text-faint: #82827c;
-    --border: #dad9d6;
-    --border-strong: #bcbbb5;
-    --accent: #8d8d86;
-    --focus: #63635e;
+    /* Radix Sand + Tomato semantic aliases (supports P3 via Radix Colors v3) */
+    --bg: var(--sand-1);
+    --bg-elevated: var(--sand-2);
+    --bg-muted: var(--sand-3);
+    --text: var(--sand-12);
+    --text-muted: var(--sand-11);
+    --text-faint: var(--sand-10);
+    --border: var(--sand-6);
+    --border-strong: var(--sand-8);
+    --accent: var(--tomato-9);
+    --focus: var(--amber-8);
 
-    --timeline-bg: #f9f9f8;
-    --timeline-axis: #63635e;
-    --timeline-grid: rgba(33, 32, 28, 0.10);
-    --timeline-tick-major: #82827c;
-    --timeline-tick-minor: #cfceca;
-    --timeline-tick-label: #63635e;
-    --timeline-era-fill: #e9e8e6;
-    --timeline-era-fill-selected: #dad9d6;
-    --timeline-era-stroke: #bcbbb5;
-    --timeline-era-stroke-selected: #63635e;
-    --timeline-era-label: #21201c;
-    --timeline-point: #a44a3f;
-    --timeline-point-selected: #8f2f27;
-    --timeline-point-connector: #bcbbb5;
-    --timeline-label: #21201c;
-    --timeline-empty: #63635e;
+    --timeline-bg: var(--sand-1);
+    --timeline-axis: var(--sand-11);
+    --timeline-grid: color-mix(in srgb, var(--sand-12) 10%, transparent);
+    --timeline-tick-major: var(--sand-10);
+    --timeline-tick-minor: var(--sand-7);
+    --timeline-tick-label: var(--sand-11);
+    --timeline-era-fill: var(--sand-4);
+    --timeline-era-fill-selected: var(--sand-6);
+    --timeline-era-stroke: var(--sand-8);
+    --timeline-era-stroke-selected: var(--amber-9);
+    --timeline-era-label: var(--sand-12);
+    --timeline-point: var(--tomato-9);
+    --timeline-point-selected: var(--tomato-10);
+    --timeline-point-connector: var(--sand-8);
+    --timeline-label: var(--sand-12);
+    --timeline-empty: var(--sand-11);
   }
 
-  :root[data-theme='dark'] {
-    /* Radix Sand-inspired dark */
-    --bg: #111110;
-    --bg-elevated: #191918;
-    --bg-muted: #222221;
-    --text: #eeeeec;
-    --text-muted: #b5b3ad;
-    --text-faint: #7c7b74;
-    --border: #3b3a37;
-    --border-strong: #62605b;
-    --accent: #b5b3ad;
-    --focus: #b5b3ad;
-
-    --timeline-bg: #111110;
-    --timeline-axis: #b5b3ad;
-    --timeline-grid: rgba(238, 238, 236, 0.10);
-    --timeline-tick-major: #b5b3ad;
-    --timeline-tick-minor: #494844;
-    --timeline-tick-label: #b5b3ad;
-    --timeline-era-fill: #2a2a28;
-    --timeline-era-fill-selected: #3b3a37;
-    --timeline-era-stroke: #7c7b74;
-    --timeline-era-stroke-selected: #eeeeec;
-    --timeline-era-label: #eeeeec;
-    --timeline-point: #e07a6a;
-    --timeline-point-selected: #ff9a8a;
-    --timeline-point-connector: #62605b;
-    --timeline-label: #eeeeec;
-    --timeline-empty: #b5b3ad;
+  :root[data-theme='dark'],
+  .dark,
+  .dark-theme {
+    /* Radix dark scales are provided by imported *-dark.css; aliases stay the same names. */
+    --timeline-grid: color-mix(in srgb, var(--sand-12) 10%, transparent);
   }
 
   html, body {
     background: var(--bg);
     color: var(--text);
-  }
-
-  :root[data-motion='reduce'] *,
-  :root[data-motion='reduce'] *::before,
-  :root[data-motion='reduce'] *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }
