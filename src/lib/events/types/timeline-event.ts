@@ -26,6 +26,8 @@ export interface EraEvent {
   title: string;
   /** Optional longer description shown in details UI. */
   description?: string;
+  /** Optional display color (hex/rgb/css color). */
+  color?: string;
   /** ISO datetime string for the era start. */
   start: string;
   /** ISO datetime string for the era end. */

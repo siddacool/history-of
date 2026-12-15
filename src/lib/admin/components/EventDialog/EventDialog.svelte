@@ -24,6 +24,7 @@
     date: string;
     start: string;
     end: string;
+    color: string;
   };
 
   function emptyForm(): FormState {
@@ -33,6 +34,7 @@
       date: '',
       start: '',
       end: '',
+      color: '',
     };
   }
 
@@ -40,7 +42,7 @@
     if (!value) return emptyForm();
     if (currentKind === 'point') {
       const p = value as PointEvent;
-      return { title: p.title, description: p.description ?? '', date: p.date, start: '', end: '' };
+      return { title: p.title, description: p.description ?? '', date: p.date, start: '', end: '', color: '' };
     }
     const e = value as EraEvent;
     return {
@@ -49,6 +51,7 @@
       date: '',
       start: e.start,
       end: e.end,
+      color: e.color ?? '',
     };
   }
 
@@ -104,6 +107,7 @@
 
     onSave({
       ...base,
+      color: form.color.trim() || undefined,
       start: form.start,
       end: form.end,
     } satisfies EraEvent);
@@ -144,6 +148,10 @@
           <div class="event-dialog__field">
             <DateTimeField label="End date" bind:value={form.end} />
           </div>
+          <label class="event-dialog__field">
+            <span>Color (optional)</span>
+            <input type="text" bind:value={form.color} placeholder="#d8cbb8 or css color" />
+          </label>
         {/if}
 
         <label class="event-dialog__field">

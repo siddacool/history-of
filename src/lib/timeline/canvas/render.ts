@@ -190,8 +190,9 @@ function drawHorizontal(args: DrawArgs): void {
     const y = layout.eraTop + item.lane * (ERA_HEIGHT + ERA_GAP);
     const w = Math.max(2, x2 - x1);
     const selected = item.era.id === selectedEraId;
-    ctx.fillStyle = selected ? theme.eraFillSelected : theme.eraFill;
-    ctx.strokeStyle = selected ? theme.eraStrokeSelected : theme.eraStroke;
+    const baseColor = item.era.color || (selected ? theme.eraFillSelected : theme.eraFill);
+    ctx.fillStyle = baseColor;
+    ctx.strokeStyle = selected ? theme.eraStrokeSelected : (item.era.color ? theme.eraStroke : theme.eraStroke);
     ctx.lineWidth = 1;
     drawRoundedRect(ctx, x1, y, w, ERA_HEIGHT, 6);
     ctx.fill();
@@ -333,8 +334,9 @@ function drawVertical(args: DrawArgs): void {
     const x = layout.eraLeft + item.lane * (ERA_HEIGHT + ERA_GAP);
     const h = Math.max(2, y2 - y1);
     const selected = item.era.id === selectedEraId;
-    ctx.fillStyle = selected ? theme.eraFillSelected : theme.eraFill;
-    ctx.strokeStyle = selected ? theme.eraStrokeSelected : theme.eraStroke;
+    const baseColor = item.era.color || (selected ? theme.eraFillSelected : theme.eraFill);
+    ctx.fillStyle = baseColor;
+    ctx.strokeStyle = selected ? theme.eraStrokeSelected : (item.era.color ? theme.eraStroke : theme.eraStroke);
     ctx.lineWidth = 1;
     drawRoundedRect(ctx, x, y1, ERA_HEIGHT, h, 6);
     ctx.fill();

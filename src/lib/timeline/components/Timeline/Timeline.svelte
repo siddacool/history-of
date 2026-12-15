@@ -46,6 +46,7 @@
   import TimelineDetails from './TimelineDetails/TimelineDetails.svelte';
   import TimelineControls from '../TimelineControls/TimelineControls.svelte';
   import TimelineStatusBar from '../TimelineStatusBar/TimelineStatusBar.svelte';
+  import TimelineLegend from '../TimelineLegend/TimelineLegend.svelte';
 
   let {
     pointEvents,
@@ -421,6 +422,7 @@
     onclick={handleCanvasClick}
   ></canvas>
 
+  <TimelineLegend {eras} />
   <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} />
 
   <TimelineStatusBar

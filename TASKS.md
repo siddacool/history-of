@@ -180,7 +180,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Build on theme system; presets change token sets (including canvas colors).
   - Keep high contrast readable and accessible.
 
-- [ ] **Era/group colors**
+- [x] **Era/group colors**
   - Files: `src/lib/events/types/timeline-event.ts`, admin era editor, timeline renderer, legend UI
   - Reference: `docs/references/World History Timeline.html` uses per-era colors and a small legend.
   - Add optional `color` (and/or `group`) to eras; default to current color when missing.
