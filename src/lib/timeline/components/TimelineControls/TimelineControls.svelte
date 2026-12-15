@@ -117,6 +117,13 @@
 		.hv-timeline-controls__btn--mobile-only { display: none; }
 		.hv-timeline-controls__fit-float { display: none; }
 
+		@container (max-width: 980px) {
+			.hv-timeline-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+			.hv-timeline-controls__left { display: none; }
+			.hv-timeline-controls__center { order: 1; flex: 1 1 280px; min-width: 0; }
+			.hv-timeline-controls__right { order: 2; flex: 0 0 auto; margin-inline-start: auto; flex-wrap: nowrap; }
+		}
+
 		@container (max-width: 700px) {
 			.hv-timeline-controls { left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 			.hv-timeline-controls__left { display: none; }

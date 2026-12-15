@@ -205,7 +205,7 @@
       font-size: 11px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--text-faint);
+      color: var(--text-muted);
     }
 
     .info-dialog__meta dd {
