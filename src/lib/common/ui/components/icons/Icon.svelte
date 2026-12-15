@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
   interface Props {
-    name: "search" | "settings" | "close" | "plus" | "minus" | "fit" | "list" | "download" | "undo" | "redo" | "trash" | "edit" | "link" | "check" | "bookmark" | "star";
+    name: "search" | "settings" | "close" | "plus" | "minus" | "fit" | "list" | "download" | "undo" | "redo" | "trash" | "edit" | "link" | "check" | "bookmark" | "star" | "chevron-down" | "chevron-up";
     size?: number;
   }
   let { name, size = 18 }: Props = $props();
@@ -39,5 +39,9 @@
     <path d="M19 21 12 17 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
   {:else if name === "star"}
     <path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01Z" />
+  {:else if name === "chevron-down"}
+    <path d="m6 9 6 6 6-6" />
+  {:else if name === "chevron-up"}
+    <path d="m18 15-6-6-6 6" />
   {/if}
 </svg>

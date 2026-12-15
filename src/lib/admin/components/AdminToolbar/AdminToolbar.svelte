@@ -1,6 +1,7 @@
 ﻿<script lang="ts">
   import Button from "#lib/common/ui/components/Button/Button.svelte";
   import Icon from "#lib/common/ui/components/icons/Icon.svelte";
+  import IconButton from "#lib/common/ui/components/IconButton/IconButton.svelte";
   interface Props {
     search?: string;
     activeTab: "points" | "eras";
@@ -20,7 +21,12 @@
 <div class="admin-toolbar">
   <label class="admin-toolbar__search">
     <span>Search</span>
-    <input type="search" bind:value={search} placeholder="Search title, description, date..." />
+    <div class="admin-toolbar__search-wrap">
+      <input type="search" bind:value={search} placeholder="Search title, description, date..." class="admin-toolbar__search-input" />
+      {#if search}
+        <IconButton label="Clear search" size="sm" variant="ghost" onclick={() => (search = "")}><Icon name="close" size={14} /></IconButton>
+      {/if}
+    </div>
   </label>
   <div class="admin-toolbar__actions">
     <Button size="sm" onclick={onUndo} disabled={!canUndo}><Icon name="undo" size={15}/>Undo</Button>
@@ -42,7 +48,10 @@
   @layer components {
     .admin-toolbar { display: flex; gap: 12px; align-items: end; justify-content: space-between; flex-wrap: wrap; margin: 12px 0 16px; }
     .admin-toolbar__search { display: grid; gap: 4px; font-size: 13px; color: var(--text-muted); min-inline-size: min(320px, 100%); }
-    .admin-toolbar__search input { border: 1px solid var(--border-strong); border-radius: 8px; padding: 10px 12px; font: inherit; color: var(--text); background: var(--bg-elevated); }
+    .admin-toolbar__search-wrap { display:flex; align-items:center; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-elevated); padding-right: 6px; }
+    .admin-toolbar__search-input { flex:1; min-width:0; border:0; padding: 10px 12px; font: inherit; font-size:14px; color: var(--text); background: transparent; outline:none; }
+    .admin-toolbar__search-input::-webkit-search-cancel-button, .admin-toolbar__search-input::-webkit-search-decoration { -webkit-appearance:none; appearance:none; display:none; }
+    .admin-toolbar__clear { border:0; background:transparent; color:var(--text-muted); display:inline-flex; align-items:center; justify-content:center; padding:4px; cursor:pointer; border-radius:6px; }
     .admin-toolbar__actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .admin-toolbar__selected { font-size: 12px; color: var(--text-muted); }
     .admin-page__button { border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-muted); color: var(--text); padding: 10px 14px; font: inherit; font-size: 13px; cursor: pointer; }

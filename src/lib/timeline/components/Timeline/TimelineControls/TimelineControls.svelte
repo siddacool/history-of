@@ -2,6 +2,7 @@
 	import Icon from '#lib/common/ui/components/icons/Icon.svelte';
 	import Button from '#lib/common/ui/components/Button/Button.svelte';
 	import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
+	const appBase = import.meta.env.BASE_URL.replace(/\/$/, '');
 	interface Props {
 		search?: string;
 		searchInput?: HTMLInputElement | null;
@@ -46,6 +47,9 @@
 					placeholder="Search..."
 					class="hv-timeline-controls__search-input"
 				/>
+				{#if search}
+					<IconButton label="Clear search" size="sm" variant="ghost" onclick={() => { search = ''; searchInput?.focus(); }}><Icon name="close" size={14} /></IconButton>
+				{/if}
 			</label>
 			{#if search.trim() && suggestions.length > 0}
 				<div class="hv-timeline-controls__suggestions" role="listbox" aria-label="Search suggestions">
@@ -66,6 +70,7 @@
 		<IconButton label="Zoom out" class="hv-timeline-controls__btn--desktop-only" onclick={() => onZoomClick('out')} onpointerdown={() => onZoomStart('out')} onpointerup={onZoomStop} onpointerleave={onZoomStop} onpointercancel={onZoomStop}><Icon name="minus" /></IconButton>
 		<IconButton label="Zoom in" class="hv-timeline-controls__btn--desktop-only" onclick={() => onZoomClick('in')} onpointerdown={() => onZoomStart('in')} onpointerup={onZoomStop} onpointerleave={onZoomStop} onpointercancel={onZoomStop}><Icon name="plus" /></IconButton>
 		<IconButton label="Fit to view" class="hv-timeline-controls__btn--desktop-only" onclick={onFit}><Icon name="fit" /></IconButton>
+		<IconButton label="Admin" href={`${appBase}/admin/events`} class="hv-timeline-controls__btn--desktop-only"><Icon name="edit" /></IconButton>
 		{#if onSettings}
 			<button type="button" class="hv-timeline-controls__btn hv-timeline-controls__btn--desktop-only" onclick={onSettings} aria-label="Settings" title="Settings">
 				<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">

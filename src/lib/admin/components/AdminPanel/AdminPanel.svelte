@@ -37,6 +37,11 @@
   import AdminDataActions from '#lib/admin/components/AdminDataActions/AdminDataActions.svelte';
   import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
   import DensityControl from '#lib/ui/components/DensityControl/DensityControl.svelte';
+  import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
+  import ThemeControl from '#lib/ui/components/ThemeControl/ThemeControl.svelte';
+  import MotionControl from '#lib/ui/components/MotionControl/MotionControl.svelte';
+  import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
+  import Icon from '#lib/common/ui/components/icons/Icon.svelte';
 
   type EventKind = 'point' | 'era';
 
@@ -71,6 +76,7 @@
   let githubToken = $state('');
   let tokenModalOpen = $state(false);
   let tokenStatusKind = $state<TokenStatusKind>('idle');
+  let settingsOpen = $state(false);
   let search = $state('');
   let sortKey = $state<string>('createdAt');
   let sortDir = $state<'asc' | 'desc'>('desc');
@@ -707,6 +713,21 @@
     onClose={closeDialog}
     onSave={handleSave}
   />
+
+  <Modal bind:open={settingsOpen} title="Settings">
+    <div class="admin-settings">
+      <div class="admin-settings__section">
+        <h3 class="admin-settings__title">Theme</h3>
+        <p class="admin-settings__text">Choose system, light, or dark appearance.</p>
+        <ThemeControl />
+      </div>
+      <div class="admin-settings__section">
+        <h3 class="admin-settings__title">Motion</h3>
+        <p class="admin-settings__text">Reduce motion if animations feel uncomfortable.</p>
+        <MotionControl />
+      </div>
+    </div>
+  </Modal>
 
   <Dialog.Root bind:open={tokenModalOpen}>
     <Dialog.Portal>
