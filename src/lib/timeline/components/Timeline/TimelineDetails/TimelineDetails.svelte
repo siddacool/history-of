@@ -6,9 +6,10 @@
     selectedPoint: PointEvent | null;
     selectedEra: EraEvent | null;
     onClose: () => void;
+    onFitSelection?: () => void;
   }
 
-  let { selectedPoint, selectedEra, onClose }: TimelineDetailsProps = $props();
+  let { selectedPoint, selectedEra, onClose, onFitSelection }: TimelineDetailsProps = $props();
 </script>
 
 {#if selectedPoint || selectedEra}
@@ -29,20 +30,16 @@
           <p class="timeline-details__kind">Era</p>
           <h2 class="timeline-details__title">{selectedEra.title}</h2>
           <p class="timeline-details__meta">
-            {formatIsoToDisplayDateTime(selectedEra.start)} → {formatIsoToDisplayDateTime(
-              selectedEra.end,
-            )}
+            {formatIsoToDisplayDateTime(selectedEra.start)} → {formatIsoToDisplayDateTime(selectedEra.end)}
           </p>
         {/if}
       </div>
-      <button
-        type="button"
-        class="timeline-details__close"
-        onclick={onClose}
-        aria-label="Close details"
-      >
-        ×
-      </button>
+      <div class="timeline-details__actions">
+        {#if onFitSelection}
+          <button type="button" class="timeline-details__action" onclick={onFitSelection}>Fit</button>
+        {/if}
+        <button type="button" class="timeline-details__close" onclick={onClose} aria-label="Close details">×</button>
+      </div>
     </div>
 
     {#if selectedPoint?.description}
@@ -117,6 +114,8 @@
       color: var(--text-faint);
     }
 
+    .timeline-details__actions { display: inline-flex; gap: 8px; align-items: center; }
+    .timeline-details__action { border: 1px solid var(--border-strong); background: var(--bg-muted); color: var(--text); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; }
     .timeline-details__close {
       border: 1px solid var(--border);
       background: var(--bg-elevated);

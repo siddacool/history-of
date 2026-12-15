@@ -223,7 +223,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Show small hover/tap-hold preview (title/date/type) without replacing details panel.
   - Must not hurt canvas pan/zoom performance; disable/adjust on touch as needed.
 
-- [ ] **Fit to selection / fit to results**
+- [x] **Fit to selection / fit to results**
   - Files: timeline controls + viewport API
   - Add actions to fit selected item, active era, or current search results.
   - Uses serializable viewport state.

@@ -435,6 +435,24 @@
     selectedPoint ? `Selected event: ${selectedPoint.title}` : selectedEra ? `Selected era: ${selectedEra.title}` : 'No selection'
   );
 
+  function fitToSelection(): void {
+    if (!canvas || !zoomBehavior) return;
+    const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
+    const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
+    if (selectedPoint) {
+      const ms = isoToTimestampMs(selectedPoint.date);
+      const pad = Math.max(domainSpan / 200, 1);
+      setViewportState(createViewportState({ startMs: ms - pad, endMs: ms + pad, selectedPointId, selectedEraId, search }));
+      return;
+    }
+    if (selectedEra) {
+      const sMs = isoToTimestampMs(selectedEra.start);
+      const eMs = isoToTimestampMs(selectedEra.end);
+      const pad = Math.max((eMs - sMs) * 0.15, domainSpan / 200, 1);
+      setViewportState(createViewportState({ startMs: sMs - pad, endMs: eMs + pad, selectedPointId, selectedEraId, search }));
+    }
+  }
+
   function closeDetails(): void {
     selectedPointId = null;
     selectedEraId = null;
@@ -511,7 +529,7 @@
   <div class="hv-sr-only" aria-live="polite" aria-atomic="true">{selectionAnnouncement}. {visibleRange.start} to {visibleRange.end}.</div>
 
   <TimelineLegend {eras} />
-  <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} />
+  <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} />
 
   <div class="hv-timeline__list-toggle-row">
     <button type="button" class="hv-timeline__list-toggle" aria-pressed={showListView} onclick={() => (showListView = !showListView)}>
