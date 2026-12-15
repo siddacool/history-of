@@ -3,7 +3,6 @@
   import { readTimeline } from '#lib/events';
   import { Timeline } from '#lib/timeline';
   import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
-  import DensityControl from '#lib/ui/components/DensityControl/DensityControl.svelte';
   import MotionControl from '#lib/ui/components/MotionControl/MotionControl.svelte';
   import ThemeControl from '#lib/ui/components/ThemeControl/ThemeControl.svelte';
   import Modal from '#lib/ui/components/Modal/Modal.svelte';
@@ -128,13 +127,6 @@
     <ThemeControl />
   </div>
 
-  <div class="settings-section">
-    <h3 class="settings-section__title">Display</h3>
-    <p class="settings-section__text">
-      Adjust UI size. Comfortable is useful on larger or distant screens.
-    </p>
-    <DensityControl />
-  </div>
 
   <div class="settings-section">
     <h3 class="settings-section__title">Motion</h3>

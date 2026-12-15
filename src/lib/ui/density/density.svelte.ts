@@ -7,7 +7,7 @@ function isDensity(value: string | null): value is Density {
 }
 
 class DensityStore {
-  value = $state<Density>('normal');
+  value = $state<Density>('comfortable');
 
   init(): void {
     if (typeof window === 'undefined') return;

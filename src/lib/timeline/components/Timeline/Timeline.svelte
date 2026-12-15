@@ -746,8 +746,10 @@
   {/if}
 
   <TimelineBreadcrumbs rangeStart={visibleRange.start} rangeEnd={visibleRange.end} onFit={fit} />
-  <TimelineMinimap {...minimapState} onChange={handleMinimapChange} />
-  <TimelineScrubber minLabel={domainLabels.start} maxLabel={domainLabels.end} value={scrubValue} onChange={handleScrub} />
+  <div class="hv-timeline__overview">
+    <TimelineMinimap {...minimapState} onChange={handleMinimapChange} />
+    <TimelineScrubber minLabel={domainLabels.start} maxLabel={domainLabels.end} value={scrubValue} onChange={handleScrub} />
+  </div>
 
   <TimelineStatusBar
     start={visibleRange.start}
