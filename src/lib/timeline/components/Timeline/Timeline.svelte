@@ -479,6 +479,23 @@
     ...pointEvents.map((p) => ({ kind: 'point' as const, id: p.id, ms: isoToTimestampMs(p.date), label: p.title })),
     ...eras.map((e) => ({ kind: 'era' as const, id: e.id, ms: isoToTimestampMs(e.start), label: e.title })),
   ].sort((a, b) => a.ms - b.ms));
+  const searchSuggestions = $derived.by(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return [] as Array<{ kind: 'point' | 'era'; id: string; label: string; meta: string }>;
+    const items: Array<{ kind: 'point' | 'era'; id: string; label: string; meta: string }> = [];
+    for (const p of pointEvents) {
+      const hay = `${p.title} ${p.description ?? ''}`.toLowerCase();
+      if (hay.includes(q)) items.push({ kind: 'point', id: p.id, label: p.title, meta: formatIsoToDisplayDateTime(p.date) });
+      if (items.length >= 6) return items;
+    }
+    for (const e of eras) {
+      const hay = `${e.title} ${e.description ?? ''}`.toLowerCase();
+      if (hay.includes(q)) items.push({ kind: 'era', id: e.id, label: e.title, meta: `${formatIsoToDisplayDateTime(e.start)} → ${formatIsoToDisplayDateTime(e.end)}` });
+      if (items.length >= 6) return items;
+    }
+    return items;
+  });
+
   const selectionAnnouncement = $derived(
     selectedPoint ? `Selected event: ${selectedPoint.title}` : selectedEra ? `Selected era: ${selectedEra.title}` : 'No selection'
   );
@@ -598,6 +615,12 @@
     onZoomStop={stopZoom}
     onZoomClick={handleZoomClick}
     onJumpDate={jumpToDate}
+    suggestions={searchSuggestions}
+    onSelectSuggestion={(item) => {
+      if (item.kind === 'point') { selectedPointId = item.id; selectedEraId = null; }
+      else { selectedEraId = item.id; selectedPointId = null; }
+      search = item.label;
+    }}
   />
 
   <canvas

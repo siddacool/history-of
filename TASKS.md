@@ -211,7 +211,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Stage 6 - Interaction
 
-- [ ] **Search jump/highlight + suggestions** (auto-select first match on search; suggestions pending)
+- [x] **Search jump/highlight + suggestions** (auto-select first match + basic suggestions)
   - Files: `src/routes/+page.svelte`, `src/lib/timeline/components/Timeline/Timeline.svelte`, `src/lib/ui/components/` (Combobox/Dropdown)
   - Use a bits-ui-based searchable combobox/dropdown for search suggestions (matching event/era titles, optional type badge).
   - Keep current filter, but also support highlight mode: dim non-matches and jump to next/previous match.

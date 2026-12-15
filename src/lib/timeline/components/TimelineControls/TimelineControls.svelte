@@ -10,6 +10,8 @@
 		onZoomStop: () => void;
 		onZoomClick: (direction: 'in' | 'out') => void;
 		onJumpDate?: () => void;
+		suggestions?: Array<{ kind: 'point' | 'era'; id: string; label: string; meta: string }>;
+		onSelectSuggestion?: (item: { kind: 'point' | 'era'; id: string; label: string; meta: string }) => void;
 	}
 
 	let {
@@ -22,26 +24,40 @@
 		onZoomStart,
 		onZoomStop,
 		onZoomClick,
-		onJumpDate
+		onJumpDate,
+		suggestions = [],
+		onSelectSuggestion
 	}: Props = $props();
 </script>
 
 <div class="hv-timeline-controls">
 	<div class="hv-timeline-controls__left"></div>
 	<div class="hv-timeline-controls__center">
-		<label class="hv-timeline-controls__search" aria-label="Search timeline">
-			<svg class="hv-timeline-controls__search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-				<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-				<path d="M16 16l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-			</svg>
-			<input
-				bind:this={searchInput}
-				type="search"
-				bind:value={search}
-				placeholder="Search..."
-				class="hv-timeline-controls__search-input"
-			/>
-		</label>
+		<div class="hv-timeline-controls__search-wrap">
+			<label class="hv-timeline-controls__search" aria-label="Search timeline">
+				<svg class="hv-timeline-controls__search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+					<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+					<path d="M16 16l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+				</svg>
+				<input
+					bind:this={searchInput}
+					type="search"
+					bind:value={search}
+					placeholder="Search..."
+					class="hv-timeline-controls__search-input"
+				/>
+			</label>
+			{#if search.trim() && suggestions.length > 0}
+				<div class="hv-timeline-controls__suggestions" role="listbox" aria-label="Search suggestions">
+					{#each suggestions as item (item.kind + ':' + item.id)}
+						<button type="button" class="hv-timeline-controls__suggestion" onclick={() => onSelectSuggestion?.(item)}>
+							<span class="hv-timeline-controls__suggestion-label">{item.label}</span>
+							<span class="hv-timeline-controls__suggestion-meta">{item.meta}</span>
+						</button>
+					{/each}
+				</div>
+			{/if}
+		</div>
 		{#if onSettings}
 			<button
 				type="button"
@@ -110,7 +126,14 @@
 		.hv-timeline-controls__left { min-width: 0; }
 		.hv-timeline-controls__center { display: flex; justify-content: center; min-width: 0; }
 		.hv-timeline-controls__right { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+		.hv-timeline-controls__search-wrap { position: relative; width: 100%; min-width: 0; }
 		.hv-timeline-controls__search { display: inline-flex; align-items: center; gap: 8px; height: var(--control-size, 38px); padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: color-mix(in srgb, var(--bg-elevated) 96%, transparent); color: var(--text-muted); box-shadow: 0 2px 8px rgba(47, 42, 37, 0.06); width: 100%; min-width: 0; }
+		.hv-timeline-controls__suggestions { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,0.12); overflow: hidden; z-index: 10; }
+		.hv-timeline-controls__suggestion { width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--border); background: transparent; padding: 8px 10px; display: grid; gap: 2px; cursor: pointer; font: inherit; }
+		.hv-timeline-controls__suggestion:last-child { border-bottom: 0; }
+		.hv-timeline-controls__suggestion:hover { background: var(--bg-muted); }
+		.hv-timeline-controls__suggestion-label { font-size: 13px; color: var(--text); }
+		.hv-timeline-controls__suggestion-meta { font-size: 11px; color: var(--text-muted); }
 		.hv-timeline-controls__search-icon { flex: 0 0 auto; color: var(--text-faint); }
 		.hv-timeline-controls__search-input { border: 0; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 13px; min-width: 0; width: 100%; padding: 0; }
 		.hv-timeline-controls__search-input::placeholder { color: var(--text-faint); }
