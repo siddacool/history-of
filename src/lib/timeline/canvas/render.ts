@@ -138,6 +138,19 @@ function drawHorizontal(args: DrawArgs): void {
   } = args;
   const axisY = layout.axisY;
 
+  // subtle gridlines
+  ctx.strokeStyle = theme.grid;
+  ctx.lineWidth = 1;
+  for (const tick of ticks) {
+    if (!tick.major) continue;
+    const x = Math.round(timeToPixel(tick.ms)) + 0.5;
+    if (x < PADDING_X - 40 || x > width - PADDING_X + 40) continue;
+    ctx.beginPath();
+    ctx.moveTo(x, 24);
+    ctx.lineTo(x, (args.height ?? 0) - 8);
+    ctx.stroke();
+  }
+
   ctx.strokeStyle = theme.axis;
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -254,6 +267,7 @@ function drawHorizontal(args: DrawArgs): void {
 function drawVertical(args: DrawArgs): void {
   const {
     ctx,
+    width,
     height = 0,
     layout,
     ticks,
@@ -267,6 +281,19 @@ function drawVertical(args: DrawArgs): void {
     timeToPixel,
   } = args;
   const axisX = layout.axisX;
+
+  // subtle gridlines
+  ctx.strokeStyle = theme.grid;
+  ctx.lineWidth = 1;
+  for (const tick of ticks) {
+    if (!tick.major) continue;
+    const y = Math.round(timeToPixel(tick.ms)) + 0.5;
+    if (y < VERTICAL_TOP - 30 || y > height - VERTICAL_BOTTOM + 30) continue;
+    ctx.beginPath();
+    ctx.moveTo(12, y);
+    ctx.lineTo(width, y);
+    ctx.stroke();
+  }
 
   ctx.strokeStyle = theme.axis;
   ctx.lineWidth = 1;

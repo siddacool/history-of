@@ -159,7 +159,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Start without schema change if possible (heuristic: selected, search match, recent/explicitly flagged). If schema field is added, make it optional and backward-compatible.
   - Never hide the event dot; only degrade/compact labels.
 
-- [ ] **Subtle timeline background guide lines/grid**
+- [x] **Subtle timeline background guide lines/grid**
   - Files: `src/lib/timeline/components/Timeline/Timeline.svelte` (or canvas renderer module)
   - Reference: `docs/references/World History Timeline.html` uses subtle gridlines for readability.
   - Add subtle vertical/horizontal guide lines aligned to major ticks (theme-aware colors later).

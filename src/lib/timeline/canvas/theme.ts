@@ -3,6 +3,7 @@ import type { TimelineTheme } from '../core/types';
 export const DEFAULT_TIMELINE_THEME: TimelineTheme = {
   background: '#f6f1e8',
   axis: '#6b6258',
+  grid: 'rgba(107, 98, 88, 0.10)',
   tickMajor: '#8b8176',
   tickMinor: '#c9c0b3',
   tickLabel: '#4f473f',

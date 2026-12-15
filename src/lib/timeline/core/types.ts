@@ -27,6 +27,7 @@ export interface TimelineRenderState {
 export interface TimelineTheme {
   background: string;
   axis: string;
+  grid: string;
   tickMajor: string;
   tickMinor: string;
   tickLabel: string;
