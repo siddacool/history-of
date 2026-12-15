@@ -14,9 +14,18 @@
     onDelete: (id: string) => void;
     onToggle?: (id: string, checked: boolean) => void;
     onToggleAll?: (checked: boolean) => void;
+    onRename?: (id: string, title: string) => void;
   }
-  let { points, virtualizer, scrollEl = $bindable(null), selectedIds = [], sortMark, toggleSort, changeState, fmtDate, fmtDateTime, onEdit, onDelete, onToggle, onToggleAll }: Props = $props();
+  let { points, virtualizer, scrollEl = $bindable(null), selectedIds = [], sortMark, toggleSort, changeState, fmtDate, fmtDateTime, onEdit, onDelete, onToggle, onToggleAll, onRename }: Props = $props();
   const allSelected = $derived(points.length > 0 && points.every((p) => selectedIds.includes(p.id)));
+  let editingId = $state<string | null>(null);
+  let editingTitle = $state('');
+  function startRename(point: PointEvent) { editingId = point.id; editingTitle = point.title; }
+  function commitRename(point: PointEvent) {
+    const t = editingTitle.trim();
+    if (t && t !== point.title) onRename?.(point.id, t);
+    editingId = null;
+  }
 </script>
 
 <div class="admin-table-wrap">
@@ -39,7 +48,11 @@
             <label class="admin-table__check"><input type="checkbox" checked={selectedIds.includes(point.id)} onchange={(e) => onToggle?.(point.id, (e.currentTarget as HTMLInputElement).checked)} aria-label={"Select " + point.title} /></label>
             <div class="admin-table__cell admin-table__cell--title" title={point.title}>
               {#if change}<span class="admin-table__badge" data-kind={change}>{change === "new" ? "New" : "Edited"}</span>{/if}
-              <span class="admin-table__title-text">{point.title}</span>
+              {#if editingId === point.id}
+                <input class="admin-table__inline-input" bind:value={editingTitle} onblur={() => commitRename(point)} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitRename(point); } if (e.key === 'Escape') { editingId = null; } }} />
+              {:else}
+                <button type="button" class="admin-table__title-text admin-table__title-text--btn" onclick={() => startRename(point)}>{point.title}</button>
+              {/if}
             </div>
             <div class="admin-table__cell">{fmtDate(point.date)}</div>
             <div class="admin-table__cell admin-table__cell--desc" title={point.description ?? ""}>{point.description ?? ""}</div>
@@ -72,6 +85,8 @@
     .admin-table__cell { font-size: 13px; color: var(--text); min-width: 0; }
     .admin-table__cell--title { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .admin-table__title-text, .admin-table__cell--desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .admin-table__title-text--btn { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: text; text-align: left; min-width: 0; }
+    .admin-table__inline-input { width: 100%; min-width: 0; border: 1px solid var(--border-strong); border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 13px; color: var(--text); background: var(--bg); }
     .admin-table__cell--actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .admin-table__action { border: 1px solid var(--border-strong); background: var(--bg-muted); color: var(--text); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; }
     .admin-table__action--danger { color: var(--danger-text); border-color: var(--danger-border); background: var(--danger-bg); }

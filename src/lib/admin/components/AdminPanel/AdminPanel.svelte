@@ -430,6 +430,15 @@
     selectedEraIds = selectedEraIds.filter((x) => x !== id);
   }
 
+  function renamePoint(id: string, title: string): void {
+    pushHistory();
+    pointEvents = pointEvents.map((p) => p.id === id ? { ...p, title, updatedAt: new Date().toISOString() } : p);
+  }
+  function renameEra(id: string, title: string): void {
+    pushHistory();
+    eras = eras.map((e) => e.id === id ? { ...e, title, updatedAt: new Date().toISOString() } : e);
+  }
+
   function togglePointSelected(id: string, checked: boolean): void {
     selectedPointIds = checked ? [...new Set([...selectedPointIds, id])] : selectedPointIds.filter((x) => x !== id);
   }
@@ -613,6 +622,7 @@
             onDelete={removePoint}
             onToggle={togglePointSelected}
             onToggleAll={toggleAllPoints}
+            onRename={renamePoint}
           />
         {:else}
           <AdminErasTable
@@ -629,6 +639,7 @@
             onDelete={removeEra}
             onToggle={toggleEraSelected}
             onToggleAll={toggleAllEras}
+            onRename={renameEra}
           />
         {/if}
     </main>

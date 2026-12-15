@@ -14,9 +14,18 @@
     onDelete: (id: string) => void;
     onToggle?: (id: string, checked: boolean) => void;
     onToggleAll?: (checked: boolean) => void;
+    onRename?: (id: string, title: string) => void;
   }
-  let { eras, virtualizer, scrollEl = $bindable(null), selectedIds = [], sortMark, toggleSort, changeState, fmtDate, fmtDateTime, onEdit, onDelete, onToggle, onToggleAll }: Props = $props();
+  let { eras, virtualizer, scrollEl = $bindable(null), selectedIds = [], sortMark, toggleSort, changeState, fmtDate, fmtDateTime, onEdit, onDelete, onToggle, onToggleAll, onRename }: Props = $props();
   const allSelected = $derived(eras.length > 0 && eras.every((e) => selectedIds.includes(e.id)));
+  let editingId = $state<string | null>(null);
+  let editingTitle = $state('');
+  function startRename(era: EraEvent) { editingId = era.id; editingTitle = era.title; }
+  function commitRename(era: EraEvent) {
+    const t = editingTitle.trim();
+    if (t && t !== era.title) onRename?.(era.id, t);
+    editingId = null;
+  }
 </script>
 
 <div class="admin-table-wrap">
@@ -40,7 +49,11 @@
             <label class="admin-table__check"><input type="checkbox" checked={selectedIds.includes(era.id)} onchange={(e) => onToggle?.(era.id, (e.currentTarget as HTMLInputElement).checked)} aria-label={"Select " + era.title} /></label>
             <div class="admin-table__cell admin-table__cell--title" title={era.title}>
               {#if change}<span class="admin-table__badge" data-kind={change}>{change === "new" ? "New" : "Edited"}</span>{/if}
-              <span class="admin-table__title-text">{era.title}</span>
+              {#if editingId === era.id}
+                <input class="admin-table__inline-input" bind:value={editingTitle} onblur={() => commitRename(era)} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitRename(era); } if (e.key === 'Escape') { editingId = null; } }} />
+              {:else}
+                <button type="button" class="admin-table__title-text admin-table__title-text--btn" onclick={() => startRename(era)}>{era.title}</button>
+              {/if}
             </div>
             <div class="admin-table__cell">{fmtDate(era.start)}</div>
             <div class="admin-table__cell">{fmtDate(era.end)}</div>
@@ -74,6 +87,8 @@
     .admin-table__cell { font-size: 13px; color: var(--text); min-width: 0; }
     .admin-table__cell--title { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .admin-table__title-text, .admin-table__cell--desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .admin-table__title-text--btn { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: text; text-align: left; min-width: 0; }
+    .admin-table__inline-input { width: 100%; min-width: 0; border: 1px solid var(--border-strong); border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 13px; color: var(--text); background: var(--bg); }
     .admin-table__cell--actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .admin-table__action { border: 1px solid var(--border-strong); background: var(--bg-muted); color: var(--text); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; }
     .admin-table__action--danger { color: var(--danger-text); border-color: var(--danger-border); background: var(--danger-bg); }
