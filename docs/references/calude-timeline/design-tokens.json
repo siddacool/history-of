@@ -1,0 +1,596 @@
+{
+ "$description": "Timeline design tokens. Radix Colors 3.x. Primitive colors carry dark, p3 and dark-p3 values in $extensions.mode. Semantic tokens reference primitives.",
+ "color": {
+  "radix": {
+   "sand": {
+    "1": {
+     "$type": "color",
+     "$value": "#fdfdfc",
+     "$extensions": {
+      "mode": {
+       "dark": "#111110",
+       "p3": "color(display-p3 0.992 0.992 0.989)",
+       "dark-p3": "color(display-p3 0.067 0.067 0.063)"
+      }
+     }
+    },
+    "2": {
+     "$type": "color",
+     "$value": "#f9f9f8",
+     "$extensions": {
+      "mode": {
+       "dark": "#191918",
+       "p3": "color(display-p3 0.977 0.977 0.973)",
+       "dark-p3": "color(display-p3 0.098 0.098 0.094)"
+      }
+     }
+    },
+    "3": {
+     "$type": "color",
+     "$value": "#f1f0ef",
+     "$extensions": {
+      "mode": {
+       "dark": "#222221",
+       "p3": "color(display-p3 0.943 0.942 0.936)",
+       "dark-p3": "color(display-p3 0.135 0.135 0.129)"
+      }
+     }
+    },
+    "4": {
+     "$type": "color",
+     "$value": "#e9e8e6",
+     "$extensions": {
+      "mode": {
+       "dark": "#2a2a28",
+       "p3": "color(display-p3 0.913 0.912 0.903)",
+       "dark-p3": "color(display-p3 0.164 0.163 0.156)"
+      }
+     }
+    },
+    "5": {
+     "$type": "color",
+     "$value": "#e2e1de",
+     "$extensions": {
+      "mode": {
+       "dark": "#31312e",
+       "p3": "color(display-p3 0.885 0.883 0.873)",
+       "dark-p3": "color(display-p3 0.193 0.192 0.183)"
+      }
+     }
+    },
+    "6": {
+     "$type": "color",
+     "$value": "#dad9d6",
+     "$extensions": {
+      "mode": {
+       "dark": "#3b3a37",
+       "p3": "color(display-p3 0.854 0.852 0.839)",
+       "dark-p3": "color(display-p3 0.23 0.229 0.217)"
+      }
+     }
+    },
+    "7": {
+     "$type": "color",
+     "$value": "#cfceca",
+     "$extensions": {
+      "mode": {
+       "dark": "#494844",
+       "p3": "color(display-p3 0.813 0.81 0.794)",
+       "dark-p3": "color(display-p3 0.285 0.282 0.267)"
+      }
+     }
+    },
+    "8": {
+     "$type": "color",
+     "$value": "#bcbbb5",
+     "$extensions": {
+      "mode": {
+       "dark": "#62605b",
+       "p3": "color(display-p3 0.738 0.734 0.713)",
+       "dark-p3": "color(display-p3 0.384 0.378 0.357)"
+      }
+     }
+    },
+    "9": {
+     "$type": "color",
+     "$value": "#8d8d86",
+     "$extensions": {
+      "mode": {
+       "dark": "#6f6d66",
+       "p3": "color(display-p3 0.553 0.553 0.528)",
+       "dark-p3": "color(display-p3 0.434 0.428 0.403)"
+      }
+     }
+    },
+    "10": {
+     "$type": "color",
+     "$value": "#82827c",
+     "$extensions": {
+      "mode": {
+       "dark": "#7c7b74",
+       "p3": "color(display-p3 0.511 0.511 0.488)",
+       "dark-p3": "color(display-p3 0.487 0.481 0.456)"
+      }
+     }
+    },
+    "11": {
+     "$type": "color",
+     "$value": "#63635e",
+     "$extensions": {
+      "mode": {
+       "dark": "#b5b3ad",
+       "p3": "color(display-p3 0.388 0.388 0.37)",
+       "dark-p3": "color(display-p3 0.707 0.703 0.68)"
+      }
+     }
+    },
+    "12": {
+     "$type": "color",
+     "$value": "#21201c",
+     "$extensions": {
+      "mode": {
+       "dark": "#eeeeec",
+       "p3": "color(display-p3 0.129 0.126 0.111)",
+       "dark-p3": "color(display-p3 0.933 0.933 0.926)"
+      }
+     }
+    }
+   },
+   "tomato": {
+    "3": {
+     "$type": "color",
+     "$value": "#feebe7",
+     "$extensions": {
+      "mode": {
+       "dark": "#391714",
+       "p3": "color(display-p3 0.985 0.924 0.909)",
+       "dark-p3": "color(display-p3 0.205 0.097 0.083)"
+      }
+     }
+    },
+    "9": {
+     "$type": "color",
+     "$value": "#e54d2e",
+     "$extensions": {
+      "mode": {
+       "dark": "#e54d2e",
+       "p3": "color(display-p3 0.831 0.345 0.231)",
+       "dark-p3": "color(display-p3 0.831 0.345 0.231)"
+      }
+     }
+    },
+    "11": {
+     "$type": "color",
+     "$value": "#d13415",
+     "$extensions": {
+      "mode": {
+       "dark": "#ff977d",
+       "p3": "color(display-p3 0.755 0.259 0.152)",
+       "dark-p3": "color(display-p3 1 0.585 0.455)"
+      }
+     }
+    }
+   },
+   "orange": {
+    "3": {
+     "$type": "color",
+     "$value": "#ffefd6",
+     "$extensions": {
+      "mode": {
+       "dark": "#331e0b",
+       "p3": "color(display-p3 0.989 0.938 0.85)",
+       "dark-p3": "color(display-p3 0.189 0.12 0.056)"
+      }
+     }
+    },
+    "8": {
+     "$type": "color",
+     "$value": "#ec9455",
+     "$extensions": {
+      "mode": {
+       "dark": "#a35829",
+       "p3": "color(display-p3 0.877 0.597 0.379)",
+       "dark-p3": "color(display-p3 0.601 0.359 0.201)"
+      }
+     }
+    },
+    "9": {
+     "$type": "color",
+     "$value": "#f76b15",
+     "$extensions": {
+      "mode": {
+       "dark": "#f76b15",
+       "p3": "color(display-p3 0.9 0.45 0.2)",
+       "dark-p3": "color(display-p3 0.9 0.45 0.2)"
+      }
+     }
+    },
+    "10": {
+     "$type": "color",
+     "$value": "#ef5f00",
+     "$extensions": {
+      "mode": {
+       "dark": "#ff801f",
+       "p3": "color(display-p3 0.87 0.409 0.164)",
+       "dark-p3": "color(display-p3 0.98 0.51 0.23)"
+      }
+     }
+    },
+    "11": {
+     "$type": "color",
+     "$value": "#cc4e00",
+     "$extensions": {
+      "mode": {
+       "dark": "#ffa057",
+       "p3": "color(display-p3 0.76 0.34 0)",
+       "dark-p3": "color(display-p3 1 0.63 0.38)"
+      }
+     }
+    }
+   },
+   "blue": {
+    "9": {
+     "$type": "color",
+     "$value": "#0090ff",
+     "$extensions": {
+      "mode": {
+       "dark": "#0090ff",
+       "p3": "color(display-p3 0.247 0.556 0.969)",
+       "dark-p3": "color(display-p3 0.247 0.556 0.969)"
+      }
+     }
+    }
+   },
+   "grass": {
+    "9": {
+     "$type": "color",
+     "$value": "#46a758",
+     "$extensions": {
+      "mode": {
+       "dark": "#46a758",
+       "p3": "color(display-p3 0.38 0.647 0.378)",
+       "dark-p3": "color(display-p3 0.38 0.647 0.378)"
+      }
+     }
+    }
+   },
+   "plum": {
+    "9": {
+     "$type": "color",
+     "$value": "#ab4aba",
+     "$extensions": {
+      "mode": {
+       "dark": "#ab4aba",
+       "p3": "color(display-p3 0.624 0.313 0.708)",
+       "dark-p3": "color(display-p3 0.624 0.313 0.708)"
+      }
+     }
+    }
+   },
+   "amber": {
+    "9": {
+     "$type": "color",
+     "$value": "#ffc53d",
+     "$extensions": {
+      "mode": {
+       "dark": "#ffc53d",
+       "p3": "color(display-p3 1 0.77 0.26)",
+       "dark-p3": "color(display-p3 1 0.77 0.26)"
+      }
+     }
+    }
+   }
+  },
+  "semantic": {
+   "bg": {
+    "$type": "color",
+    "$value": "{color.radix.sand.1}",
+    "$description": "Page background"
+   },
+   "surface": {
+    "$type": "color",
+    "$value": "{color.radix.sand.2}",
+    "$description": "Cards, modals, inputs, buttons"
+   },
+   "hover": {
+    "$type": "color",
+    "$value": "{color.radix.sand.3}",
+    "$description": "Hover fill, era bars, segmented track"
+   },
+   "active": {
+    "$type": "color",
+    "$value": "{color.radix.sand.4}",
+    "$description": "Pressed fill, switch off track"
+   },
+   "grid": {
+    "$type": "color",
+    "$value": "{color.radix.sand.4}",
+    "$description": "Gridlines"
+   },
+   "bd": {
+    "$type": "color",
+    "$value": "{color.radix.sand.6}",
+    "$description": "Default border"
+   },
+   "bd-strong": {
+    "$type": "color",
+    "$value": "{color.radix.sand.7}",
+    "$description": "Hover border"
+   },
+   "bd-hover": {
+    "$type": "color",
+    "$value": "{color.radix.sand.8}",
+    "$description": "Strong hover border"
+   },
+   "line": {
+    "$type": "color",
+    "$value": "{color.radix.sand.9}",
+    "$description": "Axis and tick lines"
+   },
+   "mute": {
+    "$type": "color",
+    "$value": "{color.radix.sand.11}",
+    "$description": "Secondary text"
+   },
+   "ink": {
+    "$type": "color",
+    "$value": "{color.radix.sand.12}",
+    "$description": "Primary text"
+   },
+   "era": {
+    "$type": "color",
+    "$value": "{color.radix.sand.3}",
+    "$description": "Era bar fill"
+   },
+   "accent": {
+    "$type": "color",
+    "$value": "{color.radix.orange.9}",
+    "$description": "Primary action, switch on, focus ring"
+   },
+   "accent-hi": {
+    "$type": "color",
+    "$value": "{color.radix.orange.10}",
+    "$description": "Primary hover"
+   },
+   "accent-bg": {
+    "$type": "color",
+    "$value": "{color.radix.orange.3}",
+    "$description": "Selected or pressed fill"
+   },
+   "accent-bd": {
+    "$type": "color",
+    "$value": "{color.radix.orange.8}",
+    "$description": "Selected border"
+   },
+   "accent-ink": {
+    "$type": "color",
+    "$value": "{color.radix.orange.11}",
+    "$description": "Text on accent-bg"
+   },
+   "event": {
+    "$type": "color",
+    "$value": "{color.radix.tomato.9}",
+    "$description": "Event dots and labels"
+   },
+   "event-bg": {
+    "$type": "color",
+    "$value": "{color.radix.tomato.3}",
+    "$description": "Event chip fill"
+   },
+   "event-ink": {
+    "$type": "color",
+    "$value": "{color.radix.tomato.11}",
+    "$description": "Event chip text"
+   },
+   "e1": {
+    "$type": "color",
+    "$value": "{color.radix.blue.9}",
+    "$description": "Era tab 1"
+   },
+   "e2": {
+    "$type": "color",
+    "$value": "{color.radix.grass.9}",
+    "$description": "Era tab 2"
+   },
+   "e3": {
+    "$type": "color",
+    "$value": "{color.radix.plum.9}",
+    "$description": "Era tab 3"
+   },
+   "e4": {
+    "$type": "color",
+    "$value": "{color.radix.amber.9}",
+    "$description": "Era tab 4"
+   }
+  }
+ },
+ "space": {
+  "1": {
+   "$type": "dimension",
+   "$value": "4px"
+  },
+  "2": {
+   "$type": "dimension",
+   "$value": "8px"
+  },
+  "3": {
+   "$type": "dimension",
+   "$value": "12px"
+  },
+  "4": {
+   "$type": "dimension",
+   "$value": "16px"
+  },
+  "5": {
+   "$type": "dimension",
+   "$value": "20px"
+  },
+  "6": {
+   "$type": "dimension",
+   "$value": "24px"
+  },
+  "8": {
+   "$type": "dimension",
+   "$value": "32px"
+  },
+  "10": {
+   "$type": "dimension",
+   "$value": "40px"
+  },
+  "12": {
+   "$type": "dimension",
+   "$value": "48px"
+  }
+ },
+ "radius": {
+  "sm": {
+   "$type": "dimension",
+   "$value": "6px"
+  },
+  "default": {
+   "$type": "dimension",
+   "$value": "8px"
+  },
+  "md": {
+   "$type": "dimension",
+   "$value": "10px"
+  },
+  "lg": {
+   "$type": "dimension",
+   "$value": "12px"
+  },
+  "xl": {
+   "$type": "dimension",
+   "$value": "16px"
+  }
+ },
+ "font": {
+  "family": {
+   "$type": "fontFamily",
+   "$value": [
+    "Raleway",
+    "system-ui",
+    "sans-serif"
+   ]
+  },
+  "size": {
+   "xs": {
+    "$type": "dimension",
+    "$value": "12px"
+   },
+   "sm": {
+    "$type": "dimension",
+    "$value": "13px"
+   },
+   "base": {
+    "$type": "dimension",
+    "$value": "14px"
+   },
+   "md": {
+    "$type": "dimension",
+    "$value": "16px"
+   },
+   "lg": {
+    "$type": "dimension",
+    "$value": "17px"
+   },
+   "xl": {
+    "$type": "dimension",
+    "$value": "22px"
+   },
+   "2xl": {
+    "$type": "dimension",
+    "$value": "26px"
+   },
+   "3xl": {
+    "$type": "dimension",
+    "$value": "30px"
+   }
+  },
+  "weight": {
+   "regular": {
+    "$type": "fontWeight",
+    "$value": 500
+   },
+   "semibold": {
+    "$type": "fontWeight",
+    "$value": 600
+   },
+   "bold": {
+    "$type": "fontWeight",
+    "$value": 700
+   }
+  },
+  "leading": {
+   "tight": {
+    "$type": "number",
+    "$value": 1.15
+   },
+   "normal": {
+    "$type": "number",
+    "$value": 1.45
+   },
+   "relaxed": {
+    "$type": "number",
+    "$value": 1.55
+   }
+  }
+ },
+ "size": {
+  "control": {
+   "$type": "dimension",
+   "$value": "36px"
+  },
+  "control-sm": {
+   "$type": "dimension",
+   "$value": "30px"
+  },
+  "field": {
+   "$type": "dimension",
+   "$value": "38px"
+  },
+  "icon": {
+   "$type": "dimension",
+   "$value": "18px"
+  },
+  "icon-stroke": {
+   "$type": "number",
+   "$value": 1.75
+  }
+ },
+ "motion": {
+  "duration": {
+   "fast": {
+    "$type": "duration",
+    "$value": "120ms"
+   },
+   "default": {
+    "$type": "duration",
+    "$value": "180ms"
+   },
+   "slow": {
+    "$type": "duration",
+    "$value": "420ms"
+   }
+  },
+  "easing": {
+   "$type": "cubicBezier",
+   "$value": [
+    0.33,
+    1,
+    0.68,
+    1
+   ]
+  }
+ },
+ "shadow": {
+  "1": {
+   "$type": "shadow",
+   "$value": "0 1px 2px rgb(0 0 0/.06), 0 1px 3px rgb(0 0 0/.06)"
+  },
+  "2": {
+   "$type": "shadow",
+   "$value": "0 10px 32px rgb(0 0 0/.16), 0 2px 8px rgb(0 0 0/.08)"
+  }
+ }
+}
