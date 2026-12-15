@@ -52,6 +52,7 @@
   import TimelineScrubber from '../TimelineScrubber/TimelineScrubber.svelte';
   import TimelineMinimap from '../TimelineMinimap/TimelineMinimap.svelte';
   import TimelineBreadcrumbs from '../TimelineBreadcrumbs/TimelineBreadcrumbs.svelte';
+  import { bookmarkStore } from '#lib/ui/bookmarks/bookmarks.svelte.ts';
 
   let {
     pointEvents,
@@ -132,8 +133,8 @@
       width,
       height,
       layout,
-      pointEvents,
-      eras,
+      pointEvents: displayPointEvents,
+      eras: displayEras,
       domainMinMs,
       domainMaxMs,
       rangeMin: lastRangeMin,
@@ -228,6 +229,7 @@
   let searchInput = $state<HTMLInputElement | null>(null);
   let themeVersion = $state(0);
   let showListView = $state(false);
+  let showBookmarksOnly = $state(false);
   let hoverTip = $state<{ x: number; y: number; title: string; meta: string } | null>(null);
   let focusedEraId = $state<string | null>(null);
   let comparePointId = $state<string | null>(null);
@@ -447,11 +449,11 @@
     // auto-select first search match
     const q = search.trim();
     if (!q) return;
-    const pointMatch = selectedPointId && pointEvents.some((p) => p.id === selectedPointId);
-    const eraMatch = selectedEraId && eras.some((e) => e.id === selectedEraId);
+    const pointMatch = selectedPointId && displayPointEvents.some((p) => p.id === selectedPointId);
+    const eraMatch = selectedEraId && displayEras.some((e) => e.id === selectedEraId);
     if (pointMatch || eraMatch) return;
-    if (pointEvents[0]) { selectedPointId = pointEvents[0].id; selectedEraId = null; }
-    else if (eras[0]) { selectedEraId = eras[0].id; selectedPointId = null; }
+    if (displayPointEvents[0]) { selectedPointId = displayPointEvents[0].id; selectedEraId = null; }
+    else if (displayEras[0]) { selectedEraId = displayEras[0].id; selectedPointId = null; }
   });
 
   function handlePointerMove(event: MouseEvent): void {
@@ -464,19 +466,19 @@
       x: event.offsetX,
       y: event.offsetY,
       layout,
-      pointEvents,
-      eras,
+      pointEvents: displayPointEvents,
+      eras: displayEras,
       domainMinMs: z.invert(r0).getTime(),
       domainMaxMs: z.invert(r1).getTime(),
       rangeMin: r0,
       rangeMax: r1,
     });
     if (hit?.kind === 'point') {
-      const p = pointEvents.find((x) => x.id === hit.id);
+      const p = displayPointEvents.find((x) => x.id === hit.id);
       if (p) hoverTip = { x: event.offsetX, y: event.offsetY, title: p.title, meta: formatIsoToDisplayDateTime(p.date) };
       else hoverTip = null;
     } else if (hit?.kind === 'era') {
-      const e = eras.find((x) => x.id === hit.id);
+      const e = displayEras.find((x) => x.id === hit.id);
       if (e) hoverTip = { x: event.offsetX, y: event.offsetY, title: e.title, meta: `${formatIsoToDisplayDateTime(e.start)} → ${formatIsoToDisplayDateTime(e.end)}` };
       else hoverTip = null;
     } else {
@@ -499,8 +501,8 @@
       x,
       y,
       layout,
-      pointEvents,
-      eras,
+      pointEvents: displayPointEvents,
+      eras: displayEras,
       domainMinMs: lastScaleDomainMin,
       domainMaxMs: lastScaleDomainMax,
       rangeMin: lastRangeMin,
@@ -522,22 +524,24 @@
     selectedEraId = null;
   }
 
-  const selectedPoint = $derived(pointEvents.find((point) => point.id === selectedPointId) ?? null);
-  const selectedEra = $derived(eras.find((era) => era.id === selectedEraId) ?? null);
+  const displayPointEvents = $derived(showBookmarksOnly ? pointEvents.filter((p) => bookmarkStore.has(p.id)) : pointEvents);
+  const displayEras = $derived(showBookmarksOnly ? eras.filter((e) => bookmarkStore.has(e.id)) : eras);
+  const selectedPoint = $derived(displayPointEvents.find((point) => point.id === selectedPointId) ?? null);
+  const selectedEra = $derived(displayEras.find((era) => era.id === selectedEraId) ?? null);
   const navigableItems = $derived([
-    ...pointEvents.map((p) => ({ kind: 'point' as const, id: p.id, ms: isoToTimestampMs(p.date), label: p.title })),
-    ...eras.map((e) => ({ kind: 'era' as const, id: e.id, ms: isoToTimestampMs(e.start), label: e.title })),
+    ...displayPointEvents.map((p) => ({ kind: 'point' as const, id: p.id, ms: isoToTimestampMs(p.date), label: p.title })),
+    ...displayEras.map((e) => ({ kind: 'era' as const, id: e.id, ms: isoToTimestampMs(e.start), label: e.title })),
   ].sort((a, b) => a.ms - b.ms));
   const searchSuggestions = $derived.by(() => {
     const q = search.trim().toLowerCase();
     if (!q) return [] as Array<{ kind: 'point' | 'era'; id: string; label: string; meta: string }>;
     const items: Array<{ kind: 'point' | 'era'; id: string; label: string; meta: string }> = [];
-    for (const p of pointEvents) {
+    for (const p of displayPointEvents) {
       const hay = `${p.title} ${p.description ?? ''}`.toLowerCase();
       if (hay.includes(q)) items.push({ kind: 'point', id: p.id, label: p.title, meta: formatIsoToDisplayDateTime(p.date) });
       if (items.length >= 6) return items;
     }
-    for (const e of eras) {
+    for (const e of displayEras) {
       const hay = `${e.title} ${e.description ?? ''}`.toLowerCase();
       if (hay.includes(q)) items.push({ kind: 'era', id: e.id, label: e.title, meta: `${formatIsoToDisplayDateTime(e.start)} → ${formatIsoToDisplayDateTime(e.end)}` });
       if (items.length >= 6) return items;
@@ -667,8 +671,8 @@
     return {
       start: formatRangeLabel(d0.getTime()),
       end: formatRangeLabel(d1.getTime()),
-      pointCount: pointEvents.length,
-      eraCount: eras.length,
+      pointCount: displayPointEvents.length,
+      eraCount: displayEras.length,
     };
   });
 </script>
@@ -716,10 +720,13 @@
     </div>
   {/if}
 
-  <TimelineLegend {eras} />
+  <TimelineLegend eras={displayEras} />
   <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} onFocusEra={toggleFocusEra} focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId} onCompare={toggleCompare} compareActive={(comparePointId !== null && comparePointId === selectedPointId) || (compareEraId !== null && compareEraId === selectedEraId)} />
 
   <div class="hv-timeline__list-toggle-row">
+    <button type="button" class="hv-timeline__list-toggle" aria-pressed={showBookmarksOnly} onclick={() => (showBookmarksOnly = !showBookmarksOnly)}>
+      {showBookmarksOnly ? 'Bookmarked only' : 'Bookmarks only'}
+    </button>
     <button type="button" class="hv-timeline__list-toggle" aria-pressed={showListView} onclick={() => (showListView = !showListView)}>
       {showListView ? 'Hide list' : 'List view'}
     </button>
@@ -727,8 +734,8 @@
 
   {#if showListView}
     <TimelineListView
-      {pointEvents}
-      {eras}
+      pointEvents={displayPointEvents}
+      eras={displayEras}
       {selectedPointId}
       {selectedEraId}
       onSelectPoint={(id) => { selectedPointId = id; selectedEraId = null; }}
@@ -779,6 +786,7 @@
     .hv-timeline__list-toggle-row {
       display: flex;
       justify-content: flex-end;
+      gap: 8px;
       padding: 0 16px 8px;
       margin-top: -4px;
     }
