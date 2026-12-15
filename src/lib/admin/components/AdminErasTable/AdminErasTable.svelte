@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
-  import Button from "#lib/common/ui/components/Button/Button.svelte";
-  import type { EraEvent } from "#lib/events";
+  import Button from '#lib/common/ui/components/Button/Button.svelte';
+  import type { EraEvent } from '#lib/events';
   interface Props {
     eras: EraEvent[];
     virtualizer: any;
@@ -8,7 +8,7 @@
     selectedIds?: string[];
     sortMark: (col: string) => string;
     toggleSort: (col: any) => void;
-    changeState: (item: EraEvent) => "new" | "edited" | null;
+    changeState: (item: EraEvent) => 'new' | 'edited' | null;
     fmtDate: (iso: string) => string;
     fmtDateTime: (iso: string) => string;
     onEdit: (era: EraEvent) => void;
@@ -17,11 +17,29 @@
     onToggleAll?: (checked: boolean) => void;
     onRename?: (id: string, title: string) => void;
   }
-  let { eras, virtualizer, scrollEl = $bindable(null), selectedIds = [], sortMark, toggleSort, changeState, fmtDate, fmtDateTime, onEdit, onDelete, onToggle, onToggleAll, onRename }: Props = $props();
+  let {
+    eras,
+    virtualizer,
+    scrollEl = $bindable(null),
+    selectedIds = [],
+    sortMark,
+    toggleSort,
+    changeState,
+    fmtDate,
+    fmtDateTime,
+    onEdit,
+    onDelete,
+    onToggle,
+    onToggleAll,
+    onRename,
+  }: Props = $props();
   const allSelected = $derived(eras.length > 0 && eras.every((e) => selectedIds.includes(e.id)));
   let editingId = $state<string | null>(null);
   let editingTitle = $state('');
-  function startRename(era: EraEvent) { editingId = era.id; editingTitle = era.title; }
+  function startRename(era: EraEvent) {
+    editingId = era.id;
+    editingTitle = era.title;
+  }
   function commitRename(era: EraEvent) {
     const t = editingTitle.trim();
     if (t && t !== era.title) onRename?.(era.id, t);
@@ -31,13 +49,30 @@
 
 <div class="admin-table-wrap">
   <div class="admin-table__head admin-table__row admin-table__row--eras">
-    <label class="admin-table__check"><input type="checkbox" checked={allSelected} onchange={(e) => onToggleAll?.((e.currentTarget as HTMLInputElement).checked)} aria-label="Select all eras" /></label>
-    <button type="button" class="admin-table__sort" onclick={() => toggleSort("title")}>Title{sortMark("title")}</button>
-    <button type="button" class="admin-table__sort" onclick={() => toggleSort("start")}>Start{sortMark("start")}</button>
-    <button type="button" class="admin-table__sort" onclick={() => toggleSort("end")}>End{sortMark("end")}</button>
+    <label class="admin-table__check">
+      <input
+        type="checkbox"
+        checked={allSelected}
+        onchange={(e) => onToggleAll?.((e.currentTarget as HTMLInputElement).checked)}
+        aria-label="Select all eras"
+      />
+    </label>
+    <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>
+      Title{sortMark('title')}
+    </button>
+    <button type="button" class="admin-table__sort" onclick={() => toggleSort('start')}>
+      Start{sortMark('start')}
+    </button>
+    <button type="button" class="admin-table__sort" onclick={() => toggleSort('end')}>
+      End{sortMark('end')}
+    </button>
     <span class="admin-table__label">Description</span>
-    <button type="button" class="admin-table__sort" onclick={() => toggleSort("createdAt")}>Created{sortMark("createdAt")}</button>
-    <button type="button" class="admin-table__sort" onclick={() => toggleSort("updatedAt")}>Updated{sortMark("updatedAt")}</button>
+    <button type="button" class="admin-table__sort" onclick={() => toggleSort('createdAt')}>
+      Created{sortMark('createdAt')}
+    </button>
+    <button type="button" class="admin-table__sort" onclick={() => toggleSort('updatedAt')}>
+      Updated{sortMark('updatedAt')}
+    </button>
     <span class="admin-table__label">Actions</span>
   </div>
   <div class="admin-table__body" bind:this={scrollEl}>
@@ -46,21 +81,55 @@
         {@const era = eras[row.index]}
         {#if era}
           {@const change = changeState(era)}
-          <div class="admin-table__row admin-table__row--eras admin-table__row--virtual" data-changed={change ?? undefined} style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}>
-            <label class="admin-table__check"><input type="checkbox" checked={selectedIds.includes(era.id)} onchange={(e) => onToggle?.(era.id, (e.currentTarget as HTMLInputElement).checked)} aria-label={"Select " + era.title} /></label>
+          <div
+            class="admin-table__row admin-table__row--eras admin-table__row--virtual"
+            data-changed={change ?? undefined}
+            style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}
+          >
+            <label class="admin-table__check">
+              <input
+                type="checkbox"
+                checked={selectedIds.includes(era.id)}
+                onchange={(e) => onToggle?.(era.id, (e.currentTarget as HTMLInputElement).checked)}
+                aria-label={'Select ' + era.title}
+              />
+            </label>
             <div class="admin-table__cell admin-table__cell--title" title={era.title}>
-              {#if change}<span class="admin-table__badge" data-kind={change}>{change === "new" ? "New" : "Edited"}</span>{/if}
+              {#if change}<span class="admin-table__badge" data-kind={change}>
+                  {change === 'new' ? 'New' : 'Edited'}
+                </span>{/if}
               {#if era.important}<span class="admin-table__badge">Important</span>{/if}
               {#if era.bookmarked}<span class="admin-table__badge">Bookmark</span>{/if}
               {#if editingId === era.id}
-                <input class="admin-table__inline-input" bind:value={editingTitle} onblur={() => commitRename(era)} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitRename(era); } if (e.key === 'Escape') { editingId = null; } }} />
+                <input
+                  class="admin-table__inline-input"
+                  bind:value={editingTitle}
+                  onblur={() => commitRename(era)}
+                  onkeydown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      commitRename(era);
+                    }
+                    if (e.key === 'Escape') {
+                      editingId = null;
+                    }
+                  }}
+                />
               {:else}
-                <button type="button" class="admin-table__title-text admin-table__title-text--btn" onclick={() => startRename(era)}>{era.title}</button>
+                <button
+                  type="button"
+                  class="admin-table__title-text admin-table__title-text--btn"
+                  onclick={() => startRename(era)}
+                >
+                  {era.title}
+                </button>
               {/if}
             </div>
             <div class="admin-table__cell">{fmtDate(era.start)}</div>
             <div class="admin-table__cell">{fmtDate(era.end)}</div>
-            <div class="admin-table__cell admin-table__cell--desc" title={era.description ?? ""}>{era.description ?? ""}</div>
+            <div class="admin-table__cell admin-table__cell--desc" title={era.description ?? ''}>
+              {era.description ?? ''}
+            </div>
             <div class="admin-table__cell" title={era.createdAt}>{fmtDateTime(era.createdAt)}</div>
             <div class="admin-table__cell" title={era.updatedAt}>{fmtDateTime(era.updatedAt)}</div>
             <div class="admin-table__cell admin-table__cell--actions">
@@ -79,24 +148,111 @@
 
 <style lang="scss">
   @layer components {
-    .admin-table-wrap { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg-elevated); }
-    .admin-table__head { background: var(--bg-muted); border-bottom: 1px solid var(--border); }
-    .admin-table__row { display: grid; gap: 12px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    .admin-table__row:last-child { border-bottom: 0; }
-    .admin-table__row--eras { grid-template-columns: 40px minmax(160px, 1.4fr) minmax(120px, 0.8fr) minmax(120px, 0.8fr) minmax(180px, 1.8fr) minmax(120px, 0.8fr) minmax(120px, 0.8fr) minmax(120px, 0.8fr); }
-    .admin-table__check { display:flex; align-items:center; justify-content:center; }
-    .admin-table__label, .admin-table__sort { font-size: 12px; font-weight: 700; color: var(--text-muted); text-align: left; }
-    .admin-table__sort { border: 0; background: transparent; padding: 0; cursor: pointer; font: inherit; }
-    .admin-table__cell { font-size: 13px; color: var(--text); min-width: 0; }
-    .admin-table__cell--title { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .admin-table__title-text, .admin-table__cell--desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .admin-table__title-text--btn { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: text; text-align: left; min-width: 0; }
-    .admin-table__inline-input { width: 100%; min-width: 0; border: 1px solid var(--border-strong); border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 13px; color: var(--text); background: var(--bg); }
-    .admin-table__cell--actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .admin-table__action { border: 1px solid var(--border-strong); background: var(--bg-muted); color: var(--text); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; }
-    .admin-table__action--danger { color: var(--danger-text); border-color: var(--danger-border); background: var(--danger-bg); }
-    .admin-table__badge { font-size: 10px; padding: 2px 6px; border-radius: 999px; background: var(--bg-muted); border: 1px solid var(--border-strong); color: var(--text-muted); flex: 0 0 auto; }
-    .admin-table__body { max-height: 60vh; overflow: auto; }
-    .admin-table__empty { padding: 16px 12px; margin: 0; color: var(--text-muted); font-size: 13px; }
+    .admin-table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-elevated);
+    }
+    .admin-table__head {
+      background: var(--bg-muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-table__row {
+      display: grid;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-table__row:last-child {
+      border-bottom: 0;
+    }
+    .admin-table__row--eras {
+      grid-template-columns:
+        40px minmax(160px, 1.4fr) minmax(120px, 0.8fr) minmax(120px, 0.8fr)
+        minmax(180px, 1.8fr) minmax(120px, 0.8fr) minmax(120px, 0.8fr) minmax(120px, 0.8fr);
+    }
+    .admin-table__check {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .admin-table__label,
+    .admin-table__sort {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: left;
+    }
+    .admin-table__sort {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      font: inherit;
+    }
+    .admin-table__cell {
+      font-size: 13px;
+      color: var(--text);
+      min-width: 0;
+    }
+    .admin-table__cell--title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .admin-table__title-text,
+    .admin-table__cell--desc {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .admin-table__title-text--btn {
+      border: 0;
+      background: none;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      cursor: text;
+      text-align: left;
+      min-width: 0;
+    }
+    .admin-table__inline-input {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 4px 6px;
+      font: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .admin-table__cell--actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .admin-table__badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      flex: 0 0 auto;
+    }
+    .admin-table__body {
+      max-height: 60vh;
+      overflow: auto;
+    }
+    .admin-table__empty {
+      padding: 16px 12px;
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
   }
 </style>

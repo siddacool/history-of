@@ -14,10 +14,10 @@
 </script>
 
 <script lang="ts">
-  import Button from "#lib/common/ui/components/Button/Button.svelte";
-  import IconButton from "#lib/common/ui/components/IconButton/IconButton.svelte";
-  import Icon from "#lib/common/ui/components/icons/Icon.svelte";
-  import Separator from "#lib/common/ui/components/Separator/Separator.svelte";
+  import Button from '#lib/common/ui/components/Button/Button.svelte';
+  import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
+  import Icon from '#lib/common/ui/components/icons/Icon.svelte';
+  import Separator from '#lib/common/ui/components/Separator/Separator.svelte';
   import { Dialog } from 'bits-ui';
   import DateTimeField from '#lib/admin/components/DateTimeField/DateTimeField.svelte';
 
@@ -55,7 +55,18 @@
     if (!value) return emptyForm();
     if (currentKind === 'point') {
       const p = value as PointEvent;
-      return { title: p.title, description: p.description ?? '', url: p.url ?? '', tags: (p.tags ?? []).join(', '), important: !!p.important, bookmarked: !!p.bookmarked, date: p.date, start: '', end: '', color: '' };
+      return {
+        title: p.title,
+        description: p.description ?? '',
+        url: p.url ?? '',
+        tags: (p.tags ?? []).join(', '),
+        important: !!p.important,
+        bookmarked: !!p.bookmarked,
+        date: p.date,
+        start: '',
+        end: '',
+        color: '',
+      };
     }
     const e = value as EraEvent;
     return {
@@ -200,8 +211,12 @@
         </label>
 
         <div class="event-dialog__flags">
-          <label class="event-dialog__flag"><input type="checkbox" bind:checked={form.important} /> Important</label>
-          <label class="event-dialog__flag"><input type="checkbox" bind:checked={form.bookmarked} /> Bookmark</label>
+          <label class="event-dialog__flag">
+            <input type="checkbox" bind:checked={form.important} /> Important
+          </label>
+          <label class="event-dialog__flag">
+            <input type="checkbox" bind:checked={form.bookmarked} /> Bookmark
+          </label>
         </div>
 
         {#if error}
@@ -222,7 +237,8 @@
     :global(.event-dialog__overlay) {
       position: fixed;
       inset: 0;
-      background: var(--overlay); backdrop-filter: blur(2px);
+      background: var(--overlay);
+      backdrop-filter: blur(2px);
       z-index: 40;
     }
 
@@ -304,22 +320,6 @@
       justify-content: flex-end;
       gap: 10px;
       margin-top: 4px;
-    }
-
-    .event-dialog__button {
-      padding: 10px 16px;
-      border: 1px solid #8a5a3a;
-      border-radius: 8px;
-      background: #8a5a3a;
-      color: #fffaf3;
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .event-dialog__button--secondary {
-      background: var(--bg-muted);
-      border-color: #cfc2ad;
-      color: var(--text);
     }
   }
 </style>

@@ -206,13 +206,30 @@
 
   $effect(() => {
     // selection pulse animation
-    if (!selectedPointId && !selectedEraId) { selectionPulse = 0; return; }
-    const reduce = typeof window !== 'undefined' && (document.documentElement.dataset.motion === 'reduce' || (document.documentElement.dataset.motion !== 'full' && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
-    if (reduce) { selectionPulse = 0; return; }
+    if (!selectedPointId && !selectedEraId) {
+      selectionPulse = 0;
+      return;
+    }
+    const reduce =
+      typeof window !== 'undefined' &&
+      (document.documentElement.dataset.motion === 'reduce' ||
+        (document.documentElement.dataset.motion !== 'full' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+    if (reduce) {
+      selectionPulse = 0;
+      return;
+    }
     let raf = 0;
-    const tick = (t: number) => { selectionPulse = (Math.sin(t / 350) + 1) / 2; draw(); raf = requestAnimationFrame(tick); };
+    const tick = (t: number) => {
+      selectionPulse = (Math.sin(t / 350) + 1) / 2;
+      draw();
+      raf = requestAnimationFrame(tick);
+    };
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); selectionPulse = 0; };
+    return () => {
+      cancelAnimationFrame(raf);
+      selectionPulse = 0;
+    };
   });
 
   function zoomIn(): void {
@@ -237,7 +254,9 @@
 
   $effect(() => {
     if (typeof document === 'undefined') return;
-    const obs = new MutationObserver(() => { themeVersion += 1; });
+    const obs = new MutationObserver(() => {
+      themeVersion += 1;
+    });
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => obs.disconnect();
   });
@@ -245,11 +264,14 @@
   function selectNavigable(offset: number): void {
     if (navigableItems.length === 0) return;
     const currentIndex = navigableItems.findIndex((item) =>
-      item.kind === 'point' ? item.id === selectedPointId : item.id === selectedEraId
+      item.kind === 'point' ? item.id === selectedPointId : item.id === selectedEraId,
     );
-    const nextIndex = currentIndex === -1
-      ? (offset > 0 ? 0 : navigableItems.length - 1)
-      : Math.max(0, Math.min(navigableItems.length - 1, currentIndex + offset));
+    const nextIndex =
+      currentIndex === -1
+        ? offset > 0
+          ? 0
+          : navigableItems.length - 1
+        : Math.max(0, Math.min(navigableItems.length - 1, currentIndex + offset));
     const next = navigableItems[nextIndex];
     if (!next) return;
     selectedPointId = next.kind === 'point' ? next.id : null;
@@ -451,8 +473,13 @@
     const pointMatch = selectedPointId && displayPointEvents.some((p) => p.id === selectedPointId);
     const eraMatch = selectedEraId && displayEras.some((e) => e.id === selectedEraId);
     if (pointMatch || eraMatch) return;
-    if (displayPointEvents[0]) { selectedPointId = displayPointEvents[0].id; selectedEraId = null; }
-    else if (displayEras[0]) { selectedEraId = displayEras[0].id; selectedPointId = null; }
+    if (displayPointEvents[0]) {
+      selectedPointId = displayPointEvents[0].id;
+      selectedEraId = null;
+    } else if (displayEras[0]) {
+      selectedEraId = displayEras[0].id;
+      selectedPointId = null;
+    }
   });
 
   function handlePointerMove(event: MouseEvent): void {
@@ -522,31 +549,61 @@
 
   const displayPointEvents = $derived(pointEvents);
   const displayEras = $derived(eras);
-  const selectedPoint = $derived(displayPointEvents.find((point) => point.id === selectedPointId) ?? null);
+  const selectedPoint = $derived(
+    displayPointEvents.find((point) => point.id === selectedPointId) ?? null,
+  );
   const selectedEra = $derived(displayEras.find((era) => era.id === selectedEraId) ?? null);
-  const navigableItems = $derived([
-    ...displayPointEvents.map((p) => ({ kind: 'point' as const, id: p.id, ms: isoToTimestampMs(p.date), label: p.title })),
-    ...displayEras.map((e) => ({ kind: 'era' as const, id: e.id, ms: isoToTimestampMs(e.start), label: e.title })),
-  ].sort((a, b) => a.ms - b.ms));
+  const navigableItems = $derived(
+    [
+      ...displayPointEvents.map((p) => ({
+        kind: 'point' as const,
+        id: p.id,
+        ms: isoToTimestampMs(p.date),
+        label: p.title,
+      })),
+      ...displayEras.map((e) => ({
+        kind: 'era' as const,
+        id: e.id,
+        ms: isoToTimestampMs(e.start),
+        label: e.title,
+      })),
+    ].sort((a, b) => a.ms - b.ms),
+  );
   const searchSuggestions = $derived.by(() => {
     const q = search.trim().toLowerCase();
     if (!q) return [] as Array<{ kind: 'point' | 'era'; id: string; label: string; meta: string }>;
     const items: Array<{ kind: 'point' | 'era'; id: string; label: string; meta: string }> = [];
     for (const p of displayPointEvents) {
       const hay = `${p.title} ${p.description ?? ''}`.toLowerCase();
-      if (hay.includes(q)) items.push({ kind: 'point', id: p.id, label: p.title, meta: formatIsoToDisplayDateTime(p.date) });
+      if (hay.includes(q))
+        items.push({
+          kind: 'point',
+          id: p.id,
+          label: p.title,
+          meta: formatIsoToDisplayDateTime(p.date),
+        });
       if (items.length >= 6) return items;
     }
     for (const e of displayEras) {
       const hay = `${e.title} ${e.description ?? ''}`.toLowerCase();
-      if (hay.includes(q)) items.push({ kind: 'era', id: e.id, label: e.title, meta: `${formatIsoToDisplayDateTime(e.start)} â†’ ${formatIsoToDisplayDateTime(e.end)}` });
+      if (hay.includes(q))
+        items.push({
+          kind: 'era',
+          id: e.id,
+          label: e.title,
+          meta: `${formatIsoToDisplayDateTime(e.start)} â†’ ${formatIsoToDisplayDateTime(e.end)}`,
+        });
       if (items.length >= 6) return items;
     }
     return items;
   });
 
   const selectionAnnouncement = $derived(
-    selectedPoint ? `Selected event: ${selectedPoint.title}` : selectedEra ? `Selected era: ${selectedEra.title}` : 'No selection'
+    selectedPoint
+      ? `Selected event: ${selectedPoint.title}`
+      : selectedEra
+        ? `Selected era: ${selectedEra.title}`
+        : 'No selection',
   );
 
   function jumpToDate(): void {
@@ -563,7 +620,11 @@
         ms = Date.UTC(year, month - 1, day, 0, 0, 0, 0);
       } else {
         // simple astronomical-year approximation for deep time / BCE
-        ms = Date.UTC(1970, 0, 1) + Math.round((year - 1970) * 365.2425 * 86400000) + (month - 1) * 30 * 86400000 + (day - 1) * 86400000;
+        ms =
+          Date.UTC(1970, 0, 1) +
+          Math.round((year - 1970) * 365.2425 * 86400000) +
+          (month - 1) * 30 * 86400000 +
+          (day - 1) * 86400000;
       }
     } else {
       const t = Date.parse(v);
@@ -574,7 +635,15 @@
     const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
     const current = getViewportState();
     const half = Math.max((current.endMs - current.startMs) / 2, domainSpan / 200);
-    setViewportState(createViewportState({ startMs: ms - half, endMs: ms + half, selectedPointId, selectedEraId, search }));
+    setViewportState(
+      createViewportState({
+        startMs: ms - half,
+        endMs: ms + half,
+        selectedPointId,
+        selectedEraId,
+        search,
+      }),
+    );
   }
 
   function toggleCompare(): void {
@@ -599,7 +668,10 @@
 
   function toggleFocusEra(): void {
     if (!selectedEra) return;
-    if (focusedEraId === selectedEra.id) { focusedEraId = null; return; }
+    if (focusedEraId === selectedEra.id) {
+      focusedEraId = null;
+      return;
+    }
     focusedEraId = selectedEra.id;
     fitToSelection();
   }
@@ -611,14 +683,30 @@
     if (selectedPoint) {
       const ms = isoToTimestampMs(selectedPoint.date);
       const pad = Math.max(domainSpan / 200, 1);
-      setViewportState(createViewportState({ startMs: ms - pad, endMs: ms + pad, selectedPointId, selectedEraId, search }));
+      setViewportState(
+        createViewportState({
+          startMs: ms - pad,
+          endMs: ms + pad,
+          selectedPointId,
+          selectedEraId,
+          search,
+        }),
+      );
       return;
     }
     if (selectedEra) {
       const sMs = isoToTimestampMs(selectedEra.start);
       const eMs = isoToTimestampMs(selectedEra.end);
       const pad = Math.max((eMs - sMs) * 0.15, domainSpan / 200, 1);
-      setViewportState(createViewportState({ startMs: sMs - pad, endMs: eMs + pad, selectedPointId, selectedEraId, search }));
+      setViewportState(
+        createViewportState({
+          startMs: sMs - pad,
+          endMs: eMs + pad,
+          selectedPointId,
+          selectedEraId,
+          search,
+        }),
+      );
     }
   }
 
@@ -631,7 +719,9 @@
   }
 
   const scrubValue = $derived.by(() => {
-    void transform; void width; void height;
+    void transform;
+    void width;
+    void height;
     const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
     const state = getViewportState();
     const center = (state.startMs + state.endMs) / 2;
@@ -658,14 +748,23 @@
   });
 
   const minimapState = $derived.by(() => {
-    void transform; void width; void height;
+    void transform;
+    void width;
+    void height;
     const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
     const state = getViewportState();
-    return { domainStartMs: domainMinMs, domainEndMs: domainMaxMs, viewStartMs: state.startMs, viewEndMs: state.endMs };
+    return {
+      domainStartMs: domainMinMs,
+      domainEndMs: domainMaxMs,
+      viewStartMs: state.startMs,
+      viewEndMs: state.endMs,
+    };
   });
 
   function handleMinimapChange(startMs: number, endMs: number): void {
-    setViewportState(createViewportState({ startMs, endMs, selectedPointId, selectedEraId, search }));
+    setViewportState(
+      createViewportState({ startMs, endMs, selectedPointId, selectedEraId, search }),
+    );
   }
 
   const visibleRange = $derived.by(() => {
@@ -700,13 +799,21 @@
     onJumpDate={jumpToDate}
     suggestions={searchSuggestions}
     onSelectSuggestion={(item) => {
-      if (item.kind === 'point') { selectedPointId = item.id; selectedEraId = null; }
-      else { selectedEraId = item.id; selectedPointId = null; }
+      if (item.kind === 'point') {
+        selectedPointId = item.id;
+        selectedEraId = null;
+      } else {
+        selectedEraId = item.id;
+        selectedPointId = null;
+      }
       search = item.label;
     }}
   />
 
-  <div class="hv-timeline__body" class:hv-timeline__body--with-details={!!(selectedPoint || selectedEra)}>
+  <div
+    class="hv-timeline__body"
+    class:hv-timeline__body--with-details={!!(selectedPoint || selectedEra)}
+  >
     <div class="hv-timeline__canvas-wrap">
       <canvas
         bind:this={canvas}
@@ -719,38 +826,99 @@
         onpointermove={handlePointerMove}
         onpointerleave={handlePointerLeave}
       ></canvas>
-      <p id="hv-timeline-a11y-help" class="hv-sr-only">Arrow keys move selection. Plus and minus zoom. F fits view. Slash focuses search. Escape clears selection.</p>
-      <div class="hv-sr-only" aria-live="polite" aria-atomic="true">{selectionAnnouncement}. {visibleRange.start} to {visibleRange.end}.</div>
-
+      <p id="hv-timeline-a11y-help" class="hv-sr-only">
+        Arrow keys move selection. Plus and minus zoom. F fits view. Slash focuses search. Escape
+        clears selection.
+      </p>
+      <div class="hv-sr-only" aria-live="polite" aria-atomic="true">
+        {selectionAnnouncement}. {visibleRange.start} to {visibleRange.end}.
+      </div>
     </div>
 
     {#if selectedPoint || selectedEra}
-      <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} onFocusEra={toggleFocusEra} focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId} onCompare={toggleCompare} compareActive={(comparePointId !== null && comparePointId === selectedPointId) || (compareEraId !== null && compareEraId === selectedEraId)} onPrev={() => selectNavigable(-1)} onNext={() => selectNavigable(1)} canPrev={navigableItems.findIndex((item) => (selectedPointId ? item.kind === 'point' && item.id === selectedPointId : selectedEraId ? item.kind === 'era' && item.id === selectedEraId : false)) > 0} canNext={(() => { const idx = navigableItems.findIndex((item) => (selectedPointId ? item.kind === 'point' && item.id === selectedPointId : selectedEraId ? item.kind === 'era' && item.id === selectedEraId : false)); return idx >= 0 && idx < navigableItems.length - 1; })()} />
+      <TimelineDetails
+        {selectedPoint}
+        {selectedEra}
+        onClose={closeDetails}
+        onFitSelection={fitToSelection}
+        onFocusEra={toggleFocusEra}
+        focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId}
+        onCompare={toggleCompare}
+        compareActive={(comparePointId !== null && comparePointId === selectedPointId) ||
+          (compareEraId !== null && compareEraId === selectedEraId)}
+        onPrev={() => selectNavigable(-1)}
+        onNext={() => selectNavigable(1)}
+        canPrev={navigableItems.findIndex((item) =>
+          selectedPointId
+            ? item.kind === 'point' && item.id === selectedPointId
+            : selectedEraId
+              ? item.kind === 'era' && item.id === selectedEraId
+              : false,
+        ) > 0}
+        canNext={(() => {
+          const idx = navigableItems.findIndex((item) =>
+            selectedPointId
+              ? item.kind === 'point' && item.id === selectedPointId
+              : selectedEraId
+                ? item.kind === 'era' && item.id === selectedEraId
+                : false,
+          );
+          return idx >= 0 && idx < navigableItems.length - 1;
+        })()}
+      />
     {/if}
 
     <div class="hv-timeline__overlay-bottom">
       <div class="hv-timeline__overlay-row">
         <div class="hv-timeline__list-toggle-row">
-          <Popover.Root bind:open={showListView} onOpenChange={(open) => { if (open) { selectedPointId = null; selectedEraId = null; comparePointId = null; compareEraId = null; } }}>
+          <Popover.Root
+            bind:open={showListView}
+            onOpenChange={(open) => {
+              if (open) {
+                selectedPointId = null;
+                selectedEraId = null;
+                comparePointId = null;
+                compareEraId = null;
+              }
+            }}
+          >
             <Popover.Trigger>
               {#snippet child({ props })}
-                <Button {...props} size="sm" variant="default" pressed={showListView}><Icon name="list" size={15}/>List</Button>
+                <Button {...props} size="sm" variant="default" pressed={showListView}>
+                  <Icon name="list" size={15} />List
+                </Button>
               {/snippet}
             </Popover.Trigger>
             <Popover.Portal>
-              <Popover.Content class="hv-timeline__list-popover" side="top" align="end" sideOffset={8} collisionPadding={16}>
+              <Popover.Content
+                class="hv-timeline__list-popover"
+                side="top"
+                align="end"
+                sideOffset={8}
+                collisionPadding={16}
+              >
                 <TimelineListView
                   pointEvents={displayPointEvents}
                   eras={displayEras}
                   {selectedPointId}
                   {selectedEraId}
-                  onSelectPoint={(id) => { selectedPointId = id; selectedEraId = null; showListView = false; }}
-                  onSelectEra={(id) => { selectedEraId = id; selectedPointId = null; showListView = false; }}
+                  onSelectPoint={(id) => {
+                    selectedPointId = id;
+                    selectedEraId = null;
+                    showListView = false;
+                  }}
+                  onSelectEra={(id) => {
+                    selectedEraId = id;
+                    selectedPointId = null;
+                    showListView = false;
+                  }}
                 />
               </Popover.Content>
             </Popover.Portal>
           </Popover.Root>
-          <Button size="sm" variant="default" onclick={exportPng}><Icon name="download" size={15}/>PNG</Button>
+          <Button size="sm" variant="default" onclick={exportPng}>
+            <Icon name="download" size={15} />PNG
+          </Button>
         </div>
       </div>
 
@@ -759,7 +927,11 @@
         end={visibleRange.end}
         pointCount={visibleRange.pointCount}
         eraCount={visibleRange.eraCount}
-        selectedLabel={selectedPoint ? `Selected: ${selectedPoint.title}` : selectedEra ? `Selected: ${selectedEra.title}` : ''}
+        selectedLabel={selectedPoint
+          ? `Selected: ${selectedPoint.title}`
+          : selectedEra
+            ? `Selected: ${selectedEra.title}`
+            : ''}
       />
     </div>
   </div>
@@ -778,9 +950,19 @@
       grid-template-rows: auto minmax(0, 1fr);
       container-type: inline-size;
     }
-    .hv-timeline__body { display: grid; min-height: 0; position: relative; }
-    .hv-timeline__body--with-details { grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); }
-    .hv-timeline__canvas-wrap { position: relative; min-width: 0; min-height: 0; }
+    .hv-timeline__body {
+      display: grid;
+      min-height: 0;
+      position: relative;
+    }
+    .hv-timeline__body--with-details {
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+    }
+    .hv-timeline__canvas-wrap {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+    }
     .hv-timeline__canvas {
       display: block;
       width: 100%;
@@ -799,8 +981,16 @@
       z-index: 6;
       pointer-events: none;
     }
-    .hv-timeline__overlay-bottom > * { pointer-events: auto; }
-    .hv-timeline__overlay-row { display:flex; justify-content:flex-end; gap:8px; align-items:end; flex-wrap:wrap; }
+    .hv-timeline__overlay-bottom > * {
+      pointer-events: auto;
+    }
+    .hv-timeline__overlay-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      align-items: end;
+      flex-wrap: wrap;
+    }
     :global(.hv-timeline__list-popover) {
       width: min(420px, calc(100vw - 32px));
       max-height: min(42vh, 420px);
@@ -819,34 +1009,7 @@
       padding: 0 16px 8px;
       margin-top: -4px;
     }
-    .hv-timeline__list-toggle {
-      border: 1px solid var(--border-strong);
-      background: var(--bg-elevated);
-      color: var(--text-muted);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font: inherit;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .hv-timeline__list-toggle[aria-pressed='true'] {
-      color: var(--text);
-      border-color: var(--focus);
-    }
 
-    .hv-timeline__tooltip {
-      position: absolute;
-      z-index: 4;
-      max-width: 220px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
-      box-shadow: 0 8px 20px var(--shadow-color);
-      pointer-events: none;
-    }
-    .hv-timeline__tooltip-title { margin: 0; font-size: 12px; font-weight: 600; color: var(--text); }
-    .hv-timeline__tooltip-meta { margin: 4px 0 0; font-size: 11px; color: var(--text-muted); }
 
     .hv-sr-only {
       position: absolute;
@@ -868,5 +1031,3 @@
     }
   }
 </style>
-
-

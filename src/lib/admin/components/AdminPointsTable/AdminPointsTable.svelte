@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
-  import Button from "#lib/common/ui/components/Button/Button.svelte";
-  import type { PointEvent } from "#lib/events";
+  import Button from '#lib/common/ui/components/Button/Button.svelte';
+  import type { PointEvent } from '#lib/events';
   interface Props {
     points: PointEvent[];
     virtualizer: any;
@@ -8,7 +8,7 @@
     selectedIds?: string[];
     sortMark: (col: string) => string;
     toggleSort: (col: any) => void;
-    changeState: (item: PointEvent) => "new" | "edited" | null;
+    changeState: (item: PointEvent) => 'new' | 'edited' | null;
     fmtDate: (iso: string) => string;
     fmtDateTime: (iso: string) => string;
     onEdit: (point: PointEvent) => void;
@@ -17,11 +17,31 @@
     onToggleAll?: (checked: boolean) => void;
     onRename?: (id: string, title: string) => void;
   }
-  let { points, virtualizer, scrollEl = $bindable(null), selectedIds = [], sortMark, toggleSort, changeState, fmtDate, fmtDateTime, onEdit, onDelete, onToggle, onToggleAll, onRename }: Props = $props();
-  const allSelected = $derived(points.length > 0 && points.every((p) => selectedIds.includes(p.id)));
+  let {
+    points,
+    virtualizer,
+    scrollEl = $bindable(null),
+    selectedIds = [],
+    sortMark,
+    toggleSort,
+    changeState,
+    fmtDate,
+    fmtDateTime,
+    onEdit,
+    onDelete,
+    onToggle,
+    onToggleAll,
+    onRename,
+  }: Props = $props();
+  const allSelected = $derived(
+    points.length > 0 && points.every((p) => selectedIds.includes(p.id)),
+  );
   let editingId = $state<string | null>(null);
   let editingTitle = $state('');
-  function startRename(point: PointEvent) { editingId = point.id; editingTitle = point.title; }
+  function startRename(point: PointEvent) {
+    editingId = point.id;
+    editingTitle = point.title;
+  }
   function commitRename(point: PointEvent) {
     const t = editingTitle.trim();
     if (t && t !== point.title) onRename?.(point.id, t);
@@ -31,12 +51,27 @@
 
 <div class="admin-table-wrap">
   <div class="admin-table__head admin-table__row admin-table__row--points">
-    <label class="admin-table__check"><input type="checkbox" checked={allSelected} onchange={(e) => onToggleAll?.((e.currentTarget as HTMLInputElement).checked)} aria-label="Select all events" /></label>
-    <button type="button" class="admin-table__sort" onclick={() => toggleSort("title")}>Title{sortMark("title")}</button>
-    <button type="button" class="admin-table__sort" onclick={() => toggleSort("date")}>Date{sortMark("date")}</button>
+    <label class="admin-table__check">
+      <input
+        type="checkbox"
+        checked={allSelected}
+        onchange={(e) => onToggleAll?.((e.currentTarget as HTMLInputElement).checked)}
+        aria-label="Select all events"
+      />
+    </label>
+    <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>
+      Title{sortMark('title')}
+    </button>
+    <button type="button" class="admin-table__sort" onclick={() => toggleSort('date')}>
+      Date{sortMark('date')}
+    </button>
     <span class="admin-table__label">Description</span>
-    <button type="button" class="admin-table__sort" onclick={() => toggleSort("createdAt")}>Created{sortMark("createdAt")}</button>
-    <button type="button" class="admin-table__sort" onclick={() => toggleSort("updatedAt")}>Updated{sortMark("updatedAt")}</button>
+    <button type="button" class="admin-table__sort" onclick={() => toggleSort('createdAt')}>
+      Created{sortMark('createdAt')}
+    </button>
+    <button type="button" class="admin-table__sort" onclick={() => toggleSort('updatedAt')}>
+      Updated{sortMark('updatedAt')}
+    </button>
     <span class="admin-table__label">Actions</span>
   </div>
   <div class="admin-table__body" bind:this={scrollEl}>
@@ -45,22 +80,61 @@
         {@const point = points[row.index]}
         {#if point}
           {@const change = changeState(point)}
-          <div class="admin-table__row admin-table__row--points admin-table__row--virtual" data-changed={change ?? undefined} style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}>
-            <label class="admin-table__check"><input type="checkbox" checked={selectedIds.includes(point.id)} onchange={(e) => onToggle?.(point.id, (e.currentTarget as HTMLInputElement).checked)} aria-label={"Select " + point.title} /></label>
+          <div
+            class="admin-table__row admin-table__row--points admin-table__row--virtual"
+            data-changed={change ?? undefined}
+            style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}
+          >
+            <label class="admin-table__check">
+              <input
+                type="checkbox"
+                checked={selectedIds.includes(point.id)}
+                onchange={(e) =>
+                  onToggle?.(point.id, (e.currentTarget as HTMLInputElement).checked)}
+                aria-label={'Select ' + point.title}
+              />
+            </label>
             <div class="admin-table__cell admin-table__cell--title" title={point.title}>
-              {#if change}<span class="admin-table__badge" data-kind={change}>{change === "new" ? "New" : "Edited"}</span>{/if}
+              {#if change}<span class="admin-table__badge" data-kind={change}>
+                  {change === 'new' ? 'New' : 'Edited'}
+                </span>{/if}
               {#if point.important}<span class="admin-table__badge">Important</span>{/if}
               {#if point.bookmarked}<span class="admin-table__badge">Bookmark</span>{/if}
               {#if editingId === point.id}
-                <input class="admin-table__inline-input" bind:value={editingTitle} onblur={() => commitRename(point)} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitRename(point); } if (e.key === 'Escape') { editingId = null; } }} />
+                <input
+                  class="admin-table__inline-input"
+                  bind:value={editingTitle}
+                  onblur={() => commitRename(point)}
+                  onkeydown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      commitRename(point);
+                    }
+                    if (e.key === 'Escape') {
+                      editingId = null;
+                    }
+                  }}
+                />
               {:else}
-                <button type="button" class="admin-table__title-text admin-table__title-text--btn" onclick={() => startRename(point)}>{point.title}</button>
+                <button
+                  type="button"
+                  class="admin-table__title-text admin-table__title-text--btn"
+                  onclick={() => startRename(point)}
+                >
+                  {point.title}
+                </button>
               {/if}
             </div>
             <div class="admin-table__cell">{fmtDate(point.date)}</div>
-            <div class="admin-table__cell admin-table__cell--desc" title={point.description ?? ""}>{point.description ?? ""}</div>
-            <div class="admin-table__cell" title={point.createdAt}>{fmtDateTime(point.createdAt)}</div>
-            <div class="admin-table__cell" title={point.updatedAt}>{fmtDateTime(point.updatedAt)}</div>
+            <div class="admin-table__cell admin-table__cell--desc" title={point.description ?? ''}>
+              {point.description ?? ''}
+            </div>
+            <div class="admin-table__cell" title={point.createdAt}>
+              {fmtDateTime(point.createdAt)}
+            </div>
+            <div class="admin-table__cell" title={point.updatedAt}>
+              {fmtDateTime(point.updatedAt)}
+            </div>
             <div class="admin-table__cell admin-table__cell--actions">
               <Button size="sm" variant="ghost" onclick={() => onEdit(point)}>Edit</Button>
               <Button size="sm" variant="danger" onclick={() => onDelete(point.id)}>Delete</Button>
@@ -77,24 +151,111 @@
 
 <style lang="scss">
   @layer components {
-    .admin-table-wrap { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg-elevated); }
-    .admin-table__head { background: var(--bg-muted); border-bottom: 1px solid var(--border); }
-    .admin-table__row { display: grid; gap: 12px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    .admin-table__row:last-child { border-bottom: 0; }
-    .admin-table__row--points { grid-template-columns: 40px minmax(160px, 1.4fr) minmax(120px, 0.9fr) minmax(180px, 2fr) minmax(120px, 0.9fr) minmax(120px, 0.9fr) minmax(120px, 0.8fr); }
-    .admin-table__check { display:flex; align-items:center; justify-content:center; }
-    .admin-table__label, .admin-table__sort { font-size: 12px; font-weight: 700; color: var(--text-muted); text-align: left; }
-    .admin-table__sort { border: 0; background: transparent; padding: 0; cursor: pointer; font: inherit; }
-    .admin-table__cell { font-size: 13px; color: var(--text); min-width: 0; }
-    .admin-table__cell--title { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .admin-table__title-text, .admin-table__cell--desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .admin-table__title-text--btn { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: text; text-align: left; min-width: 0; }
-    .admin-table__inline-input { width: 100%; min-width: 0; border: 1px solid var(--border-strong); border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 13px; color: var(--text); background: var(--bg); }
-    .admin-table__cell--actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .admin-table__action { border: 1px solid var(--border-strong); background: var(--bg-muted); color: var(--text); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; }
-    .admin-table__action--danger { color: var(--danger-text); border-color: var(--danger-border); background: var(--danger-bg); }
-    .admin-table__badge { font-size: 10px; padding: 2px 6px; border-radius: 999px; background: var(--bg-muted); border: 1px solid var(--border-strong); color: var(--text-muted); flex: 0 0 auto; }
-    .admin-table__body { max-height: 60vh; overflow: auto; }
-    .admin-table__empty { padding: 16px 12px; margin: 0; color: var(--text-muted); font-size: 13px; }
+    .admin-table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-elevated);
+    }
+    .admin-table__head {
+      background: var(--bg-muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-table__row {
+      display: grid;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-table__row:last-child {
+      border-bottom: 0;
+    }
+    .admin-table__row--points {
+      grid-template-columns:
+        40px minmax(160px, 1.4fr) minmax(120px, 0.9fr) minmax(180px, 2fr)
+        minmax(120px, 0.9fr) minmax(120px, 0.9fr) minmax(120px, 0.8fr);
+    }
+    .admin-table__check {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .admin-table__label,
+    .admin-table__sort {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: left;
+    }
+    .admin-table__sort {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      font: inherit;
+    }
+    .admin-table__cell {
+      font-size: 13px;
+      color: var(--text);
+      min-width: 0;
+    }
+    .admin-table__cell--title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .admin-table__title-text,
+    .admin-table__cell--desc {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .admin-table__title-text--btn {
+      border: 0;
+      background: none;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      cursor: text;
+      text-align: left;
+      min-width: 0;
+    }
+    .admin-table__inline-input {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 4px 6px;
+      font: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .admin-table__cell--actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .admin-table__badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      flex: 0 0 auto;
+    }
+    .admin-table__body {
+      max-height: 60vh;
+      overflow: auto;
+    }
+    .admin-table__empty {
+      padding: 16px 12px;
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
   }
 </style>
