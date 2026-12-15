@@ -409,7 +409,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Slots/snippets for tooltip/details/controls.
   - Container-query-friendly layout.
 
-- [ ] **Embeddable/widget mode (package demo)**
+- [x] **Embeddable/widget mode (package demo)** (basic /embed route)
   - Files: timeline component/core
   - Compact embeddable timeline (no page chrome), config-driven props.
   - Useful in app and as package demo.
