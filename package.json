@@ -20,6 +20,7 @@
     "format": "prettier --write .",
     "test:unit": "vitest",
     "test": "vitest run",
+    "test:smoke": "node e2e/smoke.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },

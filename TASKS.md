@@ -334,7 +334,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Add quick actions: Today, Clear, Swap start/end (eras), validate leap days/month lengths.
   - Make schema backward-compatible; migrate old ISO date-only values.
 
-- [ ] **Playwright smoke tests**
+- [x] **Playwright smoke tests** (basic smoke script: e2e/smoke.mjs)
   - Files: `tests/` or e2e setup
   - Cover timeline load, zoom/select, mobile vertical resize behavior, admin basic save flow.
 
