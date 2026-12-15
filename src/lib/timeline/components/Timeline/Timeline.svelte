@@ -703,28 +703,34 @@
     }}
   />
 
-  <canvas
-    bind:this={canvas}
-    class="hv-timeline__canvas"
-    tabindex="0"
-    aria-label="History timeline. Use arrow keys to move selection, plus and minus to zoom, F to fit, slash to search."
-    aria-describedby="hv-timeline-a11y-help"
-    onclick={handleCanvasClick}
-    onkeydown={handleCanvasKeydown}
-    onpointermove={handlePointerMove}
-    onpointerleave={handlePointerLeave}
-  ></canvas>
-  <p id="hv-timeline-a11y-help" class="hv-sr-only">Arrow keys move selection. Plus and minus zoom. F fits view. Slash focuses search. Escape clears selection.</p>
-  <div class="hv-sr-only" aria-live="polite" aria-atomic="true">{selectionAnnouncement}. {visibleRange.start} to {visibleRange.end}.</div>
+  <div class="hv-timeline__body" class:hv-timeline__body--with-details={!!(selectedPoint || selectedEra)}>
+    <div class="hv-timeline__canvas-wrap">
+      <canvas
+        bind:this={canvas}
+        class="hv-timeline__canvas"
+        tabindex="0"
+        aria-label="History timeline. Use arrow keys to move selection, plus and minus to zoom, F to fit, slash to search."
+        aria-describedby="hv-timeline-a11y-help"
+        onclick={handleCanvasClick}
+        onkeydown={handleCanvasKeydown}
+        onpointermove={handlePointerMove}
+        onpointerleave={handlePointerLeave}
+      ></canvas>
+      <p id="hv-timeline-a11y-help" class="hv-sr-only">Arrow keys move selection. Plus and minus zoom. F fits view. Slash focuses search. Escape clears selection.</p>
+      <div class="hv-sr-only" aria-live="polite" aria-atomic="true">{selectionAnnouncement}. {visibleRange.start} to {visibleRange.end}.</div>
 
-  {#if hoverTip}
-    <div class="hv-timeline__tooltip" style={`left:${Math.min(hoverTip.x + 12, Math.max(12, width - 220))}px;top:${Math.max(12, hoverTip.y - 10)}px`}>
-      <p class="hv-timeline__tooltip-title">{hoverTip.title}</p>
-      <p class="hv-timeline__tooltip-meta">{hoverTip.meta}</p>
+      {#if hoverTip}
+        <div class="hv-timeline__tooltip" style={`left:${Math.min(hoverTip.x + 12, Math.max(12, width - 220))}px;top:${Math.max(12, hoverTip.y - 10)}px`}>
+          <p class="hv-timeline__tooltip-title">{hoverTip.title}</p>
+          <p class="hv-timeline__tooltip-meta">{hoverTip.meta}</p>
+        </div>
+      {/if}
     </div>
-  {/if}
 
-  <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} onFocusEra={toggleFocusEra} focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId} onCompare={toggleCompare} compareActive={(comparePointId !== null && comparePointId === selectedPointId) || (compareEraId !== null && compareEraId === selectedEraId)} />
+    {#if selectedPoint || selectedEra}
+      <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} onFocusEra={toggleFocusEra} focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId} onCompare={toggleCompare} compareActive={(comparePointId !== null && comparePointId === selectedPointId) || (compareEraId !== null && compareEraId === selectedEraId)} />
+    {/if}
+  </div>
 
   <div class="hv-timeline__list-toggle-row">
     <button type="button" class="hv-timeline__list-toggle" aria-pressed={showListView} onclick={() => (showListView = !showListView)}>
@@ -769,23 +775,28 @@
   @layer components {
     .hv-timeline {
       width: 100%;
-      flex: 1 1 auto;
+      height: 100dvh;
       min-height: 0;
       background: var(--timeline-bg, var(--bg));
       position: relative;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto auto auto;
       container-type: inline-size;
     }
-
+    .hv-timeline__body { display: grid; min-height: 0; position: relative; }
+    .hv-timeline__body--with-details { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); }
+    .hv-timeline__canvas-wrap { position: relative; min-width: 0; min-height: 0; }
     .hv-timeline__canvas {
       display: block;
       width: 100%;
-      flex: 1 1 auto;
-      min-height: 0;
+      height: 100%;
+      min-height: 320px;
       touch-action: none;
       cursor: grab;
+    }
+    @container (max-width: 900px) {
+      .hv-timeline__body--with-details { grid-template-columns: 1fr; grid-template-rows: minmax(0,1fr) auto; }
     }
 
     .hv-timeline__canvas:active {
