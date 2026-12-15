@@ -74,8 +74,8 @@
     }
     .timeline-list__item:hover { background: var(--bg-muted); }
     .timeline-list__item[aria-pressed='true'] { background: var(--bg-muted); box-shadow: inset 0 0 0 1px var(--focus); }
-    .timeline-list__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none; }
-    .timeline-list__dot--era { border-radius: 2px; background: var(--text-muted); }
+    .timeline-list__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--timeline-event-color, #0f766e); flex: none; }
+    .timeline-list__dot--era { border-radius: 2px; background: var(--timeline-era-color, #b45309); }
     .timeline-list__title { font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .timeline-list__meta { font-size: 12px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
     .timeline-list__empty { margin: 0; font-size: 13px; color: var(--text-muted); }

@@ -14,38 +14,44 @@
     focusedEraActive?: boolean;
     onCompare?: () => void;
     compareActive?: boolean;
+    onPrev?: () => void;
+    onNext?: () => void;
   }
 
-  let { selectedPoint, selectedEra, onClose, onFitSelection, onFocusEra, focusedEraActive = false, onCompare, compareActive = false }: TimelineDetailsProps = $props();
+  let { selectedPoint, selectedEra, onClose, onFitSelection, onFocusEra, focusedEraActive = false, onCompare, compareActive = false, onPrev, onNext }: TimelineDetailsProps = $props();
+
+  function yearsAgoLabel(iso: string): string {
+    const year = Number(iso.slice(0, 4));
+    if (!Number.isFinite(year)) return '';
+    const nowYear = new Date().getFullYear();
+    const diff = nowYear - year;
+    if (diff === 0) return 'this year';
+    if (diff > 0) return `${diff} year${diff === 1 ? '' : 's'} ago`;
+    const ahead = Math.abs(diff);
+    return `in ${ahead} year${ahead === 1 ? '' : 's'}`;
+  }
 </script>
 
 {#if selectedPoint || selectedEra}
   <button type="button" class="timeline-details__backdrop" aria-label="Close details" onclick={onClose}></button>
   <aside class="timeline-details" aria-label="Selected details">
-    <div class="timeline-details__header">
-      <div class="timeline-details__heading">
-        {#if selectedPoint}
-          <span class="timeline-details__chip">Event</span>
-          <h2 class="timeline-details__title">{selectedPoint.title}</h2>
-          <p class="timeline-details__meta">{formatIsoToDisplayDateTime(selectedPoint.date)}</p>
-        {:else if selectedEra}
-          <span class="timeline-details__chip timeline-details__chip--era">Era</span>
-          <h2 class="timeline-details__title">{selectedEra.title}</h2>
-          <p class="timeline-details__meta">{formatIsoToDisplayDateTime(selectedEra.start)} → {formatIsoToDisplayDateTime(selectedEra.end)}</p>
-        {/if}
-      </div>
-      <div class="timeline-details__actions">
-        {#if onFitSelection}
-          <Button size="sm" variant="ghost" onclick={onFitSelection}>Fit</Button>
-        {/if}
-        {#if onFocusEra && selectedEra}
-          <Button size="sm" variant="ghost" onclick={onFocusEra}>{focusedEraActive ? 'Unfocus' : 'Focus era'}</Button>
-        {/if}
-        {#if onCompare && (selectedPoint || selectedEra)}
-          <Button size="sm" variant={compareActive ? 'default' : 'ghost'} pressed={compareActive} onclick={onCompare}>{compareActive ? 'Comparing' : 'Compare'}</Button>
-        {/if}
+    <div class="timeline-details__top">
+      <span class={`timeline-details__chip ${selectedEra ? 'timeline-details__chip--era' : 'timeline-details__chip--event'}`}>{selectedEra ? 'Era' : 'Event'}</span>
+      <div class="timeline-details__nav">
+        {#if onPrev}<IconButton label="Previous" variant="ghost" size="sm" onclick={onPrev}><Icon name="chevron-up" size={16} /></IconButton>{/if}
+        {#if onNext}<IconButton label="Next" variant="ghost" size="sm" onclick={onNext}><Icon name="chevron-down" size={16} /></IconButton>{/if}
         <IconButton label="Close details" variant="ghost" onclick={onClose}><Icon role="close" /></IconButton>
       </div>
+    </div>
+
+    <div class="timeline-details__heading">
+      {#if selectedPoint}
+        <h2 class="timeline-details__title">{selectedPoint.title}</h2>
+        <p class="timeline-details__meta">{formatIsoToDisplayDateTime(selectedPoint.date)} <span class="timeline-details__meta-rel">({yearsAgoLabel(selectedPoint.date)})</span></p>
+      {:else if selectedEra}
+        <h2 class="timeline-details__title">{selectedEra.title}</h2>
+        <p class="timeline-details__meta">{formatIsoToDisplayDateTime(selectedEra.start)} → {formatIsoToDisplayDateTime(selectedEra.end)}</p>
+      {/if}
     </div>
 
     {#if selectedPoint?.description}
@@ -59,6 +65,18 @@
     {#if selectedPoint?.url}
       <a class="timeline-details__link" href={selectedPoint.url} target="_blank" rel="noreferrer">Open link</a>
     {/if}
+
+    <div class="timeline-details__footer">
+      {#if onFitSelection}
+        <Button size="sm" variant="ghost" onclick={onFitSelection}><Icon role="fit" size={15}/>Fit</Button>
+      {/if}
+      {#if onFocusEra && selectedEra}
+        <Button size="sm" variant="ghost" onclick={onFocusEra}>{focusedEraActive ? 'Unfocus' : 'Focus era'}</Button>
+      {/if}
+      {#if onCompare && (selectedPoint || selectedEra)}
+        <Button size="sm" variant={compareActive ? 'default' : 'ghost'} pressed={compareActive} onclick={onCompare}><Icon name="check" size={15}/>{compareActive ? 'Comparing' : 'Compare'}</Button>
+      {/if}
+    </div>
   </aside>
 {/if}
 
@@ -81,22 +99,25 @@
       gap: 10px;
       backdrop-filter: blur(8px);
     }
-    .timeline-details__header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .timeline-details__top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .timeline-details__nav { display:inline-flex; align-items:center; gap:2px; }
     .timeline-details__heading { display: grid; gap: 6px; min-width: 0; }
-    .timeline-details__chip { display:inline-flex; width: fit-content; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: var(--bg-muted); color: var(--text); }
-    .timeline-details__chip--era { background: var(--accent-bg, var(--bg-muted)); color: var(--accent-ink, var(--text)); }
+    .timeline-details__chip { display:inline-flex; width: fit-content; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; }
+    .timeline-details__chip--event { background: color-mix(in srgb, #0ea5a5 16%, var(--bg-muted)); color: #0b7f7f; border: 1px solid color-mix(in srgb, #0ea5a5 24%, transparent); }
+    .timeline-details__chip--era { background: color-mix(in srgb, #f59e0b 18%, var(--bg-muted)); color: #b45309; border: 1px solid color-mix(in srgb, #f59e0b 28%, transparent); }
+    :global([data-theme="dark"]) .timeline-details__chip--event { color: #5eead4; }
+    :global([data-theme="dark"]) .timeline-details__chip--era { color: #fcd34d; }
     .timeline-details__title { margin: 0; font-size: 24px; line-height: 1.15; color: var(--text); }
     .timeline-details__meta { margin: 0; font-size: 14px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-    .timeline-details__body { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-muted); white-space: pre-wrap; }
+    .timeline-details__meta-rel { color: var(--text-faint); }
+    .timeline-details__body { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text); white-space: pre-wrap; }
     .timeline-details__empty { margin: 0; font-size: 14px; color: var(--text-faint); }
-    .timeline-details__actions { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .timeline-details__footer { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:4px; }
     .timeline-details__link { font-size: 13px; color: var(--focus); text-decoration: underline; text-underline-offset: 2px; width: fit-content; }
 
     @media (max-width: 800px) {
       .timeline-details__backdrop { display: block; position: absolute; inset: 0; border: 0; background: rgba(47, 42, 37, 0.2); z-index: 4; }
       .timeline-details { inset-inline: 12px; inset-block-end: calc(12px + 56px + env(safe-area-inset-bottom, 0px)); max-inline-size: none; z-index: 8; }
-      .timeline-details__header { flex-direction: column-reverse; }
-      .timeline-details__actions { width: 100%; justify-content: flex-end; }
     }
   }
 </style>

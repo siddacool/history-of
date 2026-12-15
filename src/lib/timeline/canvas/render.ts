@@ -238,17 +238,27 @@ function drawHorizontal(args: DrawArgs): void {
     const baseColor = item.era.color || (selected ? theme.eraFillSelected : theme.eraFill);
     ctx.fillStyle = baseColor;
     ctx.strokeStyle = selected ? theme.eraStrokeSelected : (item.era.color ? theme.eraStroke : theme.eraStroke);
-    ctx.lineWidth = 1;
+    ctx.lineWidth = selected ? 2 : 1;
     drawRoundedRect(ctx, x1, y, w, ERA_HEIGHT, 6);
     ctx.fill();
     ctx.stroke();
+    if (selected) {
+      ctx.save();
+      ctx.strokeStyle = theme.eraStrokeSelected;
+      ctx.globalAlpha = (dimmed ? 0.2 : 1) * 0.35;
+      ctx.lineWidth = 6;
+      drawRoundedRect(ctx, x1, y, w, ERA_HEIGHT, 6);
+      ctx.stroke();
+      ctx.restore();
+      ctx.globalAlpha = dimmed ? 0.2 : 1;
+    }
 
     ctx.save();
     ctx.beginPath();
     ctx.rect(x1 + 8, y, Math.max(0, w - 16), ERA_HEIGHT);
     ctx.clip();
-    ctx.fillStyle = theme.eraLabel;
-    ctx.font = `${Math.round(15 * uiScale)}px ${theme.fontFamily}`;
+    ctx.fillStyle = selected ? theme.eraStrokeSelected : theme.eraLabel;
+    ctx.font = `${selected ? 600 : 500} ${Math.round(15 * uiScale)}px ${theme.fontFamily}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(item.era.title, x1 + 10, y + ERA_HEIGHT / 2 + 0.5);
@@ -277,6 +287,7 @@ function drawHorizontal(args: DrawArgs): void {
   for (const placed of pointLabelLayout.items) {
     if (placed.hidden) continue;
     const point = placed.item;
+    const isSelected = point.id === selectedPointId;
     const pms = isoToTimestampMs(point.date);
     const dimmed = !!focusedEra && (focusedStart == null || focusedEnd == null || pms < focusedStart || pms > focusedEnd);
     ctx.globalAlpha = dimmed ? 0.2 : 1;
@@ -284,15 +295,15 @@ function drawHorizontal(args: DrawArgs): void {
     const laneY = layout.pointAreaY - 10 - placed.lane * (placed.height + 6);
     const labelBottom = laneY;
 
-    ctx.strokeStyle = theme.pointConnector;
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = isSelected ? theme.pointSelected : theme.pointConnector;
+    ctx.lineWidth = isSelected ? 1.5 : 1;
     ctx.beginPath();
     ctx.moveTo(x, axisY);
     ctx.lineTo(x, labelBottom + 2);
     ctx.stroke();
 
-    ctx.fillStyle = theme.label;
-    ctx.font = pointFont;
+    ctx.fillStyle = isSelected ? theme.pointSelected : theme.label;
+    ctx.font = isSelected ? `600 ${Math.round(14 * uiScale)}px ${theme.fontFamily}` : pointFont;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.fillText(point.title, x, laneY);

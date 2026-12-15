@@ -112,7 +112,7 @@
 	@layer components {
 		.hv-timeline-controls {
 			position: absolute;
-			top: 12px;
+			top: 16px;
 			left: 16px;
 			right: 16px;
 			display: grid;

@@ -226,7 +226,6 @@
   let searchInput = $state<HTMLInputElement | null>(null);
   let themeVersion = $state(0);
   let showListView = $state(false);
-  let hoverTip = $state<{ x: number; y: number; title: string; meta: string } | null>(null);
   let focusedEraId = $state<string | null>(null);
   let comparePointId = $state<string | null>(null);
   let compareEraId = $state<string | null>(null);
@@ -471,19 +470,14 @@
     });
     if (hit?.kind === 'point') {
       const p = displayPointEvents.find((x) => x.id === hit.id);
-      if (p) hoverTip = { x: event.offsetX, y: event.offsetY, title: p.title, meta: formatIsoToDisplayDateTime(p.date) };
-      else hoverTip = null;
     } else if (hit?.kind === 'era') {
       const e = displayEras.find((x) => x.id === hit.id);
-      if (e) hoverTip = { x: event.offsetX, y: event.offsetY, title: e.title, meta: `${formatIsoToDisplayDateTime(e.start)} → ${formatIsoToDisplayDateTime(e.end)}` };
-      else hoverTip = null;
     } else {
-      hoverTip = null;
     }
   }
 
   function handlePointerLeave(): void {
-    hoverTip = null;
+    if (canvas) canvas.style.cursor = 'grab';
   }
 
   function handleCanvasClick(event: MouseEvent): void {
@@ -508,11 +502,13 @@
     if (hit?.kind === 'point') {
       selectedPointId = hit.id;
       selectedEraId = null;
+      showListView = false;
       return;
     }
     if (hit?.kind === 'era') {
       selectedEraId = hit.id;
       selectedPointId = null;
+      showListView = false;
       return;
     }
 
@@ -625,6 +621,9 @@
   function closeDetails(): void {
     selectedPointId = null;
     selectedEraId = null;
+    comparePointId = null;
+    compareEraId = null;
+    focusedEraId = null;
   }
 
   const scrubValue = $derived.by(() => {
@@ -719,22 +718,16 @@
       <p id="hv-timeline-a11y-help" class="hv-sr-only">Arrow keys move selection. Plus and minus zoom. F fits view. Slash focuses search. Escape clears selection.</p>
       <div class="hv-sr-only" aria-live="polite" aria-atomic="true">{selectionAnnouncement}. {visibleRange.start} to {visibleRange.end}.</div>
 
-      {#if hoverTip}
-        <div class="hv-timeline__tooltip" style={`left:${Math.min(hoverTip.x + 12, Math.max(12, width - 220))}px;top:${Math.max(12, hoverTip.y - 10)}px`}>
-          <p class="hv-timeline__tooltip-title">{hoverTip.title}</p>
-          <p class="hv-timeline__tooltip-meta">{hoverTip.meta}</p>
-        </div>
-      {/if}
     </div>
 
     {#if selectedPoint || selectedEra}
-      <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} onFocusEra={toggleFocusEra} focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId} onCompare={toggleCompare} compareActive={(comparePointId !== null && comparePointId === selectedPointId) || (compareEraId !== null && compareEraId === selectedEraId)} />
+      <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} onFocusEra={toggleFocusEra} focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId} onCompare={toggleCompare} compareActive={(comparePointId !== null && comparePointId === selectedPointId) || (compareEraId !== null && compareEraId === selectedEraId)} onPrev={() => selectNavigable(-1)} onNext={() => selectNavigable(1)} />
     {/if}
 
     <div class="hv-timeline__overlay-bottom">
       <div class="hv-timeline__overlay-row">
         <div class="hv-timeline__list-toggle-row">
-          <Button size="sm" variant="default" pressed={showListView} onclick={() => (showListView = !showListView)}><Icon name="list" size={15}/>{showListView ? 'Hide list' : 'List'}</Button>
+          <Button size="sm" variant="default" pressed={showListView} onclick={() => { showListView = !showListView; if (showListView) { selectedPointId = null; selectedEraId = null; comparePointId = null; compareEraId = null; } }}><Icon name="list" size={15}/>{showListView ? 'Hide list' : 'List'}</Button>
           <Button size="sm" variant="default" onclick={exportPng}><Icon name="download" size={15}/>PNG</Button>
         </div>
       </div>
@@ -746,8 +739,8 @@
             eras={displayEras}
             {selectedPointId}
             {selectedEraId}
-            onSelectPoint={(id) => { selectedPointId = id; selectedEraId = null; }}
-            onSelectEra={(id) => { selectedEraId = id; selectedPointId = null; }}
+            onSelectPoint={(id) => { selectedPointId = id; selectedEraId = null; showListView = false; }}
+            onSelectEra={(id) => { selectedEraId = id; selectedPointId = null; showListView = false; }}
           />
         </div>
       {/if}
@@ -791,7 +784,7 @@
       position: absolute;
       left: 16px;
       right: 16px;
-      bottom: 16px;
+      bottom: 20px;
       display: grid;
       gap: 8px;
       z-index: 6;
