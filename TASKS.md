@@ -73,12 +73,12 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Cover lane packing, hit-testing, scale/viewport math, date adapter compare/format, viewport serialize/restore.
   - Add now so refactors/features are safe.
 
-- [ ] **Storybook timeline state matrix**
+- [x] **Storybook timeline state matrix**
   - Files: `src/lib/timeline/components/Timeline/*.stories.svelte` and mocks
   - Stories: default, empty, no-results, dense overlap, selected, vertical/mobile, filtered, ancient/BCE, deep-time sample (later), dark theme (later).
   - Use as demo/regression baseline for package extraction.
 
-- [ ] **Reference datasets/fixtures**
+- [x] **Reference datasets/fixtures**
   - Files: `src/lib/events/mocks/*` or timeline mocks
   - Add small, dense-overlap, ancient/BCE, and future deep-time fixture datasets for tests/Storybook/perf.
 
