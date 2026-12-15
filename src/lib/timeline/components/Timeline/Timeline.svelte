@@ -430,7 +430,7 @@
     end={visibleRange.end}
     pointCount={visibleRange.pointCount}
     eraCount={visibleRange.eraCount}
-    selectedLabel={selectedPoint ? `Selected: ${selectedPoint.title}` : selectedEra ? `Selected: ${selectedEra.title}` : 'Click an event or era for details'}
+    selectedLabel={selectedPoint ? `Selected: ${selectedPoint.title}` : selectedEra ? `Selected: ${selectedEra.title}` : ''}
   />
 </div>
 

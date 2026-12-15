@@ -13,8 +13,10 @@
 <div class="hv-timeline-status" aria-label="Timeline status">
 	<div class="hv-timeline-status__left">
 		<span class="hv-timeline-status__range"><strong>{start}</strong> to <strong>{end}</strong></span>
-		<span class="hv-timeline-status__sep">·</span>
-		<span class="hv-timeline-status__selected">{selectedLabel}</span>
+		{#if selectedLabel}
+			<span class="hv-timeline-status__sep">·</span>
+			<span class="hv-timeline-status__selected">{selectedLabel}</span>
+		{/if}
 	</div>
 	<div class="hv-timeline-status__right">
 		<span class="hv-timeline-status__counts">{pointCount} events · {eraCount} eras</span>
@@ -72,7 +74,7 @@
 		}
 
 		.hv-timeline-status__sep {
-			color: #b8aa98;
+			color: var(--text-faint);
 			flex: 0 0 auto;
 		}
 	}
