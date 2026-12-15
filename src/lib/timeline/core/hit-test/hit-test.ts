@@ -1,8 +1,8 @@
 import { isoToTimestampMs } from '#lib/events';
 import type { EraEvent, PointEvent } from '#lib/events';
-import { layoutEras } from './layout';
-import { ERA_GAP, ERA_HEIGHT } from './viewport';
-import type { TimelineHitTarget, TimelineLayoutMetrics } from './types';
+import { layoutEras } from '../layout';
+import { ERA_GAP, ERA_HEIGHT } from '../viewport';
+import type { TimelineHitTarget, TimelineLayoutMetrics } from '../types';
 
 interface HitTestArgs {
   x: number;

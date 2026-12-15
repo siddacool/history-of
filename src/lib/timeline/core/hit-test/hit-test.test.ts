@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hitTestTimeline } from './hit-test';
-import { getLayout } from './viewport';
+import { getLayout } from '../viewport';
 
 const point = {
   id: 'p1',
