@@ -728,13 +728,6 @@
     {/if}
 
     <div class="hv-timeline__overlay-bottom">
-      <div class="hv-timeline__overlay-row">
-        <div class="hv-timeline__list-toggle-row">
-          <Button size="sm" variant="default" pressed={showListView} onclick={() => { showListView = !showListView; if (showListView) { selectedPointId = null; selectedEraId = null; comparePointId = null; compareEraId = null; } }}><Icon name="list" size={15}/>{showListView ? 'Hide list' : 'List'}</Button>
-          <Button size="sm" variant="default" onclick={exportPng}><Icon name="download" size={15}/>PNG</Button>
-        </div>
-      </div>
-
       {#if showListView}
         <div class="hv-timeline__list-panel">
           <TimelineListView
@@ -747,6 +740,13 @@
           />
         </div>
       {/if}
+
+      <div class="hv-timeline__overlay-row">
+        <div class="hv-timeline__list-toggle-row">
+          <Button size="sm" variant="default" pressed={showListView} onclick={() => { showListView = !showListView; if (showListView) { selectedPointId = null; selectedEraId = null; comparePointId = null; compareEraId = null; } }}><Icon name="list" size={15}/>{showListView ? 'Hide list' : 'List'}</Button>
+          <Button size="sm" variant="default" onclick={exportPng}><Icon name="download" size={15}/>PNG</Button>
+        </div>
+      </div>
 
       <TimelineStatusBar
         start={visibleRange.start}
@@ -796,11 +796,13 @@
     .hv-timeline__overlay-bottom > * { pointer-events: auto; }
     .hv-timeline__overlay-row { display:flex; justify-content:flex-end; gap:8px; align-items:end; flex-wrap:wrap; }
     .hv-timeline__list-panel {
-      max-height: min(34vh, 320px);
+      justify-self: end;
+      width: min(420px, calc(100vw - 32px));
+      max-height: min(42vh, 420px);
       overflow: auto;
       border: 1px solid var(--border);
       border-radius: 12px;
-      background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+      background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
       backdrop-filter: blur(8px);
       box-shadow: 0 8px 24px var(--shadow-color);
     }

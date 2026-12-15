@@ -2,27 +2,33 @@
   import { Tabs as BitsTabs } from "bits-ui";
   import type { Snippet } from "svelte";
 
-  interface TabItem {
+  export interface SegmentedItem {
     value: string;
     label: string;
-    icon?: Snippet;
   }
+
   interface Props {
     value?: string;
-    items: TabItem[];
+    items: SegmentedItem[];
     ariaLabel: string;
     onValueChange?: (value: string) => void;
+    /** Custom content for each option. Receives the item. Defaults to text label. */
+    item?: Snippet<[SegmentedItem]>;
     class?: string;
   }
-  let { value = $bindable(""), items, ariaLabel, onValueChange, class: className = "" }: Props = $props();
+
+  let { value = $bindable(""), items, ariaLabel, onValueChange, item, class: className = "" }: Props = $props();
 </script>
 
-<BitsTabs.Root bind:value onValueChange={(v) => onValueChange?.(v)} class={`ui-tabs ${className}`.trim()}>
-  <BitsTabs.List class="ui-tabs__list" aria-label={ariaLabel}>
-    {#each items as item (item.value)}
-      <BitsTabs.Trigger value={item.value} class="ui-tabs__trigger">
-        {#if item.icon}{@render item.icon()}{/if}
-        <span>{item.label}</span>
+<BitsTabs.Root bind:value onValueChange={(v) => onValueChange?.(v)} class={`ui-segmented ${className}`.trim()}>
+  <BitsTabs.List class="ui-segmented__list" aria-label={ariaLabel}>
+    {#each items as it (it.value)}
+      <BitsTabs.Trigger value={it.value} class="ui-segmented__trigger">
+        {#if item}
+          {@render item(it)}
+        {:else}
+          <span>{it.label}</span>
+        {/if}
       </BitsTabs.Trigger>
     {/each}
   </BitsTabs.List>
@@ -30,7 +36,7 @@
 
 <style lang="scss">
   @layer components {
-    :global(.ui-tabs__list) {
+    :global(.ui-segmented__list) {
       display: inline-flex;
       gap: 2px;
       padding: 3px;
@@ -39,7 +45,8 @@
       border-radius: 10px;
       flex-wrap: nowrap;
     }
-    :global(.ui-tabs__trigger) { white-space: nowrap;
+    :global(.ui-segmented__trigger) {
+      white-space: nowrap;
       font: inherit;
       font-size: 13px;
       font-weight: 500;
@@ -54,14 +61,14 @@
       gap: 6px;
       cursor: pointer;
     }
-    :global(.ui-tabs__trigger:hover) { color: var(--text); }
-    :global(.ui-tabs__trigger[data-state="active"]) {
+    :global(.ui-segmented__trigger:hover) { color: var(--text); }
+    :global(.ui-segmented__trigger[data-state="active"]) {
       background: var(--bg-elevated);
       color: var(--text);
-      border-color: var(--border-strong);
+      border-color: var(--focus);
       box-shadow: 0 1px 2px var(--shadow-color);
       font-weight: 600;
     }
-    :global(.ui-tabs__trigger:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+    :global(.ui-segmented__trigger:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
   }
 </style>

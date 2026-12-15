@@ -153,6 +153,17 @@
     </section>
 
     <section class="settings-modal__section">
+      <h3 class="settings-modal__heading">Shortcuts</h3>
+      <dl class="settings-modal__shortcuts">
+        <div class="settings-modal__shortcut"><dt>Zoom</dt><dd><kbd>+</kbd> <kbd>-</kbd> or scroll / pinch</dd></div>
+        <div class="settings-modal__shortcut"><dt>Pan</dt><dd>Drag</dd></div>
+        <div class="settings-modal__shortcut"><dt>Fit</dt><dd><kbd>F</kbd> or <kbd>0</kbd></dd></div>
+        <div class="settings-modal__shortcut"><dt>Search</dt><dd><kbd>/</kbd></dd></div>
+        <div class="settings-modal__shortcut"><dt>Close</dt><dd><kbd>Esc</kbd></dd></div>
+      </dl>
+    </section>
+
+    <section class="settings-modal__section">
       <h3 class="settings-modal__heading">About</h3>
       <p class="settings-modal__desc settings-modal__desc--standalone">A visual timeline of historical events and eras.</p>
       <dl class="info-dialog__meta">
@@ -268,6 +279,23 @@
     .settings-modal__label { font-weight: 600; color: var(--text); font-size: 14px; }
     .settings-modal__desc { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
     .settings-modal__desc--standalone { margin-top: 0; }
+    .settings-modal__shortcuts { margin: 0; display: grid; gap: 8px; }
+    .settings-modal__shortcut { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: baseline; }
+    .settings-modal__shortcut dt { font-size: 13px; color: var(--text-muted); }
+    .settings-modal__shortcut dd { margin: 0; font-size: 13px; color: var(--text); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .settings-modal__shortcut kbd {
+      font: inherit;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 1px 6px;
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      background: var(--bg-muted);
+      color: var(--text);
+      min-width: 20px;
+      text-align: center;
+    }
     @media (max-width: 640px) { .settings-modal__row { flex-direction: column; align-items: flex-start; } }
   }
 </style>
