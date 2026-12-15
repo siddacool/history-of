@@ -44,6 +44,8 @@
     isVerticalMode,
   } from '../../core';
   import TimelineDetails from './TimelineDetails/TimelineDetails.svelte';
+  import TimelineControls from '../TimelineControls/TimelineControls.svelte';
+  import TimelineStatusBar from '../TimelineStatusBar/TimelineStatusBar.svelte';
 
   let {
     pointEvents,
@@ -389,157 +391,18 @@
 <svelte:window onkeydown={handleWindowKeydown} />
 
 <div class="hv-timeline" bind:this={container}>
-  <div class="hv-timeline__controls">
-    <div class="hv-timeline__controls-left"></div>
-    <div class="hv-timeline__controls-center">
-      <label class="hv-timeline__search" aria-label="Search timeline">
-        <svg
-          class="hv-timeline__search-icon"
-          viewBox="0 0 24 24"
-          width="16"
-          height="16"
-          aria-hidden="true"
-        >
-          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-          <path
-            d="M16 16l4.2 4.2"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-          />
-        </svg>
-        <input
-          bind:this={searchInput}
-          type="search"
-          bind:value={search}
-          placeholder="Search..."
-          class="hv-timeline__search-input"
-        />
-      </label>
-      {#if onSettings}
-        <button
-          type="button"
-          class="hv-timeline__control hv-timeline__control--settings hv-timeline__control--mobile-only"
-          onclick={onSettings}
-          aria-label="Settings"
-          title="Settings"
-        >
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <path
-              d="M4 7h16M4 12h16M4 17h16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-            />
-          </svg>
-        </button>
-      {/if}
-    </div>
-    <div class="hv-timeline__controls-right">
-      <button
-        type="button"
-        class="hv-timeline__control hv-timeline__control--desktop-only"
-        aria-label="Zoom out"
-        title="Zoom out"
-        onclick={() => handleZoomClick('out')}
-        onpointerdown={() => startZoom('out')}
-        onpointerup={stopZoom}
-        onpointerleave={stopZoom}
-        onpointercancel={stopZoom}
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-          <path
-            d="M16 16l4.2 4.2M8 11h6"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-          />
-        </svg>
-      </button>
-      <button
-        type="button"
-        class="hv-timeline__control hv-timeline__control--desktop-only"
-        aria-label="Zoom in"
-        title="Zoom in"
-        onclick={() => handleZoomClick('in')}
-        onpointerdown={() => startZoom('in')}
-        onpointerup={stopZoom}
-        onpointerleave={stopZoom}
-        onpointercancel={stopZoom}
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-          <path
-            d="M16 16l4.2 4.2M11 8v6M8 11h6"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-          />
-        </svg>
-      </button>
-      <button
-        type="button"
-        class="hv-timeline__control hv-timeline__control--desktop-only"
-        onclick={fit}
-        aria-label="Fit to view"
-        title="Fit to view"
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path
-            d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4M8 12h8"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </button>
-      {#if onSettings}
-        <button
-          type="button"
-          class="hv-timeline__control hv-timeline__control--desktop-only"
-          onclick={onSettings}
-          aria-label="Settings"
-          title="Settings"
-        >
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <path
-              d="M4 7h16M4 12h16M4 17h16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-            />
-          </svg>
-        </button>
-      {/if}
-    </div>
-  </div>
+  <TimelineControls
+    bind:search
+    bind:searchInput
+    {onSettings}
+    onFit={fit}
+    onZoomIn={zoomIn}
+    onZoomOut={zoomOut}
+    onZoomStart={startZoom}
+    onZoomStop={stopZoom}
+    onZoomClick={handleZoomClick}
+  />
 
-  <button
-    type="button"
-    class="hv-timeline__control hv-timeline__fit-float"
-    onclick={fit}
-    aria-label="Fit to view"
-    title="Fit to view"
-  >
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-      <path
-        d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4M8 12h8"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
-  </button>
   <canvas
     bind:this={canvas}
     class="hv-timeline__canvas"
@@ -549,16 +412,13 @@
 
   <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} />
 
-  <div class="hv-timeline__statusbar" aria-label="Timeline status">
-    <div class="hv-timeline__status-left">
-      <span class="hv-timeline__status-range"><strong>{visibleRange.start}</strong> to <strong>{visibleRange.end}</strong></span>
-      <span class="hv-timeline__status-sep">·</span>
-      <span class="hv-timeline__status-selected">{selectedPoint ? `Selected: ${selectedPoint.title}` : selectedEra ? `Selected: ${selectedEra.title}` : 'Click an event or era for details'}</span>
-    </div>
-    <div class="hv-timeline__status-right">
-      <span class="hv-timeline__status-counts">{visibleRange.pointCount} events · {visibleRange.eraCount} eras</span>
-    </div>
-  </div>
+  <TimelineStatusBar
+    start={visibleRange.start}
+    end={visibleRange.end}
+    pointCount={visibleRange.pointCount}
+    eraCount={visibleRange.eraCount}
+    selectedLabel={selectedPoint ? `Selected: ${selectedPoint.title}` : selectedEra ? `Selected: ${selectedEra.title}` : 'Click an event or era for details'}
+  />
 </div>
 
 <style lang="scss">
@@ -575,149 +435,6 @@
       container-type: inline-size;
     }
 
-    .hv-timeline__controls {
-      position: absolute;
-      top: 12px;
-      left: 16px;
-      right: 16px;
-      display: grid;
-      grid-template-columns: 1fr minmax(240px, 420px) 1fr;
-      align-items: start;
-      gap: 12px;
-      z-index: 2;
-    }
-
-    .hv-timeline__controls-left {
-      min-width: 0;
-    }
-
-    .hv-timeline__controls-center {
-      display: flex;
-      justify-content: center;
-      min-width: 0;
-    }
-
-    .hv-timeline__controls-right {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      min-width: 0;
-    }
-
-    .hv-timeline__search {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      height: var(--control-size, 38px);
-      padding: 0 12px;
-      border: 1px solid #b9ac99;
-      border-radius: 10px;
-      background: rgba(255, 250, 242, 0.96);
-      color: #5f564d;
-      box-shadow: 0 2px 8px rgba(47, 42, 37, 0.06);
-      width: 100%;
-      min-width: 0;
-    }
-
-    .hv-timeline__search-icon {
-      flex: 0 0 auto;
-      color: #7a6f62;
-    }
-
-    .hv-timeline__search-input {
-      border: 0;
-      outline: none;
-      background: transparent;
-      color: #2f2a25;
-      font: inherit;
-      font-size: 13px;
-      min-width: 0;
-      width: 100%;
-      padding: 0;
-    }
-
-    .hv-timeline__search-input::placeholder {
-      color: #8a8075;
-    }
-
-    .hv-timeline__control.hv-timeline__fit-float {
-      display: none;
-    }
-
-    .hv-timeline__control.hv-timeline__control--mobile-only {
-      display: none;
-    }
-
-    @container (max-width: 700px) {
-      .hv-timeline__controls {
-        left: 12px;
-        right: 12px;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        align-items: center;
-      }
-
-      .hv-timeline__controls-left {
-        display: none;
-      }
-
-      .hv-timeline__controls-center {
-        order: 1;
-        width: 100%;
-        flex: 0 0 100%;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .hv-timeline__search {
-        flex: 1 1 auto;
-      }
-
-      .hv-timeline__controls-right {
-        display: none;
-      }
-
-      .hv-timeline__control.hv-timeline__control--desktop-only {
-        display: none;
-      }
-
-      .hv-timeline__control.hv-timeline__control--mobile-only {
-        display: inline-flex;
-      }
-
-      .hv-timeline__control.hv-timeline__fit-float {
-        display: inline-flex;
-        position: absolute;
-        right: 12px;
-        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-        z-index: 3;
-      }
-    }
-
-    .hv-timeline__control {
-      width: var(--control-size, 38px);
-      height: var(--control-size, 38px);
-      padding: 0;
-      border: 1px solid #b9ac99;
-      border-radius: 10px;
-      background: rgba(255, 250, 242, 0.96);
-      color: #3f372f;
-      font: inherit;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 8px rgba(47, 42, 37, 0.06);
-    }
-
-    .hv-timeline__control:hover {
-      background: #fff;
-    }
-
     .hv-timeline__canvas {
       display: block;
       width: 100%;
@@ -731,57 +448,5 @@
       cursor: grabbing;
     }
 
-    .hv-timeline__statusbar {
-      flex: 0 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 10px 16px;
-      border-top: 1px solid #d8cfbf;
-      background: #f1ebe1;
-      font-size: 13px;
-      color: #5f564d;
-      min-height: 40px;
-      overflow: hidden;
-    }
-
-    .hv-timeline__status-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      overflow: hidden;
-      white-space: nowrap;
-      flex: 1 1 auto;
-    }
-
-    .hv-timeline__status-range,
-    .hv-timeline__status-selected {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .hv-timeline__status-range strong {
-      color: #3f372f;
-      font-weight: 600;
-    }
-
-    .hv-timeline__status-selected {
-      color: #7a6f62;
-      min-width: 0;
-    }
-
-    .hv-timeline__status-right {
-      flex: 0 0 auto;
-      white-space: nowrap;
-      color: #5f564d;
-    }
-
-    .hv-timeline__status-sep {
-      color: #b8aa98;
-      flex: 0 0 auto;
-    }
   }
 </style>
