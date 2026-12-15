@@ -64,7 +64,7 @@
     /* Timeline semantic tokens */
     --timeline-bg: var(--sand-1);
     --timeline-axis: var(--sand-11);
-    --timeline-grid: var(--sand-a6);
+    --timeline-grid: var(--sand-a4);
     --timeline-tick-major: var(--sand-10);
     --timeline-tick-minor: var(--sand-7);
     --timeline-tick-label: var(--sand-11);
@@ -87,7 +87,7 @@
        We keep semantic alias names stable; only override tokens that need different alpha choices. */
     --overlay: var(--black-a10);
     --shadow-color: var(--black-a6);
-    --timeline-grid: var(--sand-a6);
+    --timeline-grid: var(--sand-a4);
   }
 
   html, body {
