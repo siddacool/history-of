@@ -142,6 +142,8 @@
       selectedEraId,
       zoomK: transform.k,
       focusedEraId,
+      comparePointId,
+      compareEraId,
       timeToPixel: (ms: number) => z(new Date(ms)),
     });
   }
@@ -214,6 +216,8 @@
   let showListView = $state(false);
   let hoverTip = $state<{ x: number; y: number; title: string; meta: string } | null>(null);
   let focusedEraId = $state<string | null>(null);
+  let comparePointId = $state<string | null>(null);
+  let compareEraId = $state<string | null>(null);
 
   $effect(() => {
     if (typeof document === 'undefined') return;
@@ -528,6 +532,18 @@
     setViewportState(createViewportState({ startMs: ms - half, endMs: ms + half, selectedPointId, selectedEraId, search }));
   }
 
+  function toggleCompare(): void {
+    if (selectedPoint) {
+      comparePointId = comparePointId === selectedPoint.id ? null : selectedPoint.id;
+      compareEraId = null;
+      return;
+    }
+    if (selectedEra) {
+      compareEraId = compareEraId === selectedEra.id ? null : selectedEra.id;
+      comparePointId = null;
+    }
+  }
+
   function toggleFocusEra(): void {
     if (!selectedEra) return;
     if (focusedEraId === selectedEra.id) { focusedEraId = null; return; }
@@ -645,7 +661,7 @@
   {/if}
 
   <TimelineLegend {eras} />
-  <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} onFocusEra={toggleFocusEra} focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId} />
+  <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} onFocusEra={toggleFocusEra} focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId} onCompare={toggleCompare} compareActive={(comparePointId !== null && comparePointId === selectedPointId) || (compareEraId !== null && compareEraId === selectedEraId)} />
 
   <div class="hv-timeline__list-toggle-row">
     <button type="button" class="hv-timeline__list-toggle" aria-pressed={showListView} onclick={() => (showListView = !showListView)}>

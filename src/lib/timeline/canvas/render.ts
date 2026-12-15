@@ -25,6 +25,8 @@ export interface RenderTimelineArgs {
   zoomK?: number;
   /** Focused era id (dims non-focused content). */
   focusedEraId?: string | null;
+  comparePointId?: string | null;
+  compareEraId?: string | null;
   /** Maps a timestamp (ms) to a pixel coordinate on the main axis. */
   timeToPixel: (ms: number) => number;
 }
@@ -47,6 +49,8 @@ export function renderTimeline(args: RenderTimelineArgs): void {
     selectedEraId,
     zoomK = 1,
     focusedEraId = null,
+    comparePointId = null,
+    compareEraId = null,
     timeToPixel,
   } = args;
   const vertical = layout.vertical;
@@ -75,6 +79,8 @@ export function renderTimeline(args: RenderTimelineArgs): void {
       selectedEraId,
       zoomK,
       focusedEraId,
+      comparePointId,
+      compareEraId,
       timeToPixel,
       rangeMin,
       rangeMax,
@@ -94,6 +100,8 @@ export function renderTimeline(args: RenderTimelineArgs): void {
       selectedEraId,
       zoomK,
       focusedEraId,
+      comparePointId,
+      compareEraId,
       timeToPixel,
       rangeMin,
       rangeMax,
@@ -136,6 +144,8 @@ interface DrawArgs {
   selectedEraId: string | null;
   zoomK: number;
   focusedEraId: string | null;
+  comparePointId: string | null;
+  compareEraId: string | null;
   timeToPixel: (ms: number) => number;
   rangeMin: number;
   rangeMax: number;
@@ -156,6 +166,8 @@ function drawHorizontal(args: DrawArgs): void {
     selectedEraId,
     zoomK,
     focusedEraId,
+    comparePointId,
+    compareEraId,
     timeToPixel,
   } = args;
   const axisY = layout.axisY;
@@ -310,6 +322,35 @@ function drawHorizontal(args: DrawArgs): void {
     }
     ctx.globalAlpha = 1;
   }
+
+  // compare ghost
+  if (comparePointId && comparePointId !== selectedPointId) {
+    const p = pointEvents.find((x) => x.id === comparePointId);
+    if (p) {
+      const x = Math.round(timeToPixel(isoToTimestampMs(p.date))) + 0.5;
+      ctx.save();
+      ctx.strokeStyle = theme.pointSelected;
+      ctx.setLineDash([4,3]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x, axisY); ctx.lineTo(x, layout.pointAreaY - 8); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(x, axisY, 7 * uiScale, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  if (compareEraId && compareEraId !== selectedEraId) {
+    const e = eras.find((x) => x.id === compareEraId);
+    if (e) {
+      const x1 = timeToPixel(isoToTimestampMs(e.start));
+      const x2 = timeToPixel(isoToTimestampMs(e.end));
+      ctx.save();
+      ctx.strokeStyle = theme.eraStrokeSelected;
+      ctx.setLineDash([5,4]);
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x1, layout.eraTop, Math.max(2, x2-x1), ERA_HEIGHT);
+      ctx.restore();
+    }
+  }
 }
 
 function drawVertical(args: DrawArgs): void {
@@ -327,6 +368,8 @@ function drawVertical(args: DrawArgs): void {
     selectedEraId,
     zoomK,
     focusedEraId,
+    comparePointId,
+    compareEraId,
     timeToPixel,
   } = args;
   const axisX = layout.axisX;

@@ -10,9 +10,11 @@
     onFitSelection?: () => void;
     onFocusEra?: () => void;
     focusedEraActive?: boolean;
+    onCompare?: () => void;
+    compareActive?: boolean;
   }
 
-  let { selectedPoint, selectedEra, onClose, onFitSelection, onFocusEra, focusedEraActive = false }: TimelineDetailsProps = $props();
+  let { selectedPoint, selectedEra, onClose, onFitSelection, onFocusEra, focusedEraActive = false, onCompare, compareActive = false }: TimelineDetailsProps = $props();
 </script>
 
 {#if selectedPoint || selectedEra}
@@ -47,6 +49,9 @@
         {#if selectedPoint || selectedEra}
           {@const id = selectedPoint?.id ?? selectedEra?.id ?? ''}
           <button type="button" class="timeline-details__action" aria-pressed={bookmarkStore.has(id)} onclick={() => bookmarkStore.toggle(id)}>{bookmarkStore.has(id) ? 'Bookmarked' : 'Bookmark'}</button>
+        {/if}
+        {#if onCompare && (selectedPoint || selectedEra)}
+          <button type="button" class="timeline-details__action" aria-pressed={compareActive} onclick={onCompare}>{compareActive ? 'Comparing' : 'Compare'}</button>
         {/if}
         <button type="button" class="timeline-details__close" onclick={onClose} aria-label="Close details">×</button>
       </div>
