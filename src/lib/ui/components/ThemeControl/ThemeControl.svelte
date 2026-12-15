@@ -30,7 +30,7 @@
 			background: var(--bg-muted);
 			border: 1px solid var(--border);
 			border-radius: 10px;
-			flex-wrap: wrap;
+			flex-wrap: nowrap;
 		}
 		:global(.theme-tabs__trigger) {
 			font: inherit;

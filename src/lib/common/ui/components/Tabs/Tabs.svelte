@@ -37,9 +37,9 @@
       background: var(--bg-muted);
       border: 1px solid var(--border);
       border-radius: 10px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
-    :global(.ui-tabs__trigger) {
+    :global(.ui-tabs__trigger) { white-space: nowrap;
       font: inherit;
       font-size: 13px;
       font-weight: 500;
