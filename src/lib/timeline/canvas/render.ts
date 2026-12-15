@@ -257,7 +257,7 @@ function drawHorizontal(args: DrawArgs): void {
     ctx.beginPath();
     ctx.rect(x1 + 8, y, Math.max(0, w - 16), ERA_HEIGHT);
     ctx.clip();
-    ctx.fillStyle = selected ? theme.eraStrokeSelected : theme.eraLabel;
+    ctx.fillStyle = theme.eraLabel;
     ctx.font = `${selected ? 600 : 500} ${Math.round(15 * uiScale)}px ${theme.fontFamily}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
@@ -302,7 +302,7 @@ function drawHorizontal(args: DrawArgs): void {
     ctx.lineTo(x, labelBottom + 2);
     ctx.stroke();
 
-    ctx.fillStyle = theme.label;
+    ctx.fillStyle = isSelected ? theme.pointSelected : theme.label;
     ctx.font = isSelected ? `600 ${Math.round(14 * uiScale)}px ${theme.fontFamily}` : pointFont;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
