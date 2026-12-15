@@ -1,5 +1,7 @@
 <script lang="ts">
 	import Icon from '#lib/common/ui/components/icons/Icon.svelte';
+	import Button from '#lib/common/ui/components/Button/Button.svelte';
+	import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
 	interface Props {
 		search?: string;
 		searchInput?: HTMLInputElement | null;
@@ -57,27 +59,13 @@
 			{/if}
 		</div>
 		{#if onSettings}
-			<button
-				type="button"
-				class="hv-timeline-controls__btn hv-timeline-controls__btn--settings hv-timeline-controls__btn--mobile-only"
-				onclick={onSettings}
-				aria-label="Settings"
-				title="Settings"
-			>
-				<Icon name="settings" />
-			</button>
+			<IconButton label="Settings" variant="default" class="hv-timeline-controls__btn--mobile-only" onclick={onSettings}><Icon name="settings" /></IconButton>
 		{/if}
 	</div>
 	<div class="hv-timeline-controls__right">
-		<button type="button" class="hv-timeline-controls__btn hv-timeline-controls__btn--desktop-only" aria-label="Zoom out" title="Zoom out" onclick={() => onZoomClick('out')} onpointerdown={() => onZoomStart('out')} onpointerup={onZoomStop} onpointerleave={onZoomStop} onpointercancel={onZoomStop}>
-			<Icon name="minus" />
-		</button>
-		<button type="button" class="hv-timeline-controls__btn hv-timeline-controls__btn--desktop-only" aria-label="Zoom in" title="Zoom in" onclick={() => onZoomClick('in')} onpointerdown={() => onZoomStart('in')} onpointerup={onZoomStop} onpointerleave={onZoomStop} onpointercancel={onZoomStop}>
-			<Icon name="plus" />
-		</button>
-		<button type="button" class="hv-timeline-controls__btn hv-timeline-controls__btn--desktop-only" onclick={onFit} aria-label="Fit to view" title="Fit to view">
-			<Icon name="fit" />
-		</button>
+		<IconButton label="Zoom out" class="hv-timeline-controls__btn--desktop-only" onclick={() => onZoomClick('out')} onpointerdown={() => onZoomStart('out')} onpointerup={onZoomStop} onpointerleave={onZoomStop} onpointercancel={onZoomStop}><Icon name="minus" /></IconButton>
+		<IconButton label="Zoom in" class="hv-timeline-controls__btn--desktop-only" onclick={() => onZoomClick('in')} onpointerdown={() => onZoomStart('in')} onpointerup={onZoomStop} onpointerleave={onZoomStop} onpointercancel={onZoomStop}><Icon name="plus" /></IconButton>
+		<IconButton label="Fit to view" class="hv-timeline-controls__btn--desktop-only" onclick={onFit}><Icon name="fit" /></IconButton>
 		{#if onSettings}
 			<button type="button" class="hv-timeline-controls__btn hv-timeline-controls__btn--desktop-only" onclick={onSettings} aria-label="Settings" title="Settings">
 				<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">

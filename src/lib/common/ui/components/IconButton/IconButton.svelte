@@ -11,13 +11,17 @@
     disabled?: boolean;
     pressed?: boolean;
     onclick?: (e: MouseEvent) => void;
+    onpointerdown?: (e: PointerEvent) => void;
+    onpointerup?: (e: PointerEvent) => void;
+    onpointerleave?: (e: PointerEvent) => void;
+    onpointercancel?: (e: PointerEvent) => void;
     class?: string;
     children?: Snippet;
   }
-  let { label, href, variant = "ghost", size = "md", type = "button", disabled = false, pressed, onclick, class: className = "", children }: Props = $props();
+  let { label, href, variant = "ghost", size = "md", type = "button", disabled = false, pressed, onclick, onpointerdown, onpointerup, onpointerleave, onpointercancel, class: className = "", children }: Props = $props();
 </script>
 
-<Button {href} {variant} size="icon" {type} {disabled} {pressed} {onclick} class={`${size === "sm" ? "ui-icon-btn--sm" : ""} ${className}`.trim()} aria-label={label} title={label}>
+<Button {href} {variant} size="icon" {type} {disabled} {pressed} {onclick} {onpointerdown} {onpointerup} {onpointerleave} {onpointercancel} class={`${size === "sm" ? "ui-icon-btn--sm" : ""} ${className}`.trim()} aria-label={label} title={label}>
   {@render children?.()}
 </Button>
 
