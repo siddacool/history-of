@@ -12,7 +12,6 @@
     pointEvents: PointEvent[];
     eras: EraEvent[];
     search?: string;
-    title?: string;
     onSettings?: () => void;
     onViewportChange?: (state: ViewportState) => void;
     api?: TimelineViewportApi | null;
@@ -50,7 +49,6 @@
     pointEvents,
     eras,
     search = $bindable(''),
-    title = '',
     onSettings,
     onViewportChange,
     api = $bindable(null),
@@ -552,25 +550,13 @@
 
   <div class="hv-timeline__statusbar" aria-label="Timeline status">
     <div class="hv-timeline__status-left">
-      <span class="hv-timeline__status-item">
-        <strong>{visibleRange.start}</strong> to <strong>{visibleRange.end}</strong>
-      </span>
-      <span class="hv-timeline__status-sep">·</span>
-      <span class="hv-timeline__status-item">{visibleRange.pointCount} events</span>
-      <span class="hv-timeline__status-sep">·</span>
-      <span class="hv-timeline__status-item">{visibleRange.eraCount} eras</span>
-      <span class="hv-timeline__status-sep">·</span>
-      <span class="hv-timeline__status-item hv-timeline__status-item--muted">
-        {selectedPoint
-          ? `Selected: ${selectedPoint.title}`
-          : selectedEra
-            ? `Selected: ${selectedEra.title}`
-            : 'Click an event or era for details'}
-      </span>
+      <span class="hv-timeline__status-range"><strong>{visibleRange.start}</strong> to <strong>{visibleRange.end}</strong></span>
+      <span class="hv-timeline__status-sep">Â·</span>
+      <span class="hv-timeline__status-selected">{selectedPoint ? `Selected: ${selectedPoint.title}` : selectedEra ? `Selected: ${selectedEra.title}` : 'Click an event or era for details'}</span>
     </div>
-    {#if title}
-      <div class="hv-timeline__status-title" {title}>{title}</div>
-    {/if}
+    <div class="hv-timeline__status-right">
+      <span class="hv-timeline__status-counts">{visibleRange.pointCount} events Â· {visibleRange.eraCount} eras</span>
+    </div>
   </div>
 </div>
 
@@ -766,35 +752,35 @@
       min-width: 0;
       overflow: hidden;
       white-space: nowrap;
+      flex: 1 1 auto;
     }
 
-    .hv-timeline__status-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: #5f564d;
+    .hv-timeline__status-range,
+    .hv-timeline__status-selected {
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
-      flex: 0 0 auto;
     }
 
-    @container (max-width: 700px) {
-      .hv-timeline__status-title {
-        display: none;
-      }
-    }
-
-    .hv-timeline__status-item strong {
+    .hv-timeline__status-range strong {
       color: #3f372f;
       font-weight: 600;
     }
 
-    .hv-timeline__status-sep {
-      color: #b8aa98;
+    .hv-timeline__status-selected {
+      color: #7a6f62;
+      min-width: 0;
     }
 
-    .hv-timeline__status-item--muted {
-      color: #7a6f62;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .hv-timeline__status-right {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      color: #5f564d;
+    }
+
+    .hv-timeline__status-sep {
+      color: #b8aa98;
+      flex: 0 0 auto;
     }
   }
 </style>

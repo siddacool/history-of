@@ -1,4 +1,4 @@
-<script module lang="ts">
+﻿<script module lang="ts">
   import { defineMeta } from '@storybook/sveltekit';
   import Timeline from './Timeline.svelte';
   import { timelineDataMock } from '../../../events/mocks/timeline.mock';
@@ -19,7 +19,6 @@
       pointEvents: timelineDataMock.pointEvents,
       eras: timelineDataMock.eras,
       search: '',
-      title: 'History of',
     },
   });
 </script>
@@ -42,7 +41,6 @@
   args={{
     pointEvents: timelineDenseOverlapFixture.pointEvents,
     eras: timelineDenseOverlapFixture.eras,
-    title: 'Dense fixture',
   }}
 />
 
@@ -51,7 +49,6 @@
   args={{
     pointEvents: timelineAncientFixture.pointEvents,
     eras: timelineAncientFixture.eras,
-    title: 'Ancient history',
   }}
 />
 
@@ -60,7 +57,6 @@
   args={{
     pointEvents: timelineDeepTimePlaceholderFixture.pointEvents,
     eras: timelineDeepTimePlaceholderFixture.eras,
-    title: 'Deep time (placeholder)',
   }}
 />
 

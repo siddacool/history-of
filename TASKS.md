@@ -135,7 +135,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Next (Stage 4 - Timeline readability)
 
-- [ ] **Bottom status bar layout (no layout shift)**
+- [x] **Bottom status bar layout (no layout shift)**
   - Files: `src/lib/timeline/components/Timeline/Timeline.svelte`, `src/routes/+page.svelte`
   - Remove the "History of" title from the bottom status bar (and remove unused `title` prop/markup/styles if no longer needed).
   - Left side: dynamic info only (visible range + selected item label). Keep it truncatable.

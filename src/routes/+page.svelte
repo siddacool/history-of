@@ -68,7 +68,6 @@
     pointEvents={filteredTimeline.pointEvents}
     eras={filteredTimeline.eras}
     bind:search
-    title="History of"
     onSettings={() => (settingsOpen = true)}
   />
   {#if isNoResults}
