@@ -50,7 +50,6 @@
   import TimelineListView from './TimelineListView/TimelineListView.svelte';
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
-  import TimelineBreadcrumbs from './TimelineBreadcrumbs/TimelineBreadcrumbs.svelte';
 
   let {
     pointEvents,
@@ -728,7 +727,6 @@
       {/if}
       <div class="hv-timeline__overlay-bottom">
         <div class="hv-timeline__overlay-row">
-          <TimelineBreadcrumbs rangeStart={visibleRange.start} rangeEnd={visibleRange.end} onFit={fit} />
           <div class="hv-timeline__list-toggle-row">
             <Button size="sm" variant="default" pressed={showListView} onclick={() => (showListView = !showListView)}><Icon name="list" size={15}/>{showListView ? 'Hide list' : 'List'}</Button>
             <Button size="sm" variant="default" onclick={exportPng}><Icon name="download" size={15}/>PNG</Button>
@@ -799,7 +797,7 @@
       pointer-events: none;
     }
     .hv-timeline__overlay-bottom > * { pointer-events: auto; }
-    .hv-timeline__overlay-row { display:flex; justify-content:space-between; gap:8px; align-items:end; flex-wrap:wrap; }
+    .hv-timeline__overlay-row { display:flex; justify-content:flex-end; gap:8px; align-items:end; flex-wrap:wrap; }
     .hv-timeline__list-panel {
       max-height: min(34vh, 320px);
       overflow: auto;
