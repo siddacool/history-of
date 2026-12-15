@@ -343,9 +343,39 @@
     else zoomOut();
   }
 
+  function prefersReducedMotionNow(): boolean {
+    if (typeof window === 'undefined') return false;
+    const pref = document.documentElement.dataset.motion;
+    if (pref === 'reduce') return true;
+    if (pref === 'full') return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function animateTransformTo(target: ZoomTransform): void {
+    if (!canvas || !zoomBehavior) return;
+    if (prefersReducedMotionNow()) {
+      zoomBehavior.transform(select(canvas), target);
+      return;
+    }
+    const start = transform;
+    const startT = performance.now();
+    const dur = 220;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - startT) / dur);
+      const e = 1 - Math.pow(1 - t, 3);
+      const k = start.k + (target.k - start.k) * e;
+      const x = start.x + (target.x - start.x) * e;
+      const y = start.y + (target.y - start.y) * e;
+      const next = zoomIdentity.translate(x, y).scale(k);
+      zoomBehavior!.transform(select(canvas!), next);
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
   function fit(): void {
     if (!canvas || !zoomBehavior) return;
-    zoomBehavior.transform(select(canvas), zoomIdentity);
+    animateTransformTo(zoomIdentity);
   }
 
   function getViewportState(): ViewportState {
@@ -377,11 +407,11 @@
     if (vertical) {
       const y0 = base(new Date(next.startMs));
       const ty = VERTICAL_TOP - y0 * k;
-      zoomBehavior.transform(select(canvas), zoomIdentity.translate(0, ty).scale(k));
+      animateTransformTo(zoomIdentity.translate(0, ty).scale(k));
     } else {
       const x0 = base(new Date(next.startMs));
       const tx = PADDING_X - x0 * k;
-      zoomBehavior.transform(select(canvas), zoomIdentity.translate(tx, 0).scale(k));
+      animateTransformTo(zoomIdentity.translate(tx, 0).scale(k));
     }
 
     selectedPointId = next.selectedPointId;
