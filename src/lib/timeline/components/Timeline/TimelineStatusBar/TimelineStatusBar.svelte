@@ -32,11 +32,14 @@
 			justify-content: space-between;
 			gap: 16px;
 			padding: 10px 16px;
-			border-top: 1px solid var(--border);
-			background: var(--bg-muted);
+			border: 1px solid var(--border);
+			border-radius: 12px;
+			background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
+			box-shadow: 0 4px 14px var(--shadow-color);
+			backdrop-filter: blur(8px);
 			font-size: 13px;
 			color: var(--text-muted);
-			min-height: 40px;
+			min-height: 44px;
 			overflow: hidden;
 		}
 

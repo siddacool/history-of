@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
@@ -20,38 +20,31 @@
 </script>
 
 {#if selectedPoint || selectedEra}
-  <button
-    type="button"
-    class="timeline-details__backdrop"
-    aria-label="Close details"
-    onclick={onClose}
-  ></button>
+  <button type="button" class="timeline-details__backdrop" aria-label="Close details" onclick={onClose}></button>
   <aside class="timeline-details" aria-label="Selected details">
     <div class="timeline-details__header">
-      <div>
+      <div class="timeline-details__heading">
         {#if selectedPoint}
-          <p class="timeline-details__kind">Point event</p>
+          <span class="timeline-details__chip">Event</span>
           <h2 class="timeline-details__title">{selectedPoint.title}</h2>
           <p class="timeline-details__meta">{formatIsoToDisplayDateTime(selectedPoint.date)}</p>
         {:else if selectedEra}
-          <p class="timeline-details__kind">Era</p>
+          <span class="timeline-details__chip timeline-details__chip--era">Era</span>
           <h2 class="timeline-details__title">{selectedEra.title}</h2>
-          <p class="timeline-details__meta">
-            {formatIsoToDisplayDateTime(selectedEra.start)} → {formatIsoToDisplayDateTime(selectedEra.end)}
-          </p>
+          <p class="timeline-details__meta">{formatIsoToDisplayDateTime(selectedEra.start)} → {formatIsoToDisplayDateTime(selectedEra.end)}</p>
         {/if}
       </div>
       <div class="timeline-details__actions">
         {#if onFitSelection}
-          <button type="button" class="timeline-details__action" onclick={onFitSelection}>Fit</button>
+          <Button size="sm" variant="ghost" onclick={onFitSelection}>Fit</Button>
         {/if}
         {#if onFocusEra && selectedEra}
-          <button type="button" class="timeline-details__action" onclick={onFocusEra}>{focusedEraActive ? 'Unfocus' : 'Focus era'}</button>
+          <Button size="sm" variant="ghost" onclick={onFocusEra}>{focusedEraActive ? 'Unfocus' : 'Focus era'}</Button>
         {/if}
         {#if onCompare && (selectedPoint || selectedEra)}
-          <button type="button" class="timeline-details__action" aria-pressed={compareActive} onclick={onCompare}>{compareActive ? 'Comparing' : 'Compare'}</button>
+          <Button size="sm" variant={compareActive ? 'default' : 'ghost'} pressed={compareActive} onclick={onCompare}>{compareActive ? 'Comparing' : 'Compare'}</Button>
         {/if}
-        <button type="button" class="timeline-details__close" onclick={onClose} aria-label="Close details">×</button>
+        <IconButton label="Close details" variant="ghost" onclick={onClose}><Icon role="close" /></IconButton>
       </div>
     </div>
 
@@ -62,101 +55,48 @@
     {:else}
       <p class="timeline-details__empty">No description yet.</p>
     {/if}
+
+    {#if selectedPoint?.url}
+      <a class="timeline-details__link" href={selectedPoint.url} target="_blank" rel="noreferrer">Open link</a>
+    {/if}
   </aside>
 {/if}
 
 <style lang="scss">
   @layer components {
-    .timeline-details__backdrop {
-      display: none;
-    }
-
+    .timeline-details__backdrop { display: none; }
     .timeline-details {
       position: absolute;
       inset-inline-start: 16px;
-      inset-block-end: 56px;
-      max-inline-size: min(420px, calc(100vi - 32px));
-      padding: 16px 18px;
+      inset-block-end: calc(16px + 56px);
+      max-inline-size: min(460px, calc(100% - 32px));
+      padding: 18px 20px;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
-      box-shadow: 0 8px 24px var(--shadow-color);
-      z-index: 3;
+      box-shadow: 0 10px 32px var(--shadow-color);
+      z-index: 8;
       text-wrap: pretty;
+      display: grid;
+      gap: 10px;
+      backdrop-filter: blur(8px);
     }
-
-    .timeline-details__header {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      align-items: flex-start;
-    }
-
-    .timeline-details__kind {
-      margin: 0 0 6px;
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-faint);
-    }
-
-    .timeline-details__title {
-      margin: 0;
-      font-size: 22px;
-      line-height: 1.2;
-      color: var(--text);
-    }
-
-    .timeline-details__meta {
-      margin: 8px 0 0;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .timeline-details__body {
-      margin: 10px 0 0;
-      font-size: 14px;
-      line-height: 1.5;
-      color: var(--text-muted);
-      white-space: pre-wrap;
-    }
-
-    .timeline-details__empty {
-      margin: 10px 0 0;
-      font-size: 14px;
-      color: var(--text-faint);
-    }
-
-    .timeline-details__actions { display: inline-flex; gap: 8px; align-items: center; }
-    .timeline-details__action { border: 1px solid var(--border-strong); background: var(--bg-muted); color: var(--text); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; }
-    .timeline-details__close {
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--text-muted);
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      font: inherit;
-      cursor: pointer;
-      flex: 0 0 auto;
-    }
+    .timeline-details__header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .timeline-details__heading { display: grid; gap: 6px; min-width: 0; }
+    .timeline-details__chip { display:inline-flex; width: fit-content; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: var(--bg-muted); color: var(--text); }
+    .timeline-details__chip--era { background: var(--accent-bg, var(--bg-muted)); color: var(--accent-ink, var(--text)); }
+    .timeline-details__title { margin: 0; font-size: 24px; line-height: 1.15; color: var(--text); }
+    .timeline-details__meta { margin: 0; font-size: 14px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .timeline-details__body { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-muted); white-space: pre-wrap; }
+    .timeline-details__empty { margin: 0; font-size: 14px; color: var(--text-faint); }
+    .timeline-details__actions { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .timeline-details__link { font-size: 13px; color: var(--focus); text-decoration: underline; text-underline-offset: 2px; width: fit-content; }
 
     @media (max-width: 800px) {
-      .timeline-details__backdrop {
-        display: block;
-        position: absolute;
-        inset: 0;
-        border: 0;
-        background: rgba(47, 42, 37, 0.2);
-        z-index: 3;
-      }
-
-      .timeline-details {
-        inset-inline: 12px;
-        inset-block-end: calc(64px + env(safe-area-inset-bottom, 0px));
-        max-inline-size: none;
-        z-index: 4;
-      }
+      .timeline-details__backdrop { display: block; position: absolute; inset: 0; border: 0; background: rgba(47, 42, 37, 0.2); z-index: 4; }
+      .timeline-details { inset-inline: 12px; inset-block-end: calc(12px + 56px + env(safe-area-inset-bottom, 0px)); max-inline-size: none; z-index: 8; }
+      .timeline-details__header { flex-direction: column-reverse; }
+      .timeline-details__actions { width: 100%; justify-content: flex-end; }
     }
   }
 </style>

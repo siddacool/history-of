@@ -19,6 +19,9 @@
   important: "star",
   chevronDown: "chevron-down",
   chevronUp: "chevron-up",
+  sun: "sun",
+  moon: "moon",
+  monitor: "monitor",
 } as const;
 
 export type IconRole = keyof typeof iconTokens;

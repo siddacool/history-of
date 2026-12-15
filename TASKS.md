@@ -53,7 +53,35 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Current
 
-- [ ] (none)
+- [ ] **UI polish pass (Claude reference aligned, use shared components/tokens)**
+  - [ ] **U1. Shared UI foundation (tokens + components)**
+    - [ ] Use semantic tokens everywhere (no ad-hoc colors); keep Radix/Sand/Tomato/Amber mapping in `theme.scss`.
+    - [ ] Icon roles/tokens in `common/ui/components/icons` (swap icons by role).
+    - [ ] Bits-UI wrappers styled to tokens: `Button`, `IconButton`, `ButtonGroup`, `Tabs` (segmented), `Switch`, `Select`, `Combobox`, `Tooltip`, `Modal`, `SidePanel`, `SearchInput`.
+    - [ ] Button states: hover/active/focus-visible/pressed/disabled consistent; ghost/icon buttons no border where appropriate.
+  - [ ] **U2. Settings modal (match reference quality)**
+    - [ ] Modal header/body spacing like reference; close button ghost (no border).
+    - [ ] Row layout: label + description left, control right; sections with headings.
+    - [ ] Theme control = Tabs/segmented with icons (System/Light/Dark). Add single outside theme toggle button (cycles 3 options) like reference.
+    - [ ] Motion control = segmented/tabs (System/Reduce/Full). Use Switch for boolean settings when added.
+  - [ ] **U3. Timeline top controls (match reference)**
+    - [ ] Center search field: icon, placeholder, result count, custom clear button (no native webkit cancel), focus ring.
+    - [ ] Search results panel: marker dot (event/era), title/meta, kind, hover/active, no-results state.
+    - [ ] Right tools grouped: zoom (- + fit) group; admin/theme/settings group. Floating shadow/border, consistent sizing.
+    - [ ] Mobile layout: search + compact actions; no duplicate buttons.
+  - [ ] **U4. Timeline overlays/panels**
+    - [ ] Bottom-right actions: List/PNG buttons styled consistently.
+    - [ ] Details card/panel: clean header/actions, ghost close, chips/meta, compare/focus actions styled with shared buttons.
+    - [ ] List view panel: match reference list style (dot, date, title, type/tag), selected/hover states.
+    - [ ] Status bar single source (no duplicate range bars).
+  - [ ] **U5. Admin UI consistency**
+    - [ ] Admin toolbar/filters use shared SearchInput/Select/Tabs/Button/IconButton/Switch.
+    - [ ] Settings/modal/actions use same component styles as timeline.
+    - [ ] Tables/forms use tokenized borders/bg/text/focus states.
+  - [ ] **U6. QA / cleanup**
+    - [ ] Run `pnpm run check` after each batch.
+    - [ ] Remove dead/duplicate CSS and unused components.
+    - [ ] Visual sanity via Storybook/browser; mention /ui-review after UI changes.
 
 ## Approved plan (locked) — do only after explicit "start/build" approval
 

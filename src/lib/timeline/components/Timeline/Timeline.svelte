@@ -725,40 +725,41 @@
           <p class="hv-timeline__tooltip-meta">{hoverTip.meta}</p>
         </div>
       {/if}
-      <div class="hv-timeline__overlay-bottom">
-        <div class="hv-timeline__overlay-row">
-          <div class="hv-timeline__list-toggle-row">
-            <Button size="sm" variant="default" pressed={showListView} onclick={() => (showListView = !showListView)}><Icon name="list" size={15}/>{showListView ? 'Hide list' : 'List'}</Button>
-            <Button size="sm" variant="default" onclick={exportPng}><Icon name="download" size={15}/>PNG</Button>
-          </div>
-        </div>
-
-        {#if showListView}
-          <div class="hv-timeline__list-panel">
-            <TimelineListView
-              pointEvents={displayPointEvents}
-              eras={displayEras}
-              {selectedPointId}
-              {selectedEraId}
-              onSelectPoint={(id) => { selectedPointId = id; selectedEraId = null; }}
-              onSelectEra={(id) => { selectedEraId = id; selectedPointId = null; }}
-            />
-          </div>
-        {/if}
-
-        <TimelineStatusBar
-          start={visibleRange.start}
-          end={visibleRange.end}
-          pointCount={visibleRange.pointCount}
-          eraCount={visibleRange.eraCount}
-          selectedLabel={selectedPoint ? `Selected: ${selectedPoint.title}` : selectedEra ? `Selected: ${selectedEra.title}` : ''}
-        />
-      </div>
     </div>
 
     {#if selectedPoint || selectedEra}
       <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} onFocusEra={toggleFocusEra} focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId} onCompare={toggleCompare} compareActive={(comparePointId !== null && comparePointId === selectedPointId) || (compareEraId !== null && compareEraId === selectedEraId)} />
     {/if}
+
+    <div class="hv-timeline__overlay-bottom">
+      <div class="hv-timeline__overlay-row">
+        <div class="hv-timeline__list-toggle-row">
+          <Button size="sm" variant="default" pressed={showListView} onclick={() => (showListView = !showListView)}><Icon name="list" size={15}/>{showListView ? 'Hide list' : 'List'}</Button>
+          <Button size="sm" variant="default" onclick={exportPng}><Icon name="download" size={15}/>PNG</Button>
+        </div>
+      </div>
+
+      {#if showListView}
+        <div class="hv-timeline__list-panel">
+          <TimelineListView
+            pointEvents={displayPointEvents}
+            eras={displayEras}
+            {selectedPointId}
+            {selectedEraId}
+            onSelectPoint={(id) => { selectedPointId = id; selectedEraId = null; }}
+            onSelectEra={(id) => { selectedEraId = id; selectedPointId = null; }}
+          />
+        </div>
+      {/if}
+
+      <TimelineStatusBar
+        start={visibleRange.start}
+        end={visibleRange.end}
+        pointCount={visibleRange.pointCount}
+        eraCount={visibleRange.eraCount}
+        selectedLabel={selectedPoint ? `Selected: ${selectedPoint.title}` : selectedEra ? `Selected: ${selectedEra.title}` : ''}
+      />
+    </div>
   </div>
 </div>
 

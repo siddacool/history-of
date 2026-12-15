@@ -120,46 +120,38 @@
 </main>
 
 <Modal bind:open={settingsOpen} title="Settings">
-  <div class="settings-section">
-    <h3 class="settings-section__title">Theme</h3>
-    <p class="settings-section__text">Choose system, light, or dark appearance.</p>
-    <ThemeControl />
-  </div>
-
-
-  <div class="settings-section">
-    <h3 class="settings-section__title">Motion</h3>
-    <p class="settings-section__text">Reduce motion if animations feel uncomfortable.</p>
-    <MotionControl />
-  </div>
-
-  <div class="settings-section">
-    <h3 class="settings-section__title">About</h3>
-    <p class="info-dialog__text">A visual timeline of historical events and eras.</p>
-    <dl class="info-dialog__meta">
-      <div>
-        <dt>Source</dt>
-        <dd>{sourceLabel}</dd>
-      </div>
-      <div>
-        <dt>Items</dt>
-        <dd>
-          {totalCount} total ({timeline.pointEvents.length} events, {timeline.eras.length} eras)
-        </dd>
-      </div>
-      {#if search.trim()}
+  <div class="settings-modal">
+    <section class="settings-modal__section">
+      <h3 class="settings-modal__heading">Appearance</h3>
+      <div class="settings-modal__row">
         <div>
-          <dt>Filter</dt>
-          <dd>Showing {matchCount} of {totalCount}</dd>
+          <div class="settings-modal__label">Theme</div>
+          <p class="settings-modal__desc">Choose system, light, or dark appearance.</p>
         </div>
-      {/if}
-      {#if loadError}
+        <ThemeControl />
+      </div>
+      <div class="settings-modal__row">
         <div>
-          <dt>Status</dt>
-          <dd class="info-dialog__error">{loadError}</dd>
+          <div class="settings-modal__label">Motion</div>
+          <p class="settings-modal__desc">Reduce motion if animations feel uncomfortable.</p>
         </div>
-      {/if}
-    </dl>
+        <MotionControl />
+      </div>
+    </section>
+
+    <section class="settings-modal__section">
+      <h3 class="settings-modal__heading">About</h3>
+      <p class="settings-modal__desc settings-modal__desc--standalone">A visual timeline of historical events and eras.</p>
+      <dl class="info-dialog__meta">
+        <div><dt>Source</dt><dd>{sourceLabel}</dd></div>
+        <div><dt>Items</dt><dd>{totalCount} total ({timeline.pointEvents.length} events, {timeline.eras.length} eras)</dd></div>
+        {#if search.trim()}<div><dt>Filtered</dt><dd>{matchCount} visible</dd></div>{/if}
+      </dl>
+      <div class="info-dialog__links">
+        <a class="info-dialog__link" href="https://github.com/siddacool/history-of" target="_blank" rel="noreferrer">View on GitHub</a>
+        <span class="info-dialog__version">v{__APP_VERSION__}</span>
+      </div>
+    </section>
   </div>
 </Modal>
 
@@ -255,27 +247,14 @@
       color: var(--danger-text);
     }
 
-    .settings-section {
-      display: grid;
-      gap: 10px;
-      padding-top: 14px;
-      margin-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    .settings-section__title {
-      margin: 0;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text);
-      letter-spacing: 0.02em;
-    }
-
-    .settings-section__text {
-      margin: 0;
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
+    .settings-modal { display: grid; }
+    .settings-modal__section { padding: 18px 0; border-top: 1px solid var(--border); display: grid; gap: 14px; }
+    .settings-modal__section:first-child { padding-top: 0; border-top: 0; }
+    .settings-modal__heading { margin: 0; font-size: 13px; font-weight: 700; color: var(--text-muted); }
+    .settings-modal__row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .settings-modal__label { font-weight: 600; color: var(--text); font-size: 14px; }
+    .settings-modal__desc { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+    .settings-modal__desc--standalone { margin-top: 0; }
+    @media (max-width: 640px) { .settings-modal__row { flex-direction: column; align-items: flex-start; } }
   }
 </style>

@@ -22,6 +22,7 @@
         {#each eras as era (era.id)}
           <li>
             <button type="button" class="timeline-list__item" aria-pressed={selectedEraId === era.id} onclick={() => onSelectEra(era.id)}>
+              <span class="timeline-list__dot timeline-list__dot--era" aria-hidden="true"></span>
               <span class="timeline-list__title">{era.title}</span>
               <span class="timeline-list__meta">{formatIsoToDisplayDateTime(era.start)} → {formatIsoToDisplayDateTime(era.end)}</span>
             </button>
@@ -39,6 +40,7 @@
         {#each pointEvents as point (point.id)}
           <li>
             <button type="button" class="timeline-list__item" aria-pressed={selectedPointId === point.id} onclick={() => onSelectPoint(point.id)}>
+              <span class="timeline-list__dot" aria-hidden="true"></span>
               <span class="timeline-list__title">{point.title}</span>
               <span class="timeline-list__meta">{formatIsoToDisplayDateTime(point.date)}</span>
             </button>
@@ -51,31 +53,31 @@
 
 <style lang="scss">
   @layer components {
-    .timeline-list {
-      padding: 12px 14px;
-      display: grid;
-      gap: 12px;
-    }
+    .timeline-list { padding: 12px 14px; display: grid; gap: 14px; }
     .timeline-list__section { display: grid; gap: 6px; }
     .timeline-list__heading { margin: 0; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
-    .timeline-list__items { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .timeline-list__items { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
     .timeline-list__item {
       width: 100%;
       text-align: left;
-      border: 1px solid var(--border);
-      background: var(--bg-muted);
+      border: 0;
+      background: transparent;
       color: var(--text);
       border-radius: 8px;
-      padding: 8px 10px;
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
+      padding: 9px 10px;
+      display: grid;
+      grid-template-columns: auto minmax(0,1fr) auto;
+      align-items: center;
+      gap: 10px;
       font: inherit;
       cursor: pointer;
     }
-    .timeline-list__item[aria-pressed='true'] { border-color: var(--focus); background: color-mix(in srgb, var(--bg-muted) 70%, var(--bg-elevated)); }
-    .timeline-list__title { font-size: 13px; min-width: 0; }
-    .timeline-list__meta { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+    .timeline-list__item:hover { background: var(--bg-muted); }
+    .timeline-list__item[aria-pressed='true'] { background: var(--bg-muted); box-shadow: inset 0 0 0 1px var(--focus); }
+    .timeline-list__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none; }
+    .timeline-list__dot--era { border-radius: 2px; background: var(--text-muted); }
+    .timeline-list__title { font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .timeline-list__meta { font-size: 12px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
     .timeline-list__empty { margin: 0; font-size: 13px; color: var(--text-muted); }
   }
 </style>

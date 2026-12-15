@@ -3,6 +3,7 @@
 	import Button from '#lib/common/ui/components/Button/Button.svelte';
 	import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
 	import ButtonGroup from '#lib/common/ui/components/ButtonGroup/ButtonGroup.svelte';
+	import ThemeToggleButton from '#lib/ui/components/ThemeControl/ThemeToggleButton.svelte';
 	const appBase = import.meta.env.BASE_URL.replace(/\/$/, '');
 	interface Props {
 		search?: string;
@@ -72,11 +73,14 @@
 				</div>
 			{/if}
 		</div>
-		{#if onSettings}
-			<span class="hv-timeline-controls__mobile-only">
-				<IconButton label="Settings" variant="default" class="hv-timeline-controls__float-btn" onclick={onSettings}><Icon role="settings" /></IconButton>
-			</span>
-		{/if}
+		<span class="hv-timeline-controls__mobile-only">
+			<ButtonGroup>
+				<ThemeToggleButton variant="ghost" />
+				{#if onSettings}
+					<IconButton label="Settings" variant="ghost" onclick={onSettings}><Icon role="settings" /></IconButton>
+				{/if}
+			</ButtonGroup>
+		</span>
 	</div>
 	<div class="hv-timeline-controls__right">
 		<span class="hv-timeline-controls__desktop-only">
@@ -88,11 +92,14 @@
 		</span>
 		<span class="hv-timeline-controls__desktop-only">
 			<ButtonGroup>
-				<IconButton label="Admin" variant="ghost" href={`${appBase}/admin/events`}><Icon role="admin" /></IconButton>
+				<ThemeToggleButton variant="ghost" />
 				{#if onSettings}
 					<IconButton label="Settings" variant="ghost" onclick={onSettings}><Icon role="settings" /></IconButton>
 				{/if}
 			</ButtonGroup>
+		</span>
+		<span class="hv-timeline-controls__desktop-only">
+			<IconButton label="Admin panel" variant="default" class="hv-timeline-controls__float-btn" href={`${appBase}/admin/events`} target="_blank" rel="noreferrer"><Icon role="admin" /></IconButton>
 		</span>
 	</div>
 </div>
