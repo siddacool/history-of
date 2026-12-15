@@ -40,8 +40,8 @@
     <div class="timeline-details__top">
       <span class={`timeline-details__chip ${selectedEra ? 'timeline-details__chip--era' : 'timeline-details__chip--event'}`}>{selectedEra ? 'Era' : 'Event'}</span>
       <div class="timeline-details__nav">
-        {#if onPrev}<IconButton label="Previous" variant="ghost" size="sm" onclick={onPrev} disabled={!canPrev}><Icon name="chevron-left" size={16} /></IconButton>{/if}
-        {#if onNext}<IconButton label="Next" variant="ghost" size="sm" onclick={onNext} disabled={!canNext}><Icon name="chevron-right" size={16} /></IconButton>{/if}
+        {#if onPrev}<IconButton label="Previous" variant="ghost" onclick={onPrev} disabled={!canPrev}><Icon name="chevron-left" /></IconButton>{/if}
+        {#if onNext}<IconButton label="Next" variant="ghost" onclick={onNext} disabled={!canNext}><Icon name="chevron-right" /></IconButton>{/if}
         <IconButton label="Close details" variant="ghost" onclick={onClose}><Icon role="close" /></IconButton>
       </div>
     </div>
