@@ -265,7 +265,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Add optional tags/categories to events/eras; color map + filter UI.
   - Filters combine with search.
 
-- [ ] **Era groups/layers with visibility toggles**
+- [x] **Era groups/layers with visibility toggles** (legend toggles hide/show eras)
   - Files: types, admin, timeline render/filter
   - Group eras (political/culture/tech etc.) and allow show/hide per group.
 
