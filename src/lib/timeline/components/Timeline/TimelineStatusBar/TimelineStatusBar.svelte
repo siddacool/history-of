@@ -1,84 +1,86 @@
 <script lang="ts">
-	interface Props {
-		start: string;
-		end: string;
-		pointCount: number;
-		eraCount: number;
-		selectedLabel: string;
-	}
+  interface Props {
+    start: string;
+    end: string;
+    pointCount: number;
+    eraCount: number;
+    selectedLabel: string;
+  }
 
-	let { start, end, pointCount, eraCount, selectedLabel }: Props = $props();
+  let { start, end, pointCount, eraCount, selectedLabel }: Props = $props();
 </script>
 
 <div class="hv-timeline-status" aria-label="Timeline status">
-	<div class="hv-timeline-status__left">
-		<span class="hv-timeline-status__range"><strong>{start}</strong> to <strong>{end}</strong></span>
-		{#if selectedLabel}
-			<span class="hv-timeline-status__sep">·</span>
-			<span class="hv-timeline-status__selected">{selectedLabel}</span>
-		{/if}
-	</div>
-	<div class="hv-timeline-status__right">
-		<span class="hv-timeline-status__counts">{pointCount} events · {eraCount} eras</span>
-	</div>
+  <div class="hv-timeline-status__left">
+    <span class="hv-timeline-status__range">
+      <strong>{start}</strong> to <strong>{end}</strong>
+    </span>
+    {#if selectedLabel}
+      <span class="hv-timeline-status__sep">·</span>
+      <span class="hv-timeline-status__selected">{selectedLabel}</span>
+    {/if}
+  </div>
+  <div class="hv-timeline-status__right">
+    <span class="hv-timeline-status__counts">{pointCount} events · {eraCount} eras</span>
+  </div>
 </div>
 
 <style lang="scss">
-	@layer components {
-		.hv-timeline-status {
-			flex: 0 0 auto;
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			gap: 16px;
-			padding: 10px 16px;
-			border: 1px solid var(--border);
-			border-radius: 12px;
-			background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
-			box-shadow: 0 4px 14px var(--shadow-color);
-			backdrop-filter: blur(8px);
-			font-size: 13px;
-			color: var(--text-muted);
-			min-height: 44px;
-			overflow: hidden;
-		}
+  @layer components {
+    .hv-timeline-status {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 6px 4px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      font-size: 13px;
+      color: var(--text-muted);
+      min-height: 0;
+      overflow: hidden;
+    }
 
-		.hv-timeline-status__left {
-			display: flex;
-			align-items: center;
-			gap: 10px;
-			min-width: 0;
-			overflow: hidden;
-			white-space: nowrap;
-			flex: 1 1 auto;
-		}
+    .hv-timeline-status__left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      flex: 1 1 auto;
+    }
 
-		.hv-timeline-status__range,
-		.hv-timeline-status__selected {
-			overflow: hidden;
-			text-overflow: ellipsis;
-			white-space: nowrap;
-		}
+    .hv-timeline-status__range,
+    .hv-timeline-status__selected {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
-		.hv-timeline-status__range strong {
-			color: var(--text);
-			font-weight: 600;
-		}
+    .hv-timeline-status__range strong {
+      color: var(--text);
+      font-weight: 600;
+    }
 
-		.hv-timeline-status__selected {
-			color: var(--text-faint);
-			min-width: 0;
-		}
+    .hv-timeline-status__selected {
+      color: var(--text-faint);
+      min-width: 0;
+    }
 
-		.hv-timeline-status__right {
-			flex: 0 0 auto;
-			white-space: nowrap;
-			color: var(--text-muted);
-		}
+    .hv-timeline-status__right {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      color: var(--text-muted);
+    }
 
-		.hv-timeline-status__sep {
-			color: var(--text-faint);
-			flex: 0 0 auto;
-		}
-	}
+    .hv-timeline-status__sep {
+      color: var(--text-faint);
+      flex: 0 0 auto;
+    }
+  }
 </style>

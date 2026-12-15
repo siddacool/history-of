@@ -18,7 +18,7 @@ export default defineConfig(
   svelte.configs.prettier,
   {
     languageOptions: {
-      parserOptions: { projectService: true },
+      parserOptions: { projectService: { allowDefaultProject: ['e2e/smoke.mjs'] } },
       globals: { ...globals.browser, ...globals.node },
     },
     rules: {

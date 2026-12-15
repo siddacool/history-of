@@ -91,7 +91,10 @@
   let canUndo = $state(false);
   let canRedo = $state(false);
 
-  function syncHistoryFlags(): void { canUndo = undoStack.length > 0; canRedo = redoStack.length > 0; }
+  function syncHistoryFlags(): void {
+    canUndo = undoStack.length > 0;
+    canRedo = redoStack.length > 0;
+  }
   function pushHistory(): void {
     undoStack.push({
       pointEvents: structuredClone($state.snapshot(pointEvents)),
@@ -104,7 +107,10 @@
   function undo(): void {
     const prev = undoStack.pop();
     if (!prev) return;
-    redoStack.push({ pointEvents: structuredClone($state.snapshot(pointEvents)), eras: structuredClone($state.snapshot(eras)) });
+    redoStack.push({
+      pointEvents: structuredClone($state.snapshot(pointEvents)),
+      eras: structuredClone($state.snapshot(eras)),
+    });
     pointEvents = structuredClone(prev.pointEvents);
     eras = structuredClone(prev.eras);
     syncHistoryFlags();
@@ -112,7 +118,10 @@
   function redo(): void {
     const next = redoStack.pop();
     if (!next) return;
-    undoStack.push({ pointEvents: structuredClone($state.snapshot(pointEvents)), eras: structuredClone($state.snapshot(eras)) });
+    undoStack.push({
+      pointEvents: structuredClone($state.snapshot(pointEvents)),
+      eras: structuredClone($state.snapshot(eras)),
+    });
     pointEvents = structuredClone(next.pointEvents);
     eras = structuredClone(next.eras);
     syncHistoryFlags();
@@ -182,8 +191,10 @@
       if (eraIds.has(e.id)) issues.push(`Duplicate era id: ${e.id}`);
       eraIds.add(e.id);
       if (!e.title.trim()) issues.push(`Era missing title (${e.id})`);
-      if (!isValidIsoDateTime(e.start) || !isValidIsoDateTime(e.end)) issues.push(`Invalid era dates: ${e.title || e.id}`);
-      else if (isoToTimestampMs(e.start) > isoToTimestampMs(e.end)) issues.push(`Era start is after end: ${e.title || e.id}`);
+      if (!isValidIsoDateTime(e.start) || !isValidIsoDateTime(e.end))
+        issues.push(`Invalid era dates: ${e.title || e.id}`);
+      else if (isoToTimestampMs(e.start) > isoToTimestampMs(e.end))
+        issues.push(`Era start is after end: ${e.title || e.id}`);
     }
     return issues.slice(0, 8);
   });
@@ -191,7 +202,10 @@
   function saveDraft(): void {
     if (!browser) return;
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ pointEvents, eras, savedAt: new Date().toISOString() }));
+      localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({ pointEvents, eras, savedAt: new Date().toISOString() }),
+      );
     } catch {
       // ignore local draft persistence errors
     }
@@ -210,7 +224,9 @@
   }
   function clearDraft(): void {
     if (!browser) return;
-    try { localStorage.removeItem(DRAFT_KEY); } catch {}
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch {}
   }
 
   onMount(() => {
@@ -250,7 +266,9 @@
 
       const draft = loadDraft();
       if (draft) {
-        const same = JSON.stringify(draft.pointEvents) === JSON.stringify(pointEvents) && JSON.stringify(draft.eras) === JSON.stringify(eras);
+        const same =
+          JSON.stringify(draft.pointEvents) === JSON.stringify(pointEvents) &&
+          JSON.stringify(draft.eras) === JSON.stringify(eras);
         if (!same) {
           pointEvents = structuredClone(draft.pointEvents);
           eras = structuredClone(draft.eras);
@@ -277,7 +295,8 @@
     } else {
       clearDraft();
     }
-    void p; void e;
+    void p;
+    void e;
   });
 
   function normalize(s: string): string {
@@ -443,18 +462,26 @@
 
   function renamePoint(id: string, title: string): void {
     pushHistory();
-    pointEvents = pointEvents.map((p) => p.id === id ? { ...p, title, updatedAt: new Date().toISOString() } : p);
+    pointEvents = pointEvents.map((p) =>
+      p.id === id ? { ...p, title, updatedAt: new Date().toISOString() } : p,
+    );
   }
   function renameEra(id: string, title: string): void {
     pushHistory();
-    eras = eras.map((e) => e.id === id ? { ...e, title, updatedAt: new Date().toISOString() } : e);
+    eras = eras.map((e) =>
+      e.id === id ? { ...e, title, updatedAt: new Date().toISOString() } : e,
+    );
   }
 
   function togglePointSelected(id: string, checked: boolean): void {
-    selectedPointIds = checked ? [...new Set([...selectedPointIds, id])] : selectedPointIds.filter((x) => x !== id);
+    selectedPointIds = checked
+      ? [...new Set([...selectedPointIds, id])]
+      : selectedPointIds.filter((x) => x !== id);
   }
   function toggleEraSelected(id: string, checked: boolean): void {
-    selectedEraIds = checked ? [...new Set([...selectedEraIds, id])] : selectedEraIds.filter((x) => x !== id);
+    selectedEraIds = checked
+      ? [...new Set([...selectedEraIds, id])]
+      : selectedEraIds.filter((x) => x !== id);
   }
   function toggleAllPoints(checked: boolean): void {
     selectedPointIds = checked ? filteredPoints.map((p) => p.id) : [];
@@ -555,8 +582,15 @@
   }
 
   function exportJson(): void {
-    const payload: TimelineData = { schemaVersion: TIMELINE_SCHEMA_VERSION, pointEvents: $state.snapshot(pointEvents), eras: $state.snapshot(eras) };
-    downloadBlob('timeline.json', new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' }));
+    const payload: TimelineData = {
+      schemaVersion: TIMELINE_SCHEMA_VERSION,
+      pointEvents: $state.snapshot(pointEvents),
+      eras: $state.snapshot(eras),
+    };
+    downloadBlob(
+      'timeline.json',
+      new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' }),
+    );
     toastStore.push('Exported timeline JSON.', 'success');
   }
 
@@ -567,9 +601,48 @@
 
   function exportCsv(): void {
     const rows = [
-      ['kind','id','title','date','start','end','description','color','url','tags','createdAt','updatedAt'],
-      ...pointEvents.map((p) => ['point', p.id, p.title, p.date, '', '', p.description ?? '', '', p.url ?? '', (p.tags ?? []).join('|'), p.createdAt, p.updatedAt]),
-      ...eras.map((e) => ['era', e.id, e.title, '', e.start, e.end, e.description ?? '', e.color ?? '', e.url ?? '', (e.tags ?? []).join('|'), e.createdAt, e.updatedAt]),
+      [
+        'kind',
+        'id',
+        'title',
+        'date',
+        'start',
+        'end',
+        'description',
+        'color',
+        'url',
+        'tags',
+        'createdAt',
+        'updatedAt',
+      ],
+      ...pointEvents.map((p) => [
+        'point',
+        p.id,
+        p.title,
+        p.date,
+        '',
+        '',
+        p.description ?? '',
+        '',
+        p.url ?? '',
+        (p.tags ?? []).join('|'),
+        p.createdAt,
+        p.updatedAt,
+      ]),
+      ...eras.map((e) => [
+        'era',
+        e.id,
+        e.title,
+        '',
+        e.start,
+        e.end,
+        e.description ?? '',
+        e.color ?? '',
+        e.url ?? '',
+        (e.tags ?? []).join('|'),
+        e.createdAt,
+        e.updatedAt,
+      ]),
     ];
     const csv = rows.map((r) => r.map((c) => csvEscape(String(c ?? ''))).join(',')).join('\n');
     downloadBlob('timeline.csv', new Blob([csv + '\n'], { type: 'text/csv;charset=utf-8' }));
@@ -643,67 +716,83 @@
       <div class="admin-page__meta">
         <div class="admin-page__meta-row">
           <p class="admin-page__source" title={sourceLabel}>Source: {sourceLabel}</p>
-          <AdminDataActions onExportJson={exportJson} onExportCsv={exportCsv} onImportFile={importJsonFile} />
+          <AdminDataActions
+            onExportJson={exportJson}
+            onExportCsv={exportCsv}
+            onImportFile={importJsonFile}
+          />
         </div>
         {#if validationIssues.length > 0}
           <div class="admin-page__issues" role="alert">
             <strong>Validation issues:</strong>
-            <ul>{#each validationIssues as issue}<li>{issue}</li>{/each}</ul>
+            <ul>
+              {#each validationIssues as issue}<li>{issue}</li>{/each}
+            </ul>
           </div>
         {/if}
       </div>
 
-      <AdminTabs {appBase} {activeTab} pointCount={pointEvents.length} eraCount={eras.length} {pointChanges} {eraChanges} />
+      <AdminTabs
+        {appBase}
+        {activeTab}
+        pointCount={pointEvents.length}
+        eraCount={eras.length}
+        {pointChanges}
+        {eraChanges}
+      />
 
-        <AdminToolbar
-          bind:search
-          {activeTab}
-          selectedCount={activeTab === 'points' ? selectedPointIds.length : selectedEraIds.length}
-          {canUndo}
-          {canRedo}
-          onCreatePoint={() => openCreate('point')}
-          onCreateEra={() => openCreate('era')}
-          onDeleteSelected={activeTab === 'points' ? deleteSelectedPoints : deleteSelectedEras}
-          onClearSelection={() => { if (activeTab === 'points') selectedPointIds = []; else selectedEraIds = []; }}
-          onUndo={undo}
-          onRedo={redo}
+      <AdminToolbar
+        bind:search
+        {activeTab}
+        selectedCount={activeTab === 'points' ? selectedPointIds.length : selectedEraIds.length}
+        {canUndo}
+        {canRedo}
+        onCreatePoint={() => openCreate('point')}
+        onCreateEra={() => openCreate('era')}
+        onDeleteSelected={activeTab === 'points' ? deleteSelectedPoints : deleteSelectedEras}
+        onClearSelection={() => {
+          if (activeTab === 'points') selectedPointIds = [];
+          else selectedEraIds = [];
+        }}
+        onUndo={undo}
+        onRedo={redo}
+      />
+
+      {#if activeTab === 'points'}
+        <AdminPointsTable
+          points={filteredPoints}
+          virtualizer={pointsVirtualizer}
+          bind:scrollEl={pointsScrollEl}
+          selectedIds={selectedPointIds}
+          {sortMark}
+          {toggleSort}
+          changeState={pointChangeState}
+          {fmtDate}
+          {fmtDateTime}
+          onEdit={(point) => openEdit('point', point)}
+          onDelete={removePoint}
+          onToggle={togglePointSelected}
+          onToggleAll={toggleAllPoints}
+          onRename={renamePoint}
         />
-
-        {#if activeTab === 'points'}
-          <AdminPointsTable
-            points={filteredPoints}
-            virtualizer={pointsVirtualizer}
-            bind:scrollEl={pointsScrollEl}
-            selectedIds={selectedPointIds}
-            {sortMark}
-            {toggleSort}
-            changeState={pointChangeState}
-            {fmtDate}
-            {fmtDateTime}
-            onEdit={(point) => openEdit('point', point)}
-            onDelete={removePoint}
-            onToggle={togglePointSelected}
-            onToggleAll={toggleAllPoints}
-            onRename={renamePoint}
-          />
-        {:else}
-          <AdminErasTable
-            eras={filteredEras}
-            virtualizer={erasVirtualizer}
-            bind:scrollEl={erasScrollEl}
-            selectedIds={selectedEraIds}
-            {sortMark}
-            {toggleSort}
-            changeState={eraChangeState}
-            {fmtDate}
-            {fmtDateTime}
-            onEdit={(era) => openEdit('era', era)}
-            onDelete={removeEra}
-            onToggle={toggleEraSelected}
-            onToggleAll={toggleAllEras}
-            onRename={renameEra}
-          />
-        {/if}
+      {:else}
+        <AdminErasTable
+          eras={filteredEras}
+          virtualizer={erasVirtualizer}
+          bind:scrollEl={erasScrollEl}
+          selectedIds={selectedEraIds}
+          {sortMark}
+          {toggleSort}
+          changeState={eraChangeState}
+          {fmtDate}
+          {fmtDateTime}
+          onEdit={(era) => openEdit('era', era)}
+          onDelete={removeEra}
+          onToggle={toggleEraSelected}
+          onToggleAll={toggleAllEras}
+          onRename={renameEra}
+        />
+      {/if}
     </main>
   </div>
 
@@ -875,7 +964,13 @@
       color: var(--text-muted);
     }
 
-    .admin-page__meta-row { display:flex; gap:12px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; }
+    .admin-page__meta-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
     .admin-page__source {
       margin: 0;
       font-size: 12px;

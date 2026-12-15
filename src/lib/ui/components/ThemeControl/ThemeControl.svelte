@@ -1,5 +1,5 @@
 ﻿<script lang="ts">
-	import Segmented from "#lib/common/ui/components/Segmented/Segmented.svelte";
+	import Segmented, { type SegmentedItem } from "#lib/common/ui/components/Segmented/Segmented.svelte";
 	import Icon from "#lib/common/ui/components/icons/Icon.svelte";
 	import { themeStore, type ThemePreference } from '#lib/ui/theme/theme.svelte.ts';
 
@@ -11,7 +11,7 @@
 </script>
 
 <Segmented value={themeStore.preference} items={options} ariaLabel="Theme" onValueChange={(v) => themeStore.set(v as ThemePreference)}>
-	{#snippet item(it)}
+	{#snippet item(it: SegmentedItem)}
 		{@const opt = options.find((o) => o.value === it.value)}
 		{#if opt}<Icon role={opt.icon} size={15} />{/if}
 		<span>{it.label}</span>

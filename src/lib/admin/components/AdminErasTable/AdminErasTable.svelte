@@ -3,11 +3,11 @@
   import type { EraEvent } from '#lib/events';
   interface Props {
     eras: EraEvent[];
-    virtualizer: any;
+    virtualizer: { getTotalSize: () => number; getVirtualItems: () => Array<{ index: number; start: number; size: number }>; scrollToIndex: (i: number, opts?: { align: string }) => void };
     scrollEl?: HTMLDivElement | null;
     selectedIds?: string[];
     sortMark: (col: string) => string;
-    toggleSort: (col: any) => void;
+    toggleSort: (col: 'title' | 'date' | 'start' | 'end' | 'change') => void;
     changeState: (item: EraEvent) => 'new' | 'edited' | null;
     fmtDate: (iso: string) => string;
     fmtDateTime: (iso: string) => string;
