@@ -5,7 +5,7 @@
   import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
   import MotionControl from '#lib/ui/components/MotionControl/MotionControl.svelte';
   import ThemeControl from '#lib/ui/components/ThemeControl/ThemeControl.svelte';
-  import Modal from '#lib/ui/components/Modal/Modal.svelte';
+  import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
   import type { TimelineData } from '#lib/events';
   import { isViewportState, type TimelineViewportApi, type ViewportState } from '#lib/timeline';
   import type { PageProps } from './$types';

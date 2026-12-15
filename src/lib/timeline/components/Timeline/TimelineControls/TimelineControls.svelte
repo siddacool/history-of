@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '#lib/common/ui/components/icons/Icon.svelte';
 	interface Props {
 		search?: string;
 		searchInput?: HTMLInputElement | null;
@@ -35,10 +36,7 @@
 	<div class="hv-timeline-controls__center">
 		<div class="hv-timeline-controls__search-wrap">
 			<label class="hv-timeline-controls__search" aria-label="Search timeline">
-				<svg class="hv-timeline-controls__search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-					<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-					<path d="M16 16l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-				</svg>
+				<span class="hv-timeline-controls__search-icon"><Icon name="search" size={16} /></span>
 				<input
 					bind:this={searchInput}
 					type="search"
@@ -66,29 +64,19 @@
 				aria-label="Settings"
 				title="Settings"
 			>
-				<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-					<path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-				</svg>
+				<Icon name="settings" />
 			</button>
 		{/if}
 	</div>
 	<div class="hv-timeline-controls__right">
 		<button type="button" class="hv-timeline-controls__btn hv-timeline-controls__btn--desktop-only" aria-label="Zoom out" title="Zoom out" onclick={() => onZoomClick('out')} onpointerdown={() => onZoomStart('out')} onpointerup={onZoomStop} onpointerleave={onZoomStop} onpointercancel={onZoomStop}>
-			<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-				<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-				<path d="M16 16l4.2 4.2M8 11h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-			</svg>
+			<Icon name="minus" />
 		</button>
 		<button type="button" class="hv-timeline-controls__btn hv-timeline-controls__btn--desktop-only" aria-label="Zoom in" title="Zoom in" onclick={() => onZoomClick('in')} onpointerdown={() => onZoomStart('in')} onpointerup={onZoomStop} onpointerleave={onZoomStop} onpointercancel={onZoomStop}>
-			<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-				<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-				<path d="M16 16l4.2 4.2M11 8v6M8 11h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-			</svg>
+			<Icon name="plus" />
 		</button>
 		<button type="button" class="hv-timeline-controls__btn hv-timeline-controls__btn--desktop-only" onclick={onFit} aria-label="Fit to view" title="Fit to view">
-			<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-				<path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4M8 12h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-			</svg>
+			<Icon name="fit" />
 		</button>
 		{#if onSettings}
 			<button type="button" class="hv-timeline-controls__btn hv-timeline-controls__btn--desktop-only" onclick={onSettings} aria-label="Settings" title="Settings">

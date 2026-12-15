@@ -1,4 +1,6 @@
 ﻿<script lang="ts">
+  import Button from "#lib/common/ui/components/Button/Button.svelte";
+  import Icon from "#lib/common/ui/components/icons/Icon.svelte";
   interface Props {
     onExportJson: () => void;
     onExportCsv: () => void;
@@ -9,9 +11,9 @@
 </script>
 
 <div class="admin-data-actions">
-  <button type="button" class="admin-page__button" onclick={onExportJson}>Export JSON</button>
-  <button type="button" class="admin-page__button" onclick={onExportCsv}>Export CSV</button>
-  <button type="button" class="admin-page__button" onclick={() => fileInput?.click()}>Import JSON</button>
+  <Button size="sm" onclick={onExportJson}><Icon name="download" size={15}/>Export JSON</Button>
+  <Button size="sm" onclick={onExportCsv}><Icon name="download" size={15}/>Export CSV</Button>
+  <Button size="sm" onclick={() => fileInput?.click()}>Import JSON</Button>
   <input bind:this={fileInput} type="file" accept="application/json,.json" class="admin-data-actions__file" onchange={(e) => {
     const input = e.currentTarget as HTMLInputElement;
     const file = input.files?.[0];

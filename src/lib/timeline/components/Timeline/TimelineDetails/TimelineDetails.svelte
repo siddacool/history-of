@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Button from '#lib/ui/components/Button/Button.svelte';
-  import IconButton from '#lib/ui/components/IconButton/IconButton.svelte';
-  import Icon from '#lib/ui/components/icons/Icon.svelte';
+  import Button from '#lib/common/ui/components/Button/Button.svelte';
+  import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
+  import Icon from '#lib/common/ui/components/icons/Icon.svelte';
   import { formatIsoToDisplayDateTime } from '#lib/events';
   import type { EraEvent, PointEvent } from '#lib/events';
 

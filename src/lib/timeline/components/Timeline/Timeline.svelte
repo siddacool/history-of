@@ -781,11 +781,11 @@
       position: relative;
       overflow: hidden;
       display: grid;
-      grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+      grid-template-rows: auto minmax(0, 1fr) auto;
       container-type: inline-size;
     }
     .hv-timeline__body { display: grid; min-height: 0; position: relative; }
-    .hv-timeline__body--with-details { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); }
+    .hv-timeline__body--with-details { grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); }
     .hv-timeline__canvas-wrap { position: relative; min-width: 0; min-height: 0; }
     .hv-timeline__canvas {
       display: block;
@@ -795,14 +795,17 @@
       touch-action: none;
       cursor: grab;
     }
-    @container (max-width: 900px) {
-      .hv-timeline__body--with-details { grid-template-columns: 1fr; grid-template-rows: minmax(0,1fr) auto; }
+    .hv-timeline__bottom-overlay {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      display: grid;
+      gap: 8px;
+      z-index: 6;
+      pointer-events: none;
     }
-
-    .hv-timeline__canvas:active {
-      cursor: grabbing;
-    }
-
+    .hv-timeline__bottom-overlay > * { pointer-events: auto; }
     .hv-timeline__list-toggle-row {
       display: flex;
       justify-content: flex-end;

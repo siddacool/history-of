@@ -1,5 +1,5 @@
 ﻿<script lang="ts">
-  import { Slider } from "bits-ui";
+  import Slider from "#lib/common/ui/components/Slider/Slider.svelte";
 
   interface Props {
     domainStartMs: number;
@@ -82,12 +82,7 @@
     onpointerup={onPointerUp}
     onpointerleave={onPointerUp}
   ></canvas>
-  <Slider.Root type="single" min={0} max={1000} {value} onValueChange={(v) => onScrub(v)} class="timeline-overview__slider">
-    <span class="timeline-overview__track">
-      <Slider.Range class="timeline-overview__range" />
-    </span>
-    <Slider.Thumb index={0} class="timeline-overview__thumb" aria-label="Scrub timeline position" />
-  </Slider.Root>
+  <Slider min={0} max={1000} {value} label="Scrub timeline position" onValueChange={(v) => onScrub(v)} class="timeline-overview__slider" />
 </div>
 
 <style lang="scss">

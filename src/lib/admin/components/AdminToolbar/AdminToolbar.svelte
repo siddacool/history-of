@@ -1,4 +1,6 @@
 ﻿<script lang="ts">
+  import Button from "#lib/common/ui/components/Button/Button.svelte";
+  import Icon from "#lib/common/ui/components/icons/Icon.svelte";
   interface Props {
     search?: string;
     activeTab: "points" | "eras";
@@ -21,17 +23,17 @@
     <input type="search" bind:value={search} placeholder="Search title, description, date..." />
   </label>
   <div class="admin-toolbar__actions">
-    <button type="button" class="admin-page__button" onclick={onUndo} disabled={!canUndo}>Undo</button>
-    <button type="button" class="admin-page__button" onclick={onRedo} disabled={!canRedo}>Redo</button>
+    <Button size="sm" onclick={onUndo} disabled={!canUndo}><Icon name="undo" size={15}/>Undo</Button>
+    <Button size="sm" onclick={onRedo} disabled={!canRedo}><Icon name="redo" size={15}/>Redo</Button>
     {#if selectedCount > 0}
       <span class="admin-toolbar__selected">{selectedCount} selected</span>
-      <button type="button" class="admin-page__button admin-page__button--danger" onclick={onDeleteSelected}>Delete selected</button>
-      <button type="button" class="admin-page__button" onclick={onClearSelection}>Clear</button>
+      <Button size="sm" variant="danger" onclick={onDeleteSelected}><Icon name="trash" size={15}/>Delete selected</Button>
+      <Button size="sm" variant="ghost" onclick={onClearSelection}>Clear</Button>
     {/if}
     {#if activeTab === "points"}
-      <button type="button" class="admin-page__button" onclick={onCreatePoint}>+ Create event</button>
+      <Button size="sm" variant="primary" onclick={onCreatePoint}><Icon name="plus" size={15}/>Create event</Button>
     {:else}
-      <button type="button" class="admin-page__button" onclick={onCreateEra}>+ Create era</button>
+      <Button size="sm" variant="primary" onclick={onCreateEra}><Icon name="plus" size={15}/>Create era</Button>
     {/if}
   </div>
 </div>
