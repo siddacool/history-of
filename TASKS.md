@@ -102,7 +102,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Avoid redundant redraws (single render path on resize/state changes).
   - Start separating pure logic from Svelte component (viewport math, hit-test, layout, draw state) so it can become package core.
 
-- [ ] **Empty/filter states**
+- [x] **Empty/filter states**
   - Files: `src/routes/+page.svelte`, `src/lib/timeline/components/Timeline/Timeline.svelte`
   - Show a clear "No matching events/eras" state when search/filter returns nothing.
   - Add quick clear-search action.

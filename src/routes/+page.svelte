@@ -33,6 +33,14 @@
 
   const totalCount = $derived(timeline.pointEvents.length + timeline.eras.length);
   const matchCount = $derived(filteredTimeline.pointEvents.length + filteredTimeline.eras.length);
+  const hasActiveSearch = $derived(search.trim().length > 0);
+  const isNoResults = $derived(
+    hasActiveSearch && filteredTimeline.pointEvents.length === 0 && filteredTimeline.eras.length === 0,
+  );
+
+  function clearSearch(): void {
+    search = '';
+  }
 
   onMount(async () => {
     try {
@@ -61,6 +69,13 @@
     title="History of"
     onSettings={() => (settingsOpen = true)}
   />
+  {#if isNoResults}
+    <div class="home-page__no-results" role="status" aria-live="polite">
+      <p class="home-page__no-results-title">No matching events or eras</p>
+      <p class="home-page__no-results-text">Try a different search term.</p>
+      <button type="button" class="home-page__clear-search" onclick={clearSearch}>Clear search</button>
+    </div>
+  {/if}
 </main>
 
 <Dialog.Root bind:open={settingsOpen}>
@@ -121,6 +136,50 @@
       flex-direction: column;
       overflow: hidden;
       background: #f6f1e8;
+      position: relative;
+    }
+
+    .home-page__no-results {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      display: grid;
+      gap: 8px;
+      justify-items: center;
+      text-align: center;
+      padding: 20px 24px;
+      border: 1px solid #d8cfbf;
+      border-radius: 12px;
+      background: rgba(255, 250, 242, 0.96);
+      box-shadow: 0 8px 24px rgba(47, 42, 37, 0.08);
+      max-width: min(420px, calc(100vw - 32px));
+    }
+
+    .home-page__no-results-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #3f372f;
+    }
+
+    .home-page__no-results-text {
+      margin: 0;
+      font-size: 13px;
+      color: #6b6258;
+    }
+
+    .home-page__clear-search {
+      margin-top: 4px;
+      border: 1px solid #b9ac99;
+      background: #efe6d7;
+      color: #3f372f;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
     }
 
     :global(.info-dialog__overlay) {
