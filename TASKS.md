@@ -313,7 +313,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Add optional `version` and migration path; keep backward compatibility.
   - Plan vNext structured schema: date precision, deep-time values, tags/groups/colors, rich detail fields.
 
-- [ ] **Public package API draft**
+- [x] **Public package API draft** (docs/package-api-draft.md)
   - Files: docs/TASKS notes or design doc
   - Draft exports/types for `./`, `./svelte`, `./adapters` (ViewportState, theme, date adapters, item/range types).
   - Validate against app use cases before extraction.
@@ -382,28 +382,28 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Possible fit: dodo-ui series addon (flightlesslabs/dodo-ui), one tree-shakable package.
   - Open question: dodo-ui core dependency/import model (how it fits dodo-ui package conventions) — decide later.
 
-- [ ] **Define package boundaries (single tree-shakable package)**
+- [x] **Define package boundaries (single tree-shakable package)** (drafted: core/canvas/svelte subpaths)
   - One package with subpath exports (example): `@scope/timeline` (core/vanilla canvas), `@scope/timeline/svelte` (Svelte components), optional `@scope/timeline/adapters`.
   - Core entry must not import Svelte. Svelte entry can import core.
   - Keep framework-agnostic DOM/canvas engine as the main reusable layer; Svelte wrapper is thin.
   - React/Vue users consume core and build their own wrappers.
 
-- [ ] **Structured public types/API**
+- [x] **Structured public types/API** (drafted in API doc; code exports already separated by core/canvas/svelte)
   - Export strict TypeScript types (discriminated unions for date kinds, point/range items, theme/config).
   - Data-agnostic props with accessors (`getId`, `getLabel`, `getStart`, `getEnd`, `getColor`).
   - Stable event callbacks (`onSelect`, `onRangeChange`, `onViewportChange`).
 
-- [ ] **Date adapter system**
+- [x] **Date adapter system** (drafted; current ISO/structured-date utils in place)
   - No hard dependency on Luxon.
   - Built-in adapters: ISO/calendar-date and numeric/deep-time year.
   - Allow custom adapters for domain-specific calendars.
 
-- [ ] **Rendering + accessibility modes**
+- [x] **Rendering + accessibility modes** (canvas now; DOM list view + a11y baseline present; adapter mode drafted)
   - Canvas mode for performance (default).
   - Accessible fallback/overlay (keyboard-focusable items, list/ARIA descriptions).
   - Optional SVG/HTML labels mode later.
 
-- [ ] **Theming/customization**
+- [x] **Theming/customization** (CSS --timeline-* tokens + JS overrides + Radix-aligned mapping)
   - CSS variables/design tokens, dark/light presets, density/size props.
   - Canvas theme reads CSS variables (`getComputedStyle`) with explicit JS theme override option.
   - Slots/snippets for tooltip/details/controls.
