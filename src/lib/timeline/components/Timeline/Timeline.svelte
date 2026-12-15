@@ -49,6 +49,8 @@
   import TimelineStatusBar from './TimelineStatusBar/TimelineStatusBar.svelte';
   import TimelineListView from './TimelineListView/TimelineListView.svelte';
   import TimelineOverview from './TimelineOverview/TimelineOverview.svelte';
+  import Button from '#lib/common/ui/components/Button/Button.svelte';
+  import Icon from '#lib/common/ui/components/icons/Icon.svelte';
   import TimelineBreadcrumbs from './TimelineBreadcrumbs/TimelineBreadcrumbs.svelte';
 
   let {
@@ -725,50 +727,53 @@
           <p class="hv-timeline__tooltip-meta">{hoverTip.meta}</p>
         </div>
       {/if}
+      <div class="hv-timeline__overlay-bottom">
+        <div class="hv-timeline__overlay-row">
+          <TimelineBreadcrumbs rangeStart={visibleRange.start} rangeEnd={visibleRange.end} onFit={fit} />
+          <div class="hv-timeline__list-toggle-row">
+            <Button size="sm" variant="default" pressed={showListView} onclick={() => (showListView = !showListView)}><Icon name="list" size={15}/>{showListView ? 'Hide list' : 'List'}</Button>
+            <Button size="sm" variant="default" onclick={exportPng}><Icon name="download" size={15}/>PNG</Button>
+          </div>
+        </div>
+
+        {#if showListView}
+          <div class="hv-timeline__list-panel">
+            <TimelineListView
+              pointEvents={displayPointEvents}
+              eras={displayEras}
+              {selectedPointId}
+              {selectedEraId}
+              onSelectPoint={(id) => { selectedPointId = id; selectedEraId = null; }}
+              onSelectEra={(id) => { selectedEraId = id; selectedPointId = null; }}
+            />
+          </div>
+        {/if}
+
+        <div class="hv-timeline__overview">
+          <TimelineOverview
+            {...minimapState}
+            minLabel={domainLabels.start}
+            maxLabel={domainLabels.end}
+            value={scrubValue}
+            onViewportChange={handleMinimapChange}
+            onScrub={handleScrub}
+          />
+        </div>
+
+        <TimelineStatusBar
+          start={visibleRange.start}
+          end={visibleRange.end}
+          pointCount={visibleRange.pointCount}
+          eraCount={visibleRange.eraCount}
+          selectedLabel={selectedPoint ? `Selected: ${selectedPoint.title}` : selectedEra ? `Selected: ${selectedEra.title}` : ''}
+        />
+      </div>
     </div>
 
     {#if selectedPoint || selectedEra}
       <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} onFocusEra={toggleFocusEra} focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId} onCompare={toggleCompare} compareActive={(comparePointId !== null && comparePointId === selectedPointId) || (compareEraId !== null && compareEraId === selectedEraId)} />
     {/if}
   </div>
-
-  <div class="hv-timeline__list-toggle-row">
-    <button type="button" class="hv-timeline__list-toggle" aria-pressed={showListView} onclick={() => (showListView = !showListView)}>
-      {showListView ? 'Hide list' : 'List view'}
-    </button>
-    <button type="button" class="hv-timeline__list-toggle" onclick={exportPng}>Export PNG</button>
-  </div>
-
-  {#if showListView}
-    <TimelineListView
-      pointEvents={displayPointEvents}
-      eras={displayEras}
-      {selectedPointId}
-      {selectedEraId}
-      onSelectPoint={(id) => { selectedPointId = id; selectedEraId = null; }}
-      onSelectEra={(id) => { selectedEraId = id; selectedPointId = null; }}
-    />
-  {/if}
-
-  <TimelineBreadcrumbs rangeStart={visibleRange.start} rangeEnd={visibleRange.end} onFit={fit} />
-  <div class="hv-timeline__overview">
-    <TimelineOverview
-      {...minimapState}
-      minLabel={domainLabels.start}
-      maxLabel={domainLabels.end}
-      value={scrubValue}
-      onViewportChange={handleMinimapChange}
-      onScrub={handleScrub}
-    />
-  </div>
-
-  <TimelineStatusBar
-    start={visibleRange.start}
-    end={visibleRange.end}
-    pointCount={visibleRange.pointCount}
-    eraCount={visibleRange.eraCount}
-    selectedLabel={selectedPoint ? `Selected: ${selectedPoint.title}` : selectedEra ? `Selected: ${selectedEra.title}` : ''}
-  />
 </div>
 
 <style lang="scss">
@@ -781,7 +786,7 @@
       position: relative;
       overflow: hidden;
       display: grid;
-      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-rows: auto minmax(0, 1fr);
       container-type: inline-size;
     }
     .hv-timeline__body { display: grid; min-height: 0; position: relative; }
@@ -795,7 +800,7 @@
       touch-action: none;
       cursor: grab;
     }
-    .hv-timeline__bottom-overlay {
+    .hv-timeline__overlay-bottom {
       position: absolute;
       left: 16px;
       right: 16px;
@@ -805,7 +810,17 @@
       z-index: 6;
       pointer-events: none;
     }
-    .hv-timeline__bottom-overlay > * { pointer-events: auto; }
+    .hv-timeline__overlay-bottom > * { pointer-events: auto; }
+    .hv-timeline__overlay-row { display:flex; justify-content:space-between; gap:8px; align-items:end; flex-wrap:wrap; }
+    .hv-timeline__list-panel {
+      max-height: min(34vh, 320px);
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px var(--shadow-color);
+    }
     .hv-timeline__list-toggle-row {
       display: flex;
       justify-content: flex-end;
