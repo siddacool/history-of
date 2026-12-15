@@ -288,7 +288,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Export current canvas view as PNG (optional small watermark/title/date range).
   - Personal sharing use; no SEO.
 
-- [ ] **Autosave draft + unsaved-changes warning**
+- [x] **Autosave draft + unsaved-changes warning** (localStorage draft restore/autosave + beforeunload guard)
   - Files: `src/lib/admin/components/AdminPanel/AdminPanel.svelte`
   - Autosave admin draft to localStorage (separate key) and restore prompt.
   - Warn before leaving page with unsaved changes.

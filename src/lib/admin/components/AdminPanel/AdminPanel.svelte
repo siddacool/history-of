@@ -70,6 +70,8 @@
   let search = $state('');
   let sortKey = $state<string>('createdAt');
   let sortDir = $state<'asc' | 'desc'>('desc');
+  const DRAFT_KEY = 'history-of.admin.draft.v1';
+  let draftRestored = $state(false);
 
   let dialogOpen = $state(false);
   let dialogKind = $state<EventKind>('point');
@@ -121,30 +123,96 @@
 
   const totalChanges = $derived(pointChanges + eraChanges);
 
-  onMount(async () => {
-    if (!browser || !isDev) return;
-    githubToken = getStoredAdminToken();
-    if (githubToken) {
-      tokenStatusKind = 'idle';
-    }
-    if (sourceMode === 'local') return;
-
-    statusKind = 'loading';
+  function saveDraft(): void {
+    if (!browser) return;
     try {
-      const remote = await readTimeline(fetch);
-      if (remote) {
-        pointEvents = structuredClone($state.snapshot(remote.timeline.pointEvents));
-        eras = structuredClone($state.snapshot(remote.timeline.eras));
-        savedPointEvents = structuredClone($state.snapshot(remote.timeline.pointEvents));
-        savedEras = structuredClone($state.snapshot(remote.timeline.eras));
-        sourceLabel = remote.sourceLabel;
-      }
-      statusKind = 'idle';
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to load timeline data.';
-      statusKind = 'error';
-      toastStore.push(message, 'error', 5000);
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ pointEvents, eras, savedAt: new Date().toISOString() }));
+    } catch {
+      // ignore local draft persistence errors
     }
+  }
+  function loadDraft(): TimelineData | null {
+    if (!browser) return null;
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as unknown;
+      const data = parseTimelineData(parsed);
+      return data;
+    } catch {
+      return null;
+    }
+  }
+  function clearDraft(): void {
+    if (!browser) return;
+    try { localStorage.removeItem(DRAFT_KEY); } catch {}
+  }
+
+  onMount(() => {
+    if (!browser) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (totalChanges > 0) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+
+    void (async () => {
+      if (!isDev) return;
+      githubToken = getStoredAdminToken();
+      if (githubToken) {
+        tokenStatusKind = 'idle';
+      }
+      if (sourceMode !== 'local') {
+        statusKind = 'loading';
+        try {
+          const remote = await readTimeline(fetch);
+          if (remote) {
+            pointEvents = structuredClone($state.snapshot(remote.timeline.pointEvents));
+            eras = structuredClone($state.snapshot(remote.timeline.eras));
+            savedPointEvents = structuredClone($state.snapshot(remote.timeline.pointEvents));
+            savedEras = structuredClone($state.snapshot(remote.timeline.eras));
+            sourceLabel = remote.sourceLabel;
+          }
+          statusKind = 'idle';
+        } catch (err) {
+          const message = err instanceof Error ? err.message : 'Failed to load timeline data.';
+          statusKind = 'error';
+          toastStore.push(message, 'error', 5000);
+        }
+      }
+
+      const draft = loadDraft();
+      if (draft) {
+        const same = JSON.stringify(draft.pointEvents) === JSON.stringify(pointEvents) && JSON.stringify(draft.eras) === JSON.stringify(eras);
+        if (!same) {
+          pointEvents = structuredClone(draft.pointEvents);
+          eras = structuredClone(draft.eras);
+          draftRestored = true;
+          toastStore.push('Restored local admin draft (unsaved changes).', 'success', 3500);
+        } else {
+          clearDraft();
+        }
+      }
+    })();
+
+    return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload);
+    };
+  });
+
+  $effect(() => {
+    if (!browser || statusKind === 'loading') return;
+    // track data for autosave
+    const p = pointEvents;
+    const e = eras;
+    if (totalChanges > 0) {
+      saveDraft();
+    } else {
+      clearDraft();
+    }
+    void p; void e;
   });
 
   function normalize(s: string): string {
