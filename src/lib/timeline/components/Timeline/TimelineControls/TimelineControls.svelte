@@ -115,9 +115,13 @@
 		.hv-timeline-controls__search-input { border: 0; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 13px; min-width: 0; width: 100%; padding: 0; }
 		.hv-timeline-controls__search-input::placeholder { color: var(--text-faint); }
 		.hv-timeline-controls__search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
-		.hv-timeline-controls__btn { width: var(--control-size, 42px); height: var(--control-size, 42px); padding: 0; border: 1px solid var(--border-strong); border-radius: 10px; background: color-mix(in srgb, var(--bg-elevated) 96%, transparent); color: var(--text); font: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px var(--shadow-color); }
+		.hv-timeline-controls__btn { width: var(--control-size, 42px); height: var(--control-size, 42px); padding: 0; border: 1px solid var(--border-strong); border-radius: 10px; background: color-mix(in srgb, var(--bg-elevated) 96%, transparent); color: var(--text); font: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px var(--shadow-color); transition: background 120ms ease, border-color 120ms ease; }
 		.hv-timeline-controls__btn:hover { background: var(--bg-muted); }
-		:global(.hv-timeline-controls__float-btn) { box-shadow: 0 2px 8px var(--shadow-color) !important; background: color-mix(in srgb, var(--bg-elevated) 96%, transparent) !important; }
+		.hv-timeline-controls__btn:active { background: var(--bg-ui-active); }
+		:global(.hv-timeline-controls__float-btn) { box-shadow: 0 2px 8px var(--shadow-color); background: color-mix(in srgb, var(--bg-elevated) 96%, transparent); }
+		:global(.hv-timeline-controls__float-btn:hover) { background: var(--bg-muted); }
+		:global(.hv-timeline-controls__float-btn:active),
+		:global(.hv-timeline-controls__float-btn[aria-pressed='true']) { background: var(--bg-ui-active); }
 		.hv-timeline-controls__mobile-only { display: none; }
 		.hv-timeline-controls__desktop-only { display: inline-flex; }
 		.hv-timeline-controls__fit-float { display: none; }
