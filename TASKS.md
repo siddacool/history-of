@@ -187,10 +187,11 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Admin: color picker/select + preview.
   - Timeline: render era bars/labels using color; add small legend.
 
-- [ ] **Theming token contract (DOM + canvas)**
+- [x] **Theming token contract (DOM + canvas)**
   - Files: global styles/tokens + timeline renderer
   - Define `--timeline-*` CSS variables used by DOM and read by canvas (`getComputedStyle`).
   - Document token names as package-friendly contract; support explicit JS theme overrides.
+  - Note: `--timeline-*` tokens + `readTimelineThemeFromCss` are in place; explicit JS theme override support exists via renderer theme arg (can be surfaced in API later).
 
 - [ ] **Canvas accessibility baseline**
   - Files: `src/lib/timeline/components/Timeline/Timeline.svelte`, styles
