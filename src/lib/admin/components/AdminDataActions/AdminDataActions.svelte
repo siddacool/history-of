@@ -20,7 +20,7 @@
     accept="application/json,.json"
     class="admin-data-actions__file"
     onchange={(e) => {
-      const input = e.currentTarget as HTMLInputElement;
+      const input = e.currentTarget;
       const file = input.files?.[0];
       if (file) onImportFile(file);
       input.value = '';
