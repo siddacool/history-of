@@ -6,6 +6,7 @@
   import MotionControl from '#lib/ui/components/MotionControl/MotionControl.svelte';
   import ThemeControl from '#lib/ui/components/ThemeControl/ThemeControl.svelte';
   import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
+  import Button from '#lib/common/ui/components/Button/Button.svelte';
   import type { TimelineData } from '#lib/events';
   import { isViewportState, type TimelineViewportApi, type ViewportState } from '#lib/timeline';
   import type { PageProps } from './$types';
@@ -113,9 +114,7 @@
     <div class="home-page__no-results" role="status" aria-live="polite">
       <p class="home-page__no-results-title">No matching events or eras</p>
       <p class="home-page__no-results-text">Try a different search term.</p>
-      <button type="button" class="home-page__clear-search" onclick={clearSearch}>
-        Clear search
-      </button>
+      <Button variant="primary" onclick={clearSearch}>Clear search</Button>
     </div>
   {/if}
 </main>
