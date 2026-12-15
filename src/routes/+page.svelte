@@ -8,6 +8,7 @@
   import ThemeControl from '#lib/ui/components/ThemeControl/ThemeControl.svelte';
   import Modal from '#lib/ui/components/Modal/Modal.svelte';
   import type { TimelineData } from '#lib/events';
+  import { isViewportState, type TimelineViewportApi, type ViewportState } from '#lib/timeline';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
@@ -19,6 +20,32 @@
   let loadError = $state('');
   let search = $state('');
   let settingsOpen = $state(false);
+  let timelineApi = $state<TimelineViewportApi | null>(null);
+  let pendingViewport: ViewportState | null = null;
+  let urlTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function encodeViewportState(state: ViewportState): string {
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+    return b64.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/g, '');
+  }
+  function decodeViewportState(raw: string): ViewportState | null {
+    try {
+      const b64 = raw.replace(/-/g,'+').replace(/_/g,'/');
+      const pad = b64.length % 4 === 0 ? '' : '='.repeat(4 - (b64.length % 4));
+      const json = decodeURIComponent(escape(atob(b64 + pad)));
+      const parsed = JSON.parse(json);
+      return isViewportState(parsed) ? parsed : null;
+    } catch { return null; }
+  }
+  function handleViewportChange(state: ViewportState): void {
+    if (typeof window === 'undefined') return;
+    clearTimeout(urlTimer);
+    urlTimer = setTimeout(() => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('v', encodeViewportState(state));
+      window.history.replaceState({}, '', url);
+    }, 250);
+  }
 
   const filteredTimeline = $derived.by(() => {
     const q = search.trim().toLowerCase();
@@ -48,6 +75,11 @@
 
   onMount(async () => {
     try {
+      const raw = new URL(window.location.href).searchParams.get('v');
+      if (raw) pendingViewport = decodeViewportState(raw);
+      if (pendingViewport?.search) search = pendingViewport.search;
+    } catch {}
+    try {
       const remote = await readTimeline(fetch);
       if (remote) {
         timeline = remote.timeline;
@@ -56,6 +88,10 @@
     } catch (err) {
       loadError = err instanceof Error ? err.message : 'Failed to load timeline data.';
       toastStore.push(loadError, 'error', 5000);
+    }
+    if (pendingViewport && timelineApi) {
+      // wait a tick for layout
+      setTimeout(() => { if (pendingViewport && timelineApi) timelineApi.setViewportState(pendingViewport); }, 0);
     }
   });
 </script>
@@ -71,6 +107,8 @@
     eras={filteredTimeline.eras}
     bind:search
     onSettings={() => (settingsOpen = true)}
+    bind:api={timelineApi}
+    onViewportChange={handleViewportChange}
   />
   {#if isNoResults}
     <div class="home-page__no-results" role="status" aria-live="polite">
