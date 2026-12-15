@@ -25,6 +25,7 @@ export function validatePointEvent(value: unknown, index: number): string[] {
   validateRequiredString(value, 'id', label, errors);
   validateRequiredString(value, 'title', label, errors);
   validateOptionalString(value, 'description', label, errors);
+  validateOptionalString(value, 'url', label, errors);
 
   if (!hasRequiredString(value, 'date')) {
     errors.push(`${label}.date: is required`);
@@ -56,6 +57,7 @@ export function validateEraEvent(value: unknown, index: number): string[] {
   validateRequiredString(value, 'id', label, errors);
   validateRequiredString(value, 'title', label, errors);
   validateOptionalString(value, 'description', label, errors);
+  validateOptionalString(value, 'url', label, errors);
 
   const hasStart = hasRequiredString(value, 'start');
   const hasEnd = hasRequiredString(value, 'end');

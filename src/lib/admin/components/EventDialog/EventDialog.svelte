@@ -22,6 +22,7 @@
   type FormState = {
     title: string;
     description: string;
+    url: string;
     date: string;
     start: string;
     end: string;
@@ -32,6 +33,7 @@
     return {
       title: '',
       description: '',
+      url: '',
       date: '',
       start: '',
       end: '',
@@ -43,16 +45,17 @@
     if (!value) return emptyForm();
     if (currentKind === 'point') {
       const p = value as PointEvent;
-      return { title: p.title, description: p.description ?? '', date: p.date, start: '', end: '', color: '' };
+      return { title: p.title, description: p.description ?? '', url: p.url ?? '', date: p.date, start: '', end: '', color: '' };
     }
     const e = value as EraEvent;
     return {
       title: e.title,
       description: e.description ?? '',
-      date: '',
+      url: e.url ?? '',
+      color: e.color ?? '',
       start: e.start,
       end: e.end,
-      color: e.color ?? '',
+      date: '',
     };
   }
 
@@ -170,6 +173,11 @@
         <label class="event-dialog__field">
           <span>Description</span>
           <textarea rows="4" bind:value={form.description}></textarea>
+        </label>
+
+        <label class="event-dialog__field">
+          <span>Link (optional)</span>
+          <input type="url" bind:value={form.url} placeholder="https://..." />
         </label>
 
         {#if error}

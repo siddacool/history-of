@@ -255,7 +255,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Stage 7 - Storytelling & data
 
-- [ ] **Rich event/era details**
+- [x] **Rich event/era details** (optional URL field shown in details/admin/export)
   - Files: `src/lib/events/types/timeline-event.ts`, admin form, details panel, markdown rendering utility
   - Add optional fields (backward-compatible): e.g. `descriptionMarkdown`, `imageUrl`, `links[]`.
   - Render safely (no raw HTML injection). Images lazy-loaded.

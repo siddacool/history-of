@@ -8,6 +8,8 @@ export interface PointEvent {
   title: string;
   /** Optional longer description shown in details UI. */
   description?: string;
+  /** Optional external link. */
+  url?: string;
   /** ISO datetime string (`YYYY-MM-DDTHH:mm:ss` or ISO-compatible). */
   date: string;
   /** ISO datetime when the record was created. */
@@ -28,6 +30,8 @@ export interface EraEvent {
   description?: string;
   /** Optional display color (hex/rgb/css color). */
   color?: string;
+  /** Optional external link. */
+  url?: string;
   /** ISO datetime string for the era start. */
   start: string;
   /** ISO datetime string for the era end. */

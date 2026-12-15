@@ -558,9 +558,9 @@
 
   function exportCsv(): void {
     const rows = [
-      ['kind','id','title','date','start','end','description','color','createdAt','updatedAt'],
-      ...pointEvents.map((p) => ['point', p.id, p.title, p.date, '', '', p.description ?? '', '', p.createdAt, p.updatedAt]),
-      ...eras.map((e) => ['era', e.id, e.title, '', e.start, e.end, e.description ?? '', e.color ?? '', e.createdAt, e.updatedAt]),
+      ['kind','id','title','date','start','end','description','color','url','createdAt','updatedAt'],
+      ...pointEvents.map((p) => ['point', p.id, p.title, p.date, '', '', p.description ?? '', '', p.url ?? '', p.createdAt, p.updatedAt]),
+      ...eras.map((e) => ['era', e.id, e.title, '', e.start, e.end, e.description ?? '', e.color ?? '', e.url ?? '', e.createdAt, e.updatedAt]),
     ];
     const csv = rows.map((r) => r.map((c) => csvEscape(String(c ?? ''))).join(',')).join('\n');
     downloadBlob('timeline.csv', new Blob([csv + '\n'], { type: 'text/csv;charset=utf-8' }));
