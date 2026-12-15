@@ -45,13 +45,13 @@
     isVerticalMode,
   } from '../../core';
   import TimelineDetails from './TimelineDetails/TimelineDetails.svelte';
-  import TimelineControls from '../TimelineControls/TimelineControls.svelte';
-  import TimelineStatusBar from '../TimelineStatusBar/TimelineStatusBar.svelte';
-  import TimelineLegend from '../TimelineLegend/TimelineLegend.svelte';
-  import TimelineListView from '../TimelineListView/TimelineListView.svelte';
-  import TimelineScrubber from '../TimelineScrubber/TimelineScrubber.svelte';
-  import TimelineMinimap from '../TimelineMinimap/TimelineMinimap.svelte';
-  import TimelineBreadcrumbs from '../TimelineBreadcrumbs/TimelineBreadcrumbs.svelte';
+  import TimelineControls from './TimelineControls/TimelineControls.svelte';
+  import TimelineStatusBar from './TimelineStatusBar/TimelineStatusBar.svelte';
+  import TimelineLegend from './TimelineLegend/TimelineLegend.svelte';
+  import TimelineListView from './TimelineListView/TimelineListView.svelte';
+  import TimelineScrubber from './TimelineScrubber/TimelineScrubber.svelte';
+  import TimelineMinimap from './TimelineMinimap/TimelineMinimap.svelte';
+  import TimelineBreadcrumbs from './TimelineBreadcrumbs/TimelineBreadcrumbs.svelte';
   import { bookmarkStore } from '#lib/ui/bookmarks/bookmarks.svelte.ts';
 
   let {

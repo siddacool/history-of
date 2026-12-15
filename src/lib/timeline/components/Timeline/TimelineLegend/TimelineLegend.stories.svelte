@@ -1,7 +1,7 @@
 ﻿<script module lang="ts">
 	import { defineMeta } from '@storybook/sveltekit';
 	import TimelineLegend from './TimelineLegend.svelte';
-	import { timelineDataMock } from '../../../events/mocks/timeline.mock';
+	import { timelineDataMock } from '../../../../events/mocks/timeline.mock';
 
 	const { Story } = defineMeta({
 		title: 'Timeline/TimelineLegend',

@@ -1,7 +1,7 @@
 ﻿<script module lang="ts">
   import { defineMeta } from "@storybook/sveltekit";
   import TimelineListView from "./TimelineListView.svelte";
-  import { timelineDataMock } from "../../../events/mocks/timeline.mock";
+  import { timelineDataMock } from "../../../../events/mocks/timeline.mock";
 
   const noop = () => {};
 
