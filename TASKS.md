@@ -297,7 +297,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Files: admin panel + API/util
   - Export current timeline JSON; import/validate before applying; optional timestamped backup download.
 
-- [ ] **Undo/redo in admin**
+- [x] **Undo/redo in admin** (basic history stack for create/edit/delete/bulk delete)
   - Files: admin panel state management
   - Local undo/redo stack for edits (create/update/delete) before save.
 

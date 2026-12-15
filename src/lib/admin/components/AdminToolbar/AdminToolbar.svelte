@@ -3,12 +3,16 @@
     search?: string;
     activeTab: "points" | "eras";
     selectedCount?: number;
+    canUndo?: boolean;
+    canRedo?: boolean;
     onCreatePoint: () => void;
     onCreateEra: () => void;
     onDeleteSelected?: () => void;
     onClearSelection?: () => void;
+    onUndo?: () => void;
+    onRedo?: () => void;
   }
-  let { search = $bindable(""), activeTab, selectedCount = 0, onCreatePoint, onCreateEra, onDeleteSelected, onClearSelection }: Props = $props();
+  let { search = $bindable(""), activeTab, selectedCount = 0, canUndo = false, canRedo = false, onCreatePoint, onCreateEra, onDeleteSelected, onClearSelection, onUndo, onRedo }: Props = $props();
 </script>
 
 <div class="admin-toolbar">
@@ -17,6 +21,8 @@
     <input type="search" bind:value={search} placeholder="Search title, description, date..." />
   </label>
   <div class="admin-toolbar__actions">
+    <button type="button" class="admin-page__button" onclick={onUndo} disabled={!canUndo}>Undo</button>
+    <button type="button" class="admin-page__button" onclick={onRedo} disabled={!canRedo}>Redo</button>
     {#if selectedCount > 0}
       <span class="admin-toolbar__selected">{selectedCount} selected</span>
       <button type="button" class="admin-page__button admin-page__button--danger" onclick={onDeleteSelected}>Delete selected</button>
@@ -38,6 +44,7 @@
     .admin-toolbar__actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .admin-toolbar__selected { font-size: 12px; color: var(--text-muted); }
     .admin-page__button { border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-muted); color: var(--text); padding: 10px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+    .admin-page__button:disabled { opacity: 0.5; cursor: default; }
     .admin-page__button--danger { color: var(--danger-text); border-color: var(--danger-border); background: var(--danger-bg); }
   }
 </style>

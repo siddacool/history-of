@@ -74,6 +74,38 @@
   let draftRestored = $state(false);
   let selectedPointIds = $state<string[]>([]);
   let selectedEraIds = $state<string[]>([]);
+  type HistoryEntry = { pointEvents: PointEvent[]; eras: EraEvent[] };
+  let undoStack: HistoryEntry[] = [];
+  let redoStack: HistoryEntry[] = [];
+  let canUndo = $state(false);
+  let canRedo = $state(false);
+
+  function syncHistoryFlags(): void { canUndo = undoStack.length > 0; canRedo = redoStack.length > 0; }
+  function pushHistory(): void {
+    undoStack.push({
+      pointEvents: structuredClone($state.snapshot(pointEvents)),
+      eras: structuredClone($state.snapshot(eras)),
+    });
+    if (undoStack.length > 50) undoStack.shift();
+    redoStack = [];
+    syncHistoryFlags();
+  }
+  function undo(): void {
+    const prev = undoStack.pop();
+    if (!prev) return;
+    redoStack.push({ pointEvents: structuredClone($state.snapshot(pointEvents)), eras: structuredClone($state.snapshot(eras)) });
+    pointEvents = structuredClone(prev.pointEvents);
+    eras = structuredClone(prev.eras);
+    syncHistoryFlags();
+  }
+  function redo(): void {
+    const next = redoStack.pop();
+    if (!next) return;
+    undoStack.push({ pointEvents: structuredClone($state.snapshot(pointEvents)), eras: structuredClone($state.snapshot(eras)) });
+    pointEvents = structuredClone(next.pointEvents);
+    eras = structuredClone(next.eras);
+    syncHistoryFlags();
+  }
 
   let dialogOpen = $state(false);
   let dialogKind = $state<EventKind>('point');
@@ -345,6 +377,7 @@
   }
 
   function handleSave(value: PointEvent | EraEvent): void {
+    pushHistory();
     if (dialogKind === 'point') {
       const point = value as PointEvent;
       const next = { ...point, id: point.id || makeId('point') };
@@ -363,12 +396,14 @@
 
   function removePoint(id: string): void {
     if (!confirm('Delete this event?')) return;
+    pushHistory();
     pointEvents = pointEvents.filter((p) => p.id !== id);
     selectedPointIds = selectedPointIds.filter((x) => x !== id);
   }
 
   function removeEra(id: string): void {
     if (!confirm('Delete this era?')) return;
+    pushHistory();
     eras = eras.filter((e) => e.id !== id);
     selectedEraIds = selectedEraIds.filter((x) => x !== id);
   }
@@ -388,6 +423,7 @@
   function deleteSelectedPoints(): void {
     if (selectedPointIds.length === 0) return;
     if (!confirm(`Delete ${selectedPointIds.length} selected event(s)?`)) return;
+    pushHistory();
     const sel = new Set(selectedPointIds);
     pointEvents = pointEvents.filter((p) => !sel.has(p.id));
     selectedPointIds = [];
@@ -395,6 +431,7 @@
   function deleteSelectedEras(): void {
     if (selectedEraIds.length === 0) return;
     if (!confirm(`Delete ${selectedEraIds.length} selected era(s)?`)) return;
+    pushHistory();
     const sel = new Set(selectedEraIds);
     eras = eras.filter((e) => !sel.has(e.id));
     selectedEraIds = [];
@@ -518,10 +555,14 @@
           bind:search
           {activeTab}
           selectedCount={activeTab === 'points' ? selectedPointIds.length : selectedEraIds.length}
+          {canUndo}
+          {canRedo}
           onCreatePoint={() => openCreate('point')}
           onCreateEra={() => openCreate('era')}
           onDeleteSelected={activeTab === 'points' ? deleteSelectedPoints : deleteSelectedEras}
           onClearSelection={() => { if (activeTab === 'points') selectedPointIds = []; else selectedEraIds = []; }}
+          onUndo={undo}
+          onRedo={redo}
         />
 
         {#if activeTab === 'points'}
