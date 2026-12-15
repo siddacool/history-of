@@ -1,10 +1,10 @@
-export type ThemePreference = 'system' | 'light' | 'dark';
-export type ResolvedTheme = 'light' | 'dark';
+export type ThemePreference = 'system' | 'light' | 'dark' | 'sepia' | 'high-contrast';
+export type ResolvedTheme = 'light' | 'dark' | 'sepia' | 'high-contrast';
 
 const STORAGE_KEY = 'history-of.theme';
 
 function isThemePreference(value: string | null): value is ThemePreference {
-	return value === 'system' || value === 'light' || value === 'dark';
+	return value === 'system' || value === 'light' || value === 'dark' || value === 'sepia' || value === 'high-contrast';
 }
 
 function getSystemTheme(): ResolvedTheme {

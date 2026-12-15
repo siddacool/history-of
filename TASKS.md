@@ -175,7 +175,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Canvas must support CSS-variable-driven theming (read via `getComputedStyle`/tokens) so light/dark/custom themes work; allow explicit theme overrides too.
   - Avoid flash of wrong theme on load where practical.
 
-- [ ] **Theme presets (sepia/dark/high-contrast)**
+- [x] **Theme presets (sepia/dark/high-contrast)**
   - Files: theme token files + settings UI
   - Build on theme system; presets change token sets (including canvas colors).
   - Keep high contrast readable and accessible.
