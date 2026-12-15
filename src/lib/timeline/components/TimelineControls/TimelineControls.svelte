@@ -125,7 +125,7 @@
 			.hv-timeline-controls__right { display: none; }
 			.hv-timeline-controls__btn--desktop-only { display: none; }
 			.hv-timeline-controls__btn--mobile-only { display: inline-flex; }
-			.hv-timeline-controls__fit-float { display: inline-flex; position: absolute; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 3; }
+			.hv-timeline-controls__fit-float { display: inline-flex; position: absolute; right: 12px; bottom: calc(60px + env(safe-area-inset-bottom, 0px)); z-index: 3; }
 		}
 	}
 </style>
