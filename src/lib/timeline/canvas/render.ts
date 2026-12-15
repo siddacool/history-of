@@ -355,14 +355,14 @@ function drawHorizontal(args: DrawArgs): void {
     ctx.beginPath();
     ctx.arc(cx, axisY, radius, 0, Math.PI * 2);
     ctx.fill();
-    if ((rep as any).important) {
+    if ('important' in rep && (rep as { important?: boolean }).important) {
       ctx.strokeStyle = selected ? theme.pointSelected : theme.point;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(cx, axisY, radius + 3, 0, Math.PI * 2);
       ctx.stroke();
     }
-    if ((rep as any).bookmarked) {
+    if ('bookmarked' in rep && (rep as { bookmarked?: boolean }).bookmarked) {
       ctx.fillStyle = theme.background;
       ctx.beginPath();
       ctx.arc(cx, axisY, Math.max(1.5, radius - 2), 0, Math.PI * 2);
@@ -612,14 +612,14 @@ function drawVertical(args: DrawArgs): void {
     ctx.beginPath();
     ctx.arc(axisX, y, radius, 0, Math.PI * 2);
     ctx.fill();
-    if ((rep as any).important) {
+    if ('important' in rep && (rep as { important?: boolean }).important) {
       ctx.strokeStyle = selected ? theme.pointSelected : theme.point;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(axisX, y, radius + 3, 0, Math.PI * 2);
       ctx.stroke();
     }
-    if ((rep as any).bookmarked) {
+    if ('bookmarked' in rep && (rep as { bookmarked?: boolean }).bookmarked) {
       ctx.fillStyle = theme.background;
       ctx.beginPath();
       ctx.arc(axisX, y, Math.max(1.5, radius - 2), 0, Math.PI * 2);
