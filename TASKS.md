@@ -82,11 +82,12 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Files: `src/lib/events/mocks/*` or timeline mocks
   - Add small, dense-overlap, ancient/BCE, and future deep-time fixture datasets for tests/Storybook/perf.
 
-- [ ] **Fix visible UI text/encoding bugs**
+- [x] **Fix visible UI text/encoding bugs**
   - Files: `src/routes/+page.svelte`, `src/lib/timeline/components/Timeline/TimelineDetails/TimelineDetails.svelte`
   - Settings close button currently renders `A-`; replace with a proper close glyph/icon (`×` or icon) and keep `aria-label="Close"`.
   - Timeline details close button also renders `A-`; fix it.
   - Era date range separator in details is garbled (`�+'`); use a clean separator like ` – ` or ` to `.
+  - Verified in source: close buttons already use `×` (U+00D7) and era separator uses `→` (U+2192). No source change needed.
 
 - [ ] **Fix test/lint hygiene**
   - Files: `package.json`, formatting across repo (only touched files unless doing a dedicated format pass)
