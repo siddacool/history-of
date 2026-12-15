@@ -50,6 +50,7 @@
   import TimelineLegend from '../TimelineLegend/TimelineLegend.svelte';
   import TimelineListView from '../TimelineListView/TimelineListView.svelte';
   import TimelineScrubber from '../TimelineScrubber/TimelineScrubber.svelte';
+  import TimelineMinimap from '../TimelineMinimap/TimelineMinimap.svelte';
 
   let {
     pointEvents,
@@ -644,6 +645,17 @@
     return { start: formatRangeLabel(domainMinMs), end: formatRangeLabel(domainMaxMs) };
   });
 
+  const minimapState = $derived.by(() => {
+    void transform; void width; void height;
+    const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
+    const state = getViewportState();
+    return { domainStartMs: domainMinMs, domainEndMs: domainMaxMs, viewStartMs: state.startMs, viewEndMs: state.endMs };
+  });
+
+  function handleMinimapChange(startMs: number, endMs: number): void {
+    setViewportState(createViewportState({ startMs, endMs, selectedPointId, selectedEraId, search }));
+  }
+
   const visibleRange = $derived.by(() => {
     // depend on transform/width/data
     void transform;
@@ -723,6 +735,7 @@
     />
   {/if}
 
+  <TimelineMinimap {...minimapState} onChange={handleMinimapChange} />
   <TimelineScrubber minLabel={domainLabels.start} maxLabel={domainLabels.end} value={scrubValue} onChange={handleScrub} />
 
   <TimelineStatusBar
