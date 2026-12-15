@@ -27,6 +27,7 @@ export interface RenderTimelineArgs {
   focusedEraId?: string | null;
   comparePointId?: string | null;
   compareEraId?: string | null;
+  selectionPulse?: number;
   /** Maps a timestamp (ms) to a pixel coordinate on the main axis. */
   timeToPixel: (ms: number) => number;
 }
@@ -51,6 +52,7 @@ export function renderTimeline(args: RenderTimelineArgs): void {
     focusedEraId = null,
     comparePointId = null,
     compareEraId = null,
+    selectionPulse = 0,
     timeToPixel,
   } = args;
   const vertical = layout.vertical;
@@ -81,6 +83,7 @@ export function renderTimeline(args: RenderTimelineArgs): void {
       focusedEraId,
       comparePointId,
       compareEraId,
+      selectionPulse,
       timeToPixel,
       rangeMin,
       rangeMax,
@@ -102,6 +105,7 @@ export function renderTimeline(args: RenderTimelineArgs): void {
       focusedEraId,
       comparePointId,
       compareEraId,
+      selectionPulse,
       timeToPixel,
       rangeMin,
       rangeMax,
@@ -146,6 +150,7 @@ interface DrawArgs {
   focusedEraId: string | null;
   comparePointId: string | null;
   compareEraId: string | null;
+  selectionPulse: number;
   timeToPixel: (ms: number) => number;
   rangeMin: number;
   rangeMax: number;
@@ -168,6 +173,7 @@ function drawHorizontal(args: DrawArgs): void {
     focusedEraId,
     comparePointId,
     compareEraId,
+    selectionPulse,
     timeToPixel,
   } = args;
   const axisY = layout.axisY;
@@ -312,6 +318,13 @@ function drawHorizontal(args: DrawArgs): void {
       ctx.strokeStyle = theme.pointSelected;
       ctx.lineWidth = 1.5;
       ctx.stroke();
+      if (selectionPulse > 0) {
+        ctx.globalAlpha = (dimmed ? 0.2 : 1) * (0.25 + (1 - selectionPulse) * 0.2);
+        ctx.beginPath();
+        ctx.arc(x, axisY, radius + 4 + selectionPulse * 6, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = dimmed ? 0.2 : 1;
+      }
     }
     if (cluster.items.length > 1) {
       ctx.fillStyle = theme.background;
@@ -370,6 +383,7 @@ function drawVertical(args: DrawArgs): void {
     focusedEraId,
     comparePointId,
     compareEraId,
+    selectionPulse,
     timeToPixel,
   } = args;
   const axisX = layout.axisX;

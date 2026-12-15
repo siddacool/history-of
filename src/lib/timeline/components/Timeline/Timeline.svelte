@@ -144,6 +144,7 @@
       focusedEraId,
       comparePointId,
       compareEraId,
+      selectionPulse,
       timeToPixel: (ms: number) => z(new Date(ms)),
     });
   }
@@ -199,6 +200,17 @@
     draw();
   });
 
+  $effect(() => {
+    // selection pulse animation
+    if (!selectedPointId && !selectedEraId) { selectionPulse = 0; return; }
+    const reduce = typeof window !== 'undefined' && (document.documentElement.dataset.motion === 'reduce' || (document.documentElement.dataset.motion !== 'full' && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+    if (reduce) { selectionPulse = 0; return; }
+    let raf = 0;
+    const tick = (t: number) => { selectionPulse = (Math.sin(t / 350) + 1) / 2; draw(); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); selectionPulse = 0; };
+  });
+
   function zoomIn(): void {
     if (!canvas || !zoomBehavior) return;
     zoomBehavior.scaleBy(select(canvas), 1.3);
@@ -218,6 +230,7 @@
   let focusedEraId = $state<string | null>(null);
   let comparePointId = $state<string | null>(null);
   let compareEraId = $state<string | null>(null);
+  let selectionPulse = 0;
 
   $effect(() => {
     if (typeof document === 'undefined') return;
