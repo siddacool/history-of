@@ -4,52 +4,69 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="text-scale" content="scale" />
+    <script>
+      (() => {
+        try {
+          const pref = localStorage.getItem('history-of.theme');
+          const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const resolved = pref === 'dark' || (pref !== 'light' && systemDark) ? 'dark' : 'light';
+          document.documentElement.dataset.theme = resolved;
+          document.documentElement.classList.toggle('dark', resolved === 'dark');
+          document.documentElement.classList.toggle('light', resolved === 'light');
+          document.documentElement.style.colorScheme = resolved;
+        } catch {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link
       href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100..900;1,100..900&display=swap"
       rel="stylesheet"
     />
-    <link href="../_app/immutable/entry/start.sANCHzQ4.js" rel="modulepreload">
+    <link href="../_app/immutable/entry/start.DyEdiqm6.js" rel="modulepreload">
 		<link href="../_app/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/DUTjbZNf.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/2OmPnPZR.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/Bf4HMzYQ.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BclaWbS_.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/cmRjfv8I.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/Bbkvzshl.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/D7_nq3CX.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/o0Ad_DAr.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/C7Lb0ZWU.js" rel="modulepreload">
-		<link href="../_app/immutable/entry/app.DPE5ps6K.js" rel="modulepreload">
-		<link href="../_app/immutable/nodes/0.Bm0IF1aZ.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/0isSm2nZ.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/app.AMp4nOhu.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/0.BZMFPg4t.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/BoQvkWTH.js" rel="modulepreload">
-		<link href="../_app/immutable/nodes/2.BXUeM-qU.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/CPfQcTIe.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/m7H_Q5NN.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/2.DM_Rh7gF.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/C0PKo-7y.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/BjS5UoCh.js" rel="modulepreload">
-		<link href="../_app/immutable/nodes/6.RUVhV8J6.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/5Xo1IHqG.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/CLxLgBuZ.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/CJEvXXO9.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BXWhR8nE.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/6.WED-F6Qy.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DfMt6GGW.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/Dbfwj3U8.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/V24prYaX.js" rel="modulepreload">
 		<!--12qhfyh--><link rel="icon" href="../favicon.svg"/> <meta name="robots" content="noindex, nofollow, noarchive"/> <meta name="googlebot" content="noindex, nofollow, noarchive"/><!----><!--15oiike--><!----><title>Timeline Admin - Events</title>
-		<link href="../_app/immutable/assets/0.BQdRpsf3.css" rel="stylesheet">
-		<link href="../_app/immutable/assets/DensityControl.Bvi0yQzu.css" rel="stylesheet">
-		<link href="../_app/immutable/assets/AdminPanel.1vKtAUgX.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/0.BoScKYiy.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/Icon.CtAWpXEx.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/Modal.CVv6yN7g.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/AdminPanel.CKUN3onT.css" rel="stylesheet">
   </head>
   <body data-sveltekit-preload-data="hover">
     <div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><!--[--><!--[0--><!--[--><!--[--><!--[-1--><!--[--><!--[0--><main class="admin-page svelte-1j4xz2n"><header class="admin-page__header"><p class="admin-page__eyebrow svelte-1j4xz2n">Unavailable</p> <h1 class="admin-page__title svelte-1j4xz2n">Admin is local-only</h1> <p class="admin-page__subtitle svelte-1j4xz2n">This admin panel is available only when running locally with <code>pnpm dev</code>.</p></header></main><!--]--><!--]--><!--]--><!--]--><!----><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!----><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
 			
 			<script>
 				{
-					__sveltekit_1qdgy9n = {
+					__sveltekit_1mclzcq = {
 						base: new URL("..", location).pathname.slice(0, -1),
-						version: "1797260517313",
+						version: "1797342233660",
 						assets: "/history-of"
 					};
 
 					const element = document.currentScript.parentElement;
 
-					import("../_app/immutable/entry/start.sANCHzQ4.js").then(async (kit) => {
-						kit.init(__sveltekit_1qdgy9n);
-						const app = await import("../_app/immutable/entry/app.DPE5ps6K.js");
+					import("../_app/immutable/entry/start.DyEdiqm6.js").then(async (kit) => {
+						kit.init(__sveltekit_1mclzcq);
+						const app = await import("../_app/immutable/entry/app.AMp4nOhu.js");
 						kit.start(app, element, {
 							node_ids: [0, 2, 6],
 							data: [null,null,null],
