@@ -55,6 +55,28 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 - [ ] (none)
 
+## Approved plan (locked) — do only after explicit "start/build" approval
+
+### Admin panel (full-fledged, page-based editor)
+Goal: make /admin a real admin workspace. Default editor is a **separate page** (future-proof for long descriptions/images). Side panel is not the default.
+
+- [ ] **A1. Admin shell layout** — sidebar nav (Events, Eras, Data, Settings) + top bar (title, source badge `Local: timeline.json`, save state, Undo/Redo/Save/Settings).
+- [ ] **A2. Stats strip** — counts for events/eras/important/bookmarked/unsaved.
+- [ ] **A3. Filters & sort** — search + filters (Important, Bookmarked, Has link, Has tags, Unsaved only) + sort (Date/Title/Updated) using shared `Select`/UI components.
+- [ ] **A4. List UX polish** — sticky header, row actions (Edit, Duplicate, Open URL, Delete), compact secondary columns.
+- [ ] **A5. Inline quick flags** — toggle Important/Bookmarked directly in rows (small edits without opening editor page).
+- [ ] **A6. Full editor pages (default)** — routes for create/edit (e.g. `/admin/events/new`, `/admin/events/[id]`, same for eras); shared form component; future-proof space for long description/images/preview/validation.
+- [ ] **A7. Validation panel** — clickable issues that focus affected row/field.
+- [ ] **A8. Import preview/confirm** — validate + summary + replace/merge confirm before apply.
+- [ ] **A9. Save/draft status UX** — last saved timestamp, autosave indicator, clearer unsaved state.
+- [ ] **A10. Responsive + shortcuts + empty states** — mobile-friendly layout, keyboard shortcuts, polished empty states.
+
+### Parked (suggestion, not approved to build now)
+- [ ] **B1. Timeline-page quick add/edit (local-dev only)** — small HUD action; opens editor; same save/validation flow.
+- [ ] **B2. Add-at-time prefill** — prefill date from cursor/selected timeline position.
+- [ ] **B3. Edit selected event from timeline details panel**.
+- [ ] **B4. Minimal timeline save/status feedback** (non-intrusive).
+
 ## Next (Stage 4 - Audit fixes / foundations / package-ready refactor)
 
 - [x] **Split timeline into engine modules (package-ready first)**
