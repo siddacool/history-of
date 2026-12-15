@@ -67,7 +67,7 @@
     .admin-table__title-text, .admin-table__cell--desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .admin-table__cell--actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .admin-table__action { border: 1px solid var(--border-strong); background: var(--bg-muted); color: var(--text); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; }
-    .admin-table__action--danger { color: #8a2f2f; }
+    .admin-table__action--danger { color: var(--danger-text); border-color: var(--danger-border); background: var(--danger-bg); }
     .admin-table__badge { font-size: 10px; padding: 2px 6px; border-radius: 999px; background: var(--bg-muted); border: 1px solid var(--border-strong); color: var(--text-muted); flex: 0 0 auto; }
     .admin-table__body { max-height: 60vh; overflow: auto; }
     .admin-table__empty { padding: 16px 12px; margin: 0; color: var(--text-muted); font-size: 13px; }

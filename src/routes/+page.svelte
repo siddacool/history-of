@@ -261,7 +261,7 @@
     }
 
     .info-dialog__error {
-      color: #8a2f2f;
+      color: var(--danger-text);
     }
 
     .settings-section {

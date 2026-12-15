@@ -6,6 +6,10 @@
 @import "@radix-ui/colors/tomato-dark.css";
 @import "@radix-ui/colors/amber.css";
 @import "@radix-ui/colors/amber-dark.css";
+@import "@radix-ui/colors/green.css";
+@import "@radix-ui/colors/green-dark.css";
+@import "@radix-ui/colors/red.css";
+@import "@radix-ui/colors/red-dark.css";
 @import "@radix-ui/colors/black-alpha.css";
 @import "@radix-ui/colors/white-alpha.css";
 
@@ -33,6 +37,20 @@
     /* Solid / accent (steps 9-10) */
     --accent: var(--tomato-9);
     --accent-hover: var(--tomato-10);
+
+    /* Semantic status colors */
+    --success: var(--green-9);
+    --success-bg: var(--green-3);
+    --success-border: var(--green-7);
+    --success-text: var(--green-11);
+    --warning: var(--amber-9);
+    --warning-bg: var(--amber-3);
+    --warning-border: var(--amber-7);
+    --warning-text: var(--amber-11);
+    --danger: var(--red-9);
+    --danger-bg: var(--red-3);
+    --danger-border: var(--red-7);
+    --danger-text: var(--red-11);
 
     /* Text (steps 11-12) */
     --text-muted: var(--sand-11);

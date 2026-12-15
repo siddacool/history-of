@@ -44,19 +44,25 @@
       border: 1px solid var(--border);
       background: var(--bg-elevated);
       color: var(--text);
-      box-shadow: 0 10px 24px rgba(47, 42, 37, 0.12);
+      box-shadow: 0 10px 24px var(--shadow-color);
     }
 
     .toast-host__item[data-kind='success'] {
-      background: #f1f8f3;
-      border-color: #bfd8c7;
-      color: #255536;
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
     }
 
     .toast-host__item[data-kind='error'] {
-      background: #fbf1ef;
-      border-color: #e2bebb;
-      color: #8a2f2f;
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .toast-host__item[data-kind='warning'] {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning-text);
     }
 
     .toast-host__message {
