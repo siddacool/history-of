@@ -107,7 +107,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Show a clear "No matching events/eras" state when search/filter returns nothing.
   - Add quick clear-search action.
 
-- [ ] **Mobile details overlap**
+- [x] **Mobile details overlap**
   - Files: `src/lib/timeline/components/Timeline/TimelineDetails/TimelineDetails.svelte`, `src/lib/timeline/components/Timeline/Timeline.svelte`
   - On mobile, floating Fit button can overlap/compete with details panel area; adjust spacing/z-index/safe-area so both are usable.
 

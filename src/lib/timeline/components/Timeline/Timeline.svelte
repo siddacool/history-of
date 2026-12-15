@@ -704,7 +704,7 @@
         display: inline-flex;
         position: absolute;
         right: 12px;
-        bottom: 56px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
         z-index: 3;
       }
     }

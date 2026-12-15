@@ -141,8 +141,9 @@
       .timeline-details {
         left: 12px;
         right: 12px;
-        bottom: 12px;
+        bottom: calc(64px + env(safe-area-inset-bottom, 0px));
         max-width: none;
+        z-index: 4;
       }
     }
   }
