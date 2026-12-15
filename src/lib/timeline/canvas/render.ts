@@ -442,6 +442,8 @@ function drawVertical(args: DrawArgs): void {
     const x = layout.eraLeft + item.lane * (ERA_HEIGHT + ERA_GAP);
     const h = Math.max(2, y2 - y1);
     const selected = item.era.id === selectedEraId;
+    const dimmed = !!focusedEra && item.era.id !== focusedEra.id;
+    ctx.globalAlpha = dimmed ? 0.2 : 1;
     const baseColor = item.era.color || (selected ? theme.eraFillSelected : theme.eraFill);
     ctx.fillStyle = baseColor;
     ctx.strokeStyle = selected ? theme.eraStrokeSelected : (item.era.color ? theme.eraStroke : theme.eraStroke);
@@ -462,6 +464,7 @@ function drawVertical(args: DrawArgs): void {
     ctx.rotate(-Math.PI / 2);
     ctx.fillText(item.era.title, 0, 0.5);
     ctx.restore();
+    ctx.globalAlpha = 1;
   }
 
   const visiblePoints = pointEvents.filter((point) => {
@@ -486,7 +489,10 @@ function drawVertical(args: DrawArgs): void {
   for (const placed of pointLabelLayout.items) {
     if (placed.hidden) continue;
     const point = placed.item;
-    const y = Math.round(timeToPixel(isoToTimestampMs(point.date))) + 0.5;
+    const pms = isoToTimestampMs(point.date);
+    const dimmed = !!focusedEra && (focusedStart == null || focusedEnd == null || pms < focusedStart || pms > focusedEnd);
+    ctx.globalAlpha = dimmed ? 0.2 : 1;
+    const y = Math.round(timeToPixel(pms)) + 0.5;
     const lane = Math.max(0, placed.lane);
     const colWidth = 110;
     const labelX = axisX - 14 - lane * colWidth;
@@ -508,24 +514,71 @@ function drawVertical(args: DrawArgs): void {
     }
     if (label !== point.title) label = label.trimEnd() + '…';
     ctx.fillText(label, labelX, y);
+    ctx.globalAlpha = 1;
   }
 
-  for (const point of visiblePoints) {
-    const y = Math.round(timeToPixel(isoToTimestampMs(point.date))) + 0.5;
-    const selected = point.id === selectedPointId;
+  const clusterThresholdV = zoomK < 0.8 ? 14 : zoomK < 1.5 ? 10 : 6;
+  const pointClustersV = clusterByPixel(visiblePoints, (p) => timeToPixel(isoToTimestampMs(p.date)), clusterThresholdV);
+  for (const cluster of pointClustersV) {
+    const clusterHasSelected = cluster.items.some((p) => p.id === selectedPointId);
+    const rep = clusterHasSelected ? (cluster.items.find((p) => p.id === selectedPointId) ?? cluster.items[0]) : cluster.items[0];
+    const pms = isoToTimestampMs(rep.date);
+    const dimmed = !!focusedEra && (focusedStart == null || focusedEnd == null || pms < focusedStart || pms > focusedEnd);
+    ctx.globalAlpha = dimmed ? 0.2 : 1;
+    const y = Math.round(cluster.x) + 0.5;
+    const selected = clusterHasSelected;
+    const radius = (selected ? 6 : 4.5) * uiScale + (cluster.items.length > 1 ? Math.min(4, cluster.items.length * 0.4) : 0);
     ctx.fillStyle = selected ? theme.pointSelected : theme.point;
     ctx.beginPath();
-    ctx.arc(axisX, y, selected ? 6 * uiScale : 4.5 * uiScale, 0, Math.PI * 2);
+    ctx.arc(axisX, y, radius, 0, Math.PI * 2);
     ctx.fill();
     if (selected) {
       ctx.strokeStyle = theme.pointSelected;
       ctx.lineWidth = 1.5;
       ctx.stroke();
-      ctx.strokeStyle = theme.background;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(axisX, y, selected ? 6 * uiScale : 4.5 * uiScale, 0, Math.PI * 2);
-      ctx.stroke();
+      if (selectionPulse > 0) {
+        ctx.globalAlpha = (dimmed ? 0.2 : 1) * (0.25 + (1 - selectionPulse) * 0.2);
+        ctx.beginPath();
+        ctx.arc(axisX, y, radius + 4 + selectionPulse * 6, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = dimmed ? 0.2 : 1;
+      }
+    }
+    if (cluster.items.length > 1) {
+      ctx.fillStyle = theme.background;
+      ctx.font = `${Math.round(9 * uiScale)}px ${theme.fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(cluster.items.length), axisX, y + 0.5);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  if (comparePointId && comparePointId !== selectedPointId) {
+    const p = pointEvents.find((x) => x.id === comparePointId);
+    if (p) {
+      const y = Math.round(timeToPixel(isoToTimestampMs(p.date))) + 0.5;
+      ctx.save();
+      ctx.strokeStyle = theme.pointSelected;
+      ctx.setLineDash([4,3]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(axisX, y); ctx.lineTo(axisX - 16, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(axisX, y, 7 * uiScale, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  if (compareEraId && compareEraId !== selectedEraId) {
+    const e = eras.find((x) => x.id === compareEraId);
+    if (e) {
+      const y1 = timeToPixel(isoToTimestampMs(e.start));
+      const y2 = timeToPixel(isoToTimestampMs(e.end));
+      ctx.save();
+      ctx.strokeStyle = theme.eraStrokeSelected;
+      ctx.setLineDash([5,4]);
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(layout.eraLeft, y1, ERA_HEIGHT, Math.max(2, y2-y1));
+      ctx.restore();
     }
   }
 }

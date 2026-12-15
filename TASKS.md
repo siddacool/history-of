@@ -228,7 +228,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Add actions to fit selected item, active era, or current search results.
   - Uses serializable viewport state.
 
-- [x] **Event clustering for dense zoom levels** (basic horizontal clustering; vertical follow-up)
+- [x] **Event clustering for dense zoom levels** (basic horizontal + vertical clustering)
   - Files: timeline core layout/render
   - Collapse dense points into "+N" clusters at low zoom; expand on zoom/click.
   - Works with virtualization/culling and keeps dots/labels readable.
@@ -238,7 +238,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Input accepts year/date (ISO or simple year) and pans/zooms to it.
   - Handle out-of-range gracefully (toast/message).
 
-- [x] **Focus era mode** (basic: focus selected era, dim others in horizontal; vertical dimming follow-up)
+- [x] **Focus era mode** (focus selected era, dim others in horizontal/vertical)
   - Files: `src/routes/+page.svelte`, `Timeline.svelte`, details panel interactions
   - Clicking an era can "focus" it: zoom to era range and optionally filter events to that era.
   - Provide clear "exit focus" control.
