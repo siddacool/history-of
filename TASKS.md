@@ -301,7 +301,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Files: admin panel state management
   - Local undo/redo stack for edits (create/update/delete) before save.
 
-- [ ] **Bulk admin actions**
+- [x] **Bulk admin actions** (bulk select + delete for events/eras)
   - Files: admin panel table UI
   - Multi-select rows for delete/tag/batch operations (with confirmation).
 

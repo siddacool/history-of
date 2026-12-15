@@ -72,6 +72,8 @@
   let sortDir = $state<'asc' | 'desc'>('desc');
   const DRAFT_KEY = 'history-of.admin.draft.v1';
   let draftRestored = $state(false);
+  let selectedPointIds = $state<string[]>([]);
+  let selectedEraIds = $state<string[]>([]);
 
   let dialogOpen = $state(false);
   let dialogKind = $state<EventKind>('point');
@@ -362,11 +364,40 @@
   function removePoint(id: string): void {
     if (!confirm('Delete this event?')) return;
     pointEvents = pointEvents.filter((p) => p.id !== id);
+    selectedPointIds = selectedPointIds.filter((x) => x !== id);
   }
 
   function removeEra(id: string): void {
     if (!confirm('Delete this era?')) return;
     eras = eras.filter((e) => e.id !== id);
+    selectedEraIds = selectedEraIds.filter((x) => x !== id);
+  }
+
+  function togglePointSelected(id: string, checked: boolean): void {
+    selectedPointIds = checked ? [...new Set([...selectedPointIds, id])] : selectedPointIds.filter((x) => x !== id);
+  }
+  function toggleEraSelected(id: string, checked: boolean): void {
+    selectedEraIds = checked ? [...new Set([...selectedEraIds, id])] : selectedEraIds.filter((x) => x !== id);
+  }
+  function toggleAllPoints(checked: boolean): void {
+    selectedPointIds = checked ? filteredPoints.map((p) => p.id) : [];
+  }
+  function toggleAllEras(checked: boolean): void {
+    selectedEraIds = checked ? filteredEras.map((e) => e.id) : [];
+  }
+  function deleteSelectedPoints(): void {
+    if (selectedPointIds.length === 0) return;
+    if (!confirm(`Delete ${selectedPointIds.length} selected event(s)?`)) return;
+    const sel = new Set(selectedPointIds);
+    pointEvents = pointEvents.filter((p) => !sel.has(p.id));
+    selectedPointIds = [];
+  }
+  function deleteSelectedEras(): void {
+    if (selectedEraIds.length === 0) return;
+    if (!confirm(`Delete ${selectedEraIds.length} selected era(s)?`)) return;
+    const sel = new Set(selectedEraIds);
+    eras = eras.filter((e) => !sel.has(e.id));
+    selectedEraIds = [];
   }
 
   function saveToken(): void {
@@ -483,13 +514,22 @@
 
       <AdminTabs {appBase} {activeTab} pointCount={pointEvents.length} eraCount={eras.length} {pointChanges} {eraChanges} />
 
-        <AdminToolbar bind:search {activeTab} onCreatePoint={() => openCreate('point')} onCreateEra={() => openCreate('era')} />
+        <AdminToolbar
+          bind:search
+          {activeTab}
+          selectedCount={activeTab === 'points' ? selectedPointIds.length : selectedEraIds.length}
+          onCreatePoint={() => openCreate('point')}
+          onCreateEra={() => openCreate('era')}
+          onDeleteSelected={activeTab === 'points' ? deleteSelectedPoints : deleteSelectedEras}
+          onClearSelection={() => { if (activeTab === 'points') selectedPointIds = []; else selectedEraIds = []; }}
+        />
 
         {#if activeTab === 'points'}
           <AdminPointsTable
             points={filteredPoints}
             virtualizer={pointsVirtualizer}
             bind:scrollEl={pointsScrollEl}
+            selectedIds={selectedPointIds}
             {sortMark}
             {toggleSort}
             changeState={pointChangeState}
@@ -497,12 +537,15 @@
             {fmtDateTime}
             onEdit={(point) => openEdit('point', point)}
             onDelete={removePoint}
+            onToggle={togglePointSelected}
+            onToggleAll={toggleAllPoints}
           />
         {:else}
           <AdminErasTable
             eras={filteredEras}
             virtualizer={erasVirtualizer}
             bind:scrollEl={erasScrollEl}
+            selectedIds={selectedEraIds}
             {sortMark}
             {toggleSort}
             changeState={eraChangeState}
@@ -510,6 +553,8 @@
             {fmtDateTime}
             onEdit={(era) => openEdit('era', era)}
             onDelete={removeEra}
+            onToggle={toggleEraSelected}
+            onToggleAll={toggleAllEras}
           />
         {/if}
     </main>
@@ -696,23 +741,6 @@
       border-color: #cfc2ad;
       color: var(--text);
     }
-
-
-
-
-
-
-
-    .admin-table__sort,
-
-
-
-
-
-
-
-
-
     .admin-field {
       display: flex;
       flex-direction: column;

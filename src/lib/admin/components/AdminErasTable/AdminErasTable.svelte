@@ -4,6 +4,7 @@
     eras: EraEvent[];
     virtualizer: any;
     scrollEl?: HTMLDivElement | null;
+    selectedIds?: string[];
     sortMark: (col: string) => string;
     toggleSort: (col: any) => void;
     changeState: (item: EraEvent) => "new" | "edited" | null;
@@ -11,12 +12,16 @@
     fmtDateTime: (iso: string) => string;
     onEdit: (era: EraEvent) => void;
     onDelete: (id: string) => void;
+    onToggle?: (id: string, checked: boolean) => void;
+    onToggleAll?: (checked: boolean) => void;
   }
-  let { eras, virtualizer, scrollEl = $bindable(null), sortMark, toggleSort, changeState, fmtDate, fmtDateTime, onEdit, onDelete }: Props = $props();
+  let { eras, virtualizer, scrollEl = $bindable(null), selectedIds = [], sortMark, toggleSort, changeState, fmtDate, fmtDateTime, onEdit, onDelete, onToggle, onToggleAll }: Props = $props();
+  const allSelected = $derived(eras.length > 0 && eras.every((e) => selectedIds.includes(e.id)));
 </script>
 
 <div class="admin-table-wrap">
   <div class="admin-table__head admin-table__row admin-table__row--eras">
+    <label class="admin-table__check"><input type="checkbox" checked={allSelected} onchange={(e) => onToggleAll?.((e.currentTarget as HTMLInputElement).checked)} aria-label="Select all eras" /></label>
     <button type="button" class="admin-table__sort" onclick={() => toggleSort("title")}>Title{sortMark("title")}</button>
     <button type="button" class="admin-table__sort" onclick={() => toggleSort("start")}>Start{sortMark("start")}</button>
     <button type="button" class="admin-table__sort" onclick={() => toggleSort("end")}>End{sortMark("end")}</button>
@@ -32,6 +37,7 @@
         {#if era}
           {@const change = changeState(era)}
           <div class="admin-table__row admin-table__row--eras admin-table__row--virtual" data-changed={change ?? undefined} style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}>
+            <label class="admin-table__check"><input type="checkbox" checked={selectedIds.includes(era.id)} onchange={(e) => onToggle?.(era.id, (e.currentTarget as HTMLInputElement).checked)} aria-label={"Select " + era.title} /></label>
             <div class="admin-table__cell admin-table__cell--title" title={era.title}>
               {#if change}<span class="admin-table__badge" data-kind={change}>{change === "new" ? "New" : "Edited"}</span>{/if}
               <span class="admin-table__title-text">{era.title}</span>
@@ -61,7 +67,8 @@
     .admin-table__head { background: var(--bg-muted); border-bottom: 1px solid var(--border); }
     .admin-table__row { display: grid; gap: 12px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--border); }
     .admin-table__row:last-child { border-bottom: 0; }
-    .admin-table__row--eras { grid-template-columns: minmax(160px, 1.4fr) minmax(120px, 0.8fr) minmax(120px, 0.8fr) minmax(180px, 1.8fr) minmax(120px, 0.8fr) minmax(120px, 0.8fr) minmax(120px, 0.8fr); }
+    .admin-table__row--eras { grid-template-columns: 40px minmax(160px, 1.4fr) minmax(120px, 0.8fr) minmax(120px, 0.8fr) minmax(180px, 1.8fr) minmax(120px, 0.8fr) minmax(120px, 0.8fr) minmax(120px, 0.8fr); }
+    .admin-table__check { display:flex; align-items:center; justify-content:center; }
     .admin-table__label, .admin-table__sort { font-size: 12px; font-weight: 700; color: var(--text-muted); text-align: left; }
     .admin-table__sort { border: 0; background: transparent; padding: 0; cursor: pointer; font: inherit; }
     .admin-table__cell { font-size: 13px; color: var(--text); min-width: 0; }
