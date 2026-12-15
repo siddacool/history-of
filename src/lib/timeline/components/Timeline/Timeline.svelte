@@ -1,4 +1,4 @@
-ï»¿<script module lang="ts">
+<script module lang="ts">
   import type { EraEvent, PointEvent } from '#lib/events';
   import type { ViewportState } from '../../core';
 
@@ -212,8 +212,9 @@
         target.isContentEditable ||
         target.closest('[role="dialog"], [aria-modal="true"]') !== null);
 
-    const dialogOpen =
-      !!document.querySelector('[role="dialog"][data-state="open"], [data-dialog-content][data-state="open"]');
+    const dialogOpen = !!document.querySelector(
+      '[role="dialog"][data-state="open"], [data-dialog-content][data-state="open"]',
+    );
 
     if (typing) {
       if (event.key === 'Escape' && target === searchInput) {
@@ -554,11 +555,11 @@
       <span class="hv-timeline__status-item">
         <strong>{visibleRange.start}</strong> to <strong>{visibleRange.end}</strong>
       </span>
-      <span class="hv-timeline__status-sep">Â·</span>
+      <span class="hv-timeline__status-sep">·</span>
       <span class="hv-timeline__status-item">{visibleRange.pointCount} events</span>
-      <span class="hv-timeline__status-sep">Â·</span>
+      <span class="hv-timeline__status-sep">·</span>
       <span class="hv-timeline__status-item">{visibleRange.eraCount} eras</span>
-      <span class="hv-timeline__status-sep">Â·</span>
+      <span class="hv-timeline__status-sep">·</span>
       <span class="hv-timeline__status-item hv-timeline__status-item--muted">
         {selectedPoint
           ? `Selected: ${selectedPoint.title}`
@@ -584,6 +585,7 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      container-type: inline-size;
     }
 
     .hv-timeline__controls {
@@ -661,7 +663,7 @@
       display: none;
     }
 
-    @media (max-width: 700px) {
+    @container (max-width: 700px) {
       .hv-timeline__controls {
         left: 12px;
         right: 12px;
@@ -774,7 +776,7 @@
       flex: 0 0 auto;
     }
 
-    @media (max-width: 700px) {
+    @container (max-width: 700px) {
       .hv-timeline__status-title {
         display: none;
       }

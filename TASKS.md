@@ -119,7 +119,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Design as date adapters/interfaces so timeline core can accept calendar or deep-time values without a hard dependency.
   - Keep adapters for current ISO `YYYY-MM-DDT00:00:00` values for backward compatibility/migration.
 
-- [ ] **Modernize CSS/layout primitives (where safe)**
+- [x] **Modernize CSS/layout primitives (where safe)**
   - Files: timeline/admin/page SCSS
   - Prefer modern CSS where it simplifies code: container queries for panel/timeline responsive layout, `:has()` for state styling, `color-mix()`/design tokens for theme variants, logical properties, `text-wrap`, `dvh/svw` consistency.
   - Keep fallbacks only where needed for target browsers.

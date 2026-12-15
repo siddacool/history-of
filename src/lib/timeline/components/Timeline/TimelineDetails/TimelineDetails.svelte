@@ -63,15 +63,16 @@
 
     .timeline-details {
       position: absolute;
-      left: 16px;
-      bottom: 56px;
-      max-width: min(420px, calc(100vw - 32px));
+      inset-inline-start: 16px;
+      inset-block-end: 56px;
+      max-inline-size: min(420px, calc(100vi - 32px));
       padding: 16px 18px;
       border: 1px solid #d8cfbf;
       border-radius: 10px;
       background: rgba(255, 250, 242, 0.96);
       box-shadow: 0 8px 24px rgba(47, 42, 37, 0.08);
       z-index: 3;
+      text-wrap: pretty;
     }
 
     .timeline-details__header {
@@ -139,10 +140,9 @@
       }
 
       .timeline-details {
-        left: 12px;
-        right: 12px;
-        bottom: calc(64px + env(safe-area-inset-bottom, 0px));
-        max-width: none;
+        inset-inline: 12px;
+        inset-block-end: calc(64px + env(safe-area-inset-bottom, 0px));
+        max-inline-size: none;
         z-index: 4;
       }
     }
