@@ -32,7 +32,7 @@
     class?: string;
   }
   let { name, role, size = 18, class: className = '' }: Props = $props();
-  const resolved = $derived((name ?? (role ? iconTokens[role] : 'search')) as IconName);
+  const resolved = $derived(name ?? (role ? iconTokens[role] : 'search'));
 </script>
 
 <svg
