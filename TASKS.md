@@ -218,7 +218,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Add next/prev controls near search (and keyboard support if natural).
   - Selecting a suggestion should focus/select the item and auto-pan/zoom minimally to reveal it.
 
-- [ ] **Quick preview tooltip (lightweight)**
+- [x] **Quick preview tooltip (lightweight)**
   - Files: timeline renderer/components
   - Show small hover/tap-hold preview (title/date/type) without replacing details panel.
   - Must not hurt canvas pan/zoom performance; disable/adjust on touch as needed.

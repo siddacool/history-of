@@ -1,6 +1,6 @@
 <script module lang="ts">
   import type { EraEvent, PointEvent } from '#lib/events';
-  import { isoToTimestampMs } from '#lib/events';
+  import { isoToTimestampMs, formatIsoToDisplayDateTime } from '#lib/events';
   import type { ViewportState } from '../../core';
 
   export interface TimelineViewportApi {
@@ -211,6 +211,7 @@
   let searchInput = $state<HTMLInputElement | null>(null);
   let themeVersion = $state(0);
   let showListView = $state(false);
+  let hoverTip = $state<{ x: number; y: number; title: string; meta: string } | null>(null);
 
   $effect(() => {
     if (typeof document === 'undefined') return;
@@ -402,6 +403,40 @@
     else if (eras[0]) { selectedEraId = eras[0].id; selectedPointId = null; }
   });
 
+  function handlePointerMove(event: MouseEvent): void {
+    if (!canvas) return;
+    const layout = getLayout(width, height);
+    const base = getBaseScale();
+    const z = transform.rescaleX(base);
+    const [r0, r1] = z.range();
+    const hit = hitTestTimeline({
+      x: event.offsetX,
+      y: event.offsetY,
+      layout,
+      pointEvents,
+      eras,
+      domainMinMs: z.invert(r0).getTime(),
+      domainMaxMs: z.invert(r1).getTime(),
+      rangeMin: r0,
+      rangeMax: r1,
+    });
+    if (hit?.kind === 'point') {
+      const p = pointEvents.find((x) => x.id === hit.id);
+      if (p) hoverTip = { x: event.offsetX, y: event.offsetY, title: p.title, meta: formatIsoToDisplayDateTime(p.date) };
+      else hoverTip = null;
+    } else if (hit?.kind === 'era') {
+      const e = eras.find((x) => x.id === hit.id);
+      if (e) hoverTip = { x: event.offsetX, y: event.offsetY, title: e.title, meta: `${formatIsoToDisplayDateTime(e.start)} → ${formatIsoToDisplayDateTime(e.end)}` };
+      else hoverTip = null;
+    } else {
+      hoverTip = null;
+    }
+  }
+
+  function handlePointerLeave(): void {
+    hoverTip = null;
+  }
+
   function handleCanvasClick(event: MouseEvent): void {
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
@@ -564,9 +599,18 @@
     aria-describedby="hv-timeline-a11y-help"
     onclick={handleCanvasClick}
     onkeydown={handleCanvasKeydown}
+    onpointermove={handlePointerMove}
+    onpointerleave={handlePointerLeave}
   ></canvas>
   <p id="hv-timeline-a11y-help" class="hv-sr-only">Arrow keys move selection. Plus and minus zoom. F fits view. Slash focuses search. Escape clears selection.</p>
   <div class="hv-sr-only" aria-live="polite" aria-atomic="true">{selectionAnnouncement}. {visibleRange.start} to {visibleRange.end}.</div>
+
+  {#if hoverTip}
+    <div class="hv-timeline__tooltip" style={`left:${Math.min(hoverTip.x + 12, Math.max(12, width - 220))}px;top:${Math.max(12, hoverTip.y - 10)}px`}>
+      <p class="hv-timeline__tooltip-title">{hoverTip.title}</p>
+      <p class="hv-timeline__tooltip-meta">{hoverTip.meta}</p>
+    </div>
+  {/if}
 
   <TimelineLegend {eras} />
   <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} />
@@ -646,6 +690,20 @@
       color: var(--text);
       border-color: var(--focus);
     }
+
+    .hv-timeline__tooltip {
+      position: absolute;
+      z-index: 4;
+      max-width: 220px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      pointer-events: none;
+    }
+    .hv-timeline__tooltip-title { margin: 0; font-size: 12px; font-weight: 600; color: var(--text); }
+    .hv-timeline__tooltip-meta { margin: 4px 0 0; font-size: 11px; color: var(--text-muted); }
 
     .hv-sr-only {
       position: absolute;
