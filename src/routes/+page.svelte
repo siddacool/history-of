@@ -4,6 +4,8 @@
   import { Timeline } from '#lib/timeline';
   import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
   import MotionControl from '#lib/ui/components/MotionControl/MotionControl.svelte';
+  import Switch from '#lib/common/ui/components/Switch/Switch.svelte';
+  import { gridStore } from '#lib/ui/grid/grid.svelte.ts';
   import ThemeControl from '#lib/ui/components/ThemeControl/ThemeControl.svelte';
   import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
   import Button from '#lib/common/ui/components/Button/Button.svelte';
@@ -136,6 +138,17 @@
           <p class="settings-modal__desc">Reduce motion if animations feel uncomfortable.</p>
         </div>
         <MotionControl />
+      </div>
+    </section>
+
+    <section class="settings-modal__section">
+      <h3 class="settings-modal__heading">Timeline</h3>
+      <div class="settings-modal__row">
+        <div>
+          <div class="settings-modal__label">Gridlines</div>
+          <p class="settings-modal__desc">Show vertical lines at year ticks.</p>
+        </div>
+        <Switch label="Gridlines" checked={gridStore.visible} onCheckedChange={(v) => gridStore.setVisible(v)} />
       </div>
     </section>
 

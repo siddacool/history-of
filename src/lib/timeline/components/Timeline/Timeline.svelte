@@ -47,6 +47,7 @@
   import TimelineDetails from './TimelineDetails/TimelineDetails.svelte';
   import TimelineControls from './TimelineControls/TimelineControls.svelte';
   import TimelineStatusBar from './TimelineStatusBar/TimelineStatusBar.svelte';
+  import { gridStore } from '#lib/ui/grid/grid.svelte.ts';
   import TimelineListView from './TimelineListView/TimelineListView.svelte';
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
@@ -145,6 +146,7 @@
       comparePointId,
       compareEraId,
       selectionPulse,
+      showGrid: gridStore.visible,
       timeToPixel: (ms: number) => z(new Date(ms)),
     });
   }
@@ -197,6 +199,7 @@
     void pointEvents;
     void eras;
     void themeVersion;
+    void gridStore.visible;
     draw();
   });
 

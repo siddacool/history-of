@@ -1,6 +1,9 @@
-<script lang="ts">
+﻿<script lang="ts">
 	import { Dialog } from 'bits-ui';
 	import type { Snippet } from 'svelte';
+	import IconButton from '../IconButton/IconButton.svelte';
+	import Icon from '../icons/Icon.svelte';
+	import Separator from '../Separator/Separator.svelte';
 
 	interface Props {
 		open?: boolean;
@@ -34,8 +37,13 @@
 						<Dialog.Description class="ui-modal__description">{description}</Dialog.Description>
 					{/if}
 				</div>
-				<Dialog.Close class="ui-modal__close" aria-label={closeLabel}>×</Dialog.Close>
+				<Dialog.Close>
+					{#snippet child({ props })}
+						<IconButton {...props} label={closeLabel} variant="ghost"><Icon role="close" /></IconButton>
+					{/snippet}
+				</Dialog.Close>
 			</div>
+			<Separator />
 			<div class="ui-modal__body">
 				{@render children?.()}
 			</div>
@@ -54,6 +62,7 @@
 			position: fixed;
 			inset: 0;
 			background: var(--overlay);
+			backdrop-filter: blur(2px);
 			z-index: 40;
 		}
 
@@ -62,23 +71,23 @@
 			left: 50%;
 			top: 50%;
 			transform: translate(-50%, -50%);
-			inline-size: min(560px, calc(100vi - 32px));
-			max-block-size: calc(100dvb - 32px);
+			inline-size: min(540px, calc(100vi - 32px));
+			max-block-size: min(88dvh, 740px);
 			overflow: auto;
 			background: var(--bg-elevated);
 			border: 1px solid var(--border);
-			border-radius: 14px;
-			padding: 20px;
+			border-radius: 16px;
+			padding: 0;
 			z-index: 41;
-			box-shadow: 0 20px 60px var(--shadow-color);
+			box-shadow: 0 10px 32px var(--shadow-color);
 		}
 
 		.ui-modal__header {
 			display: flex;
-			align-items: flex-start;
+			align-items: center;
 			justify-content: space-between;
 			gap: 16px;
-			margin-block-end: 10px;
+			padding: 14px 14px 14px 22px;
 		}
 
 		.ui-modal__heading {
@@ -88,9 +97,10 @@
 
 		:global(.ui-modal__title) {
 			margin: 0;
-			font-size: 26px;
+			font-size: 22px;
+			line-height: 1.2;
 			color: var(--text);
-			font-weight: 600;
+			font-weight: 700;
 		}
 
 		:global(.ui-modal__description) {
@@ -100,26 +110,14 @@
 			line-height: 1.5;
 		}
 
-		:global(.ui-modal__close) {
-			border: 1px solid var(--border-strong);
-			background: var(--bg-muted);
-			color: var(--text);
-			inline-size: 32px;
-			block-size: 32px;
-			border-radius: 8px;
-			cursor: pointer;
-			font: inherit;
-			line-height: 1;
-			flex: 0 0 auto;
-		}
-
 		.ui-modal__body {
 			display: grid;
 			gap: 14px;
+			padding: 18px 22px 20px;
 		}
 
 		.ui-modal__footer {
-			margin-block-start: 16px;
+			padding: 0 22px 20px;
 			display: flex;
 			justify-content: flex-end;
 			gap: 8px;

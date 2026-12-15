@@ -28,6 +28,7 @@ export interface RenderTimelineArgs {
   comparePointId?: string | null;
   compareEraId?: string | null;
   selectionPulse?: number;
+  showGrid?: boolean;
   /** Maps a timestamp (ms) to a pixel coordinate on the main axis. */
   timeToPixel: (ms: number) => number;
 }
@@ -53,6 +54,7 @@ export function renderTimeline(args: RenderTimelineArgs): void {
     comparePointId = null,
     compareEraId = null,
     selectionPulse = 0,
+    showGrid = true,
     timeToPixel,
   } = args;
   const vertical = layout.vertical;
@@ -84,6 +86,7 @@ export function renderTimeline(args: RenderTimelineArgs): void {
       comparePointId,
       compareEraId,
       selectionPulse,
+      showGrid,
       timeToPixel,
       rangeMin,
       rangeMax,
@@ -106,6 +109,7 @@ export function renderTimeline(args: RenderTimelineArgs): void {
       comparePointId,
       compareEraId,
       selectionPulse,
+      showGrid,
       timeToPixel,
       rangeMin,
       rangeMax,
@@ -151,6 +155,7 @@ interface DrawArgs {
   comparePointId: string | null;
   compareEraId: string | null;
   selectionPulse: number;
+  showGrid: boolean;
   timeToPixel: (ms: number) => number;
   rangeMin: number;
   rangeMax: number;
@@ -174,6 +179,7 @@ function drawHorizontal(args: DrawArgs): void {
     comparePointId,
     compareEraId,
     selectionPulse,
+    showGrid,
     timeToPixel,
   } = args;
   const axisY = layout.axisY;
@@ -182,16 +188,18 @@ function drawHorizontal(args: DrawArgs): void {
   const focusedEnd = focusedEra ? isoToTimestampMs(focusedEra.end) : null;
 
   // subtle gridlines
-  ctx.strokeStyle = theme.grid;
-  ctx.lineWidth = 1;
-  for (const tick of ticks) {
-    if (!tick.major) continue;
-    const x = Math.round(timeToPixel(tick.ms)) + 0.5;
-    if (x < PADDING_X - 40 || x > width - PADDING_X + 40) continue;
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, height);
-    ctx.stroke();
+  if (showGrid) {
+    ctx.strokeStyle = theme.grid;
+    ctx.lineWidth = 1;
+    for (const tick of ticks) {
+      if (!tick.major) continue;
+      const x = Math.round(timeToPixel(tick.ms)) + 0.5;
+      if (x < PADDING_X - 40 || x > width - PADDING_X + 40) continue;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+      ctx.stroke();
+    }
   }
 
   ctx.strokeStyle = theme.axis;
@@ -410,6 +418,7 @@ function drawVertical(args: DrawArgs): void {
     comparePointId,
     compareEraId,
     selectionPulse,
+    showGrid,
     timeToPixel,
   } = args;
   const axisX = layout.axisX;
