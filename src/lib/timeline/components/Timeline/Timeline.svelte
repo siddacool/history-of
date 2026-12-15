@@ -734,7 +734,7 @@
           <Popover.Root bind:open={showListView} onOpenChange={(open) => { if (open) { selectedPointId = null; selectedEraId = null; comparePointId = null; compareEraId = null; } }}>
             <Popover.Trigger>
               {#snippet child({ props })}
-                <Button {...props} size="sm" variant="default" pressed={showListView}><Icon name="list" size={15}/>{showListView ? 'Hide list' : 'List'}</Button>
+                <Button {...props} size="sm" variant="default" pressed={showListView}><Icon name="list" size={15}/>List</Button>
               {/snippet}
             </Popover.Trigger>
             <Popover.Portal>
@@ -868,4 +868,5 @@
     }
   }
 </style>
+
 
