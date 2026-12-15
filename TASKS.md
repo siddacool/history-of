@@ -142,7 +142,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Right side: stable info only (counts like `X events · Y eras`; optionally small static hints later). Right side must not move when left content changes.
   - Use fixed layout (`display:flex; justify-content:space-between; gap`) with left `min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap`.
 
-- [ ] **Stack event labels into collision-free lanes (pure layout module)**
+- [x] **Stack event labels into collision-free lanes (pure layout module)**
   - Files: `src/lib/timeline/components/Timeline/Timeline.svelte` (main), then extract to `src/lib/timeline/utils/` / core layout module
   - Package note: implement lane packing as pure functions with tests (input items/bounds -> output positioned labels).
   - Reference: `docs/references/World History Timeline.html` (use its greedy `rowEnd[]` lane-packing idea; do not copy code style).

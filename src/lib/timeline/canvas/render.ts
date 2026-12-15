@@ -1,6 +1,7 @@
 import { isoToTimestampMs } from '#lib/events';
 import type { EraEvent, PointEvent } from '#lib/events';
 import { layoutEras } from '../core/layout';
+import { layoutHorizontalPointLabels, layoutVerticalPointLabels } from '../core/label-layout';
 import { getTimelineTicks } from '../core/scale';
 import { ERA_GAP, ERA_HEIGHT, PADDING_X, VERTICAL_BOTTOM, VERTICAL_TOP } from '../core/viewport';
 import type { TimelineLayoutMetrics, TimelineTheme } from '../core/types';
@@ -188,17 +189,26 @@ function drawHorizontal(args: DrawArgs): void {
     ctx.restore();
   }
 
-  let lastPointLabelX = -Infinity;
-  for (const point of pointEvents) {
-    const x = Math.round(timeToPixel(isoToTimestampMs(point.date))) + 0.5;
-    if (x < PADDING_X - 20 || x > width - PADDING_X + 20) continue;
-    ctx.strokeStyle = theme.pointConnector;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x, axisY - 18);
-    ctx.lineTo(x, axisY - 34);
-    ctx.stroke();
+  const visiblePoints = pointEvents.filter((point) => {
+    const x = timeToPixel(isoToTimestampMs(point.date));
+    return x >= PADDING_X - 20 && x <= width - PADDING_X + 20;
+  });
+  const pointFont = `${Math.round(14 * uiScale)}px ${theme.fontFamily}`;
+  ctx.font = pointFont;
+  const priorityIds = new Set<string>(selectedPointId ? [selectedPointId] : []);
+  const pointLabelLayout = layoutHorizontalPointLabels({
+    items: visiblePoints,
+    getId: (p) => p.id,
+    getPosition: (p) => timeToPixel(isoToTimestampMs(p.date)),
+    getLabel: (p) => p.title,
+    measureText: (label) => ctx.measureText(label).width,
+    fontHeight: Math.round(14 * uiScale),
+    maxLanes: 5,
+    priorityIds,
+  });
 
+  for (const point of visiblePoints) {
+    const x = Math.round(timeToPixel(isoToTimestampMs(point.date))) + 0.5;
     const selected = point.id === selectedPointId;
     ctx.fillStyle = selected ? theme.pointSelected : theme.point;
     ctx.beginPath();
@@ -209,16 +219,27 @@ function drawHorizontal(args: DrawArgs): void {
       ctx.lineWidth = 1.5;
       ctx.stroke();
     }
+  }
 
-    ctx.font = `${Math.round(14 * uiScale)}px ${theme.fontFamily}`;
-    const labelWidth = ctx.measureText(point.title).width;
-    if (selected || x - lastPointLabelX > labelWidth / 2 + 24) {
-      ctx.fillStyle = theme.label;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText(point.title, x, layout.pointAreaY - 8);
-      lastPointLabelX = x;
-    }
+  for (const placed of pointLabelLayout.items) {
+    if (placed.hidden) continue;
+    const point = placed.item;
+    const x = Math.round(timeToPixel(isoToTimestampMs(point.date))) + 0.5;
+    const laneY = layout.pointAreaY - 10 - placed.lane * (placed.height + 6);
+    const connectorTop = laneY - placed.height / 2 + 2;
+
+    ctx.strokeStyle = theme.pointConnector;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, axisY - 18);
+    ctx.lineTo(x, Math.min(axisY - 18, connectorTop));
+    ctx.stroke();
+
+    ctx.fillStyle = theme.label;
+    ctx.font = pointFont;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(point.title, x, laneY);
   }
 }
 
@@ -297,10 +318,27 @@ function drawVertical(args: DrawArgs): void {
     ctx.restore();
   }
 
-  let lastPointLabelY = -Infinity;
-  for (const point of pointEvents) {
+  const visiblePoints = pointEvents.filter((point) => {
+    const y = timeToPixel(isoToTimestampMs(point.date));
+    return y >= VERTICAL_TOP - 20 && y <= height - VERTICAL_BOTTOM + 20;
+  });
+  const pointFont = `${Math.round(13 * uiScale)}px ${theme.fontFamily}`;
+  ctx.font = pointFont;
+  const priorityIds = new Set<string>(selectedPointId ? [selectedPointId] : []);
+  const pointLabelLayout = layoutVerticalPointLabels({
+    items: visiblePoints,
+    getId: (p) => p.id,
+    getPosition: (p) => timeToPixel(isoToTimestampMs(p.date)),
+    getLabel: (p) => p.title,
+    measureText: (label) => ctx.measureText(label).width,
+    fontHeight: Math.round(14 * uiScale),
+    maxLanes: 3,
+    priorityIds,
+  });
+
+  for (const point of visiblePoints) {
     const y = Math.round(timeToPixel(isoToTimestampMs(point.date))) + 0.5;
-    if (y < VERTICAL_TOP - 20 || y > height - VERTICAL_BOTTOM + 20) continue;
+    const selected = point.id === selectedPointId;
     ctx.strokeStyle = theme.pointConnector;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -308,7 +346,6 @@ function drawVertical(args: DrawArgs): void {
     ctx.lineTo(axisX + 28, y);
     ctx.stroke();
 
-    const selected = point.id === selectedPointId;
     ctx.fillStyle = selected ? theme.pointSelected : theme.point;
     ctx.beginPath();
     ctx.arc(axisX + 34, y, selected ? 6 * uiScale : 4.5 * uiScale, 0, Math.PI * 2);
@@ -318,40 +355,25 @@ function drawVertical(args: DrawArgs): void {
       ctx.lineWidth = 1.5;
       ctx.stroke();
     }
+  }
 
-    ctx.font = `${Math.round(13 * uiScale)}px ${theme.fontFamily}`;
-    if (selected || y - lastPointLabelY > 18) {
-      ctx.fillStyle = theme.label;
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      const maxW = Math.max(40, axisX - 24);
-      const words = point.title.split(/\s+/);
-      let line = '';
-      const lines: string[] = [];
-      for (const word of words) {
-        const test = line ? line + ' ' + word : word;
-        if (ctx.measureText(test).width > maxW && line) {
-          lines.push(line);
-          line = word;
-        } else {
-          line = test;
-        }
-      }
-      if (line) lines.push(line);
-      const drawLines = lines.slice(0, 2);
-      if (lines.length > 2) {
-        let last = drawLines[1];
-        while (last.length > 1 && ctx.measureText(last + '…').width > maxW)
-          last = last.slice(0, -1);
-        drawLines[1] = last.trimEnd() + '…';
-      }
-      const lineH = Math.round(15 * uiScale);
-      const startY = y - ((drawLines.length - 1) * lineH) / 2;
-      for (let i = 0; i < drawLines.length; i++) {
-        ctx.fillText(drawLines[i], axisX - 18, startY + i * lineH);
-      }
-      lastPointLabelY = y + (drawLines.length > 1 ? lineH / 2 : 0);
+  for (const placed of pointLabelLayout.items) {
+    if (placed.hidden) continue;
+    const point = placed.item;
+    const y = Math.round(timeToPixel(isoToTimestampMs(point.date))) + 0.5;
+    const lane = Math.max(0, placed.lane);
+    const colWidth = 110;
+    const maxW = Math.max(40, axisX - 24 - lane * colWidth);
+    ctx.fillStyle = theme.label;
+    ctx.font = pointFont;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    let label = point.title;
+    while (label.length > 1 && ctx.measureText(label).width > maxW) {
+      label = label.slice(0, -1);
     }
+    if (label !== point.title) label = label.trimEnd() + '…';
+    ctx.fillText(label, axisX - 18 - lane * colWidth, y);
   }
 }
 

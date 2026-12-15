@@ -32,7 +32,8 @@ export function hitTestTimeline(args: HitTestArgs): TimelineHitTarget | null {
         dx * dx + Math.abs(layout.pointAreaY - y) * Math.abs(layout.pointAreaY - y),
       );
       const inDot = dotDist < 14;
-      const inLabel = dx < 70 && y >= layout.pointAreaY - 34 && y <= layout.pointAreaY + 10;
+      // generous label band for stacked lanes (rendered labels live above the point)
+      const inLabel = dx < 80 && y >= layout.pointAreaY - 140 && y <= layout.pointAreaY + 10;
       if ((inDot || inLabel) && dx < closestDist) {
         closestDist = dx;
         closestPoint = point;
@@ -60,7 +61,7 @@ export function hitTestTimeline(args: HitTestArgs): TimelineHitTarget | null {
       const dxDot = Math.abs(axisX + 34 - x);
       const dyDot = Math.abs(py - y);
       const inDot = Math.sqrt(dxDot * dxDot + dyDot * dyDot) < 14;
-      const inLabel = x <= axisX + 10 && x >= Math.max(0, axisX - 140) && dy < 20;
+      const inLabel = x <= axisX + 10 && x >= Math.max(0, axisX - 360) && dy < 20;
       if ((inDot || inLabel) && dy < closestDist) {
         closestDist = dy;
         closestPoint = point;
