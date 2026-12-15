@@ -238,7 +238,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Input accepts year/date (ISO or simple year) and pans/zooms to it.
   - Handle out-of-range gracefully (toast/message).
 
-- [ ] **Focus era mode**
+- [x] **Focus era mode** (basic: focus selected era, dim others in horizontal; vertical dimming follow-up)
   - Files: `src/routes/+page.svelte`, `Timeline.svelte`, details panel interactions
   - Clicking an era can "focus" it: zoom to era range and optionally filter events to that era.
   - Provide clear "exit focus" control.

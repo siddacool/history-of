@@ -23,6 +23,8 @@ export interface RenderTimelineArgs {
   selectedEraId: string | null;
   /** Current zoom scale (1 = default). Used for label priority/declutter. */
   zoomK?: number;
+  /** Focused era id (dims non-focused content). */
+  focusedEraId?: string | null;
   /** Maps a timestamp (ms) to a pixel coordinate on the main axis. */
   timeToPixel: (ms: number) => number;
 }
@@ -44,6 +46,7 @@ export function renderTimeline(args: RenderTimelineArgs): void {
     selectedPointId,
     selectedEraId,
     zoomK = 1,
+    focusedEraId = null,
     timeToPixel,
   } = args;
   const vertical = layout.vertical;
@@ -71,6 +74,7 @@ export function renderTimeline(args: RenderTimelineArgs): void {
       selectedPointId,
       selectedEraId,
       zoomK,
+      focusedEraId,
       timeToPixel,
       rangeMin,
       rangeMax,
@@ -89,6 +93,7 @@ export function renderTimeline(args: RenderTimelineArgs): void {
       selectedPointId,
       selectedEraId,
       zoomK,
+      focusedEraId,
       timeToPixel,
       rangeMin,
       rangeMax,
@@ -117,6 +122,7 @@ interface DrawArgs {
   selectedPointId: string | null;
   selectedEraId: string | null;
   zoomK: number;
+  focusedEraId: string | null;
   timeToPixel: (ms: number) => number;
   rangeMin: number;
   rangeMax: number;
@@ -136,9 +142,13 @@ function drawHorizontal(args: DrawArgs): void {
     selectedPointId,
     selectedEraId,
     zoomK,
+    focusedEraId,
     timeToPixel,
   } = args;
   const axisY = layout.axisY;
+  const focusedEra = focusedEraId ? eras.find((e) => e.id === focusedEraId) ?? null : null;
+  const focusedStart = focusedEra ? isoToTimestampMs(focusedEra.start) : null;
+  const focusedEnd = focusedEra ? isoToTimestampMs(focusedEra.end) : null;
 
   // subtle gridlines
   ctx.strokeStyle = theme.grid;
@@ -192,6 +202,8 @@ function drawHorizontal(args: DrawArgs): void {
     const y = layout.eraTop + item.lane * (ERA_HEIGHT + ERA_GAP);
     const w = Math.max(2, x2 - x1);
     const selected = item.era.id === selectedEraId;
+    const dimmed = !!focusedEra && item.era.id !== focusedEra.id;
+    ctx.globalAlpha = dimmed ? 0.2 : 1;
     const baseColor = item.era.color || (selected ? theme.eraFillSelected : theme.eraFill);
     ctx.fillStyle = baseColor;
     ctx.strokeStyle = selected ? theme.eraStrokeSelected : (item.era.color ? theme.eraStroke : theme.eraStroke);
@@ -234,7 +246,10 @@ function drawHorizontal(args: DrawArgs): void {
   for (const placed of pointLabelLayout.items) {
     if (placed.hidden) continue;
     const point = placed.item;
-    const x = Math.round(timeToPixel(isoToTimestampMs(point.date))) + 0.5;
+    const pms = isoToTimestampMs(point.date);
+    const dimmed = !!focusedEra && (focusedStart == null || focusedEnd == null || pms < focusedStart || pms > focusedEnd);
+    ctx.globalAlpha = dimmed ? 0.2 : 1;
+    const x = Math.round(timeToPixel(pms)) + 0.5;
     const laneY = layout.pointAreaY - 10 - placed.lane * (placed.height + 6);
     const labelBottom = laneY;
 
@@ -250,10 +265,14 @@ function drawHorizontal(args: DrawArgs): void {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.fillText(point.title, x, laneY);
+    ctx.globalAlpha = 1;
   }
 
   for (const point of visiblePoints) {
-    const x = Math.round(timeToPixel(isoToTimestampMs(point.date))) + 0.5;
+    const pms = isoToTimestampMs(point.date);
+    const dimmed = !!focusedEra && (focusedStart == null || focusedEnd == null || pms < focusedStart || pms > focusedEnd);
+    ctx.globalAlpha = dimmed ? 0.2 : 1;
+    const x = Math.round(timeToPixel(pms)) + 0.5;
     const selected = point.id === selectedPointId;
     ctx.fillStyle = selected ? theme.pointSelected : theme.point;
     ctx.beginPath();
@@ -269,6 +288,7 @@ function drawHorizontal(args: DrawArgs): void {
       ctx.arc(x, axisY, selected ? 6 * uiScale : 4.5 * uiScale, 0, Math.PI * 2);
       ctx.stroke();
     }
+    ctx.globalAlpha = 1;
   }
 }
 
@@ -286,9 +306,13 @@ function drawVertical(args: DrawArgs): void {
     selectedPointId,
     selectedEraId,
     zoomK,
+    focusedEraId,
     timeToPixel,
   } = args;
   const axisX = layout.axisX;
+  const focusedEra = focusedEraId ? eras.find((e) => e.id === focusedEraId) ?? null : null;
+  const focusedStart = focusedEra ? isoToTimestampMs(focusedEra.start) : null;
+  const focusedEnd = focusedEra ? isoToTimestampMs(focusedEra.end) : null;
 
   // subtle gridlines
   ctx.strokeStyle = theme.grid;

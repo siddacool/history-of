@@ -7,9 +7,11 @@
     selectedEra: EraEvent | null;
     onClose: () => void;
     onFitSelection?: () => void;
+    onFocusEra?: () => void;
+    focusedEraActive?: boolean;
   }
 
-  let { selectedPoint, selectedEra, onClose, onFitSelection }: TimelineDetailsProps = $props();
+  let { selectedPoint, selectedEra, onClose, onFitSelection, onFocusEra, focusedEraActive = false }: TimelineDetailsProps = $props();
 </script>
 
 {#if selectedPoint || selectedEra}
@@ -37,6 +39,9 @@
       <div class="timeline-details__actions">
         {#if onFitSelection}
           <button type="button" class="timeline-details__action" onclick={onFitSelection}>Fit</button>
+        {/if}
+        {#if onFocusEra && selectedEra}
+          <button type="button" class="timeline-details__action" onclick={onFocusEra}>{focusedEraActive ? 'Unfocus' : 'Focus era'}</button>
         {/if}
         <button type="button" class="timeline-details__close" onclick={onClose} aria-label="Close details">×</button>
       </div>

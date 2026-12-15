@@ -141,6 +141,7 @@
       selectedPointId,
       selectedEraId,
       zoomK: transform.k,
+      focusedEraId,
       timeToPixel: (ms: number) => z(new Date(ms)),
     });
   }
@@ -212,6 +213,7 @@
   let themeVersion = $state(0);
   let showListView = $state(false);
   let hoverTip = $state<{ x: number; y: number; title: string; meta: string } | null>(null);
+  let focusedEraId = $state<string | null>(null);
 
   $effect(() => {
     if (typeof document === 'undefined') return;
@@ -509,6 +511,13 @@
     setViewportState(createViewportState({ startMs: ms - half, endMs: ms + half, selectedPointId, selectedEraId, search }));
   }
 
+  function toggleFocusEra(): void {
+    if (!selectedEra) return;
+    if (focusedEraId === selectedEra.id) { focusedEraId = null; return; }
+    focusedEraId = selectedEra.id;
+    fitToSelection();
+  }
+
   function fitToSelection(): void {
     if (!canvas || !zoomBehavior) return;
     const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
@@ -613,7 +622,7 @@
   {/if}
 
   <TimelineLegend {eras} />
-  <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} />
+  <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} onFocusEra={toggleFocusEra} focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId} />
 
   <div class="hv-timeline__list-toggle-row">
     <button type="button" class="hv-timeline__list-toggle" aria-pressed={showListView} onclick={() => (showListView = !showListView)}>
