@@ -27,6 +27,7 @@
     storeAdminToken,
   } from '#lib/events';
   import EventDialog from '#lib/admin/components/EventDialog/EventDialog.svelte';
+  import AdminToolbar from '#lib/admin/components/AdminToolbar/AdminToolbar.svelte';
   import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
   import DensityControl from '#lib/ui/components/DensityControl/DensityControl.svelte';
 
@@ -431,25 +432,7 @@
           <!-- eslint-enable svelte/no-navigation-without-resolve -->
         </div>
 
-        <div class="admin-toolbar">
-          <label class="admin-toolbar__search">
-            <span>Search</span>
-            <input
-              type="search"
-              bind:value={search}
-              placeholder="Search title, description, date..."
-            />
-          </label>
-          {#if activeTab === 'points'}
-            <button type="button" class="admin-page__button" onclick={() => openCreate('point')}>
-              + Create event
-            </button>
-          {:else}
-            <button type="button" class="admin-page__button" onclick={() => openCreate('era')}>
-              + Create era
-            </button>
-          {/if}
-        </div>
+        <AdminToolbar bind:search {activeTab} onCreatePoint={() => openCreate('point')} onCreateEra={() => openCreate('era')} />
 
         {#if activeTab === 'points'}
           <div class="admin-table-wrap">
@@ -860,32 +843,6 @@
       line-height: 1.4;
       border: 1px solid #e7cfae;
       font-weight: 600;
-    }
-
-    .admin-toolbar {
-      display: flex;
-      gap: 16px;
-      align-items: flex-end;
-      justify-content: space-between;
-      flex-wrap: wrap;
-    }
-
-    .admin-toolbar__search {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 13px;
-      color: #4d453d;
-      min-width: min(420px, 100%);
-    }
-
-    .admin-toolbar__search input {
-      padding: 10px 12px;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      background: #fff;
-      color: var(--text);
-      font: inherit;
     }
 
     .admin-table-wrap {
