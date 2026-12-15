@@ -53,7 +53,7 @@
 		:global(.ui-modal__overlay) {
 			position: fixed;
 			inset: 0;
-			background: rgba(0, 0, 0, 0.35);
+			background: var(--overlay);
 			z-index: 40;
 		}
 
@@ -70,7 +70,7 @@
 			border-radius: 14px;
 			padding: 20px;
 			z-index: 41;
-			box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+			box-shadow: 0 20px 60px var(--shadow-color);
 		}
 
 		.ui-modal__header {

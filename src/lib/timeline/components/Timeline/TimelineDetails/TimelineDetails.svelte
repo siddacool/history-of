@@ -82,7 +82,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
-      box-shadow: 0 8px 24px rgba(47, 42, 37, 0.08);
+      box-shadow: 0 8px 24px var(--shadow-color);
       z-index: 3;
       text-wrap: pretty;
     }

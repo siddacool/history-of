@@ -1,34 +1,59 @@
 ﻿@import "@radix-ui/colors/sand.css";
 @import "@radix-ui/colors/sand-dark.css";
+@import "@radix-ui/colors/sand-alpha.css";
+@import "@radix-ui/colors/sand-dark-alpha.css";
 @import "@radix-ui/colors/tomato.css";
 @import "@radix-ui/colors/tomato-dark.css";
 @import "@radix-ui/colors/amber.css";
 @import "@radix-ui/colors/amber-dark.css";
+@import "@radix-ui/colors/black-alpha.css";
+@import "@radix-ui/colors/white-alpha.css";
 
 @layer base {
   :root {
-    /* Radix Sand + Tomato semantic aliases (supports P3 via Radix Colors v3) */
+    /* Radix Sand/Tomato/Amber aliases (sRGB + P3 via Radix v3 CSS) */
+    /* Backgrounds (steps 1-2) */
     --bg: var(--sand-1);
+    --bg-subtle: var(--sand-2);
     --bg-elevated: var(--sand-2);
+
+    /* Component backgrounds (steps 3-5) */
+    --bg-ui: var(--sand-3);
+    --bg-ui-hover: var(--sand-4);
+    --bg-ui-active: var(--sand-5);
     --bg-muted: var(--sand-3);
-    --text: var(--sand-12);
-    --text-muted: var(--sand-11);
-    --text-faint: var(--sand-10);
-    --border: var(--sand-6);
+
+    /* Borders (steps 6-8) */
+    --border-subtle: var(--sand-6);
+    --border: var(--sand-7);
     --border-strong: var(--sand-8);
-    --accent: var(--tomato-9);
+    --border-hover: var(--sand-8);
     --focus: var(--amber-8);
 
+    /* Solid / accent (steps 9-10) */
+    --accent: var(--tomato-9);
+    --accent-hover: var(--tomato-10);
+
+    /* Text (steps 11-12) */
+    --text-muted: var(--sand-11);
+    --text-faint: var(--sand-11);
+    --text: var(--sand-12);
+
+    /* Overlays / shadows (alpha) */
+    --overlay: var(--black-a8);
+    --shadow-color: var(--black-a3);
+
+    /* Timeline semantic tokens */
     --timeline-bg: var(--sand-1);
     --timeline-axis: var(--sand-11);
-    --timeline-grid: color-mix(in srgb, var(--sand-12) 10%, transparent);
+    --timeline-grid: var(--sand-a6);
     --timeline-tick-major: var(--sand-10);
     --timeline-tick-minor: var(--sand-7);
     --timeline-tick-label: var(--sand-11);
     --timeline-era-fill: var(--sand-4);
-    --timeline-era-fill-selected: var(--sand-6);
-    --timeline-era-stroke: var(--sand-8);
-    --timeline-era-stroke-selected: var(--amber-9);
+    --timeline-era-fill-selected: var(--sand-5);
+    --timeline-era-stroke: var(--sand-7);
+    --timeline-era-stroke-selected: var(--amber-8);
     --timeline-era-label: var(--sand-12);
     --timeline-point: var(--tomato-9);
     --timeline-point-selected: var(--tomato-10);
@@ -40,8 +65,11 @@
   :root[data-theme='dark'],
   .dark,
   .dark-theme {
-    /* Radix dark scales are provided by imported *-dark.css; aliases stay the same names. */
-    --timeline-grid: color-mix(in srgb, var(--sand-12) 10%, transparent);
+    /* Radix dark scale values are provided by imported *-dark.css under .dark/.dark-theme.
+       We keep semantic alias names stable; only override tokens that need different alpha choices. */
+    --overlay: var(--black-a10);
+    --shadow-color: var(--black-a6);
+    --timeline-grid: var(--sand-a6);
   }
 
   html, body {

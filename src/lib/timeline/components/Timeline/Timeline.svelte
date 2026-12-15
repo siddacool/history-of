@@ -813,7 +813,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      box-shadow: 0 8px 20px var(--shadow-color);
       pointer-events: none;
     }
     .hv-timeline__tooltip-title { margin: 0; font-size: 12px; font-weight: 600; color: var(--text); }
