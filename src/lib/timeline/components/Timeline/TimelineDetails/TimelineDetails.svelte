@@ -88,7 +88,7 @@
     .timeline-details {
       position: absolute;
       inset-inline-start: 16px;
-      inset-block-end: calc(16px + 56px);
+      inset-block-end: calc(20px + 56px + 44px);
       max-inline-size: min(460px, calc(100% - 32px));
       padding: 18px 20px;
       border: 1px solid var(--border);
@@ -117,7 +117,7 @@
 
     @media (max-width: 800px) {
       .timeline-details__backdrop { display: block; position: absolute; inset: 0; border: 0; background: rgba(47, 42, 37, 0.2); z-index: 4; }
-      .timeline-details { inset-inline: 12px; inset-block-end: calc(12px + 56px + env(safe-area-inset-bottom, 0px)); max-inline-size: none; z-index: 8; }
+      .timeline-details { inset-inline: 12px; inset-block-end: calc(12px + 56px + 44px + env(safe-area-inset-bottom, 0px)); max-inline-size: none; z-index: 8; }
     }
   }
 </style>
