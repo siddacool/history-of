@@ -38,10 +38,15 @@ export interface EraEvent {
   updatedAt: string;
 }
 
+/** Current timeline JSON schema version. */
+export const TIMELINE_SCHEMA_VERSION = 1;
+
 /**
  * Timeline data file shape (`timeline.json`).
  */
 export interface TimelineData {
+  /** Schema version for migrations/compatibility. */
+  schemaVersion?: number;
   pointEvents: PointEvent[];
   eras: EraEvent[];
 }

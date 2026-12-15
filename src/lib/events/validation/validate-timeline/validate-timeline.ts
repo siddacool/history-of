@@ -1,5 +1,5 @@
 import { isValidIsoDateTime, isoToTimestampMs } from '../../utils/date/date';
-import type { TimelineData } from '../../types/timeline-event';
+import { TIMELINE_SCHEMA_VERSION, type TimelineData } from '../../types/timeline-event';
 
 /** Result of validating timeline data. */
 export interface ValidationResult {
@@ -113,6 +113,14 @@ export function validateTimelineData(value: unknown): ValidationResult {
     });
   }
 
+  if ('schemaVersion' in value && value.schemaVersion !== undefined) {
+    if (typeof value.schemaVersion !== 'number' || !Number.isInteger(value.schemaVersion) || value.schemaVersion < 1) {
+      errors.push('schemaVersion: must be a positive integer');
+    } else if (value.schemaVersion > TIMELINE_SCHEMA_VERSION) {
+      errors.push(`schemaVersion: unsupported version ${value.schemaVersion} (max supported: ${TIMELINE_SCHEMA_VERSION})`);
+    }
+  }
+
   return { valid: errors.length === 0, errors };
 }
 
@@ -129,7 +137,12 @@ export function parseTimelineData(value: unknown): TimelineData {
     throw new Error(`Invalid timeline data:\n- ${result.errors.join('\n- ')}`);
   }
 
-  return value as TimelineData;
+  const v = value as TimelineData;
+  return {
+    schemaVersion: TIMELINE_SCHEMA_VERSION,
+    pointEvents: v.pointEvents,
+    eras: v.eras,
+  };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

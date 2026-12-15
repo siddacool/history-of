@@ -308,7 +308,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Stage 9 - Quality
 
-- [ ] **Schema versioning/migrations for `timeline.json`**
+- [x] **Schema versioning/migrations for `timeline.json`** (schemaVersion field + validation/normalization)
   - Files: `src/lib/events/types/`, validation/parsing, data loading
   - Add optional `version` and migration path; keep backward compatibility.
   - Plan vNext structured schema: date precision, deep-time values, tags/groups/colors, rich detail fields.

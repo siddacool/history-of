@@ -18,6 +18,7 @@
 
   const browser = typeof window !== 'undefined';
   import {
+    TIMELINE_SCHEMA_VERSION,
     isValidIsoDateTime,
     isoToTimestampMs,
     checkGithubToken,
@@ -545,7 +546,7 @@
   }
 
   function exportJson(): void {
-    const payload: TimelineData = { pointEvents: $state.snapshot(pointEvents), eras: $state.snapshot(eras) };
+    const payload: TimelineData = { schemaVersion: TIMELINE_SCHEMA_VERSION, pointEvents: $state.snapshot(pointEvents), eras: $state.snapshot(eras) };
     downloadBlob('timeline.json', new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' }));
     toastStore.push('Exported timeline JSON.', 'success');
   }
