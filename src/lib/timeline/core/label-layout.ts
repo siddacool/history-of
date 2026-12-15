@@ -58,7 +58,7 @@ export function layoutHorizontalPointLabels<T>(args: LayoutPointLabelsArgs<T>): 
 				priority: priorityIds?.has(getId(item)) ? 1 : 0
 			};
 		})
-		.sort((a, b) => b.priority - a.priority || a.x - b.x);
+		.sort((a, b) => a.x - b.x);
 
 	const laneEnds: number[] = [];
 	const placed: Array<LabelLayoutItem<T> & { labelX: number; labelY: number; hidden: boolean; priority: number }> = [];
@@ -127,7 +127,7 @@ export function layoutVerticalPointLabels<T>(args: LayoutPointLabelsArgs<T>): La
 				priority: priorityIds?.has(getId(item)) ? 1 : 0
 			};
 		})
-		.sort((a, b) => b.priority - a.priority || a.y - b.y);
+		.sort((a, b) => a.y - b.y);
 
 	const laneEnds: number[] = [];
 	const placed: Array<LabelLayoutItem<T> & { labelX: number; labelY: number; hidden: boolean; priority: number }> = [];

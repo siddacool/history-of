@@ -231,32 +231,18 @@ function drawHorizontal(args: DrawArgs): void {
     priorityIds,
   });
 
-  for (const point of visiblePoints) {
-    const x = Math.round(timeToPixel(isoToTimestampMs(point.date))) + 0.5;
-    const selected = point.id === selectedPointId;
-    ctx.fillStyle = selected ? theme.pointSelected : theme.point;
-    ctx.beginPath();
-    ctx.arc(x, layout.pointAreaY, selected ? 7 * uiScale : 5 * uiScale, 0, Math.PI * 2);
-    ctx.fill();
-    if (selected) {
-      ctx.strokeStyle = theme.pointSelected;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
-  }
-
   for (const placed of pointLabelLayout.items) {
     if (placed.hidden) continue;
     const point = placed.item;
     const x = Math.round(timeToPixel(isoToTimestampMs(point.date))) + 0.5;
     const laneY = layout.pointAreaY - 10 - placed.lane * (placed.height + 6);
-    const connectorTop = laneY - placed.height / 2 + 2;
+    const labelBottom = laneY;
 
     ctx.strokeStyle = theme.pointConnector;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(x, axisY - 18);
-    ctx.lineTo(x, Math.min(axisY - 18, connectorTop));
+    ctx.moveTo(x, axisY);
+    ctx.lineTo(x, labelBottom + 2);
     ctx.stroke();
 
     ctx.fillStyle = theme.label;
@@ -264,6 +250,25 @@ function drawHorizontal(args: DrawArgs): void {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.fillText(point.title, x, laneY);
+  }
+
+  for (const point of visiblePoints) {
+    const x = Math.round(timeToPixel(isoToTimestampMs(point.date))) + 0.5;
+    const selected = point.id === selectedPointId;
+    ctx.fillStyle = selected ? theme.pointSelected : theme.point;
+    ctx.beginPath();
+    ctx.arc(x, axisY, selected ? 6 * uiScale : 4.5 * uiScale, 0, Math.PI * 2);
+    ctx.fill();
+    if (selected) {
+      ctx.strokeStyle = theme.pointSelected;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.strokeStyle = theme.background;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, axisY, selected ? 6 * uiScale : 4.5 * uiScale, 0, Math.PI * 2);
+      ctx.stroke();
+    }
   }
 }
 
