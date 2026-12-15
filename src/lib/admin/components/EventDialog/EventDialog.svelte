@@ -24,6 +24,8 @@
     description: string;
     url: string;
     tags: string;
+    important: boolean;
+    startEvent: boolean;
     date: string;
     start: string;
     end: string;
@@ -36,6 +38,8 @@
       description: '',
       url: '',
       tags: '',
+      important: false,
+      startEvent: false,
       date: '',
       start: '',
       end: '',
@@ -47,7 +51,7 @@
     if (!value) return emptyForm();
     if (currentKind === 'point') {
       const p = value as PointEvent;
-      return { title: p.title, description: p.description ?? '', url: p.url ?? '', tags: (p.tags ?? []).join(', '), date: p.date, start: '', end: '', color: '' };
+      return { title: p.title, description: p.description ?? '', url: p.url ?? '', tags: (p.tags ?? []).join(', '), important: !!p.important, startEvent: !!p.startEvent, date: p.date, start: '', end: '', color: '' };
     }
     const e = value as EraEvent;
     return {
@@ -55,6 +59,8 @@
       description: e.description ?? '',
       url: e.url ?? '',
       tags: (e.tags ?? []).join(', '),
+      important: !!e.important,
+      startEvent: false,
       color: e.color ?? '',
       start: e.start,
       end: e.end,
@@ -106,6 +112,7 @@
       }
       onSave({
         ...base,
+        startEvent: form.startEvent || undefined,
         date: form.date,
       } satisfies PointEvent);
       return;
@@ -187,6 +194,13 @@
           <span>Tags (comma separated)</span>
           <input type="text" bind:value={form.tags} placeholder="science, war, europe" />
         </label>
+
+        <div class="event-dialog__flags">
+          <label class="event-dialog__flag"><input type="checkbox" bind:checked={form.important} /> Important</label>
+          {#if kind === 'point'}
+            <label class="event-dialog__flag"><input type="checkbox" bind:checked={form.startEvent} /> Start event</label>
+          {/if}
+        </div>
 
         {#if error}
           <p class="event-dialog__error">{error}</p>

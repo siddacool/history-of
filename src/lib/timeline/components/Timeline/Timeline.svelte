@@ -52,7 +52,6 @@
   import TimelineScrubber from './TimelineScrubber/TimelineScrubber.svelte';
   import TimelineMinimap from './TimelineMinimap/TimelineMinimap.svelte';
   import TimelineBreadcrumbs from './TimelineBreadcrumbs/TimelineBreadcrumbs.svelte';
-  import { bookmarkStore } from '#lib/ui/bookmarks/bookmarks.svelte.ts';
 
   let {
     pointEvents,
@@ -229,7 +228,6 @@
   let searchInput = $state<HTMLInputElement | null>(null);
   let themeVersion = $state(0);
   let showListView = $state(false);
-  let showBookmarksOnly = $state(false);
   let hoverTip = $state<{ x: number; y: number; title: string; meta: string } | null>(null);
   let focusedEraId = $state<string | null>(null);
   let comparePointId = $state<string | null>(null);
@@ -524,8 +522,8 @@
     selectedEraId = null;
   }
 
-  const displayPointEvents = $derived(showBookmarksOnly ? pointEvents.filter((p) => bookmarkStore.has(p.id)) : pointEvents);
-  const displayEras = $derived(showBookmarksOnly ? eras.filter((e) => bookmarkStore.has(e.id)) : eras);
+  const displayPointEvents = $derived(pointEvents);
+  const displayEras = $derived(eras);
   const selectedPoint = $derived(displayPointEvents.find((point) => point.id === selectedPointId) ?? null);
   const selectedEra = $derived(displayEras.find((era) => era.id === selectedEraId) ?? null);
   const navigableItems = $derived([
@@ -732,9 +730,6 @@
   <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} onFocusEra={toggleFocusEra} focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId} onCompare={toggleCompare} compareActive={(comparePointId !== null && comparePointId === selectedPointId) || (compareEraId !== null && compareEraId === selectedEraId)} />
 
   <div class="hv-timeline__list-toggle-row">
-    <button type="button" class="hv-timeline__list-toggle" aria-pressed={showBookmarksOnly} onclick={() => (showBookmarksOnly = !showBookmarksOnly)}>
-      {showBookmarksOnly ? 'Bookmarked only' : 'Bookmarks only'}
-    </button>
     <button type="button" class="hv-timeline__list-toggle" aria-pressed={showListView} onclick={() => (showListView = !showListView)}>
       {showListView ? 'Hide list' : 'List view'}
     </button>

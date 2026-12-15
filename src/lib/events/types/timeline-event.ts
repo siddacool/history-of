@@ -12,6 +12,10 @@ export interface PointEvent {
   url?: string;
   /** Optional tags for filtering/grouping. */
   tags?: string[];
+  /** Mark as an important/highlighted event. */
+  important?: boolean;
+  /** Mark as a start milestone event. */
+  startEvent?: boolean;
   /** ISO datetime string (`YYYY-MM-DDTHH:mm:ss` or ISO-compatible). */
   date: string;
   /** ISO datetime when the record was created. */
@@ -36,6 +40,8 @@ export interface EraEvent {
   url?: string;
   /** Optional tags for filtering/grouping. */
   tags?: string[];
+  /** Mark as an important/highlighted era. */
+  important?: boolean;
   /** ISO datetime string for the era start. */
   start: string;
   /** ISO datetime string for the era end. */

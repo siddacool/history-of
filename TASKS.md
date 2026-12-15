@@ -348,7 +348,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 ## Later / optional (defer)
 
 - [ ] Distance tool (time between two selected items)
-- [ ] Bookmarks/favorites (star + filter)
+- [x] **Important/start event flags** (admin + schema + details/table indicators; replaced bookmarks)
 - [ ] Custom markers/icons per event/tag
 - [ ] Compare two ranges/eras
 - [ ] "Today in history" / random jump

@@ -1,7 +1,6 @@
 <script lang="ts">
   import { formatIsoToDisplayDateTime } from '#lib/events';
   import type { EraEvent, PointEvent } from '#lib/events';
-  import { bookmarkStore } from '#lib/ui/bookmarks/bookmarks.svelte.ts';
 
   export interface TimelineDetailsProps {
     selectedPoint: PointEvent | null;
@@ -45,10 +44,6 @@
         {/if}
         {#if onFocusEra && selectedEra}
           <button type="button" class="timeline-details__action" onclick={onFocusEra}>{focusedEraActive ? 'Unfocus' : 'Focus era'}</button>
-        {/if}
-        {#if selectedPoint || selectedEra}
-          {@const id = selectedPoint?.id ?? selectedEra?.id ?? ''}
-          <button type="button" class="timeline-details__action" aria-pressed={bookmarkStore.has(id)} onclick={() => bookmarkStore.toggle(id)}>{bookmarkStore.has(id) ? 'Bookmarked' : 'Bookmark'}</button>
         {/if}
         {#if onCompare && (selectedPoint || selectedEra)}
           <button type="button" class="timeline-details__action" aria-pressed={compareActive} onclick={onCompare}>{compareActive ? 'Comparing' : 'Compare'}</button>

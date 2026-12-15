@@ -49,6 +49,7 @@
             <label class="admin-table__check"><input type="checkbox" checked={selectedIds.includes(era.id)} onchange={(e) => onToggle?.(era.id, (e.currentTarget as HTMLInputElement).checked)} aria-label={"Select " + era.title} /></label>
             <div class="admin-table__cell admin-table__cell--title" title={era.title}>
               {#if change}<span class="admin-table__badge" data-kind={change}>{change === "new" ? "New" : "Edited"}</span>{/if}
+              {#if era.important}<span class="admin-table__badge">Important</span>{/if}
               {#if editingId === era.id}
                 <input class="admin-table__inline-input" bind:value={editingTitle} onblur={() => commitRename(era)} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitRename(era); } if (e.key === 'Escape') { editingId = null; } }} />
               {:else}
