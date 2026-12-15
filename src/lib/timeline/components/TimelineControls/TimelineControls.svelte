@@ -9,6 +9,7 @@
 		onZoomStart: (direction: 'in' | 'out') => void;
 		onZoomStop: () => void;
 		onZoomClick: (direction: 'in' | 'out') => void;
+		onJumpDate?: () => void;
 	}
 
 	let {
@@ -20,7 +21,8 @@
 		onZoomOut,
 		onZoomStart,
 		onZoomStop,
-		onZoomClick
+		onZoomClick,
+		onJumpDate
 	}: Props = $props();
 </script>
 
