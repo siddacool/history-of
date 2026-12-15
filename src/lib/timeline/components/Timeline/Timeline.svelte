@@ -48,6 +48,7 @@
   import TimelineControls from '../TimelineControls/TimelineControls.svelte';
   import TimelineStatusBar from '../TimelineStatusBar/TimelineStatusBar.svelte';
   import TimelineLegend from '../TimelineLegend/TimelineLegend.svelte';
+  import TimelineListView from '../TimelineListView/TimelineListView.svelte';
 
   let {
     pointEvents,
@@ -208,6 +209,7 @@
   let suppressNextClick = false;
   let searchInput = $state<HTMLInputElement | null>(null);
   let themeVersion = $state(0);
+  let showListView = $state(false);
 
   $effect(() => {
     if (typeof document === 'undefined') return;
@@ -483,6 +485,23 @@
   <TimelineLegend {eras} />
   <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} />
 
+  <div class="hv-timeline__list-toggle-row">
+    <button type="button" class="hv-timeline__list-toggle" aria-pressed={showListView} onclick={() => (showListView = !showListView)}>
+      {showListView ? 'Hide list' : 'List view'}
+    </button>
+  </div>
+
+  {#if showListView}
+    <TimelineListView
+      {pointEvents}
+      {eras}
+      {selectedPointId}
+      {selectedEraId}
+      onSelectPoint={(id) => { selectedPointId = id; selectedEraId = null; }}
+      onSelectEra={(id) => { selectedEraId = id; selectedPointId = null; }}
+    />
+  {/if}
+
   <TimelineStatusBar
     start={visibleRange.start}
     end={visibleRange.end}
@@ -517,6 +536,27 @@
 
     .hv-timeline__canvas:active {
       cursor: grabbing;
+    }
+
+    .hv-timeline__list-toggle-row {
+      display: flex;
+      justify-content: flex-end;
+      padding: 0 16px 8px;
+      margin-top: -4px;
+    }
+    .hv-timeline__list-toggle {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .hv-timeline__list-toggle[aria-pressed='true'] {
+      color: var(--text);
+      border-color: var(--focus);
     }
 
     .hv-sr-only {
