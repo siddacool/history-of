@@ -79,8 +79,7 @@
   let sortKey = $state<string>('createdAt');
   let sortDir = $state<'asc' | 'desc'>('desc');
   const DRAFT_KEY = 'history-of.admin.draft.v1';
-  let _draftRestored = $state(false);
-  void _draftRestored;
+  let _draftRestored = false;
   let selectedPointIds = $state<string[]>([]);
   let selectedEraIds = $state<string[]>([]);
   type HistoryEntry = { pointEvents: PointEvent[]; eras: EraEvent[] };
