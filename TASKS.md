@@ -57,7 +57,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Next (Stage 4 - Audit fixes / foundations / package-ready refactor)
 
-- [ ] **Split timeline into engine modules (package-ready first)**
+- [x] **Split timeline into engine modules (package-ready first)**
   - Files: `src/lib/timeline/components/Timeline/Timeline.svelte`, `src/lib/timeline/utils/*`, new `src/lib/timeline/core/*`, new `src/lib/timeline/canvas/*`
   - Refactor only (no behavior change): split into pure core (types, viewport math, scale/domain, hit-test, layout), canvas renderer (draw/mount/events), and thin Svelte wrapper.
   - No app-specific logic in core (no route/GitHub/admin imports).
