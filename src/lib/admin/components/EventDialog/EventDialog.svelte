@@ -216,14 +216,14 @@
     :global(.event-dialog__title) {
       margin: 0;
       font-size: 24px;
-      color: #2f2a25;
+      color: var(--text);
       font-weight: 600;
     }
 
     :global(.event-dialog__close) {
-      border: 1px solid #cfc2ad;
-      background: #efe6d7;
-      color: #3f372f;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-muted);
+      color: var(--text);
       width: 32px;
       height: 32px;
       border-radius: 8px;
@@ -249,10 +249,10 @@
     .event-dialog__field textarea {
       width: 100%;
       padding: 10px 12px;
-      border: 1px solid #cfc2ad;
+      border: 1px solid var(--border-strong);
       border-radius: 8px;
       background: #fff;
-      color: #2f2a25;
+      color: var(--text);
       font: inherit;
     }
 
@@ -280,9 +280,9 @@
     }
 
     .event-dialog__button--secondary {
-      background: #efe6d7;
+      background: var(--bg-muted);
       border-color: #cfc2ad;
-      color: #3f372f;
+      color: var(--text);
     }
   }
 </style>

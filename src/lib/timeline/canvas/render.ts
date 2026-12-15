@@ -125,6 +125,7 @@ function drawHorizontal(args: DrawArgs): void {
   const {
     ctx,
     width,
+    height = 0,
     layout,
     ticks,
     pointEvents,
@@ -147,7 +148,7 @@ function drawHorizontal(args: DrawArgs): void {
     if (x < PADDING_X - 40 || x > width - PADDING_X + 40) continue;
     ctx.beginPath();
     ctx.moveTo(x, 24);
-    ctx.lineTo(x, (args.height ?? 0) - 8);
+    ctx.lineTo(x, height - 8);
     ctx.stroke();
   }
 

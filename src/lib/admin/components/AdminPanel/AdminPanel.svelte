@@ -717,7 +717,7 @@
     .admin-topbar__brand {
       font-size: 16px;
       font-weight: 700;
-      color: #2f2a25;
+      color: var(--text);
       letter-spacing: 0.01em;
     }
 
@@ -726,7 +726,7 @@
     }
     .admin-topbar__section {
       font-size: 14px;
-      color: #5f564d;
+      color: var(--text-muted);
     }
 
     .admin-topbar__pending {
@@ -761,24 +761,24 @@
       font-size: 11px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #7a6f62;
+      color: var(--text-faint);
     }
 
     .admin-page__title {
       margin: 0;
       font-size: 30px;
-      color: #2f2a25;
+      color: var(--text);
     }
 
     .admin-page__subtitle {
       margin: 8px 0 0;
-      color: #5f564d;
+      color: var(--text-muted);
     }
 
     .admin-page__source {
       margin: 0;
       font-size: 12px;
-      color: #7a6f62;
+      color: var(--text-faint);
       overflow-wrap: anywhere;
     }
 
@@ -799,9 +799,9 @@
     }
 
     .admin-page__button--secondary {
-      background: #efe6d7;
+      background: var(--bg-muted);
       border-color: #cfc2ad;
-      color: #3f372f;
+      color: var(--text);
     }
 
     .admin-tabs {
@@ -821,7 +821,7 @@
       border: 1px solid transparent;
       border-radius: 8px;
       background: transparent;
-      color: #5f564d;
+      color: var(--text-muted);
       font: inherit;
       cursor: pointer;
       text-decoration: none;
@@ -831,16 +831,16 @@
     }
 
     .admin-tabs__trigger[data-active='true'] {
-      background: #efe6d7;
+      background: var(--bg-muted);
       border-color: #d8cfbf;
-      color: #2f2a25;
+      color: var(--text);
       font-weight: 600;
     }
 
     .admin-tabs__count {
       font-size: 11px;
       background: #e6ddd0;
-      color: #5f564d;
+      color: var(--text-muted);
       padding: 1px 7px;
       border-radius: 999px;
       line-height: 1.4;
@@ -848,7 +848,7 @@
 
     .admin-tabs__trigger[data-active='true'] .admin-tabs__count {
       background: #dccfb8;
-      color: #3f372f;
+      color: var(--text);
     }
 
     .admin-tabs__dirty {
@@ -881,10 +881,10 @@
 
     .admin-toolbar__search input {
       padding: 10px 12px;
-      border: 1px solid #cfc2ad;
+      border: 1px solid var(--border-strong);
       border-radius: 8px;
       background: #fff;
-      color: #2f2a25;
+      color: var(--text);
       font: inherit;
     }
 
@@ -958,12 +958,12 @@
       cursor: pointer;
     }
     .admin-table__sort:hover {
-      color: #2f2a25;
+      color: var(--text);
     }
 
     .admin-table__cell {
       font-size: 14px;
-      color: #3f372f;
+      color: var(--text);
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -972,7 +972,7 @@
 
     .admin-table__cell--title {
       font-weight: 500;
-      color: #2f2a25;
+      color: var(--text);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -985,7 +985,7 @@
       min-width: 0;
     }
     .admin-table__cell--desc {
-      color: #5f564d;
+      color: var(--text-muted);
     }
     .admin-table__cell--actions {
       display: flex;
@@ -1013,10 +1013,10 @@
 
     .admin-table__action {
       padding: 6px 10px;
-      border: 1px solid #cfc2ad;
+      border: 1px solid var(--border-strong);
       border-radius: 6px;
-      background: #efe6d7;
-      color: #3f372f;
+      background: var(--bg-muted);
+      color: var(--text);
       font: inherit;
       font-size: 12px;
       cursor: pointer;
@@ -1050,17 +1050,17 @@
 
     .admin-field input {
       padding: 10px 12px;
-      border: 1px solid #cfc2ad;
+      border: 1px solid var(--border-strong);
       border-radius: 8px;
       background: #fff;
-      color: #2f2a25;
+      color: var(--text);
       font: inherit;
     }
 
     .admin-token__hint {
       margin: 0;
       font-size: 13px;
-      color: #5f564d;
+      color: var(--text-muted);
       line-height: 1.5;
     }
 

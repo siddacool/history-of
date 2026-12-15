@@ -110,8 +110,8 @@
 		.hv-timeline-controls__right { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
 		.hv-timeline-controls__search { display: inline-flex; align-items: center; gap: 8px; height: var(--control-size, 38px); padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: color-mix(in srgb, var(--bg-elevated) 96%, transparent); color: var(--text-muted); box-shadow: 0 2px 8px rgba(47, 42, 37, 0.06); width: 100%; min-width: 0; }
 		.hv-timeline-controls__search-icon { flex: 0 0 auto; color: var(--text-faint); }
-		.hv-timeline-controls__search-input { border: 0; outline: none; background: transparent; color: #2f2a25; font: inherit; font-size: 13px; min-width: 0; width: 100%; padding: 0; }
-		.hv-timeline-controls__search-input::placeholder { color: #8a8075; }
+		.hv-timeline-controls__search-input { border: 0; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 13px; min-width: 0; width: 100%; padding: 0; }
+		.hv-timeline-controls__search-input::placeholder { color: var(--text-faint); }
 		.hv-timeline-controls__btn { width: var(--control-size, 38px); height: var(--control-size, 38px); padding: 0; border: 1px solid var(--border-strong); border-radius: 10px; background: color-mix(in srgb, var(--bg-elevated) 96%, transparent); color: var(--text); font: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(47, 42, 37, 0.06); }
 		.hv-timeline-controls__btn:hover { background: var(--bg-muted); }
 		.hv-timeline-controls__btn--mobile-only { display: none; }

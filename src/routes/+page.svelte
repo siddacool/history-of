@@ -167,7 +167,7 @@
     .home-page__no-results-text {
       margin: 0;
       font-size: 13px;
-      color: #6b6258;
+      color: var(--text-muted);
     }
 
     .home-page__clear-search {
@@ -224,7 +224,7 @@
       gap: 10px;
       padding-top: 14px;
       margin-top: 14px;
-      border-top: 1px solid #e6ddd0;
+      border-top: 1px solid var(--border);
     }
 
     .settings-section__title {
@@ -238,7 +238,7 @@
     .settings-section__text {
       margin: 0;
       font-size: 13px;
-      color: #6b6258;
+      color: var(--text-muted);
       line-height: 1.5;
     }
   }

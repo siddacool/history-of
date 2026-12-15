@@ -155,10 +155,10 @@
 
     .date-time-field__clear {
       padding: 4px 10px;
-      border: 1px solid #cfc2ad;
+      border: 1px solid var(--border-strong);
       border-radius: 6px;
-      background: #efe6d7;
-      color: #3f372f;
+      background: var(--bg-muted);
+      color: var(--text);
       font: inherit;
       font-size: 12px;
       cursor: pointer;
@@ -175,17 +175,17 @@
       flex-direction: column;
       gap: 4px;
       font-size: 12px;
-      color: #6b6258;
+      color: var(--text-muted);
     }
 
     .date-time-field__part input,
     .date-time-field__part select {
       width: 100%;
       padding: 10px 8px;
-      border: 1px solid #cfc2ad;
+      border: 1px solid var(--border-strong);
       border-radius: 8px;
       background: #fffdf9;
-      color: #2f2a25;
+      color: var(--text);
       font: inherit;
       font-size: 14px;
     }
@@ -193,11 +193,11 @@
     .date-time-field__preview {
       margin: 0;
       font-size: 12px;
-      color: #6b6258;
+      color: var(--text-muted);
     }
 
     .date-time-field__preview code {
-      color: #3f372f;
+      color: var(--text);
     }
 
     @media (max-width: 800px) {

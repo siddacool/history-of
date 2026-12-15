@@ -119,7 +119,7 @@
     }
 
     :global(.density-control__item[data-highlighted]) {
-      background: #efe6d7;
+      background: var(--bg-muted);
     }
 
     :global(.density-control__item[data-selected]) {

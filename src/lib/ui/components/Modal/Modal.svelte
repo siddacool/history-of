@@ -89,7 +89,7 @@
 		:global(.ui-modal__title) {
 			margin: 0;
 			font-size: 26px;
-			color: #2f2a25;
+			color: var(--text);
 			font-weight: 600;
 		}
 
@@ -101,7 +101,7 @@
 		}
 
 		:global(.ui-modal__close) {
-			border: 1px solid #cfc2ad;
+			border: 1px solid var(--border-strong);
 			background: var(--bg-muted);
 			color: var(--text);
 			inline-size: 32px;

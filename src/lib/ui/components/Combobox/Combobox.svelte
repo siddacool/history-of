@@ -88,7 +88,7 @@
 			padding: 10px 12px;
 			font: inherit;
 			font-size: 13px;
-			color: #2f2a25;
+			color: var(--text);
 		}
 		:global(.ui-combobox__trigger) {
 			border: 0;
@@ -97,7 +97,7 @@
 			padding: 0 10px;
 			align-self: stretch;
 			cursor: pointer;
-			color: #5f564d;
+			color: var(--text-muted);
 		}
 		:global(.ui-combobox__content) {
 			z-index: 50;
@@ -119,19 +119,19 @@
 			font-size: 13px;
 		}
 		:global(.ui-combobox__item[data-highlighted]) {
-			background: #efe6d7;
+			background: var(--bg-muted);
 		}
 		.ui-combobox__item-label {
-			color: #2f2a25;
+			color: var(--text);
 		}
 		.ui-combobox__item-desc {
-			color: #7a6f62;
+			color: var(--text-faint);
 			font-size: 12px;
 		}
 		.ui-combobox__empty {
 			padding: 10px;
 			font-size: 13px;
-			color: #7a6f62;
+			color: var(--text-faint);
 		}
 	}
 </style>
