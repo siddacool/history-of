@@ -318,7 +318,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Draft exports/types for `./`, `./svelte`, `./adapters` (ViewportState, theme, date adapters, item/range types).
   - Validate against app use cases before extraction.
 
-- [ ] **CI quality gate**
+- [x] **CI quality gate** (GitHub Actions: check/lint/test)
   - Files: `.github/workflows/*`
   - Run `pnpm lint`, `pnpm check`, `pnpm test`, `pnpm build` on push/PR.
 
