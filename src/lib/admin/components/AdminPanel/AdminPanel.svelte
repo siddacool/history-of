@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+  /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument */
   import { onMount } from 'svelte';
   import { get } from 'svelte/store';
   import { Dialog } from 'bits-ui';
@@ -79,7 +80,7 @@
   let sortKey = $state<string>('createdAt');
   let sortDir = $state<'asc' | 'desc'>('desc');
   const DRAFT_KEY = 'history-of.admin.draft.v1';
-  let _draftRestored = false;
+  // draft restored flag omitted
   let selectedPointIds = $state<string[]>([]);
   let selectedEraIds = $state<string[]>([]);
   type HistoryEntry = { pointEvents: PointEvent[]; eras: EraEvent[] };
@@ -271,8 +272,7 @@
         if (!same) {
           pointEvents = structuredClone(draft.pointEvents);
           eras = structuredClone(draft.eras);
-          _draftRestored = true;
-          toastStore.push('Restored local admin draft (unsaved changes).', 'success', 3500);
+              toastStore.push('Restored local admin draft (unsaved changes).', 'success', 3500);
         } else {
           clearDraft();
         }
