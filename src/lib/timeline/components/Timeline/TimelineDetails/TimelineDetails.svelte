@@ -16,9 +16,11 @@
     compareActive?: boolean;
     onPrev?: () => void;
     onNext?: () => void;
+    canPrev?: boolean;
+    canNext?: boolean;
   }
 
-  let { selectedPoint, selectedEra, onClose, onFitSelection, onFocusEra, focusedEraActive = false, onCompare, compareActive = false, onPrev, onNext }: TimelineDetailsProps = $props();
+  let { selectedPoint, selectedEra, onClose, onFitSelection, onFocusEra, focusedEraActive = false, onCompare, compareActive = false, onPrev, onNext, canPrev = false, canNext = false }: TimelineDetailsProps = $props();
 
   function yearsAgoLabel(iso: string): string {
     const year = Number(iso.slice(0, 4));
@@ -38,8 +40,8 @@
     <div class="timeline-details__top">
       <span class={`timeline-details__chip ${selectedEra ? 'timeline-details__chip--era' : 'timeline-details__chip--event'}`}>{selectedEra ? 'Era' : 'Event'}</span>
       <div class="timeline-details__nav">
-        {#if onPrev}<IconButton label="Previous" variant="ghost" size="sm" onclick={onPrev}><Icon name="chevron-up" size={16} /></IconButton>{/if}
-        {#if onNext}<IconButton label="Next" variant="ghost" size="sm" onclick={onNext}><Icon name="chevron-down" size={16} /></IconButton>{/if}
+        {#if onPrev}<IconButton label="Previous" variant="ghost" size="sm" onclick={onPrev} disabled={!canPrev}><Icon name="chevron-left" size={16} /></IconButton>{/if}
+        {#if onNext}<IconButton label="Next" variant="ghost" size="sm" onclick={onNext} disabled={!canNext}><Icon name="chevron-right" size={16} /></IconButton>{/if}
         <IconButton label="Close details" variant="ghost" onclick={onClose}><Icon role="close" /></IconButton>
       </div>
     </div>
@@ -103,10 +105,8 @@
     .timeline-details__nav { display:inline-flex; align-items:center; gap:2px; }
     .timeline-details__heading { display: grid; gap: 6px; min-width: 0; }
     .timeline-details__chip { display:inline-flex; width: fit-content; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; }
-    .timeline-details__chip--event { background: color-mix(in srgb, #0ea5a5 16%, var(--bg-muted)); color: #0b7f7f; border: 1px solid color-mix(in srgb, #0ea5a5 24%, transparent); }
-    .timeline-details__chip--era { background: color-mix(in srgb, #f59e0b 18%, var(--bg-muted)); color: #b45309; border: 1px solid color-mix(in srgb, #f59e0b 28%, transparent); }
-    :global([data-theme="dark"]) .timeline-details__chip--event { color: #5eead4; }
-    :global([data-theme="dark"]) .timeline-details__chip--era { color: #fcd34d; }
+    .timeline-details__chip--event { background: color-mix(in srgb, var(--tomato-9, #e54d2e) 14%, var(--bg-muted)); color: var(--tomato-11, #d13415); border: 1px solid color-mix(in srgb, var(--tomato-9, #e54d2e) 24%, transparent); }
+    .timeline-details__chip--era { background: color-mix(in srgb, var(--amber-9, #f59e0b) 18%, var(--bg-muted)); color: var(--amber-11, #b45309); border: 1px solid color-mix(in srgb, var(--amber-9, #f59e0b) 28%, transparent); }
     .timeline-details__title { margin: 0; font-size: 24px; line-height: 1.15; color: var(--text); }
     .timeline-details__meta { margin: 0; font-size: 14px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
     .timeline-details__meta-rel { color: var(--text-faint); }

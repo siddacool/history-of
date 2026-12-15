@@ -721,7 +721,7 @@
     </div>
 
     {#if selectedPoint || selectedEra}
-      <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} onFocusEra={toggleFocusEra} focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId} onCompare={toggleCompare} compareActive={(comparePointId !== null && comparePointId === selectedPointId) || (compareEraId !== null && compareEraId === selectedEraId)} onPrev={() => selectNavigable(-1)} onNext={() => selectNavigable(1)} />
+      <TimelineDetails {selectedPoint} {selectedEra} onClose={closeDetails} onFitSelection={fitToSelection} onFocusEra={toggleFocusEra} focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId} onCompare={toggleCompare} compareActive={(comparePointId !== null && comparePointId === selectedPointId) || (compareEraId !== null && compareEraId === selectedEraId)} onPrev={() => selectNavigable(-1)} onNext={() => selectNavigable(1)} canPrev={navigableItems.findIndex((item) => (selectedPointId ? item.kind === 'point' && item.id === selectedPointId : selectedEraId ? item.kind === 'era' && item.id === selectedEraId : false)) > 0} canNext={(() => { const idx = navigableItems.findIndex((item) => (selectedPointId ? item.kind === 'point' && item.id === selectedPointId : selectedEraId ? item.kind === 'era' && item.id === selectedEraId : false)); return idx >= 0 && idx < navigableItems.length - 1; })()} />
     {/if}
 
     <div class="hv-timeline__overlay-bottom">

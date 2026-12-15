@@ -34,6 +34,16 @@
 		suggestions = [],
 		onSelectSuggestion
 	}: Props = $props();
+
+	let activeIndex = $state(-1);
+	$effect(() => { search; activeIndex = suggestions.length > 0 ? 0 : -1; });
+	function onSearchKeydown(e: KeyboardEvent) {
+		if (!search.trim()) return;
+		if (e.key === 'ArrowDown') { e.preventDefault(); activeIndex = Math.min(activeIndex + 1, suggestions.length - 1); }
+		else if (e.key === 'ArrowUp') { e.preventDefault(); activeIndex = Math.max(activeIndex - 1, 0); }
+		else if (e.key === 'Enter' && activeIndex >= 0 && suggestions[activeIndex]) { e.preventDefault(); onSelectSuggestion?.(suggestions[activeIndex]); }
+		else if (e.key === 'Escape') { (e.currentTarget as HTMLInputElement).blur(); }
+	}
 </script>
 
 <div class="hv-timeline-controls">
@@ -48,6 +58,7 @@
 					bind:value={search}
 					placeholder="Search events and eras..."
 					class="hv-timeline-controls__search-input"
+					onkeydown={onSearchKeydown}
 				/>
 				{#if search.trim()}
 					<small class="hv-timeline-controls__count">{suggestions.length}</small>
@@ -57,8 +68,8 @@
 			{#if search.trim()}
 				<div class="hv-timeline-controls__suggestions" role="listbox" aria-label="Search results">
 					{#if suggestions.length > 0}
-						{#each suggestions as item (item.kind + ':' + item.id)}
-							<button type="button" class="hv-timeline-controls__suggestion" role="option" aria-selected="false" onclick={() => onSelectSuggestion?.(item)}>
+						{#each suggestions as item, i (item.kind + ':' + item.id)}
+							<button type="button" class="hv-timeline-controls__suggestion {i === activeIndex ? 'is-active' : ''}" role="option" aria-selected={i === activeIndex} onclick={() => onSelectSuggestion?.(item)} onmouseenter={() => (activeIndex = i)}>
 								<span class={`hv-timeline-controls__suggestion-mark ${item.kind === 'era' ? 'is-era' : ''}`} aria-hidden="true"></span>
 								<span class="hv-timeline-controls__suggestion-main">
 									<span class="hv-timeline-controls__suggestion-label">{item.label}</span>
@@ -138,7 +149,7 @@
 		.hv-timeline-controls__count { font-size: 12px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 		.hv-timeline-controls__suggestions { position: absolute; top: calc(100% + 8px); left: 0; right: 0; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 28px var(--shadow-color); overflow: hidden; z-index: 20; padding: 6px; display: grid; gap: 2px; max-height: min(360px, 55vh); overflow-y: auto; }
 		.hv-timeline-controls__suggestion { width: 100%; text-align: left; border: 0; background: transparent; padding: 9px 10px; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 10px; cursor: pointer; font: inherit; border-radius: 8px; }
-		.hv-timeline-controls__suggestion:hover, .hv-timeline-controls__suggestion:focus-visible { background: var(--bg-muted); outline: none; }
+		.hv-timeline-controls__suggestion:hover, .hv-timeline-controls__suggestion:focus-visible, .hv-timeline-controls__suggestion.is-active { background: var(--bg-muted); outline: none; }
 		.hv-timeline-controls__suggestion-mark { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; }
 		.hv-timeline-controls__suggestion-mark.is-era { border-radius: 3px; background: var(--text-muted); }
 		.hv-timeline-controls__suggestion-main { display:grid; gap:2px; min-width:0; }

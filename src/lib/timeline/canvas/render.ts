@@ -302,7 +302,7 @@ function drawHorizontal(args: DrawArgs): void {
     ctx.lineTo(x, labelBottom + 2);
     ctx.stroke();
 
-    ctx.fillStyle = isSelected ? theme.pointSelected : theme.label;
+    ctx.fillStyle = theme.label;
     ctx.font = isSelected ? `600 ${Math.round(14 * uiScale)}px ${theme.fontFamily}` : pointFont;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';

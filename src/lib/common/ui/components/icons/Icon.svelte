@@ -1,7 +1,7 @@
 <script lang="ts">
   import { iconTokens, type IconRole } from "./icon-tokens";
 
-  type IconName = "search" | "settings" | "close" | "plus" | "minus" | "fit" | "list" | "download" | "undo" | "redo" | "trash" | "edit" | "link" | "check" | "bookmark" | "star" | "chevron-down" | "chevron-up" | "sun" | "moon" | "monitor";
+  type IconName = "search" | "settings" | "close" | "plus" | "minus" | "fit" | "list" | "download" | "undo" | "redo" | "trash" | "edit" | "link" | "check" | "bookmark" | "star" | "chevron-down" | "chevron-up" | "chevron-left" | "chevron-right" | "sun" | "moon" | "monitor";
   interface Props {
     name?: IconName;
     role?: IconRole;
@@ -49,6 +49,10 @@
     <path d="m6 9 6 6 6-6" />
   {:else if resolved === "chevron-up"}
     <path d="m18 15-6-6-6 6" />
+  {:else if resolved === "chevron-left"}
+    <path d="m15 18-6-6 6-6" />
+  {:else if resolved === "chevron-right"}
+    <path d="m9 18 6-6-6-6" />
   {:else if resolved === "sun"}
     <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
   {:else if resolved === "moon"}

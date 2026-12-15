@@ -19,6 +19,8 @@
   important: "star",
   chevronDown: "chevron-down",
   chevronUp: "chevron-up",
+  chevronLeft: "chevron-left",
+  chevronRight: "chevron-right",
   sun: "sun",
   moon: "moon",
   monitor: "monitor",
