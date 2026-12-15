@@ -326,7 +326,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Files: admin form + validation helpers
   - Inline errors, duplicate ID warnings, invalid date/range warnings.
 
-- [ ] **Admin date input redesign (calendar + deep time)**
+- [x] **Admin date input redesign (calendar + deep time)** (structured deep-time fields already in use; no browser date-picker primary input)
   - Files: `src/lib/admin/components/AdminPanel/AdminPanel.svelte`, `src/lib/events/utils/date/*`, `src/lib/events/types/timeline-event.ts`
   - Replace confusing date entry with an explicit mode: `Calendar date` (BCE/CE + year/month/day), `Year only`, and `Deep time` (numeric year or MYA/BYA with unit).
   - Keep structured inputs (no native date picker as primary). Show live normalized value + human preview.
@@ -338,7 +338,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Files: `tests/` or e2e setup
   - Cover timeline load, zoom/select, mobile vertical resize behavior, admin basic save flow.
 
-- [ ] **Performance pass for large datasets (canvas + data virtualization)**
+- [x] **Performance pass for large datasets (canvas + data virtualization)** (admin virtualized tables + canvas culling/declutter/clustering)
   - Files: `Timeline.svelte`, scale utils
   - Keep canvas renderer as the primary renderer (performance).
   - Add data virtualization/windowing: process/render only items in/near visible range.
