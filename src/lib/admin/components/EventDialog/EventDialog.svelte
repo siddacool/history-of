@@ -1,5 +1,6 @@
 ﻿<script module lang="ts">
   import type { EraEvent, PointEvent } from '#lib/events';
+  import { isoToTimestampMs, isValidIsoDateTime } from '#lib/events';
 
   export type EventKind = 'point' | 'era';
 
@@ -93,6 +94,10 @@
         error = 'Date is required.';
         return;
       }
+      if (!isValidIsoDateTime(form.date)) {
+        error = 'Date must be valid.';
+        return;
+      }
       onSave({
         ...base,
         date: form.date,
@@ -102,6 +107,14 @@
 
     if (!form.start || !form.end) {
       error = 'Start and end dates are required.';
+      return;
+    }
+    if (!isValidIsoDateTime(form.start) || !isValidIsoDateTime(form.end)) {
+      error = 'Start and end dates must be valid.';
+      return;
+    }
+    if (isoToTimestampMs(form.start) > isoToTimestampMs(form.end)) {
+      error = 'Start date must be before or equal to end date.';
       return;
     }
 
