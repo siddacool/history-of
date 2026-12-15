@@ -53,4 +53,17 @@ export interface TimelineHitTarget {
 	id: string;
 }
 
+/**
+ * JSON-safe serializable viewport state.
+ * `startMs`/`endMs` represent the visible domain range.
+ */
+export interface ViewportState {
+	v: 1;
+	startMs: number;
+	endMs: number;
+	selectedPointId: string | null;
+	selectedEraId: string | null;
+	search: string;
+}
+
 export type { EraEvent, PointEvent };

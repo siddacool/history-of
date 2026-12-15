@@ -1,5 +1,12 @@
 ﻿<script module lang="ts">
 	import type { EraEvent, PointEvent } from '#lib/events';
+	import type { ViewportState } from '../../core';
+
+	export interface TimelineViewportApi {
+		getViewportState: () => ViewportState;
+		setViewportState: (state: ViewportState) => void;
+		fit: () => void;
+	}
 
 	export interface TimelineProps {
 		pointEvents: PointEvent[];
@@ -7,6 +14,8 @@
 		search?: string;
 		title?: string;
 		onSettings?: () => void;
+		onViewportChange?: (state: ViewportState) => void;
+		api?: TimelineViewportApi | null;
 	}
 </script>
 
@@ -29,6 +38,8 @@
 		PADDING_X,
 		VERTICAL_BOTTOM,
 		VERTICAL_TOP,
+		clampViewportToDomain,
+		createViewportState,
 		formatRangeLabel,
 		getLayout,
 		getPaddedDomain,
@@ -38,7 +49,15 @@
 	} from '../../core';
 	import TimelineDetails from './TimelineDetails/TimelineDetails.svelte';
 
-	let { pointEvents, eras, search = $bindable(''), title = '', onSettings }: TimelineProps = $props();
+	let {
+		pointEvents,
+		eras,
+		search = $bindable(''),
+		title = '',
+		onSettings,
+		onViewportChange,
+		api = $bindable(null)
+	}: TimelineProps = $props();
 
 	let container: HTMLDivElement | undefined = $state();
 	let canvas: HTMLCanvasElement | undefined = $state();
@@ -254,6 +273,56 @@
 		if (!canvas || !zoomBehavior) return;
 		zoomBehavior.transform(select(canvas), zoomIdentity);
 	}
+
+	function getViewportState(): ViewportState {
+		const base = getBaseScale();
+		const vertical = isVerticalMode(width);
+		const z = vertical ? transform.rescaleY(base) : transform.rescaleX(base);
+		const [d0, d1] = z.domain();
+		return createViewportState({
+			startMs: d0.getTime(),
+			endMs: d1.getTime(),
+			selectedPointId,
+			selectedEraId,
+			search
+		});
+	}
+
+	function setViewportState(state: ViewportState): void {
+		if (!canvas || !zoomBehavior) return;
+		const base = getBaseScale();
+		const full = base.domain();
+		const fullMin = full[0].getTime();
+		const fullMax = full[1].getTime();
+		const next = clampViewportToDomain(state, fullMin, fullMax);
+		const span = Math.max(next.endMs - next.startMs, 1);
+		const fullSpan = Math.max(fullMax - fullMin, 1);
+		const k = fullSpan / span;
+		const vertical = isVerticalMode(width);
+
+		if (vertical) {
+			const y0 = base(new Date(next.startMs));
+			const ty = VERTICAL_TOP - y0 * k;
+			zoomBehavior.transform(select(canvas), zoomIdentity.translate(0, ty).scale(k));
+		} else {
+			const x0 = base(new Date(next.startMs));
+			const tx = PADDING_X - x0 * k;
+			zoomBehavior.transform(select(canvas), zoomIdentity.translate(tx, 0).scale(k));
+		}
+
+		selectedPointId = next.selectedPointId;
+		selectedEraId = next.selectedEraId;
+		search = next.search;
+	}
+
+	$effect(() => {
+		api = { getViewportState, setViewportState, fit };
+	});
+
+	$effect(() => {
+		// emit when viewport-relevant state changes
+		onViewportChange?.(getViewportState());
+	});
 
 	function handleCanvasClick(event: MouseEvent): void {
 		if (!canvas) return;

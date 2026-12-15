@@ -63,7 +63,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - No app-specific logic in core (no route/GitHub/admin imports).
   - This is the prerequisite for later timeline features.
 
-- [ ] **Serializable viewport state model**
+- [x] **Serializable viewport state model**
   - Files: `src/lib/timeline/core/*`, `src/lib/timeline/components/Timeline/Timeline.svelte`
   - Define JSON-safe `ViewportState` (range/center/zoom, selected id, filters/search).
   - Expose get/set viewport API for share links, minimap, jump-to-date, and package consumers.
