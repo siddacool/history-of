@@ -68,7 +68,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Define JSON-safe `ViewportState` (range/center/zoom, selected id, filters/search).
   - Expose get/set viewport API for share links, minimap, jump-to-date, and package consumers.
 
-- [ ] **Unit tests for pure core modules (early)**
+- [x] **Unit tests for pure core modules (early)**
   - Files: core/utils tests under `src/lib/timeline/**`
   - Cover lane packing, hit-testing, scale/viewport math, date adapter compare/format, viewport serialize/restore.
   - Add now so refactors/features are safe.
