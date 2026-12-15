@@ -382,34 +382,21 @@ function drawVertical(args: DrawArgs): void {
     priorityIds,
   });
 
-  for (const point of visiblePoints) {
-    const y = Math.round(timeToPixel(isoToTimestampMs(point.date))) + 0.5;
-    const selected = point.id === selectedPointId;
-    ctx.strokeStyle = theme.pointConnector;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(axisX + 12, y);
-    ctx.lineTo(axisX + 28, y);
-    ctx.stroke();
-
-    ctx.fillStyle = selected ? theme.pointSelected : theme.point;
-    ctx.beginPath();
-    ctx.arc(axisX + 34, y, selected ? 6 * uiScale : 4.5 * uiScale, 0, Math.PI * 2);
-    ctx.fill();
-    if (selected) {
-      ctx.strokeStyle = theme.pointSelected;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
-  }
-
   for (const placed of pointLabelLayout.items) {
     if (placed.hidden) continue;
     const point = placed.item;
     const y = Math.round(timeToPixel(isoToTimestampMs(point.date))) + 0.5;
     const lane = Math.max(0, placed.lane);
     const colWidth = 110;
-    const maxW = Math.max(40, axisX - 24 - lane * colWidth);
+    const labelX = axisX - 14 - lane * colWidth;
+    const maxW = Math.max(40, labelX - 8);
+    ctx.strokeStyle = theme.pointConnector;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(axisX, y);
+    ctx.lineTo(labelX + 4, y);
+    ctx.stroke();
+
     ctx.fillStyle = theme.label;
     ctx.font = pointFont;
     ctx.textAlign = 'right';
@@ -419,7 +406,26 @@ function drawVertical(args: DrawArgs): void {
       label = label.slice(0, -1);
     }
     if (label !== point.title) label = label.trimEnd() + '…';
-    ctx.fillText(label, axisX - 18 - lane * colWidth, y);
+    ctx.fillText(label, labelX, y);
+  }
+
+  for (const point of visiblePoints) {
+    const y = Math.round(timeToPixel(isoToTimestampMs(point.date))) + 0.5;
+    const selected = point.id === selectedPointId;
+    ctx.fillStyle = selected ? theme.pointSelected : theme.point;
+    ctx.beginPath();
+    ctx.arc(axisX, y, selected ? 6 * uiScale : 4.5 * uiScale, 0, Math.PI * 2);
+    ctx.fill();
+    if (selected) {
+      ctx.strokeStyle = theme.pointSelected;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.strokeStyle = theme.background;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(axisX, y, selected ? 6 * uiScale : 4.5 * uiScale, 0, Math.PI * 2);
+      ctx.stroke();
+    }
   }
 }
 

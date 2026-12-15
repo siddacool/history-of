@@ -58,9 +58,11 @@ export function hitTestTimeline(args: HitTestArgs): TimelineHitTarget | null {
     for (const point of pointEvents) {
       const py = rangeMin + ((isoToTimestampMs(point.date) - domainMinMs) / domainSpan) * rangeSpan;
       const dy = Math.abs(py - y);
-      const dxDot = Math.abs(axisX + 34 - x);
+      const dxDot = Math.abs(axisX - x);
       const dyDot = Math.abs(py - y);
-      const inDot = Math.sqrt(dxDot * dxDot + dyDot * dyDot) < 14;
+      const inDotAxis = Math.sqrt(dxDot * dxDot + dyDot * dyDot) < 14;
+      const inDotOld = Math.sqrt(Math.abs(axisX + 34 - x) ** 2 + dyDot * dyDot) < 14;
+      const inDot = inDotAxis || inDotOld;
       const inLabel = x <= axisX + 10 && x >= Math.max(0, axisX - 360) && dy < 20;
       if ((inDot || inLabel) && dy < closestDist) {
         closestDist = dy;
