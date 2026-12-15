@@ -593,6 +593,14 @@
     }
   }
 
+  function exportPng(): void {
+    if (!canvas) return;
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'timeline.png';
+    a.click();
+  }
+
   function toggleFocusEra(): void {
     if (!selectedEra) return;
     if (focusedEraId === selectedEra.id) { focusedEraId = null; return; }
@@ -730,6 +738,7 @@
     <button type="button" class="hv-timeline__list-toggle" aria-pressed={showListView} onclick={() => (showListView = !showListView)}>
       {showListView ? 'Hide list' : 'List view'}
     </button>
+    <button type="button" class="hv-timeline__list-toggle" onclick={exportPng}>Export PNG</button>
   </div>
 
   {#if showListView}

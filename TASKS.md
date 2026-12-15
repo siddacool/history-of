@@ -283,7 +283,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Opening link restores the same view on static GitHub Pages.
   - No SEO/indexing changes; just shareable URL state.
 
-- [ ] **PNG export of current view**
+- [x] **PNG export of current view** (canvas PNG download)
   - Files: timeline UI + canvas export utility
   - Export current canvas view as PNG (optional small watermark/title/date range).
   - Personal sharing use; no SEO.
