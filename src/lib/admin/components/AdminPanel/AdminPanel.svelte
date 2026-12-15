@@ -29,6 +29,7 @@
   import EventDialog from '#lib/admin/components/EventDialog/EventDialog.svelte';
   import AdminToolbar from '#lib/admin/components/AdminToolbar/AdminToolbar.svelte';
   import AdminTabs from '#lib/admin/components/AdminTabs/AdminTabs.svelte';
+  import AdminPointsTable from '#lib/admin/components/AdminPointsTable/AdminPointsTable.svelte';
   import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
   import DensityControl from '#lib/ui/components/DensityControl/DensityControl.svelte';
 
@@ -416,86 +417,18 @@
         <AdminToolbar bind:search {activeTab} onCreatePoint={() => openCreate('point')} onCreateEra={() => openCreate('era')} />
 
         {#if activeTab === 'points'}
-          <div class="admin-table-wrap">
-            <div class="admin-table__head admin-table__row admin-table__row--points">
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>
-                Title{sortMark('title')}
-              </button>
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('date')}>
-                Date{sortMark('date')}
-              </button>
-              <span class="admin-table__label">Description</span>
-              <button
-                type="button"
-                class="admin-table__sort"
-                onclick={() => toggleSort('createdAt')}
-              >
-                Created{sortMark('createdAt')}
-              </button>
-              <button
-                type="button"
-                class="admin-table__sort"
-                onclick={() => toggleSort('updatedAt')}
-              >
-                Updated{sortMark('updatedAt')}
-              </button>
-              <span class="admin-table__label">Actions</span>
-            </div>
-            <div class="admin-table__body" bind:this={pointsScrollEl}>
-              <div style={`height: ${$pointsVirtualizer.getTotalSize()}px; position: relative;`}>
-                {#each $pointsVirtualizer.getVirtualItems() as row (row.key)}
-                  {@const point = filteredPoints[row.index]}
-                  {#if point}
-                    {@const change = pointChangeState(point)}
-                    <div
-                      class="admin-table__row admin-table__row--points admin-table__row--virtual"
-                      data-changed={change ?? undefined}
-                      style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}
-                    >
-                      <div class="admin-table__cell admin-table__cell--title" title={point.title}>
-                        {#if change}<span class="admin-table__badge" data-kind={change}>
-                            {change === 'new' ? 'New' : 'Edited'}
-                          </span>{/if}
-                        <span class="admin-table__title-text">{point.title}</span>
-                      </div>
-                      <div class="admin-table__cell">{fmtDate(point.date)}</div>
-                      <div
-                        class="admin-table__cell admin-table__cell--desc"
-                        title={point.description ?? ''}
-                      >
-                        {point.description ?? ''}
-                      </div>
-                      <div class="admin-table__cell" title={point.createdAt}>
-                        {fmtDateTime(point.createdAt)}
-                      </div>
-                      <div class="admin-table__cell" title={point.updatedAt}>
-                        {fmtDateTime(point.updatedAt)}
-                      </div>
-                      <div class="admin-table__cell admin-table__cell--actions">
-                        <button
-                          type="button"
-                          class="admin-table__action"
-                          onclick={() => openEdit('point', point)}
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          class="admin-table__action admin-table__action--danger"
-                          onclick={() => removePoint(point.id)}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </div>
-                  {/if}
-                {/each}
-              </div>
-              {#if filteredPoints.length === 0}
-                <p class="admin-table__empty">No events found.</p>
-              {/if}
-            </div>
-          </div>
+          <AdminPointsTable
+            points={filteredPoints}
+            virtualizer={pointsVirtualizer}
+            bind:scrollEl={pointsScrollEl}
+            {sortMark}
+            {toggleSort}
+            changeState={pointChangeState}
+            {fmtDate}
+            {fmtDateTime}
+            onEdit={(point) => openEdit('point', point)}
+            onDelete={removePoint}
+          />
         {:else}
           <div class="admin-table-wrap">
             <div class="admin-table__head admin-table__row admin-table__row--eras">
@@ -767,64 +700,6 @@
       color: var(--text);
     }
 
-    .admin-tabs {
-      display: grid;
-      gap: 12px;
-    }
-
-    .admin-tabs__list {
-      display: inline-flex;
-      gap: 8px;
-      border-bottom: 1px solid #d8cfbf;
-      padding-bottom: 8px;
-    }
-
-    .admin-tabs__trigger {
-      padding: 9px 14px;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--text-muted);
-      font: inherit;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .admin-tabs__trigger[data-active='true'] {
-      background: var(--bg-muted);
-      border-color: #d8cfbf;
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .admin-tabs__count {
-      font-size: 11px;
-      background: #e6ddd0;
-      color: var(--text-muted);
-      padding: 1px 7px;
-      border-radius: 999px;
-      line-height: 1.4;
-    }
-
-    .admin-tabs__trigger[data-active='true'] .admin-tabs__count {
-      background: #dccfb8;
-      color: var(--text);
-    }
-
-    .admin-tabs__dirty {
-      font-size: 11px;
-      background: #f3e1cf;
-      color: #8a5a3a;
-      padding: 1px 7px;
-      border-radius: 999px;
-      line-height: 1.4;
-      border: 1px solid #e7cfae;
-      font-weight: 600;
-    }
-
     .admin-table-wrap {
       border: 1px solid #d8cfbf;
       border-radius: 12px;
@@ -854,10 +729,6 @@
       padding: 10px 14px;
       border-bottom: 1px solid #ebe3d6;
       min-height: 56px;
-    }
-
-    .admin-table__row--points {
-      grid-template-columns: minmax(160px, 1.4fr) 120px minmax(180px, 1.8fr) 170px 170px 140px;
     }
 
     .admin-table__row--eras {
