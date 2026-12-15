@@ -30,10 +30,10 @@
 			justify-content: space-between;
 			gap: 16px;
 			padding: 10px 16px;
-			border-top: 1px solid #d8cfbf;
-			background: #f1ebe1;
+			border-top: 1px solid var(--border);
+			background: var(--bg-muted);
 			font-size: 13px;
-			color: #5f564d;
+			color: var(--text-muted);
 			min-height: 40px;
 			overflow: hidden;
 		}
@@ -56,19 +56,19 @@
 		}
 
 		.hv-timeline-status__range strong {
-			color: #3f372f;
+			color: var(--text);
 			font-weight: 600;
 		}
 
 		.hv-timeline-status__selected {
-			color: #7a6f62;
+			color: var(--text-faint);
 			min-width: 0;
 		}
 
 		.hv-timeline-status__right {
 			flex: 0 0 auto;
 			white-space: nowrap;
-			color: #5f564d;
+			color: var(--text-muted);
 		}
 
 		.hv-timeline-status__sep {

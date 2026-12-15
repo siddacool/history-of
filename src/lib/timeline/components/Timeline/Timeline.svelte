@@ -29,7 +29,7 @@
     type ZoomTransform,
   } from 'd3-zoom';
   import { densityStore } from '#lib/ui/density/density.svelte.ts';
-  import { DEFAULT_TIMELINE_THEME, renderTimeline } from '../../canvas';
+  import { DEFAULT_TIMELINE_THEME, readTimelineThemeFromCss, renderTimeline } from '../../canvas';
   import {
     PADDING_X,
     VERTICAL_BOTTOM,
@@ -119,6 +119,8 @@
       ? Math.max(VERTICAL_TOP + 1, height - VERTICAL_BOTTOM)
       : Math.max(PADDING_X + 1, width - PADDING_X);
 
+    const theme = container ? readTimelineThemeFromCss(container) : DEFAULT_TIMELINE_THEME;
+
     renderTimeline({
       ctx,
       width,
@@ -131,7 +133,7 @@
       rangeMin: lastRangeMin,
       rangeMax: lastRangeMax,
       uiScale: ui,
-      theme: DEFAULT_TIMELINE_THEME,
+      theme,
       selectedPointId,
       selectedEraId,
       zoomK: transform.k,
@@ -186,6 +188,7 @@
     void transform;
     void pointEvents;
     void eras;
+    void themeVersion;
     draw();
   });
 
@@ -202,6 +205,14 @@
   let zoomTimer: ReturnType<typeof setInterval> | undefined;
   let suppressNextClick = false;
   let searchInput = $state<HTMLInputElement | null>(null);
+  let themeVersion = $state(0);
+
+  $effect(() => {
+    if (typeof document === 'undefined') return;
+    const obs = new MutationObserver(() => { themeVersion += 1; });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => obs.disconnect();
+  });
 
   function handleWindowKeydown(event: KeyboardEvent): void {
     const target = event.target as HTMLElement | null;
@@ -427,7 +438,7 @@
       width: 100%;
       flex: 1 1 auto;
       min-height: 0;
-      background: #f6f1e8;
+      background: var(--timeline-bg, var(--bg));
       position: relative;
       overflow: hidden;
       display: flex;

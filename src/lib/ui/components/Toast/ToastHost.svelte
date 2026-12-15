@@ -41,9 +41,9 @@
       gap: 12px;
       padding: 12px 14px;
       border-radius: 10px;
-      border: 1px solid #d8cfbf;
-      background: #fffaf2;
-      color: #3f372f;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
       box-shadow: 0 10px 24px rgba(47, 42, 37, 0.12);
     }
 

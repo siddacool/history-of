@@ -4,6 +4,7 @@
   import { Timeline } from '#lib/timeline';
   import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
   import DensityControl from '#lib/ui/components/DensityControl/DensityControl.svelte';
+  import ThemeControl from '#lib/ui/components/ThemeControl/ThemeControl.svelte';
   import Modal from '#lib/ui/components/Modal/Modal.svelte';
   import type { TimelineData } from '#lib/events';
   import type { PageProps } from './$types';
@@ -83,6 +84,12 @@
 
 <Modal bind:open={settingsOpen} title="Settings">
   <div class="settings-section">
+    <h3 class="settings-section__title">Theme</h3>
+    <p class="settings-section__text">Choose system, light, or dark appearance.</p>
+    <ThemeControl />
+  </div>
+
+  <div class="settings-section">
     <h3 class="settings-section__title">Display</h3>
     <p class="settings-section__text">
       Adjust UI size. Comfortable is useful on larger or distant screens.
@@ -128,7 +135,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      background: #f6f1e8;
+      background: var(--timeline-bg, var(--bg));
       position: relative;
     }
 
@@ -143,9 +150,9 @@
       justify-items: center;
       text-align: center;
       padding: 20px 24px;
-      border: 1px solid #d8cfbf;
+      border: 1px solid var(--border);
       border-radius: 12px;
-      background: rgba(255, 250, 242, 0.96);
+      background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
       box-shadow: 0 8px 24px rgba(47, 42, 37, 0.08);
       max-width: min(420px, calc(100vw - 32px));
     }
@@ -154,7 +161,7 @@
       margin: 0;
       font-size: 16px;
       font-weight: 600;
-      color: #3f372f;
+      color: var(--text);
     }
 
     .home-page__no-results-text {
@@ -165,9 +172,9 @@
 
     .home-page__clear-search {
       margin-top: 4px;
-      border: 1px solid #b9ac99;
-      background: #efe6d7;
-      color: #3f372f;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-muted);
+      color: var(--text);
       border-radius: 8px;
       padding: 8px 12px;
       font: inherit;
@@ -179,7 +186,7 @@
 
     .info-dialog__text {
       margin: 0;
-      color: #5f564d;
+      color: var(--text-muted);
       line-height: 1.5;
     }
 
@@ -198,13 +205,13 @@
       font-size: 11px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: #7a6f62;
+      color: var(--text-faint);
     }
 
     .info-dialog__meta dd {
       margin: 0;
       font-size: 14px;
-      color: #3f372f;
+      color: var(--text);
       overflow-wrap: anywhere;
     }
 
@@ -224,7 +231,7 @@
       margin: 0;
       font-size: 13px;
       font-weight: 700;
-      color: #3f372f;
+      color: var(--text);
       letter-spacing: 0.02em;
     }
 

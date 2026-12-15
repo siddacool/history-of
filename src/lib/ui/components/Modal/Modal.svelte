@@ -65,8 +65,8 @@
 			inline-size: min(560px, calc(100vi - 32px));
 			max-block-size: calc(100dvb - 32px);
 			overflow: auto;
-			background: #fffdf9;
-			border: 1px solid #d8cfbf;
+			background: var(--bg-elevated);
+			border: 1px solid var(--border);
 			border-radius: 14px;
 			padding: 20px;
 			z-index: 41;
@@ -95,15 +95,15 @@
 
 		:global(.ui-modal__description) {
 			margin: 0;
-			color: #5f564d;
+			color: var(--text-muted);
 			font-size: 14px;
 			line-height: 1.5;
 		}
 
 		:global(.ui-modal__close) {
 			border: 1px solid #cfc2ad;
-			background: #efe6d7;
-			color: #3f372f;
+			background: var(--bg-muted);
+			color: var(--text);
 			inline-size: 32px;
 			block-size: 32px;
 			border-radius: 8px;

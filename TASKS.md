@@ -168,7 +168,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Stage 5 - Visual & comfort / accessibility
 
-- [ ] **Dark theme (system/light/dark)**
+- [x] **Dark theme (system/light/dark)**
   - Files: `src/routes/+layout.svelte`, `src/routes/+layout.ts` (if needed), `src/lib/ui/` (new theme store), `src/app.css` / tokens, timeline canvas colors in `Timeline.svelte`, admin styles
   - Add theme setting in Settings modal (System/Light/Dark), persist in `localStorage`.
   - Define CSS variables/tokens for light/dark; ensure canvas reads theme colors (not hardcoded-only).

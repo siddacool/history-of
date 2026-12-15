@@ -67,9 +67,9 @@
       inset-block-end: 56px;
       max-inline-size: min(420px, calc(100vi - 32px));
       padding: 16px 18px;
-      border: 1px solid #d8cfbf;
+      border: 1px solid var(--border);
       border-radius: 10px;
-      background: rgba(255, 250, 242, 0.96);
+      background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
       box-shadow: 0 8px 24px rgba(47, 42, 37, 0.08);
       z-index: 3;
       text-wrap: pretty;
@@ -87,40 +87,40 @@
       font-size: 11px;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: #7a6f62;
+      color: var(--text-faint);
     }
 
     .timeline-details__title {
       margin: 0;
       font-size: 22px;
       line-height: 1.2;
-      color: #2f2a25;
+      color: var(--text);
     }
 
     .timeline-details__meta {
       margin: 8px 0 0;
       font-size: 13px;
-      color: #6b6258;
+      color: var(--text-muted);
     }
 
     .timeline-details__body {
       margin: 10px 0 0;
       font-size: 14px;
       line-height: 1.5;
-      color: #4f473f;
+      color: var(--text-muted);
       white-space: pre-wrap;
     }
 
     .timeline-details__empty {
       margin: 10px 0 0;
       font-size: 14px;
-      color: #7a6f62;
+      color: var(--text-faint);
     }
 
     .timeline-details__close {
-      border: 1px solid #d8cfbf;
-      background: #fffaf2;
-      color: #4f473f;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
       width: 32px;
       height: 32px;
       border-radius: 8px;
