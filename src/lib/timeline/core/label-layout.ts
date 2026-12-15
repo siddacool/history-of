@@ -77,18 +77,16 @@ export function layoutHorizontalPointLabels<T>(args: LayoutPointLabelsArgs<T>): 
 			lane = laneEnds.length;
 			laneEnds.push(-Infinity);
 		}
-		if (lane === -1) {
-			// If it's high priority, try to steal last lane by dropping nothing; otherwise hide.
-			if (it.priority > 0) {
-				lane = 0;
-				laneEnds[0] = Math.max(laneEnds[0], right);
-			} else {
-				placed.push({ ...it, lane: -1, labelX: it.x, labelY: 0, hidden: true });
-				continue;
-			}
-		} else {
-			laneEnds[lane] = right;
+		if (lane === -1 && it.priority > 0 && laneEnds.length < maxLanes + 1) {
+			// allow one extra lane for selected/priority label to avoid overlap
+			lane = laneEnds.length;
+			laneEnds.push(-Infinity);
 		}
+		if (lane === -1) {
+			placed.push({ ...it, lane: -1, labelX: it.x, labelY: 0, hidden: true });
+			continue;
+		}
+		laneEnds[lane] = right;
 		placed.push({ ...it, lane, labelX: it.x, labelY: 0, hidden: false });
 	}
 
@@ -145,17 +143,15 @@ export function layoutVerticalPointLabels<T>(args: LayoutPointLabelsArgs<T>): La
 			lane = laneEnds.length;
 			laneEnds.push(-Infinity);
 		}
-		if (lane === -1) {
-			if (it.priority > 0) {
-				lane = 0;
-				laneEnds[0] = Math.max(laneEnds[0], bottom);
-			} else {
-				placed.push({ ...it, lane: -1, labelX: 0, labelY: it.y, hidden: true });
-				continue;
-			}
-		} else {
-			laneEnds[lane] = bottom;
+		if (lane === -1 && it.priority > 0 && laneEnds.length < maxLanes + 1) {
+			lane = laneEnds.length;
+			laneEnds.push(-Infinity);
 		}
+		if (lane === -1) {
+			placed.push({ ...it, lane: -1, labelX: 0, labelY: it.y, hidden: true });
+			continue;
+		}
+		laneEnds[lane] = bottom;
 		placed.push({ ...it, lane, labelX: 0, labelY: it.y, hidden: false });
 	}
 	return { items: placed, laneCount: laneEnds.length };

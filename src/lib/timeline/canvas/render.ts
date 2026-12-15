@@ -219,7 +219,7 @@ function drawHorizontal(args: DrawArgs): void {
   const pointFont = `${Math.round(14 * uiScale)}px ${theme.fontFamily}`;
   ctx.font = pointFont;
   const priorityIds = new Set<string>(selectedPointId ? [selectedPointId] : []);
-  const maxLanes = zoomK < 0.8 ? 1 : zoomK < 1.6 ? 2 : zoomK < 3 ? 3 : 5;
+  const maxLanes = zoomK < 0.7 ? 2 : zoomK < 1.4 ? 3 : zoomK < 2.5 ? 4 : 6;
   const pointLabelLayout = layoutHorizontalPointLabels({
     items: visiblePoints,
     getId: (p) => p.id,
@@ -370,7 +370,7 @@ function drawVertical(args: DrawArgs): void {
   const pointFont = `${Math.round(13 * uiScale)}px ${theme.fontFamily}`;
   ctx.font = pointFont;
   const priorityIds = new Set<string>(selectedPointId ? [selectedPointId] : []);
-  const maxLanesV = zoomK < 0.8 ? 1 : zoomK < 1.8 ? 2 : 3;
+  const maxLanesV = zoomK < 0.8 ? 2 : zoomK < 1.8 ? 3 : 4;
   const pointLabelLayout = layoutVerticalPointLabels({
     items: visiblePoints,
     getId: (p) => p.id,
