@@ -50,6 +50,7 @@
             <div class="admin-table__cell admin-table__cell--title" title={era.title}>
               {#if change}<span class="admin-table__badge" data-kind={change}>{change === "new" ? "New" : "Edited"}</span>{/if}
               {#if era.important}<span class="admin-table__badge">Important</span>{/if}
+              {#if era.bookmarked}<span class="admin-table__badge">Bookmark</span>{/if}
               {#if editingId === era.id}
                 <input class="admin-table__inline-input" bind:value={editingTitle} onblur={() => commitRename(era)} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitRename(era); } if (e.key === 'Escape') { editingId = null; } }} />
               {:else}

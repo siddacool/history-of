@@ -307,34 +307,36 @@ function drawHorizontal(args: DrawArgs): void {
     const pms = isoToTimestampMs(rep.date);
     const dimmed = !!focusedEra && (focusedStart == null || focusedEnd == null || pms < focusedStart || pms > focusedEnd);
     ctx.globalAlpha = dimmed ? 0.2 : 1;
-    const x = Math.round(cluster.x) + 0.5;
+    const cx = Math.round(cluster.x);
     const selected = clusterHasSelected;
     const radius = (selected ? 6 : 4.5) * uiScale + (cluster.items.length > 1 ? Math.min(4, cluster.items.length * 0.4) : 0);
     ctx.fillStyle = selected ? theme.pointSelected : theme.point;
     ctx.beginPath();
-    ctx.arc(x, axisY, radius, 0, Math.PI * 2);
+    ctx.arc(cx, axisY, radius, 0, Math.PI * 2);
     ctx.fill();
     if ((rep as any).important) {
       ctx.strokeStyle = selected ? theme.pointSelected : theme.point;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(x, axisY, radius + 3, 0, Math.PI * 2);
+      ctx.arc(cx, axisY, radius + 3, 0, Math.PI * 2);
       ctx.stroke();
     }
-    if ((rep as any).startEvent) {
+    if ((rep as any).bookmarked) {
       ctx.fillStyle = theme.background;
       ctx.beginPath();
-      ctx.arc(x, axisY, Math.max(1.5, radius - 2), 0, Math.PI * 2);
+      ctx.arc(cx, axisY, Math.max(1.5, radius - 2), 0, Math.PI * 2);
       ctx.fill();
     }
     if (selected) {
       ctx.strokeStyle = theme.pointSelected;
       ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, axisY, radius, 0, Math.PI * 2);
       ctx.stroke();
       if (selectionPulse > 0) {
         ctx.globalAlpha = (dimmed ? 0.2 : 1) * (0.25 + (1 - selectionPulse) * 0.2);
         ctx.beginPath();
-        ctx.arc(x, axisY, radius + 4 + selectionPulse * 6, 0, Math.PI * 2);
+        ctx.arc(cx, axisY, radius + 4 + selectionPulse * 6, 0, Math.PI * 2);
         ctx.stroke();
         ctx.globalAlpha = dimmed ? 0.2 : 1;
       }
@@ -344,7 +346,7 @@ function drawHorizontal(args: DrawArgs): void {
       ctx.font = `${Math.round(9 * uiScale)}px ${theme.fontFamily}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(cluster.items.length), x, axisY + 0.5);
+      ctx.fillText(String(cluster.items.length), cx, axisY + 0.5);
     }
     ctx.globalAlpha = 1;
   }
@@ -552,7 +554,7 @@ function drawVertical(args: DrawArgs): void {
       ctx.arc(axisX, y, radius + 3, 0, Math.PI * 2);
       ctx.stroke();
     }
-    if ((rep as any).startEvent) {
+    if ((rep as any).bookmarked) {
       ctx.fillStyle = theme.background;
       ctx.beginPath();
       ctx.arc(axisX, y, Math.max(1.5, radius - 2), 0, Math.PI * 2);

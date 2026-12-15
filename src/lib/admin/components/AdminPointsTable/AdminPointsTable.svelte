@@ -49,7 +49,7 @@
             <div class="admin-table__cell admin-table__cell--title" title={point.title}>
               {#if change}<span class="admin-table__badge" data-kind={change}>{change === "new" ? "New" : "Edited"}</span>{/if}
               {#if point.important}<span class="admin-table__badge">Important</span>{/if}
-              {#if point.startEvent}<span class="admin-table__badge">Start</span>{/if}
+              {#if point.bookmarked}<span class="admin-table__badge">Bookmark</span>{/if}
               {#if editingId === point.id}
                 <input class="admin-table__inline-input" bind:value={editingTitle} onblur={() => commitRename(point)} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitRename(point); } if (e.key === 'Escape') { editingId = null; } }} />
               {:else}

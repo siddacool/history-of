@@ -22,25 +22,21 @@ export function hitTestTimeline(args: HitTestArgs): TimelineHitTarget | null {
   const rangeSpan = Math.max(rangeMax - rangeMin, 1);
 
   if (!layout.vertical) {
-    // Check points first (small targets)
-    let closestPoint: PointEvent | null = null;
-    let closestDist = Infinity;
+    // 1) Point dots (most precise)
+    let closestPointDot: PointEvent | null = null;
+    let closestDotDist = Infinity;
     for (const point of pointEvents) {
       const px = rangeMin + ((isoToTimestampMs(point.date) - domainMinMs) / domainSpan) * rangeSpan;
       const dx = Math.abs(px - x);
-      const dotDist = Math.sqrt(
-        dx * dx + Math.abs(layout.pointAreaY - y) * Math.abs(layout.pointAreaY - y),
-      );
-      const inDot = dotDist < 14;
-      // generous label band for stacked lanes (rendered labels live above the point)
-      const inLabel = dx < 80 && y >= layout.pointAreaY - 140 && y <= layout.pointAreaY + 10;
-      if ((inDot || inLabel) && dx < closestDist) {
-        closestDist = dx;
-        closestPoint = point;
+      const dotDist = Math.sqrt(dx * dx + Math.abs(layout.pointAreaY - y) * Math.abs(layout.pointAreaY - y));
+      if (dotDist < 14 && dx < closestDotDist) {
+        closestDotDist = dx;
+        closestPointDot = point;
       }
     }
-    if (closestPoint) return { kind: 'point', id: closestPoint.id };
+    if (closestPointDot) return { kind: 'point', id: closestPointDot.id };
 
+    // 2) Eras (before broad point-label band so eras remain clickable)
     const eraLayout = layoutEras(eras);
     for (const item of eraLayout.items) {
       const x1 = rangeMin + ((item.startMs - domainMinMs) / domainSpan) * rangeSpan;
@@ -51,6 +47,20 @@ export function hitTestTimeline(args: HitTestArgs): TimelineHitTarget | null {
         return { kind: 'era', id: item.era.id };
       }
     }
+
+    // 3) Point labels (generous band)
+    let closestPointLabel: PointEvent | null = null;
+    let closestLabelDist = Infinity;
+    for (const point of pointEvents) {
+      const px = rangeMin + ((isoToTimestampMs(point.date) - domainMinMs) / domainSpan) * rangeSpan;
+      const dx = Math.abs(px - x);
+      const inLabel = dx < 80 && y >= layout.pointAreaY - 140 && y <= layout.pointAreaY - 8;
+      if (inLabel && dx < closestLabelDist) {
+        closestLabelDist = dx;
+        closestPointLabel = point;
+      }
+    }
+    if (closestPointLabel) return { kind: 'point', id: closestPointLabel.id };
   } else {
     const axisX = layout.axisX;
     let closestPoint: PointEvent | null = null;
