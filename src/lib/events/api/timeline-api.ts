@@ -68,7 +68,9 @@ export async function saveTimeline(
   if (config.mode === 'github') {
     const token = (options?.githubToken || getStoredAdminToken() || '').trim();
     if (!token) {
-      throw new Error('A GitHub token is required to save to GitHub. Enter a token in Admin settings.');
+      throw new Error(
+        'A GitHub token is required to save to GitHub. Enter a token in Admin settings.',
+      );
     }
     return saveTimelineToGithub(timeline, config, token, fetchFn);
   }
@@ -142,7 +144,9 @@ async function saveTimelineToGithub(
 ): Promise<TimelineSaveResult> {
   const { owner, repo, path, branch } = config.github;
   if (!owner || !repo) {
-    throw new Error('GitHub source requires PUBLIC_TIMELINE_GITHUB_OWNER and PUBLIC_TIMELINE_GITHUB_REPO.');
+    throw new Error(
+      'GitHub source requires PUBLIC_TIMELINE_GITHUB_OWNER and PUBLIC_TIMELINE_GITHUB_REPO.',
+    );
   }
 
   const contentsUrl = `${GITHUB_API}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path
@@ -261,9 +265,15 @@ export async function checkGithubToken(
     }
 
     const result = (await response.json().catch(() => ({}))) as { message?: string };
-    if (response.status === 401) return { ok: false, message: 'Token is invalid or expired (401).' };
-    if (response.status === 403) return { ok: false, message: `Token lacks access (403): ${result.message ?? 'forbidden'}` };
-    if (response.status === 404) return { ok: false, message: `Repo/file not found or no access (404): ${owner}/${repo}/${path}` };
+    if (response.status === 401)
+      return { ok: false, message: 'Token is invalid or expired (401).' };
+    if (response.status === 403)
+      return { ok: false, message: `Token lacks access (403): ${result.message ?? 'forbidden'}` };
+    if (response.status === 404)
+      return {
+        ok: false,
+        message: `Repo/file not found or no access (404): ${owner}/${repo}/${path}`,
+      };
     return { ok: false, message: result.message ?? `GitHub check failed (${response.status}).` };
   } catch (err) {
     return { ok: false, message: err instanceof Error ? err.message : 'Token check failed.' };

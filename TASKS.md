@@ -86,10 +86,10 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Files: `src/routes/+page.svelte`, `src/lib/timeline/components/Timeline/TimelineDetails/TimelineDetails.svelte`
   - Settings close button currently renders `A-`; replace with a proper close glyph/icon (`×` or icon) and keep `aria-label="Close"`.
   - Timeline details close button also renders `A-`; fix it.
-  - Era date range separator in details is garbled (`�+'`); use a clean separator like ` – ` or ` to `.
+  - Era date range separator in details is garbled (`�+'`); use a clean separator like `–` or `to`.
   - Verified in source: close buttons already use `×` (U+00D7) and era separator uses `→` (U+2192). No source change needed.
 
-- [ ] **Fix test/lint hygiene**
+- [x] **Fix test/lint hygiene**
   - Files: `package.json`, formatting across repo (only touched files unless doing a dedicated format pass)
   - `pnpm run test --run` currently fails because `test` script already passes `--run` (`npm run test:unit -- --run` + extra `--run` => duplicate). Make scripts consistent (pnpm-only) and document the correct command.
   - `pnpm run lint` fails due Prettier warnings in many files. Do a dedicated formatting pass (or file-by-file) and keep CI green.
@@ -367,7 +367,6 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - [x] Admin panel redesign: tabs (events/eras), searchable virtualized table, create/edit dialog, delete, createdAt/updatedAt + sorting
 - [x] Switched data source to separate public data repo (`siddacool/history-of-data`)
 - [x] Decision: keep local `/admin` as the admin workflow for now; no separate hosted admin panel until further notice
-
 
 ## Stage 10 - Package extraction (endgame)
 

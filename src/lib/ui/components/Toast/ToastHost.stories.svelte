@@ -13,9 +13,22 @@
 <Story name="Demo">
   {#snippet template()}
     <div style="padding: 16px; display: flex; gap: 8px;">
-      <button type="button" onclick={() => toastStore.push('Saved to GitHub (siddacool/history-of-data@main)', 'success')}>Success</button>
-      <button type="button" onclick={() => toastStore.push('timeline.json does not match ...', 'error', 5000)}>Error</button>
-      <button type="button" onclick={() => toastStore.push('Loading timeline...', 'info')}>Info</button>
+      <button
+        type="button"
+        onclick={() =>
+          toastStore.push('Saved to GitHub (siddacool/history-of-data@main)', 'success')}
+      >
+        Success
+      </button>
+      <button
+        type="button"
+        onclick={() => toastStore.push('timeline.json does not match ...', 'error', 5000)}
+      >
+        Error
+      </button>
+      <button type="button" onclick={() => toastStore.push('Loading timeline...', 'info')}>
+        Info
+      </button>
     </div>
     <ToastHost />
   {/snippet}

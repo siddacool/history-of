@@ -8,7 +8,9 @@
     { value: 'comfortable', label: 'Comfortable' },
   ];
 
-  const selectedLabel = $derived(options.find((o) => o.value === densityStore.value)?.label ?? 'Normal');
+  const selectedLabel = $derived(
+    options.find((o) => o.value === densityStore.value)?.label ?? 'Normal',
+  );
 
   function onValueChange(value: string): void {
     if (value === 'compact' || value === 'normal' || value === 'comfortable') {
@@ -19,11 +21,24 @@
 
 <div class="density-control" title="Display size">
   <span class="density-control__label">Display</span>
-  <Select.Root type="single" value={densityStore.value} onValueChange={onValueChange}>
+  <Select.Root type="single" value={densityStore.value} {onValueChange}>
     <Select.Trigger class="density-control__trigger" aria-label="Display size">
       <span>{selectedLabel}</span>
-      <svg class="density-control__chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-        <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      <svg
+        class="density-control__chevron"
+        viewBox="0 0 24 24"
+        width="14"
+        height="14"
+        aria-hidden="true"
+      >
+        <path
+          d="M6 9l6 6 6-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
       </svg>
     </Select.Trigger>
     <Select.Portal>

@@ -1,17 +1,13 @@
 const PUBLIC_TIMELINE_SOURCE = import.meta.env.PUBLIC_TIMELINE_SOURCE as string | undefined;
 const PUBLIC_TIMELINE_READ_URL = import.meta.env.PUBLIC_TIMELINE_READ_URL as string | undefined;
 const PUBLIC_TIMELINE_GITHUB_OWNER = import.meta.env.PUBLIC_TIMELINE_GITHUB_OWNER as
-  | string
-  | undefined;
+  string | undefined;
 const PUBLIC_TIMELINE_GITHUB_REPO = import.meta.env.PUBLIC_TIMELINE_GITHUB_REPO as
-  | string
-  | undefined;
+  string | undefined;
 const PUBLIC_TIMELINE_GITHUB_PATH = import.meta.env.PUBLIC_TIMELINE_GITHUB_PATH as
-  | string
-  | undefined;
+  string | undefined;
 const PUBLIC_TIMELINE_GITHUB_BRANCH = import.meta.env.PUBLIC_TIMELINE_GITHUB_BRANCH as
-  | string
-  | undefined;
+  string | undefined;
 
 export type TimelineSourceMode = 'local' | 'remote' | 'github';
 
@@ -42,11 +38,11 @@ export function getTimelineSourceConfig(): TimelineSourceConfig {
     owner: (PUBLIC_TIMELINE_GITHUB_OWNER || '').trim(),
     repo: (PUBLIC_TIMELINE_GITHUB_REPO || '').trim(),
     path: (PUBLIC_TIMELINE_GITHUB_PATH || DEFAULT_GITHUB_PATH).trim() || DEFAULT_GITHUB_PATH,
-    branch: (PUBLIC_TIMELINE_GITHUB_BRANCH || DEFAULT_GITHUB_BRANCH).trim() || DEFAULT_GITHUB_BRANCH,
+    branch:
+      (PUBLIC_TIMELINE_GITHUB_BRANCH || DEFAULT_GITHUB_BRANCH).trim() || DEFAULT_GITHUB_BRANCH,
   };
 
-  const readUrl =
-    (PUBLIC_TIMELINE_READ_URL || '').trim() || buildDefaultReadUrl(mode, github);
+  const readUrl = (PUBLIC_TIMELINE_READ_URL || '').trim() || buildDefaultReadUrl(mode, github);
 
   return { mode, readUrl, github };
 }

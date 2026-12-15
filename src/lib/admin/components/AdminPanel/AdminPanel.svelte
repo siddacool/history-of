@@ -26,11 +26,19 @@
     saveTimeline,
     storeAdminToken,
   } from '#lib/events';
-  import EventDialog, { type EventKind } from '#lib/admin/components/EventDialog/EventDialog.svelte';
+  import EventDialog from '#lib/admin/components/EventDialog/EventDialog.svelte';
   import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
   import DensityControl from '#lib/ui/components/DensityControl/DensityControl.svelte';
 
-  let { initialTimeline, sourceMode, sourceLabel: initialSourceLabel, isDev, activeTab }: AdminPanelProps = $props();
+  type EventKind = 'point' | 'era';
+
+  let {
+    initialTimeline,
+    sourceMode,
+    sourceLabel: initialSourceLabel,
+    isDev,
+    activeTab,
+  }: AdminPanelProps = $props();
 
   const appBase = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -38,11 +46,15 @@
   type TokenStatusKind = 'idle' | 'checking' | 'ok' | 'error';
 
   // svelte-ignore state_referenced_locally
-  let pointEvents = $state<PointEvent[]>(structuredClone($state.snapshot(initialTimeline.pointEvents)));
+  let pointEvents = $state<PointEvent[]>(
+    structuredClone($state.snapshot(initialTimeline.pointEvents)),
+  );
   // svelte-ignore state_referenced_locally
   let eras = $state<EraEvent[]>(structuredClone($state.snapshot(initialTimeline.eras)));
   // svelte-ignore state_referenced_locally
-  let savedPointEvents = $state<PointEvent[]>(structuredClone($state.snapshot(initialTimeline.pointEvents)));
+  let savedPointEvents = $state<PointEvent[]>(
+    structuredClone($state.snapshot(initialTimeline.pointEvents)),
+  );
   // svelte-ignore state_referenced_locally
   let savedEras = $state<EraEvent[]>(structuredClone($state.snapshot(initialTimeline.eras)));
   let statusKind = $state<StatusKind>('idle');
@@ -135,7 +147,11 @@
     return s.toLowerCase().trim();
   }
 
-  function compareValues(a: string | undefined, b: string | undefined, dir: 'asc' | 'desc'): number {
+  function compareValues(
+    a: string | undefined,
+    b: string | undefined,
+    dir: 'asc' | 'desc',
+  ): number {
     const av = a ?? '';
     const bv = b ?? '';
     const base = av.localeCompare(bv);
@@ -146,7 +162,11 @@
     const q = normalize(search);
     const items = pointEvents.filter((p) => {
       if (!q) return true;
-      return normalize(p.title).includes(q) || normalize(p.description ?? '').includes(q) || normalize(p.date).includes(q);
+      return (
+        normalize(p.title).includes(q) ||
+        normalize(p.description ?? '').includes(q) ||
+        normalize(p.date).includes(q)
+      );
     });
     return [...items].sort((a, b) => {
       if (sortKey === 'date') return compareValues(a.date, b.date, sortDir);
@@ -160,7 +180,12 @@
     const q = normalize(search);
     const items = eras.filter((e) => {
       if (!q) return true;
-      return normalize(e.title).includes(q) || normalize(e.description ?? '').includes(q) || normalize(e.start).includes(q) || normalize(e.end).includes(q);
+      return (
+        normalize(e.title).includes(q) ||
+        normalize(e.description ?? '').includes(q) ||
+        normalize(e.start).includes(q) ||
+        normalize(e.end).includes(q)
+      );
     });
     return [...items].sort((a, b) => {
       if (sortKey === 'start') return compareValues(a.start, b.start, sortDir);
@@ -339,7 +364,9 @@
     <header class="admin-page__header">
       <p class="admin-page__eyebrow">Unavailable</p>
       <h1 class="admin-page__title">Admin is local-only</h1>
-      <p class="admin-page__subtitle">This admin panel is available only when running locally with <code>pnpm dev</code>.</p>
+      <p class="admin-page__subtitle">
+        This admin panel is available only when running locally with <code>pnpm dev</code>.
+      </p>
     </header>
   </main>
 {:else}
@@ -357,11 +384,20 @@
         <div class="admin-topbar__right">
           <DensityControl />
           {#if sourceMode === 'github'}
-            <button type="button" class="admin-page__button admin-page__button--secondary" onclick={() => (tokenModalOpen = true)}>
+            <button
+              type="button"
+              class="admin-page__button admin-page__button--secondary"
+              onclick={() => (tokenModalOpen = true)}
+            >
               Connection
             </button>
           {/if}
-          <button type="button" class="admin-page__button" onclick={save} disabled={statusKind === 'saving' || statusKind === 'loading'}>
+          <button
+            type="button"
+            class="admin-page__button"
+            onclick={save}
+            disabled={statusKind === 'saving' || statusKind === 'loading'}
+          >
             {totalChanges > 0 ? `Save timeline (${totalChanges})` : 'Save timeline'}
           </button>
         </div>
@@ -375,6 +411,7 @@
 
       <div class="admin-tabs">
         <div class="admin-tabs__list" aria-label="Timeline data">
+          <!-- eslint-disable svelte/no-navigation-without-resolve -->
           <a
             href={`${appBase}/admin/events`}
             class="admin-tabs__trigger"
@@ -391,28 +428,53 @@
             Eras <span class="admin-tabs__count">{eras.length}</span>
             {#if eraChanges > 0}<span class="admin-tabs__dirty">{eraChanges}</span>{/if}
           </a>
+          <!-- eslint-enable svelte/no-navigation-without-resolve -->
         </div>
 
         <div class="admin-toolbar">
           <label class="admin-toolbar__search">
             <span>Search</span>
-            <input type="search" bind:value={search} placeholder="Search title, description, date..." />
+            <input
+              type="search"
+              bind:value={search}
+              placeholder="Search title, description, date..."
+            />
           </label>
           {#if activeTab === 'points'}
-            <button type="button" class="admin-page__button" onclick={() => openCreate('point')}>+ Create event</button>
+            <button type="button" class="admin-page__button" onclick={() => openCreate('point')}>
+              + Create event
+            </button>
           {:else}
-            <button type="button" class="admin-page__button" onclick={() => openCreate('era')}>+ Create era</button>
+            <button type="button" class="admin-page__button" onclick={() => openCreate('era')}>
+              + Create era
+            </button>
           {/if}
         </div>
 
         {#if activeTab === 'points'}
           <div class="admin-table-wrap">
             <div class="admin-table__head admin-table__row admin-table__row--points">
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>Title{sortMark('title')}</button>
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('date')}>Date{sortMark('date')}</button>
+              <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>
+                Title{sortMark('title')}
+              </button>
+              <button type="button" class="admin-table__sort" onclick={() => toggleSort('date')}>
+                Date{sortMark('date')}
+              </button>
               <span class="admin-table__label">Description</span>
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('createdAt')}>Created{sortMark('createdAt')}</button>
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('updatedAt')}>Updated{sortMark('updatedAt')}</button>
+              <button
+                type="button"
+                class="admin-table__sort"
+                onclick={() => toggleSort('createdAt')}
+              >
+                Created{sortMark('createdAt')}
+              </button>
+              <button
+                type="button"
+                class="admin-table__sort"
+                onclick={() => toggleSort('updatedAt')}
+              >
+                Updated{sortMark('updatedAt')}
+              </button>
               <span class="admin-table__label">Actions</span>
             </div>
             <div class="admin-table__body" bind:this={pointsScrollEl}>
@@ -421,18 +483,45 @@
                   {@const point = filteredPoints[row.index]}
                   {#if point}
                     {@const change = pointChangeState(point)}
-                    <div class="admin-table__row admin-table__row--points admin-table__row--virtual" data-changed={change ?? undefined} style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}>
+                    <div
+                      class="admin-table__row admin-table__row--points admin-table__row--virtual"
+                      data-changed={change ?? undefined}
+                      style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}
+                    >
                       <div class="admin-table__cell admin-table__cell--title" title={point.title}>
-                        {#if change}<span class="admin-table__badge" data-kind={change}>{change === 'new' ? 'New' : 'Edited'}</span>{/if}
+                        {#if change}<span class="admin-table__badge" data-kind={change}>
+                            {change === 'new' ? 'New' : 'Edited'}
+                          </span>{/if}
                         <span class="admin-table__title-text">{point.title}</span>
                       </div>
                       <div class="admin-table__cell">{fmtDate(point.date)}</div>
-                      <div class="admin-table__cell admin-table__cell--desc" title={point.description ?? ''}>{point.description ?? ''}</div>
-                      <div class="admin-table__cell" title={point.createdAt}>{fmtDateTime(point.createdAt)}</div>
-                      <div class="admin-table__cell" title={point.updatedAt}>{fmtDateTime(point.updatedAt)}</div>
+                      <div
+                        class="admin-table__cell admin-table__cell--desc"
+                        title={point.description ?? ''}
+                      >
+                        {point.description ?? ''}
+                      </div>
+                      <div class="admin-table__cell" title={point.createdAt}>
+                        {fmtDateTime(point.createdAt)}
+                      </div>
+                      <div class="admin-table__cell" title={point.updatedAt}>
+                        {fmtDateTime(point.updatedAt)}
+                      </div>
                       <div class="admin-table__cell admin-table__cell--actions">
-                        <button type="button" class="admin-table__action" onclick={() => openEdit('point', point)}>Edit</button>
-                        <button type="button" class="admin-table__action admin-table__action--danger" onclick={() => removePoint(point.id)}>Delete</button>
+                        <button
+                          type="button"
+                          class="admin-table__action"
+                          onclick={() => openEdit('point', point)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          class="admin-table__action admin-table__action--danger"
+                          onclick={() => removePoint(point.id)}
+                        >
+                          Delete
+                        </button>
                       </div>
                     </div>
                   {/if}
@@ -446,12 +535,30 @@
         {:else}
           <div class="admin-table-wrap">
             <div class="admin-table__head admin-table__row admin-table__row--eras">
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>Title{sortMark('title')}</button>
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('start')}>Start{sortMark('start')}</button>
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('end')}>End{sortMark('end')}</button>
+              <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>
+                Title{sortMark('title')}
+              </button>
+              <button type="button" class="admin-table__sort" onclick={() => toggleSort('start')}>
+                Start{sortMark('start')}
+              </button>
+              <button type="button" class="admin-table__sort" onclick={() => toggleSort('end')}>
+                End{sortMark('end')}
+              </button>
               <span class="admin-table__label">Description</span>
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('createdAt')}>Created{sortMark('createdAt')}</button>
-              <button type="button" class="admin-table__sort" onclick={() => toggleSort('updatedAt')}>Updated{sortMark('updatedAt')}</button>
+              <button
+                type="button"
+                class="admin-table__sort"
+                onclick={() => toggleSort('createdAt')}
+              >
+                Created{sortMark('createdAt')}
+              </button>
+              <button
+                type="button"
+                class="admin-table__sort"
+                onclick={() => toggleSort('updatedAt')}
+              >
+                Updated{sortMark('updatedAt')}
+              </button>
               <span class="admin-table__label">Actions</span>
             </div>
             <div class="admin-table__body" bind:this={erasScrollEl}>
@@ -460,19 +567,46 @@
                   {@const era = filteredEras[row.index]}
                   {#if era}
                     {@const change = eraChangeState(era)}
-                    <div class="admin-table__row admin-table__row--eras admin-table__row--virtual" data-changed={change ?? undefined} style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}>
+                    <div
+                      class="admin-table__row admin-table__row--eras admin-table__row--virtual"
+                      data-changed={change ?? undefined}
+                      style={`position:absolute; top:0; left:0; width:100%; transform: translateY(${row.start}px);`}
+                    >
                       <div class="admin-table__cell admin-table__cell--title" title={era.title}>
-                        {#if change}<span class="admin-table__badge" data-kind={change}>{change === 'new' ? 'New' : 'Edited'}</span>{/if}
+                        {#if change}<span class="admin-table__badge" data-kind={change}>
+                            {change === 'new' ? 'New' : 'Edited'}
+                          </span>{/if}
                         <span class="admin-table__title-text">{era.title}</span>
                       </div>
                       <div class="admin-table__cell">{fmtDate(era.start)}</div>
                       <div class="admin-table__cell">{fmtDate(era.end)}</div>
-                      <div class="admin-table__cell admin-table__cell--desc" title={era.description ?? ''}>{era.description ?? ''}</div>
-                      <div class="admin-table__cell" title={era.createdAt}>{fmtDateTime(era.createdAt)}</div>
-                      <div class="admin-table__cell" title={era.updatedAt}>{fmtDateTime(era.updatedAt)}</div>
+                      <div
+                        class="admin-table__cell admin-table__cell--desc"
+                        title={era.description ?? ''}
+                      >
+                        {era.description ?? ''}
+                      </div>
+                      <div class="admin-table__cell" title={era.createdAt}>
+                        {fmtDateTime(era.createdAt)}
+                      </div>
+                      <div class="admin-table__cell" title={era.updatedAt}>
+                        {fmtDateTime(era.updatedAt)}
+                      </div>
                       <div class="admin-table__cell admin-table__cell--actions">
-                        <button type="button" class="admin-table__action" onclick={() => openEdit('era', era)}>Edit</button>
-                        <button type="button" class="admin-table__action admin-table__action--danger" onclick={() => removeEra(era.id)}>Delete</button>
+                        <button
+                          type="button"
+                          class="admin-table__action"
+                          onclick={() => openEdit('era', era)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          class="admin-table__action admin-table__action--danger"
+                          onclick={() => removeEra(era.id)}
+                        >
+                          Delete
+                        </button>
                       </div>
                     </div>
                   {/if}
@@ -488,7 +622,13 @@
     </main>
   </div>
 
-  <EventDialog open={dialogOpen} kind={dialogKind} {editing} onClose={closeDialog} onSave={handleSave} />
+  <EventDialog
+    open={dialogOpen}
+    kind={dialogKind}
+    {editing}
+    onClose={closeDialog}
+    onSave={handleSave}
+  />
 
   <Dialog.Root bind:open={tokenModalOpen}>
     <Dialog.Portal>
@@ -498,17 +638,42 @@
           <Dialog.Title class="event-dialog__title">GitHub connection</Dialog.Title>
           <Dialog.Close class="event-dialog__close" aria-label="Close">x</Dialog.Close>
         </div>
-        <p class="admin-token__hint">Token is stored only in this browser's localStorage. It needs Contents: Read and write access to the configured data repo.</p>
+        <p class="admin-token__hint">
+          Token is stored only in this browser's localStorage. It needs Contents: Read and write
+          access to the configured data repo.
+        </p>
         <label class="admin-field">
           <span>Personal access token</span>
-          <input bind:value={githubToken} type="password" autocomplete="off" placeholder="github_pat_..." />
+          <input
+            bind:value={githubToken}
+            type="password"
+            autocomplete="off"
+            placeholder="github_pat_..."
+          />
         </label>
         <div class="admin-token__actions">
-          <button type="button" class="admin-page__button" onclick={runTokenCheck} disabled={tokenStatusKind === 'checking'}>
+          <button
+            type="button"
+            class="admin-page__button"
+            onclick={runTokenCheck}
+            disabled={tokenStatusKind === 'checking'}
+          >
             Check token
           </button>
-          <button type="button" class="admin-page__button admin-page__button--secondary" onclick={saveToken}>Save token</button>
-          <button type="button" class="admin-page__button admin-page__button--secondary" onclick={removeToken}>Remove token</button>
+          <button
+            type="button"
+            class="admin-page__button admin-page__button--secondary"
+            onclick={saveToken}
+          >
+            Save token
+          </button>
+          <button
+            type="button"
+            class="admin-page__button admin-page__button--secondary"
+            onclick={removeToken}
+          >
+            Remove token
+          </button>
         </div>
       </Dialog.Content>
     </Dialog.Portal>
@@ -556,8 +721,13 @@
       letter-spacing: 0.01em;
     }
 
-    .admin-topbar__sep { color: #b8aa98; }
-    .admin-topbar__section { font-size: 14px; color: #5f564d; }
+    .admin-topbar__sep {
+      color: #b8aa98;
+    }
+    .admin-topbar__section {
+      font-size: 14px;
+      color: #5f564d;
+    }
 
     .admin-topbar__pending {
       font-size: 12px;
@@ -575,7 +745,6 @@
       gap: 10px;
       flex-wrap: wrap;
     }
-
 
     .admin-page {
       max-width: 1400px;
@@ -601,7 +770,10 @@
       color: #2f2a25;
     }
 
-    .admin-page__subtitle { margin: 8px 0 0; color: #5f564d; }
+    .admin-page__subtitle {
+      margin: 8px 0 0;
+      color: #5f564d;
+    }
 
     .admin-page__source {
       margin: 0;
@@ -621,7 +793,10 @@
       cursor: pointer;
     }
 
-    .admin-page__button:disabled { opacity: 0.7; cursor: default; }
+    .admin-page__button:disabled {
+      opacity: 0.7;
+      cursor: default;
+    }
 
     .admin-page__button--secondary {
       background: #efe6d7;
@@ -629,8 +804,10 @@
       color: #3f372f;
     }
 
-
-    .admin-tabs { display: grid; gap: 12px; }
+    .admin-tabs {
+      display: grid;
+      gap: 12px;
+    }
 
     .admin-tabs__list {
       display: inline-flex;
@@ -747,13 +924,23 @@
     }
 
     .admin-table__row--eras {
-      grid-template-columns: minmax(160px, 1.2fr) 120px 120px minmax(160px, 1.5fr) 170px 170px 140px;
+      grid-template-columns:
+        minmax(160px, 1.2fr) 120px 120px minmax(160px, 1.5fr)
+        170px 170px 140px;
     }
 
-    .admin-table__row--virtual { background: #fffdf9; }
-    .admin-table__row--virtual:hover { background: #fbf7f0; }
-    .admin-table__row--virtual[data-changed] { background: #fff9f1; }
-    .admin-table__row--virtual[data-changed]:hover { background: #fff4e7; }
+    .admin-table__row--virtual {
+      background: #fffdf9;
+    }
+    .admin-table__row--virtual:hover {
+      background: #fbf7f0;
+    }
+    .admin-table__row--virtual[data-changed] {
+      background: #fff9f1;
+    }
+    .admin-table__row--virtual[data-changed]:hover {
+      background: #fff4e7;
+    }
 
     .admin-table__sort,
     .admin-table__label {
@@ -767,8 +954,12 @@
       background: transparent;
     }
 
-    .admin-table__sort { cursor: pointer; }
-    .admin-table__sort:hover { color: #2f2a25; }
+    .admin-table__sort {
+      cursor: pointer;
+    }
+    .admin-table__sort:hover {
+      color: #2f2a25;
+    }
 
     .admin-table__cell {
       font-size: 14px;
@@ -779,10 +970,28 @@
       white-space: nowrap;
     }
 
-    .admin-table__cell--title { font-weight: 500; color: #2f2a25; display: flex; align-items: center; gap: 8px; overflow: hidden; }
-    .admin-table__title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-    .admin-table__cell--desc { color: #5f564d; }
-    .admin-table__cell--actions { display: flex; gap: 8px; overflow: visible; }
+    .admin-table__cell--title {
+      font-weight: 500;
+      color: #2f2a25;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+    .admin-table__title-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .admin-table__cell--desc {
+      color: #5f564d;
+    }
+    .admin-table__cell--actions {
+      display: flex;
+      gap: 8px;
+      overflow: visible;
+    }
 
     .admin-table__badge {
       font-size: 10px;
@@ -813,11 +1022,23 @@
       cursor: pointer;
     }
 
-    .admin-table__action:hover { background: #e8dcc8; }
-    .admin-table__action--danger { background: #f8efec; border-color: #d8b9b2; color: #8a2f2f; }
-    .admin-table__action--danger:hover { background: #f3e3de; }
+    .admin-table__action:hover {
+      background: #e8dcc8;
+    }
+    .admin-table__action--danger {
+      background: #f8efec;
+      border-color: #d8b9b2;
+      color: #8a2f2f;
+    }
+    .admin-table__action--danger:hover {
+      background: #f3e3de;
+    }
 
-    .admin-table__empty { padding: 20px 14px; margin: 0; color: #6f665b; }
+    .admin-table__empty {
+      padding: 20px 14px;
+      margin: 0;
+      color: #6f665b;
+    }
 
     .admin-field {
       display: flex;
@@ -842,7 +1063,6 @@
       color: #5f564d;
       line-height: 1.5;
     }
-
 
     .admin-token__actions {
       display: flex;

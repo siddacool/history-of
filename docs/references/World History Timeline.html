@@ -1,162 +1,478 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>World History Timeline</title>
-<style>
-:root{--bg:#faf8f4;--fg:#1f1d1a;--mut:#6f6a62;--line:#cfc8bb;--acc:#b4442b;--card:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#17161a;--fg:#ece8e1;--mut:#9a948a;--line:#3a373d;--acc:#e0795f;--card:#222025}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#17161a;--fg:#ece8e1;--mut:#9a948a;--line:#3a373d;--acc:#e0795f;--card:#222025}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1100px;margin:0 auto;padding:16px}
-h1{font:600 20px/1.2 Georgia,serif;margin:0 0 4px}
-p.sub{margin:0 0 12px;color:var(--mut);font-size:13px}
-.bar{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
-button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
-button:hover{border-color:var(--acc)}
-.wrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
-canvas{display:block;width:100%;height:420px;touch-action:none;cursor:grab}
-canvas.drag{cursor:grabbing}
-#info{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:76px}
-#info b{display:block;font-size:16px}
-#info span{color:var(--mut);font-size:13px}
-</style></head>
-<body><main>
-<h1>World History Timeline</h1>
-<p class="sub">Drag to pan, scroll or pinch buttons to zoom. Bars are eras, dots are events. Click anything for details.</p>
-<div class="bar"><button id="zi">Zoom in</button><button id="zo">Zoom out</button><button id="fit">Fit all</button></div>
-<div class="wrap"><canvas id="c"></canvas></div>
-<div id="info"><b>Select an event or era</b><span>Details appear here.</span></div>
-</main>
-<script>
-// ---- Data: negative years = BCE. w = importance (3 shows at every zoom, 1 only when zoomed in) ----
-const ERAS=[
- {n:"Bronze Age Near East",a:-3300,b:-1200,d:"Rise of the first cities, writing and bronze metallurgy."},
- {n:"Ancient Egypt (Old to New Kingdom)",a:-2686,b:-1070,d:"Pyramid builders through the age of the great pharaohs."},
- {n:"Classical Greece",a:-510,b:-323,d:"Athenian democracy, philosophy and the Persian Wars."},
- {n:"Roman Republic",a:-509,b:-27,d:"Rome governed by elected magistrates and the Senate."},
- {n:"Han dynasty",a:-202,b:220,d:"Imperial China under the Han; Silk Road opens."},
- {n:"Roman Empire (West)",a:-27,b:476,d:"Rule of emperors from Augustus to the fall of the West."},
- {n:"Islamic Golden Age",a:750,b:1258,d:"Science, medicine and scholarship flourish in the Islamic world."},
- {n:"Middle Ages",a:476,b:1453,d:"Post-Roman Europe to the fall of Constantinople."},
- {n:"Renaissance",a:1300,b:1600,d:"Revival of art and learning, beginning in Italy."},
- {n:"Age of Discovery",a:1400,b:1700,d:"European maritime exploration and early colonial empires."},
- {n:"Industrial Revolution",a:1760,b:1840,d:"Mechanization and factory production transform economies."},
- {n:"Cold War",a:1947,b:1991,d:"US-Soviet rivalry short of direct war."}
-];
-const EVENTS=[
- {n:"Writing emerges in Sumer",y:-3200,w:2,d:"Early cuneiform records appear in Mesopotamia."},
- {n:"Great Pyramid built",y:-2560,w:2,d:"Pyramid of Khufu at Giza."},
- {n:"Code of Hammurabi",y:-1754,w:2,d:"Babylonian law code."},
- {n:"First Olympic Games",y:-776,w:1,d:"Traditional date of the first ancient Olympics."},
- {n:"Qin unifies China",y:-221,w:2,d:"Qin Shi Huang founds the first imperial dynasty."},
- {n:"Death of Alexander",y:-323,w:2,d:"Alexander the Great dies in Babylon."},
- {n:"Caesar assassinated",y:-44,w:2,d:"Julius Caesar killed on the Ides of March."},
- {n:"Fall of Western Rome",y:476,w:3,d:"Last Western emperor deposed."},
- {n:"The Hijra",y:622,w:2,d:"Muhammad migrates to Medina; start of the Islamic calendar."},
- {n:"Magna Carta",y:1215,w:1,d:"English charter limiting royal power."},
- {n:"Black Death",y:1347,w:2,d:"Plague reaches Europe, killing a large share of the population."},
- {n:"Gutenberg press",y:1450,w:2,d:"Movable-type printing in Europe."},
- {n:"Fall of Constantinople",y:1453,w:2,d:"Ottomans take the Byzantine capital."},
- {n:"Columbus reaches the Americas",y:1492,w:3,d:"First of his voyages across the Atlantic."},
- {n:"French Revolution",y:1789,w:3,d:"Monarchy overthrown; republic proclaimed."},
- {n:"World War I begins",y:1914,w:3,d:"Global war starts in Europe."},
- {n:"World War II ends",y:1945,w:3,d:"Axis powers surrender."},
- {n:"Moon landing",y:1969,w:2,d:"Apollo 11 lands humans on the Moon."}
-];
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>World History Timeline</title>
+    <style>
+      :root {
+        --bg: #faf8f4;
+        --fg: #1f1d1a;
+        --mut: #6f6a62;
+        --line: #cfc8bb;
+        --acc: #b4442b;
+        --card: #fff;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          color-scheme: dark;
+          --bg: #17161a;
+          --fg: #ece8e1;
+          --mut: #9a948a;
+          --line: #3a373d;
+          --acc: #e0795f;
+          --card: #222025;
+        }
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --bg: #17161a;
+        --fg: #ece8e1;
+        --mut: #9a948a;
+        --line: #3a373d;
+        --acc: #e0795f;
+        --card: #222025;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+      }
+      main {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      h1 {
+        font:
+          600 20px/1.2 Georgia,
+          serif;
+        margin: 0 0 4px;
+      }
+      p.sub {
+        margin: 0 0 12px;
+        color: var(--mut);
+        font-size: 13px;
+      }
+      .bar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+      }
+      button {
+        background: var(--card);
+        color: var(--fg);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 6px 12px;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--acc);
+      }
+      .wrap {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--card);
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 420px;
+        touch-action: none;
+        cursor: grab;
+      }
+      canvas.drag {
+        cursor: grabbing;
+      }
+      #info {
+        margin-top: 12px;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--card);
+        min-height: 76px;
+      }
+      #info b {
+        display: block;
+        font-size: 16px;
+      }
+      #info span {
+        color: var(--mut);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>World History Timeline</h1>
+      <p class="sub">
+        Drag to pan, scroll or pinch buttons to zoom. Bars are eras, dots are events. Click anything
+        for details.
+      </p>
+      <div class="bar">
+        <button id="zi">Zoom in</button><button id="zo">Zoom out</button
+        ><button id="fit">Fit all</button>
+      </div>
+      <div class="wrap"><canvas id="c"></canvas></div>
+      <div id="info"><b>Select an event or era</b><span>Details appear here.</span></div>
+    </main>
+    <script>
+      // ---- Data: negative years = BCE. w = importance (3 shows at every zoom, 1 only when zoomed in) ----
+      const ERAS = [
+        {
+          n: 'Bronze Age Near East',
+          a: -3300,
+          b: -1200,
+          d: 'Rise of the first cities, writing and bronze metallurgy.',
+        },
+        {
+          n: 'Ancient Egypt (Old to New Kingdom)',
+          a: -2686,
+          b: -1070,
+          d: 'Pyramid builders through the age of the great pharaohs.',
+        },
+        {
+          n: 'Classical Greece',
+          a: -510,
+          b: -323,
+          d: 'Athenian democracy, philosophy and the Persian Wars.',
+        },
+        {
+          n: 'Roman Republic',
+          a: -509,
+          b: -27,
+          d: 'Rome governed by elected magistrates and the Senate.',
+        },
+        { n: 'Han dynasty', a: -202, b: 220, d: 'Imperial China under the Han; Silk Road opens.' },
+        {
+          n: 'Roman Empire (West)',
+          a: -27,
+          b: 476,
+          d: 'Rule of emperors from Augustus to the fall of the West.',
+        },
+        {
+          n: 'Islamic Golden Age',
+          a: 750,
+          b: 1258,
+          d: 'Science, medicine and scholarship flourish in the Islamic world.',
+        },
+        {
+          n: 'Middle Ages',
+          a: 476,
+          b: 1453,
+          d: 'Post-Roman Europe to the fall of Constantinople.',
+        },
+        {
+          n: 'Renaissance',
+          a: 1300,
+          b: 1600,
+          d: 'Revival of art and learning, beginning in Italy.',
+        },
+        {
+          n: 'Age of Discovery',
+          a: 1400,
+          b: 1700,
+          d: 'European maritime exploration and early colonial empires.',
+        },
+        {
+          n: 'Industrial Revolution',
+          a: 1760,
+          b: 1840,
+          d: 'Mechanization and factory production transform economies.',
+        },
+        { n: 'Cold War', a: 1947, b: 1991, d: 'US-Soviet rivalry short of direct war.' },
+      ];
+      const EVENTS = [
+        {
+          n: 'Writing emerges in Sumer',
+          y: -3200,
+          w: 2,
+          d: 'Early cuneiform records appear in Mesopotamia.',
+        },
+        { n: 'Great Pyramid built', y: -2560, w: 2, d: 'Pyramid of Khufu at Giza.' },
+        { n: 'Code of Hammurabi', y: -1754, w: 2, d: 'Babylonian law code.' },
+        {
+          n: 'First Olympic Games',
+          y: -776,
+          w: 1,
+          d: 'Traditional date of the first ancient Olympics.',
+        },
+        {
+          n: 'Qin unifies China',
+          y: -221,
+          w: 2,
+          d: 'Qin Shi Huang founds the first imperial dynasty.',
+        },
+        { n: 'Death of Alexander', y: -323, w: 2, d: 'Alexander the Great dies in Babylon.' },
+        { n: 'Caesar assassinated', y: -44, w: 2, d: 'Julius Caesar killed on the Ides of March.' },
+        { n: 'Fall of Western Rome', y: 476, w: 3, d: 'Last Western emperor deposed.' },
+        {
+          n: 'The Hijra',
+          y: 622,
+          w: 2,
+          d: 'Muhammad migrates to Medina; start of the Islamic calendar.',
+        },
+        { n: 'Magna Carta', y: 1215, w: 1, d: 'English charter limiting royal power.' },
+        {
+          n: 'Black Death',
+          y: 1347,
+          w: 2,
+          d: 'Plague reaches Europe, killing a large share of the population.',
+        },
+        { n: 'Gutenberg press', y: 1450, w: 2, d: 'Movable-type printing in Europe.' },
+        { n: 'Fall of Constantinople', y: 1453, w: 2, d: 'Ottomans take the Byzantine capital.' },
+        {
+          n: 'Columbus reaches the Americas',
+          y: 1492,
+          w: 3,
+          d: 'First of his voyages across the Atlantic.',
+        },
+        { n: 'French Revolution', y: 1789, w: 3, d: 'Monarchy overthrown; republic proclaimed.' },
+        { n: 'World War I begins', y: 1914, w: 3, d: 'Global war starts in Europe.' },
+        { n: 'World War II ends', y: 1945, w: 3, d: 'Axis powers surrender.' },
+        { n: 'Moon landing', y: 1969, w: 2, d: 'Apollo 11 lands humans on the Moon.' },
+      ];
 
-const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d');
-const fmt=y=>y<0?(-y)+' BCE':y===0?'0':y+' CE';
-let W=0,H=0,cx=0,s=0.1,sel=null,hits=[];
-const MINY=-3500,MAXY=2100;
+      const $ = (id) => document.getElementById(id),
+        c = $('c'),
+        g = c.getContext('2d');
+      const fmt = (y) => (y < 0 ? -y + ' BCE' : y === 0 ? '0' : y + ' CE');
+      let W = 0,
+        H = 0,
+        cx = 0,
+        s = 0.1,
+        sel = null,
+        hits = [];
+      const MINY = -3500,
+        MAXY = 2100;
 
-// pack eras into lanes once (year-based, stable across zoom)
-ERAS.sort((p,q)=>p.a-q.a);
-const ends=[];
-ERAS.forEach(e=>{let l=ends.findIndex(v=>v<=e.a);if(l<0){l=ends.length;ends.push(0)}ends[l]=e.b;e.lane=l});
+      // pack eras into lanes once (year-based, stable across zoom)
+      ERAS.sort((p, q) => p.a - q.a);
+      const ends = [];
+      ERAS.forEach((e) => {
+        let l = ends.findIndex((v) => v <= e.a);
+        if (l < 0) {
+          l = ends.length;
+          ends.push(0);
+        }
+        ends[l] = e.b;
+        e.lane = l;
+      });
 
-const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const toX=y=>W/2+(y-cx)*s, toY=px=>(px-W/2)/s+cx;
-function fitAll(){s=Math.max(W/(MAXY-MINY+300),0.02);cx=(MINY+MAXY)/2;draw()}
-function resize(){const d=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);draw()}
+      const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+      const toX = (y) => W / 2 + (y - cx) * s,
+        toY = (px) => (px - W / 2) / s + cx;
+      function fitAll() {
+        s = Math.max(W / (MAXY - MINY + 300), 0.02);
+        cx = (MINY + MAXY) / 2;
+        draw();
+      }
+      function resize() {
+        const d = devicePixelRatio || 1;
+        W = c.clientWidth;
+        H = c.clientHeight;
+        c.width = W * d;
+        c.height = H * d;
+        g.setTransform(d, 0, 0, d, 0, 0);
+        draw();
+      }
 
-function draw(){
- const bg=css('--card'),fg=css('--fg'),mut=css('--mut'),line=css('--line'),acc=css('--acc');
- g.clearRect(0,0,W,H);g.fillStyle=bg;g.fillRect(0,0,W,H);
- const ay=Math.round(H*0.55);hits=[];
- // axis + ticks
- const raw=110/s,p=Math.pow(10,Math.floor(Math.log10(raw)));
- const step=[1,2,5,10].map(m=>m*p).find(v=>v>=raw);
- g.strokeStyle=line;g.fillStyle=mut;g.font='11px system-ui,sans-serif';g.textAlign='center';g.lineWidth=1;
- for(let y=Math.ceil(toY(0)/step)*step;y<=toY(W);y+=step){
-  const x=Math.round(toX(y))+.5;
-  g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.globalAlpha=.35;g.stroke();g.globalAlpha=1;
-  g.fillText(fmt(y),x,ay+14);
- }
- g.strokeStyle=fg;g.lineWidth=2;g.beginPath();g.moveTo(0,ay);g.lineTo(W,ay);g.stroke();
- // eras (below axis)
- g.textAlign='left';g.font='12px system-ui,sans-serif';
- ERAS.forEach((e,i)=>{
-  const x1=toX(e.a),x2=toX(e.b);if(x2<0||x1>W)return;
-  const y=ay+28+e.lane*26,h=20,l=Math.max(x1,-5),r=Math.min(x2,W+5);
-  const hue=(i*47+10)%360;
-  g.fillStyle='hsla('+hue+',55%,55%,'+(sel===e?.95:.7)+')';
-  g.beginPath();g.roundRect(l,y,r-l,h,5);g.fill();
-  g.save();g.beginPath();g.rect(l,y,r-l,h);g.clip();
-  g.fillStyle='#111';g.fillText(e.n,Math.max(l,0)+6,y+14);g.restore();
-  hits.push({x:l,y:y,w:r-l,h:h,o:e});
- });
- // events (above axis), greedy label rows
- const rowEnd=[-1e9,-1e9,-1e9,-1e9,-1e9,-1e9];
- const minW=s>0.3?1:s>0.06?2:3;
- g.font='12px system-ui,sans-serif';
- EVENTS.slice().sort((a,b)=>a.y-b.y).forEach(e=>{
-  const px=toX(e.y);if(px<-250||px>W+10)return;
-  const isSel=sel===e;
-  g.fillStyle=acc;g.beginPath();g.arc(px,ay,isSel?6:4.5,0,7);g.fill();
-  hits.push({x:px-8,y:ay-8,w:16,h:16,o:e});
-  if(e.w<minW&&!isSel)return;
-  const tw=g.measureText(e.n).width,left=px-4,right=px+tw+14;
-  const r=rowEnd.findIndex(v=>v<left);if(r<0)return;
-  rowEnd[r]=right+4;
-  const ly=ay-26-r*26;
-  g.strokeStyle=acc;g.lineWidth=1;g.beginPath();g.moveTo(px+.5,ay);g.lineTo(px+.5,ly+18);g.stroke();
-  g.fillStyle=isSel?acc:bg;g.strokeStyle=acc;g.beginPath();g.roundRect(px-4,ly,tw+16,20,5);g.fill();g.stroke();
-  g.fillStyle=isSel?'#fff':fg;g.fillText(e.n,px+4,ly+14);
-  hits.push({x:px-4,y:ly,w:tw+16,h:20,o:e});
- });
- // viewport readout
- g.fillStyle=mut;g.textAlign='right';g.font='11px system-ui,sans-serif';
- g.fillText(fmt(Math.round(toY(0)))+'  to  '+fmt(Math.round(toY(W))),W-10,H-10);
-}
+      function draw() {
+        const bg = css('--card'),
+          fg = css('--fg'),
+          mut = css('--mut'),
+          line = css('--line'),
+          acc = css('--acc');
+        g.clearRect(0, 0, W, H);
+        g.fillStyle = bg;
+        g.fillRect(0, 0, W, H);
+        const ay = Math.round(H * 0.55);
+        hits = [];
+        // axis + ticks
+        const raw = 110 / s,
+          p = Math.pow(10, Math.floor(Math.log10(raw)));
+        const step = [1, 2, 5, 10].map((m) => m * p).find((v) => v >= raw);
+        g.strokeStyle = line;
+        g.fillStyle = mut;
+        g.font = '11px system-ui,sans-serif';
+        g.textAlign = 'center';
+        g.lineWidth = 1;
+        for (let y = Math.ceil(toY(0) / step) * step; y <= toY(W); y += step) {
+          const x = Math.round(toX(y)) + 0.5;
+          g.beginPath();
+          g.moveTo(x, 0);
+          g.lineTo(x, H);
+          g.globalAlpha = 0.35;
+          g.stroke();
+          g.globalAlpha = 1;
+          g.fillText(fmt(y), x, ay + 14);
+        }
+        g.strokeStyle = fg;
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(0, ay);
+        g.lineTo(W, ay);
+        g.stroke();
+        // eras (below axis)
+        g.textAlign = 'left';
+        g.font = '12px system-ui,sans-serif';
+        ERAS.forEach((e, i) => {
+          const x1 = toX(e.a),
+            x2 = toX(e.b);
+          if (x2 < 0 || x1 > W) return;
+          const y = ay + 28 + e.lane * 26,
+            h = 20,
+            l = Math.max(x1, -5),
+            r = Math.min(x2, W + 5);
+          const hue = (i * 47 + 10) % 360;
+          g.fillStyle = 'hsla(' + hue + ',55%,55%,' + (sel === e ? 0.95 : 0.7) + ')';
+          g.beginPath();
+          g.roundRect(l, y, r - l, h, 5);
+          g.fill();
+          g.save();
+          g.beginPath();
+          g.rect(l, y, r - l, h);
+          g.clip();
+          g.fillStyle = '#111';
+          g.fillText(e.n, Math.max(l, 0) + 6, y + 14);
+          g.restore();
+          hits.push({ x: l, y: y, w: r - l, h: h, o: e });
+        });
+        // events (above axis), greedy label rows
+        const rowEnd = [-1e9, -1e9, -1e9, -1e9, -1e9, -1e9];
+        const minW = s > 0.3 ? 1 : s > 0.06 ? 2 : 3;
+        g.font = '12px system-ui,sans-serif';
+        EVENTS.slice()
+          .sort((a, b) => a.y - b.y)
+          .forEach((e) => {
+            const px = toX(e.y);
+            if (px < -250 || px > W + 10) return;
+            const isSel = sel === e;
+            g.fillStyle = acc;
+            g.beginPath();
+            g.arc(px, ay, isSel ? 6 : 4.5, 0, 7);
+            g.fill();
+            hits.push({ x: px - 8, y: ay - 8, w: 16, h: 16, o: e });
+            if (e.w < minW && !isSel) return;
+            const tw = g.measureText(e.n).width,
+              left = px - 4,
+              right = px + tw + 14;
+            const r = rowEnd.findIndex((v) => v < left);
+            if (r < 0) return;
+            rowEnd[r] = right + 4;
+            const ly = ay - 26 - r * 26;
+            g.strokeStyle = acc;
+            g.lineWidth = 1;
+            g.beginPath();
+            g.moveTo(px + 0.5, ay);
+            g.lineTo(px + 0.5, ly + 18);
+            g.stroke();
+            g.fillStyle = isSel ? acc : bg;
+            g.strokeStyle = acc;
+            g.beginPath();
+            g.roundRect(px - 4, ly, tw + 16, 20, 5);
+            g.fill();
+            g.stroke();
+            g.fillStyle = isSel ? '#fff' : fg;
+            g.fillText(e.n, px + 4, ly + 14);
+            hits.push({ x: px - 4, y: ly, w: tw + 16, h: 20, o: e });
+          });
+        // viewport readout
+        g.fillStyle = mut;
+        g.textAlign = 'right';
+        g.font = '11px system-ui,sans-serif';
+        g.fillText(fmt(Math.round(toY(0))) + '  to  ' + fmt(Math.round(toY(W))), W - 10, H - 10);
+      }
 
-function zoom(f,mx){
- const m=mx==null?W/2:mx,yr=toY(m);
- s=Math.min(60,Math.max(Math.max(W/12000,0.01),s*f));cx=yr-(m-W/2)/s;draw();
-}
-function pick(mx,my){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(mx>=h.x&&mx<=h.x+h.w&&my>=h.y&&my<=h.y+h.h)return h.o}return null}
-function show(o){
- sel=o;draw();
- $('info').innerHTML=o?'<b></b><span></span><div style="margin-top:6px"></div>':'<b>Select an event or era</b><span>Details appear here.</span>';
- if(o){const q=$('info');q.children[0].textContent=o.n;
-  q.children[1].textContent=o.b!==undefined?fmt(o.a)+' to '+fmt(o.b)+' ('+(o.b-o.a)+' years)':fmt(o.y);
-  q.children[2].textContent=o.d}
-}
+      function zoom(f, mx) {
+        const m = mx == null ? W / 2 : mx,
+          yr = toY(m);
+        s = Math.min(60, Math.max(Math.max(W / 12000, 0.01), s * f));
+        cx = yr - (m - W / 2) / s;
+        draw();
+      }
+      function pick(mx, my) {
+        for (let i = hits.length - 1; i >= 0; i--) {
+          const h = hits[i];
+          if (mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h) return h.o;
+        }
+        return null;
+      }
+      function show(o) {
+        sel = o;
+        draw();
+        $('info').innerHTML = o
+          ? '<b></b><span></span><div style="margin-top:6px"></div>'
+          : '<b>Select an event or era</b><span>Details appear here.</span>';
+        if (o) {
+          const q = $('info');
+          q.children[0].textContent = o.n;
+          q.children[1].textContent =
+            o.b !== undefined
+              ? fmt(o.a) + ' to ' + fmt(o.b) + ' (' + (o.b - o.a) + ' years)'
+              : fmt(o.y);
+          q.children[2].textContent = o.d;
+        }
+      }
 
-let down=null,moved=0;
-c.addEventListener('pointerdown',e=>{down={x:e.clientX};moved=0;c.setPointerCapture(e.pointerId);c.classList.add('drag')});
-c.addEventListener('pointermove',e=>{
- if(!down)return;const dx=e.clientX-down.x;down.x=e.clientX;moved+=Math.abs(dx);cx-=dx/s;draw();
-});
-c.addEventListener('pointerup',e=>{
- c.classList.remove('drag');
- if(down&&moved<4){const r=c.getBoundingClientRect();show(pick(e.clientX-r.left,e.clientY-r.top))}
- down=null;
-});
-c.addEventListener('wheel',e=>{e.preventDefault();const r=c.getBoundingClientRect();zoom(Math.exp(-e.deltaY*0.0015),e.clientX-r.left)},{passive:false});
-$('zi').onclick=()=>zoom(1.6);$('zo').onclick=()=>zoom(1/1.6);$('fit').onclick=fitAll;
-addEventListener('resize',()=>{resize();});
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
-resize();fitAll();
-</script>
-</body></html>
+      let down = null,
+        moved = 0;
+      c.addEventListener('pointerdown', (e) => {
+        down = { x: e.clientX };
+        moved = 0;
+        c.setPointerCapture(e.pointerId);
+        c.classList.add('drag');
+      });
+      c.addEventListener('pointermove', (e) => {
+        if (!down) return;
+        const dx = e.clientX - down.x;
+        down.x = e.clientX;
+        moved += Math.abs(dx);
+        cx -= dx / s;
+        draw();
+      });
+      c.addEventListener('pointerup', (e) => {
+        c.classList.remove('drag');
+        if (down && moved < 4) {
+          const r = c.getBoundingClientRect();
+          show(pick(e.clientX - r.left, e.clientY - r.top));
+        }
+        down = null;
+      });
+      c.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          const r = c.getBoundingClientRect();
+          zoom(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left);
+        },
+        { passive: false },
+      );
+      $('zi').onclick = () => zoom(1.6);
+      $('zo').onclick = () => zoom(1 / 1.6);
+      $('fit').onclick = fitAll;
+      addEventListener('resize', () => {
+        resize();
+      });
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+      resize();
+      fitAll();
+    </script>
+  </body>
+</html>

@@ -5,90 +5,80 @@ import { ERA_GAP, ERA_HEIGHT } from './viewport';
 import type { TimelineHitTarget, TimelineLayoutMetrics } from './types';
 
 interface HitTestArgs {
-	x: number;
-	y: number;
-	layout: TimelineLayoutMetrics;
-	pointEvents: PointEvent[];
-	eras: EraEvent[];
-	domainMinMs: number;
-	domainMaxMs: number;
-	rangeMin: number;
-	rangeMax: number;
+  x: number;
+  y: number;
+  layout: TimelineLayoutMetrics;
+  pointEvents: PointEvent[];
+  eras: EraEvent[];
+  domainMinMs: number;
+  domainMaxMs: number;
+  rangeMin: number;
+  rangeMax: number;
 }
 
 export function hitTestTimeline(args: HitTestArgs): TimelineHitTarget | null {
-	const {
-		x,
-		y,
-		layout,
-		pointEvents,
-		eras,
-		domainMinMs,
-		domainMaxMs,
-		rangeMin,
-		rangeMax
-	} = args;
-	const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
-	const rangeSpan = Math.max(rangeMax - rangeMin, 1);
+  const { x, y, layout, pointEvents, eras, domainMinMs, domainMaxMs, rangeMin, rangeMax } = args;
+  const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
+  const rangeSpan = Math.max(rangeMax - rangeMin, 1);
 
-	if (!layout.vertical) {
-		// Check points first (small targets)
-		let closestPoint: PointEvent | null = null;
-		let closestDist = Infinity;
-		for (const point of pointEvents) {
-			const px =
-				rangeMin + ((isoToTimestampMs(point.date) - domainMinMs) / domainSpan) * rangeSpan;
-			const dx = Math.abs(px - x);
-			const dotDist = Math.sqrt(dx * dx + Math.abs(layout.pointAreaY - y) * Math.abs(layout.pointAreaY - y));
-			const inDot = dotDist < 14;
-			const inLabel = dx < 70 && y >= layout.pointAreaY - 34 && y <= layout.pointAreaY + 10;
-			if ((inDot || inLabel) && dx < closestDist) {
-				closestDist = dx;
-				closestPoint = point;
-			}
-		}
-		if (closestPoint) return { kind: 'point', id: closestPoint.id };
+  if (!layout.vertical) {
+    // Check points first (small targets)
+    let closestPoint: PointEvent | null = null;
+    let closestDist = Infinity;
+    for (const point of pointEvents) {
+      const px = rangeMin + ((isoToTimestampMs(point.date) - domainMinMs) / domainSpan) * rangeSpan;
+      const dx = Math.abs(px - x);
+      const dotDist = Math.sqrt(
+        dx * dx + Math.abs(layout.pointAreaY - y) * Math.abs(layout.pointAreaY - y),
+      );
+      const inDot = dotDist < 14;
+      const inLabel = dx < 70 && y >= layout.pointAreaY - 34 && y <= layout.pointAreaY + 10;
+      if ((inDot || inLabel) && dx < closestDist) {
+        closestDist = dx;
+        closestPoint = point;
+      }
+    }
+    if (closestPoint) return { kind: 'point', id: closestPoint.id };
 
-		const eraLayout = layoutEras(eras);
-		for (const item of eraLayout.items) {
-			const x1 = rangeMin + ((item.startMs - domainMinMs) / domainSpan) * rangeSpan;
-			const x2 = rangeMin + ((item.endMs - domainMinMs) / domainSpan) * rangeSpan;
-			const y1 = layout.eraTop + item.lane * (ERA_HEIGHT + ERA_GAP);
-			const y2 = y1 + ERA_HEIGHT;
-			if (x >= x1 && x <= x2 && y >= y1 && y <= y2) {
-				return { kind: 'era', id: item.era.id };
-			}
-		}
-	} else {
-		const axisX = layout.axisX;
-		let closestPoint: PointEvent | null = null;
-		let closestDist = Infinity;
-		for (const point of pointEvents) {
-			const py =
-				rangeMin + ((isoToTimestampMs(point.date) - domainMinMs) / domainSpan) * rangeSpan;
-			const dy = Math.abs(py - y);
-			const dxDot = Math.abs(axisX + 34 - x);
-			const dyDot = Math.abs(py - y);
-			const inDot = Math.sqrt(dxDot * dxDot + dyDot * dyDot) < 14;
-			const inLabel = x <= axisX + 10 && x >= Math.max(0, axisX - 140) && dy < 20;
-			if ((inDot || inLabel) && dy < closestDist) {
-				closestDist = dy;
-				closestPoint = point;
-			}
-		}
-		if (closestPoint) return { kind: 'point', id: closestPoint.id };
+    const eraLayout = layoutEras(eras);
+    for (const item of eraLayout.items) {
+      const x1 = rangeMin + ((item.startMs - domainMinMs) / domainSpan) * rangeSpan;
+      const x2 = rangeMin + ((item.endMs - domainMinMs) / domainSpan) * rangeSpan;
+      const y1 = layout.eraTop + item.lane * (ERA_HEIGHT + ERA_GAP);
+      const y2 = y1 + ERA_HEIGHT;
+      if (x >= x1 && x <= x2 && y >= y1 && y <= y2) {
+        return { kind: 'era', id: item.era.id };
+      }
+    }
+  } else {
+    const axisX = layout.axisX;
+    let closestPoint: PointEvent | null = null;
+    let closestDist = Infinity;
+    for (const point of pointEvents) {
+      const py = rangeMin + ((isoToTimestampMs(point.date) - domainMinMs) / domainSpan) * rangeSpan;
+      const dy = Math.abs(py - y);
+      const dxDot = Math.abs(axisX + 34 - x);
+      const dyDot = Math.abs(py - y);
+      const inDot = Math.sqrt(dxDot * dxDot + dyDot * dyDot) < 14;
+      const inLabel = x <= axisX + 10 && x >= Math.max(0, axisX - 140) && dy < 20;
+      if ((inDot || inLabel) && dy < closestDist) {
+        closestDist = dy;
+        closestPoint = point;
+      }
+    }
+    if (closestPoint) return { kind: 'point', id: closestPoint.id };
 
-		const eraLayout = layoutEras(eras);
-		for (const item of eraLayout.items) {
-			const y1 = rangeMin + ((item.startMs - domainMinMs) / domainSpan) * rangeSpan;
-			const y2 = rangeMin + ((item.endMs - domainMinMs) / domainSpan) * rangeSpan;
-			const x1 = layout.eraLeft + item.lane * (ERA_HEIGHT + ERA_GAP);
-			const x2 = x1 + ERA_HEIGHT;
-			if (x >= x1 && x <= x2 && y >= y1 && y <= y2) {
-				return { kind: 'era', id: item.era.id };
-			}
-		}
-	}
+    const eraLayout = layoutEras(eras);
+    for (const item of eraLayout.items) {
+      const y1 = rangeMin + ((item.startMs - domainMinMs) / domainSpan) * rangeSpan;
+      const y2 = rangeMin + ((item.endMs - domainMinMs) / domainSpan) * rangeSpan;
+      const x1 = layout.eraLeft + item.lane * (ERA_HEIGHT + ERA_GAP);
+      const x2 = x1 + ERA_HEIGHT;
+      if (x >= x1 && x <= x2 && y >= y1 && y <= y2) {
+        return { kind: 'era', id: item.era.id };
+      }
+    }
+  }
 
-	return null;
+  return null;
 }

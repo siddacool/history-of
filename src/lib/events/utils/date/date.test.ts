@@ -77,4 +77,3 @@ describe('date utils', () => {
     expect(isValidIsoDateTime('')).toBe(false);
   });
 });
-

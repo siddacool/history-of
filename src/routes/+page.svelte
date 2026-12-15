@@ -74,7 +74,9 @@
 
       <div class="settings-section">
         <h3 class="settings-section__title">Display</h3>
-        <p class="settings-section__text">Adjust UI size. Comfortable is useful on larger or distant screens.</p>
+        <p class="settings-section__text">
+          Adjust UI size. Comfortable is useful on larger or distant screens.
+        </p>
         <DensityControl />
       </div>
 
@@ -88,7 +90,9 @@
           </div>
           <div>
             <dt>Items</dt>
-            <dd>{totalCount} total ({timeline.pointEvents.length} events, {timeline.eras.length} eras)</dd>
+            <dd>
+              {totalCount} total ({timeline.pointEvents.length} events, {timeline.eras.length} eras)
+            </dd>
           </div>
           {#if search.trim()}
             <div>

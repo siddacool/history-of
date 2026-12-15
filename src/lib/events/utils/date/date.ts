@@ -57,7 +57,9 @@ export function formatIsoToDisplayDateTime(iso: string): string {
  * @throws {Error} When the ISO value is invalid.
  */
 export function parseIsoDateTime(iso: string): DateTime {
-  const m = iso.match(/^(-?\d{4,})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?$/);
+  const m = iso.match(
+    /^(-?\d{4,})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?$/,
+  );
   if (m) {
     const dt = DateTime.fromObject(
       {
@@ -138,7 +140,9 @@ export function isValidIsoDateTime(iso: string): boolean {
     return false;
   }
 
-  const m = iso.match(/^(-?\d{4,})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?$/);
+  const m = iso.match(
+    /^(-?\d{4,})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?$/,
+  );
   if (m) {
     return DateTime.fromObject(
       {
@@ -155,4 +159,3 @@ export function isValidIsoDateTime(iso: string): boolean {
 
   return DateTime.fromISO(iso).isValid;
 }
-

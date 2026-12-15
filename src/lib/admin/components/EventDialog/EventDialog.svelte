@@ -116,7 +116,13 @@
     <Dialog.Content class="event-dialog">
       <div class="event-dialog__header">
         <Dialog.Title class="event-dialog__title">
-          {editing ? (kind === 'point' ? 'Edit event' : 'Edit era') : (kind === 'point' ? 'Create event' : 'Create era')}
+          {editing
+            ? kind === 'point'
+              ? 'Edit event'
+              : 'Edit era'
+            : kind === 'point'
+              ? 'Create event'
+              : 'Create era'}
         </Dialog.Title>
         <Dialog.Close class="event-dialog__close" aria-label="Close">×</Dialog.Close>
       </div>
@@ -150,7 +156,11 @@
         {/if}
 
         <div class="event-dialog__actions">
-          <button type="button" class="event-dialog__button event-dialog__button--secondary" onclick={onClose}>
+          <button
+            type="button"
+            class="event-dialog__button event-dialog__button--secondary"
+            onclick={onClose}
+          >
             Cancel
           </button>
           <button type="submit" class="event-dialog__button">
