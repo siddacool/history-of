@@ -52,13 +52,9 @@
 <style lang="scss">
   @layer components {
     .timeline-list {
-      border-top: 1px solid var(--border);
-      background: var(--bg-elevated);
-      max-block-size: 220px;
-      overflow: auto;
-      padding: 10px 16px;
+      padding: 12px 14px;
       display: grid;
-      gap: 10px;
+      gap: 12px;
     }
     .timeline-list__section { display: grid; gap: 6px; }
     .timeline-list__heading { margin: 0; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
