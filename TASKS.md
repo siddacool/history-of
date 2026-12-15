@@ -204,7 +204,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - Add read-only synchronized list (or table) view for keyboard/screen-reader users.
   - Selecting in list focuses/selects on canvas and vice versa.
 
-- [ ] **Reading comfort options**
+- [x] **Reading comfort options**
   - Files: density/theme/settings UI, global CSS tokens
   - Add reduced-motion toggle (respect OS default initially).
   - Optional font/spacing tweak only if it fits existing density system.
