@@ -90,7 +90,6 @@
     if (nextW === width && nextH === height) return;
     width = nextW;
     height = nextH;
-    draw();
   }
 
   function draw(): void {
@@ -147,10 +146,8 @@
       resize();
     });
     observer.observe(target);
-    window.addEventListener('resize', resize);
     return () => {
       observer.disconnect();
-      window.removeEventListener('resize', resize);
     };
   });
 
@@ -178,7 +175,6 @@
         transform = zoomIdentity;
       }
       resize();
-      draw();
     }
   });
 
@@ -213,7 +209,11 @@
       (target.tagName === 'INPUT' ||
         target.tagName === 'TEXTAREA' ||
         target.tagName === 'SELECT' ||
-        target.isContentEditable);
+        target.isContentEditable ||
+        target.closest('[role="dialog"], [aria-modal="true"]') !== null);
+
+    const dialogOpen =
+      !!document.querySelector('[role="dialog"][data-state="open"], [data-dialog-content][data-state="open"]');
 
     if (typing) {
       if (event.key === 'Escape' && target === searchInput) {
@@ -222,6 +222,7 @@
       return;
     }
 
+    if (dialogOpen) return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
 
     if (event.key === '+' || event.key === '=') {
@@ -236,6 +237,11 @@
     } else if (event.key === '/') {
       event.preventDefault();
       searchInput?.focus();
+    } else if (event.key === 'Escape') {
+      if (selectedPointId || selectedEraId) {
+        event.preventDefault();
+        closeDetails();
+      }
     }
   }
 
@@ -380,7 +386,7 @@
   });
 </script>
 
-<svelte:window onkeydown={handleWindowKeydown} onresize={resize} />
+<svelte:window onkeydown={handleWindowKeydown} />
 
 <div class="hv-timeline" bind:this={container}>
   <div class="hv-timeline__controls">

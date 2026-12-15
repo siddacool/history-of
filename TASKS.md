@@ -94,7 +94,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - `pnpm run test --run` currently fails because `test` script already passes `--run` (`npm run test:unit -- --run` + extra `--run` => duplicate). Make scripts consistent (pnpm-only) and document the correct command.
   - `pnpm run lint` fails due Prettier warnings in many files. Do a dedicated formatting pass (or file-by-file) and keep CI green.
 
-- [ ] **Timeline interaction cleanup (extractable engine boundary)**
+- [x] **Timeline interaction cleanup (extractable engine boundary)**
   - Files: `src/lib/timeline/components/Timeline/Timeline.svelte` (then split into core/canvas modules)
   - Remove duplicate resize handling (currently `ResizeObserver` + window listener in effect + `<svelte:window onresize>`). Keep one clear path.
   - Prevent keyboard shortcuts (zoom/fit/search focus) when a modal/dialog is open or focus is inside dialog controls.
