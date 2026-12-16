@@ -134,10 +134,10 @@ References: `docs/references/compare-table/` (v1/v2/v3). **v3 is the main layout
 
 Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ignore v3 except before/after arrows on connected-event rows). Do not copy blindly; keep shared UI components + semantic tokens.
 
-- [ ] **C1. Card shell (fixed + overlay)**
-  - [ ] Fixed width/height (max-width on desktop) so layout never shifts; extra content scrolls inside card body.
-  - [ ] Card starts a bit above bottom and can overlay/cover content below it (including status/footer bar) with correct z-index.
-  - [ ] Sticky/fixed header + scrollable body (+ fixed footer/action row if used). No sticky header shadow.
+- [x] **C1. Card shell (fixed + overlay)**
+  - [x] Fixed width/height (max-width on desktop) so layout never shifts; extra content scrolls inside card body.
+  - [x] Card starts a bit above bottom and can overlay/cover content below it (including status/footer bar) with correct z-index.
+  - [x] Sticky/fixed header + scrollable body (+ fixed footer/action row if used). No sticky header shadow.
 - [ ] **C2. Header scroll-title behavior**
   - [ ] When main title scrolls past/clips under header, show truncated title in sticky header.
   - [ ] When title is clipped, replace Event/Era chip with the small dot (event circle / era square); restore chip when title visible.
