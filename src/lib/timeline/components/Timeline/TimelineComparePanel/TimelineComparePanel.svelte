@@ -12,6 +12,7 @@
     title: string;
     type: 'Event' | 'Era';
     dateLabel: string;
+    dateLabelEnd: string;
     yearsAgo: string;
     yearsAgoValue: number;
     gap: string;
@@ -41,16 +42,14 @@
   let { pointEvents, eras, items, onClose, onRemove, onOpen, onAdd, onFit }: Props = $props();
   let addQuery = $state('');
 
-  type ColKey = 'date' | 'yearsAgo' | 'gap' | 'tags' | 'description';
+  type ColKey = 'yearsAgo' | 'gap' | 'tags' | 'description';
   const colDefs: { key: ColKey; label: string }[] = [
-    { key: 'date', label: 'Date' },
     { key: 'yearsAgo', label: 'Years ago' },
     { key: 'gap', label: 'Gap' },
     { key: 'tags', label: 'Tags' },
     { key: 'description', label: 'Description' },
   ];
   let visibleCols = $state<Record<ColKey, boolean>>({
-    date: true,
     yearsAgo: true,
     gap: true,
     tags: true,
@@ -108,6 +107,7 @@
           title: p.title,
           type: 'Event',
           dateLabel: formatIsoToDisplayDateTime(p.date),
+          dateLabelEnd: '',
           yearsAgo: yearsAgoLabel(p.date),
           yearsAgoValue: yearsAgoValue(p.date),
           gap: '-',
@@ -124,7 +124,8 @@
           ref,
           title: e.title,
           type: 'Era',
-          dateLabel: `${formatIsoToDisplayDateTime(e.start)} → ${formatIsoToDisplayDateTime(e.end)}`,
+          dateLabel: formatIsoToDisplayDateTime(e.start),
+          dateLabelEnd: formatIsoToDisplayDateTime(e.end),
           yearsAgo: yearsAgoLabel(e.start),
           yearsAgoValue: yearsAgoValue(e.start),
           gap: '-',
@@ -171,11 +172,7 @@
   });
 </script>
 
-<section
-  class="compare-panel"
-  aria-label="Compare items"
-  style={`--compare-max:1100px`}
->
+<section class="compare-panel" aria-label="Compare items" style={`--compare-max:1100px`}>
   <header class="compare-panel__header">
     <div class="compare-panel__heading">
       <p class="compare-panel__eyebrow">Compare</p>
@@ -196,7 +193,6 @@
       <SearchInput bind:value={addQuery} placeholder="Add event or era..." label="Add to compare" />
     </div>
     <div class="compare-panel__cols" aria-label="Show columns">
-      <span class="compare-panel__cols-label">Show</span>
       {#each colDefs as col (col.key)}
         <button
           type="button"
@@ -242,7 +238,7 @@
           <thead>
             <tr>
               <th class="compare-table__name-col">Event / Era</th>
-              {#if visibleCols.date}<th>Date</th>{/if}
+              <th>Date</th>
               {#if visibleCols.yearsAgo}<th>Years ago</th>{/if}
               {#if visibleCols.gap}<th>Gap</th>{/if}
               {#if visibleCols.tags}<th>Tags</th>{/if}
@@ -271,7 +267,14 @@
                     </div>
                   </div>
                 </td>
-                {#if visibleCols.date}<td class="compare-table__date">{row.dateLabel}</td>{/if}
+                <td class="compare-table__date">
+                  <span class="compare-table__date-line">{row.dateLabel}</span>
+                  {#if row.dateLabelEnd}
+                    <span class="compare-table__date-line compare-table__date-line--end">
+                      → {row.dateLabelEnd}
+                    </span>
+                  {/if}
+                </td>
                 {#if visibleCols.yearsAgo}
                   <td>
                     <div class="compare-table__metric">
@@ -414,11 +417,6 @@
       gap: 6px;
       flex-wrap: wrap;
     }
-    .compare-panel__cols-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-right: 4px;
-    }
     .compare-panel__col-toggle {
       border: 1px solid var(--border);
       background: transparent;
@@ -436,12 +434,12 @@
       color: var(--text);
     }
     .compare-panel__col-toggle[aria-pressed='true'] {
-      background: color-mix(in srgb, var(--accent-subtle) 80%, transparent);
-      border-color: color-mix(in srgb, var(--accent-solid) 30%, var(--border));
-      color: var(--text);
+      background: var(--accent-subtle);
+      border-color: transparent;
+      color: var(--accent-text);
     }
     .compare-panel__add-results {
-      max-height: 180px;
+      max-height: 200px;
       overflow: auto;
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
