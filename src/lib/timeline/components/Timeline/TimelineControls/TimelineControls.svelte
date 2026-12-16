@@ -326,12 +326,12 @@
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: var(--timeline-event-color, #2ea043);
+      background: var(--timeline-event-color);
       flex: none;
     }
     .hv-timeline-controls__suggestion-mark.is-era {
       border-radius: 3px;
-      background: #2ea043;
+      background: var(--timeline-era-color);
     }
     .hv-timeline-controls__suggestion-main {
       display: grid;
