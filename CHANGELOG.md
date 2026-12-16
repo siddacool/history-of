@@ -1,5 +1,14 @@
 # history-of-v1
 
+## 0.3.1
+
+### Patch Changes
+
+- a12f75f: Add timeline command palette search (Ctrl/Cmd+K or /) replacing the inline search bar and list popover; shows grouped eras/events and jumps to selection.
+- c50a790: Refactor shared UI structure to follow Hashira boundaries (Phase 1): moved top-level `ui/` into `common/components`, split app stores into state-only `common/store/*` and side-effect logic in `common/logic/*` (theme, motion, grid, density, toast), and updated imports.
+- 41f167b: Complete Hashira structure audit migration: move timeline engine from ad-hoc `core/`/`canvas/` folders into Hashira-allowed `types/`, `utils/`, and `logic/canvas/`; move events fallback data to `resources/`.
+- 0a26207: Move mobile fit control into the top controls and expand search on focus; speed up lint scripts by targeting src.
+
 ## 0.3.0
 
 ### Minor Changes
