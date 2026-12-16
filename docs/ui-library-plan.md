@@ -132,6 +132,7 @@ Wrap in our components; features don’t import Bits directly.
 | `Text`/heading helpers (optional) | typography |
 | `Icon` (existing tokens) | SVG wrapper |
 | `ButtonGroup` | layout wrapper (buttons inside use Bits) |
+| `Table` (Root/Header/Body/Row/Cell/ColumnHeaderCell/RowHeaderCell) | semantic table structure; Radix-Themes-inspired API (`size`, `variant=ghost|surface`), token-only styling. Use TanStack Table (Svelte) for headless sorting/selection/state when needed; use TanStack Virtual for large/virtualized rows. |
 
 **Rule:** if Bits UI has a matching primitive for an interactive pattern, use it; if it’s purely presentational, build token-only. All wrapped under `#lib/common/ui/components/*` with our token/variant/size/intent API.
 
@@ -161,6 +162,7 @@ Wrap in our components; features don’t import Bits directly.
 - Display/feedback: `Badge/Chip/Tag`, `Alert/InlineNotice`, `Toast/Toaster`, `Card`, `EmptyState`, `Skeleton`, `Spinner`, `Kbd`.
 - Navigation/overlay: `Tabs`, `DropdownMenu`, `Popover`, `Command` palette wrapper, `ScrollArea`, `Accordion/Collapsible`.
 - Data viz/control: `Progress`, `Meter` (compare-card year meter).
+- Data/table: `Table` family (Radix-style parts + token variants/sizes). Pair with TanStack Table (`@tanstack/svelte-table` / table-core) for headless table logic and TanStack Virtual (`@tanstack/svelte-virtual`, already used) for virtualized rows. Provide a simple non-virtual Table first; add a virtualized table pattern/wrapper for admin-scale lists.
 
 ### 4.3 Feature audit targets (consumers to migrate)
 - `src/lib/admin/components/*` (tables, toolbar, editor dialog, panel) — replace raw inputs/buttons/selects/dialog patterns with UI primitives.
@@ -203,6 +205,7 @@ Wrap in our components; features don’t import Bits directly.
 - [ ] **UI-3 Form primitives:** Field, Input/TextField, Textarea, SearchInput, Checkbox, RadioGroup, Switch (tokenized sizes/states).
 - [ ] **UI-4 Overlay/selection primitives:** Dialog(Modal), Select, Tooltip, Popover/DropdownMenu, Tabs/Segmented (Bits-wrapped).
 - [ ] **UI-5 Feedback/display:** Badge/Chip, Alert, Toast, EmptyState, Skeleton/Spinner, Kbd, Card, Progress, Meter.
+- [ ] **UI-5b Table:** Radix-style Table parts (`Root/Header/Body/Row/Cell/ColumnHeaderCell/RowHeaderCell`, size/variant) + TanStack Table (Svelte) for headless logic + TanStack Virtual for virtualized rows.
 - [ ] **UI-6 Audit + migrate Admin:** replace raw controls with primitives.
 - [ ] **UI-7 Audit + migrate Timeline:** replace raw controls with primitives (incl. compare-card year meter -> Meter/Progress).
 - [ ] **UI-8 `/ui-showcase` page:** token reference + component matrices + compositions (dev-only).

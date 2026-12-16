@@ -182,6 +182,11 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
   - [ ] Add as needed: `Badge/Chip/Tag`, `Alert/InlineNotice`, `Toast/Toaster` API, `Card`, `EmptyState`, `Skeleton/Spinner`, `Kbd`, `Progress`, `Meter`.
   - [ ] Use `Meter` for compare-card year/age/gap visualization where appropriate.
 
+- [ ] **UI-5b. Table primitives (Radix-style + TanStack)**
+  - [ ] Add `Table` family (`Root/Header/Body/Row/Cell/ColumnHeaderCell/RowHeaderCell`) with token-driven styling; Radix Themes reference for structure/props (`size`, `variant=ghost|surface`).
+  - [ ] Support simple non-virtual tables first; add virtualized table pattern using TanStack Virtual (`@tanstack/svelte-virtual`, already used) and TanStack Table (`@tanstack/svelte-table`) for headless sorting/selection/state when needed.
+  - [ ] Use for admin lists (events/eras) during UI-6 migration; keep semantics/a11y (table/th/scope/row headers).
+
 - [ ] **UI-6. Audit + migrate Admin**
   - [ ] Inventory raw controls/ad-hoc styles in `src/lib/admin/components/*`; replace with shared primitives.
   - [ ] Behavior-preserving migration (save/validation/keyboard flows unchanged).
