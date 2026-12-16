@@ -19,6 +19,7 @@
     onRename?: (id: string, title: string) => void;
     onToggleImportant?: (id: string) => void;
     onToggleBookmarked?: (id: string) => void;
+    onDuplicate?: (item: any) => void;
   }
   let {
     points,
@@ -37,6 +38,7 @@
     onRename,
     onToggleImportant,
     onToggleBookmarked,
+    onDuplicate,
   }: Props = $props();
   const allSelected = $derived(
     points.length > 0 && points.every((p) => selectedIds.includes(p.id)),
@@ -141,11 +143,38 @@
               {fmtDateTime(point.updatedAt)}
             </div>
             <div class="admin-table__cell admin-table__cell--flags">
-              <button type="button" class="admin-flag" class:is-on={!!point.important} aria-pressed={!!point.important} title="Toggle important" onclick={() => onToggleImportant?.(point.id)}>★</button>
-              <button type="button" class="admin-flag" class:is-on={!!point.bookmarked} aria-pressed={!!point.bookmarked} title="Toggle bookmark" onclick={() => onToggleBookmarked?.(point.id)}>◆</button>
+              <button
+                type="button"
+                class="admin-flag"
+                class:is-on={!!point.important}
+                aria-pressed={!!point.important}
+                title="Toggle important"
+                onclick={() => onToggleImportant?.(point.id)}
+              >
+                ★
+              </button>
+              <button
+                type="button"
+                class="admin-flag"
+                class:is-on={!!point.bookmarked}
+                aria-pressed={!!point.bookmarked}
+                title="Toggle bookmark"
+                onclick={() => onToggleBookmarked?.(point.id)}
+              >
+                ◆
+              </button>
             </div>
             <div class="admin-table__cell admin-table__cell--actions">
               <Button size="sm" variant="ghost" onclick={() => onEdit(point)}>Edit</Button>
+              <Button size="sm" variant="ghost" onclick={() => onDuplicate?.(point)}>Copy</Button>
+              {#if point.url}<a
+                  class="admin-table__link"
+                  href={point.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Link
+                </a>{/if}
               <Button size="sm" variant="danger" onclick={() => onDelete(point.id)}>Delete</Button>
             </div>
           </div>
@@ -183,7 +212,7 @@
     .admin-table__row--points {
       grid-template-columns:
         40px minmax(160px, 1.4fr) minmax(120px, 0.9fr) minmax(180px, 1.8fr)
-        minmax(110px, 0.8fr) minmax(110px, 0.8fr) minmax(84px, 0.5fr) minmax(120px, 0.8fr);
+        minmax(110px, 0.8fr) minmax(110px, 0.8fr) minmax(84px, 0.5fr) minmax(190px, 1fr);
     }
     .admin-table__check {
       display: flex;

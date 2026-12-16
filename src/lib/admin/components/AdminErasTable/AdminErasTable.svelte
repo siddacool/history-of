@@ -19,6 +19,7 @@
     onRename?: (id: string, title: string) => void;
     onToggleImportant?: (id: string) => void;
     onToggleBookmarked?: (id: string) => void;
+    onDuplicate?: (item: any) => void;
   }
   let {
     eras,
@@ -37,6 +38,7 @@
     onRename,
     onToggleImportant,
     onToggleBookmarked,
+    onDuplicate,
   }: Props = $props();
   const allSelected = $derived(eras.length > 0 && eras.every((e) => selectedIds.includes(e.id)));
   let editingId = $state<string | null>(null);
@@ -139,11 +141,38 @@
             <div class="admin-table__cell" title={era.createdAt}>{fmtDateTime(era.createdAt)}</div>
             <div class="admin-table__cell" title={era.updatedAt}>{fmtDateTime(era.updatedAt)}</div>
             <div class="admin-table__cell admin-table__cell--flags">
-              <button type="button" class="admin-flag" class:is-on={!!era.important} aria-pressed={!!era.important} title="Toggle important" onclick={() => onToggleImportant?.(era.id)}>★</button>
-              <button type="button" class="admin-flag" class:is-on={!!era.bookmarked} aria-pressed={!!era.bookmarked} title="Toggle bookmark" onclick={() => onToggleBookmarked?.(era.id)}>◆</button>
+              <button
+                type="button"
+                class="admin-flag"
+                class:is-on={!!era.important}
+                aria-pressed={!!era.important}
+                title="Toggle important"
+                onclick={() => onToggleImportant?.(era.id)}
+              >
+                ★
+              </button>
+              <button
+                type="button"
+                class="admin-flag"
+                class:is-on={!!era.bookmarked}
+                aria-pressed={!!era.bookmarked}
+                title="Toggle bookmark"
+                onclick={() => onToggleBookmarked?.(era.id)}
+              >
+                ◆
+              </button>
             </div>
             <div class="admin-table__cell admin-table__cell--actions">
               <Button size="sm" variant="ghost" onclick={() => onEdit(era)}>Edit</Button>
+              <Button size="sm" variant="ghost" onclick={() => onDuplicate?.(era)}>Copy</Button>
+              {#if era.url}<a
+                  class="admin-table__link"
+                  href={era.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Link
+                </a>{/if}
               <Button size="sm" variant="danger" onclick={() => onDelete(era.id)}>Delete</Button>
             </div>
           </div>
@@ -181,7 +210,10 @@
     .admin-table__row--eras {
       grid-template-columns:
         40px minmax(160px, 1.3fr) minmax(110px, 0.7fr) minmax(110px, 0.7fr)
-        minmax(160px, 1.5fr) minmax(110px, 0.7fr) minmax(110px, 0.7fr) minmax(84px, 0.5fr) minmax(120px, 0.8fr);
+        minmax(160px, 1.5fr) minmax(110px, 0.7fr) minmax(110px, 0.7fr) minmax(84px, 0.5fr) minmax(
+          190px,
+          1fr
+        );
     }
     .admin-table__check {
       display: flex;
