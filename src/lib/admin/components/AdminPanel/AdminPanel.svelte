@@ -39,7 +39,7 @@
   import AdminErasTable from '#lib/admin/components/AdminErasTable/AdminErasTable.svelte';
   import AdminDataActions from '#lib/admin/components/AdminDataActions/AdminDataActions.svelte';
   import { pushToast } from '#lib/common/logic/toast/toast.ts';
-  import DensityControl from '#lib/common/components/DensityControl/DensityControl.svelte';
+
   import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
   import ThemeControl from '#lib/common/components/ThemeControl/ThemeControl.svelte';
   import MotionControl from '#lib/common/components/MotionControl/MotionControl.svelte';
@@ -921,7 +921,6 @@
           {/if}
         </div>
         <div class="admin-topbar__right">
-          <DensityControl />
           {#if sourceMode === 'github'}
             <button
               type="button"
