@@ -138,10 +138,10 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
   - [x] Fixed width/height (max-width on desktop) so layout never shifts; extra content scrolls inside card body.
   - [x] Card starts a bit above bottom and can overlay/cover content below it (including status/footer bar) with correct z-index.
   - [x] Sticky/fixed header + scrollable body (+ fixed footer/action row if used). No sticky header shadow.
-- [ ] **C2. Header scroll-title behavior**
-  - [ ] When main title scrolls past/clips under header, show truncated title in sticky header.
-  - [ ] When title is clipped, replace Event/Era chip with the small dot (event circle / era square); restore chip when title visible.
-  - [ ] Use IntersectionObserver (scroll container as root) to avoid flicker.
+- [x] **C2. Header scroll-title behavior**
+  - [x] When main title scrolls past/clips under header, show truncated title in sticky header.
+  - [x] When title is clipped, replace Event/Era chip with the small dot (event circle / era square); restore chip when title visible.
+  - [x] Use IntersectionObserver (scroll container as root) to avoid flicker.
 - [ ] **C3. Card actions**
   - [ ] Keep Prev/Next/Close/Fit/Compare; make Focus icon-only (tooltip + aria-label + pressed state).
   - [ ] Add Share button: copy link, or native share on mobile (`navigator.share`) with clipboard fallback + toast.

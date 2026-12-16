@@ -45,6 +45,25 @@
     const ahead = Math.abs(diff);
     return `in ${ahead} year${ahead === 1 ? '' : 's'}`;
   }
+
+  let bodyEl = $state<HTMLDivElement | null>(null);
+  let titleEl = $state<HTMLHeadingElement | null>(null);
+  let titleHidden = $state(false);
+
+  $effect(() => {
+    const root = bodyEl;
+    const target = titleEl;
+    if (!root || !target) return;
+    titleHidden = false;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        titleHidden = !entry.isIntersecting;
+      },
+      { root, threshold: 0, rootMargin: '-4px 0px 0px 0px' },
+    );
+    obs.observe(target);
+    return () => obs.disconnect();
+  });
 </script>
 
 {#if selectedPoint || selectedEra}
@@ -56,11 +75,18 @@
   ></button>
   <aside class="timeline-details" aria-label="Selected details">
     <header class="timeline-details__header">
-      <span
-        class={`timeline-details__chip ${selectedEra ? 'timeline-details__chip--era' : 'timeline-details__chip--event'}`}
-      >
-        {selectedEra ? 'Era' : 'Event'}
-      </span>
+      <div class="timeline-details__header-left">
+        {#if titleHidden}
+          <span class={`timeline-details__dot ${selectedEra ? 'is-era' : 'is-event'}`} aria-hidden="true"></span>
+          <p class="timeline-details__header-title">{selectedPoint?.title ?? selectedEra?.title ?? ''}</p>
+        {:else}
+          <span
+            class={`timeline-details__chip ${selectedEra ? 'timeline-details__chip--era' : 'timeline-details__chip--event'}`}
+          >
+            {selectedEra ? 'Era' : 'Event'}
+          </span>
+        {/if}
+      </div>
       <div class="timeline-details__nav">
         {#if onPrev}
           <IconButton label="Previous" variant="ghost" onclick={onPrev} disabled={!canPrev}>
@@ -78,16 +104,16 @@
       </div>
     </header>
 
-    <div class="timeline-details__body-scroll">
+    <div class="timeline-details__body-scroll" bind:this={bodyEl}>
       <div class="timeline-details__heading">
         {#if selectedPoint}
-          <h2 class="timeline-details__title">{selectedPoint.title}</h2>
+          <h2 class="timeline-details__title" bind:this={titleEl}>{selectedPoint.title}</h2>
           <p class="timeline-details__meta">
             {formatIsoToDisplayDateTime(selectedPoint.date)}
             <span class="timeline-details__meta-rel">({yearsAgoLabel(selectedPoint.date)})</span>
           </p>
         {:else if selectedEra}
-          <h2 class="timeline-details__title">{selectedEra.title}</h2>
+          <h2 class="timeline-details__title" bind:this={titleEl}>{selectedEra.title}</h2>
           <p class="timeline-details__meta">
             {formatIsoToDisplayDateTime(selectedEra.start)} &rarr; {formatIsoToDisplayDateTime(selectedEra.end)}
           </p>
@@ -165,6 +191,35 @@
       padding: 14px 16px;
       border-bottom: 1px solid var(--border-subtle);
       background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
+      min-height: 56px;
+    }
+    .timeline-details__header-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .timeline-details__dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      flex: none;
+      background: var(--timeline-event-color);
+    }
+    .timeline-details__dot.is-era {
+      border-radius: 2px;
+      background: var(--timeline-era-color);
+    }
+    .timeline-details__header-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
     .timeline-details__nav {
       display: inline-flex;
