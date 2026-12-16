@@ -254,7 +254,7 @@
   let zoomTimer: ReturnType<typeof setInterval> | undefined;
   let suppressNextClick = false;
   let themeVersion = $state(0);
-  let settingsOpen = $state(false);
+
   let searchPaletteOpen = $state(false);
   let compareAddOpen = $state(false);
   let focusedEraId = $state<string | null>(null);
@@ -957,7 +957,7 @@
 <div class="hv-timeline" bind:this={container}>
   <TimelineControls
     onOpenSearch={() => (searchPaletteOpen = true)}
-    onSettings={() => (settingsOpen = true)}
+    onSettings={onSettings}
     onFit={fit}
     onZoomIn={zoomIn}
     onZoomOut={zoomOut}

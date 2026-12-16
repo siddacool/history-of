@@ -39,8 +39,18 @@
     onRequestAdd?: () => void;
   }
 
-  let sortKey = $state<'date' | 'name'>('date');
-  let sortDir = $state<1 | -1>(1);
+  const PREFS_KEY = 'history-of:compare:prefs';
+  function loadPrefs(): { sortKey: 'date' | 'name'; sortDir: 1 | -1; visibleCols: Record<ColKey, boolean> } | null {
+    if (typeof localStorage === 'undefined') return null;
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch { return null; }
+  }
+  const savedPrefs = loadPrefs();
+  let sortKey = $state<'date' | 'name'>(savedPrefs?.sortKey === 'name' ? 'name' : 'date');
+  let sortDir = $state<1 | -1>(savedPrefs?.sortDir === -1 ? -1 : 1);
 
   function toggleSort(key: 'date' | 'name') {
     if (sortKey === key) sortDir = sortDir === 1 ? -1 : 1;
@@ -48,6 +58,7 @@
       sortKey = key;
       sortDir = 1;
     }
+    savePrefs();
   }
 
   let { pointEvents, eras, items, onClose, onRemove, onOpen, onAdd, onFit, onRequestAdd }: Props =
@@ -61,14 +72,20 @@
     { key: 'description', label: 'Description' },
   ];
   let visibleCols = $state<Record<ColKey, boolean>>({
-    yearsAgo: true,
-    gap: true,
-    tags: true,
-    description: false,
+    yearsAgo: savedPrefs?.visibleCols?.yearsAgo ?? true,
+    gap: savedPrefs?.visibleCols?.gap ?? true,
+    tags: savedPrefs?.visibleCols?.tags ?? true,
+    description: savedPrefs?.visibleCols?.description ?? false,
   });
+
+  function savePrefs() {
+    if (typeof localStorage === 'undefined') return;
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify({ sortKey, sortDir, visibleCols })); } catch {}
+  }
 
   function toggleCol(key: ColKey) {
     visibleCols[key] = !visibleCols[key];
+    savePrefs();
   }
 
   function yearsAgoLabel(iso: string): string {
@@ -339,7 +356,7 @@
       left: 50%;
       bottom: 0;
       transform: translateX(-50%);
-      width: min(100%, 2000px);
+      width: min(100%, 1500px);
       height: min(52dvh, 520px);
       z-index: 25;
       display: flex;
@@ -638,7 +655,7 @@
 
     @media (max-width: 700px) {
       .compare-panel {
-        height: min(64dvh, 560px);
+        height: min(78dvh, 720px);
       }
       .compare-panel__header {
         padding: 14px 14px 10px;
