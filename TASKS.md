@@ -100,6 +100,7 @@ Priority: **P2** (after C1–C3 info-card shell/actions; before C4 connected eve
 References: `docs/references/compare-table/` (v1/v2/v3). **v3 is the main layout reference** (Rows / Columns toggle). Do not copy blindly; follow project standards (Svelte 5, TypeScript, SCSS, Hashira boundaries, `#lib/*` imports, shared `#lib/common/ui/components/*`, semantic tokens only).
 
 **Must-haves / decisions (locked)**
+
 - Full horizontal-width compare panel (edge-to-edge in timeline area), can overlay status/footer bar. Fixed/max height; internal scroll.
 - Horizontally scrollable content (especially Columns mode).
 - Default layout: **Columns / side-by-side** (events/eras as columns, attributes as rows). Also support **Rows** toggle. No attribute-column toggles.
@@ -153,6 +154,50 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
   - [ ] “Back to …” card history when navigated via connection (follow-up).
   - [ ] Admin connection picker/editor (follow-up; basic text field exists in admin form).
 
+## Planned (locked for design) — Internal UI library (tokens + primitives)
+
+> Plan source: `docs/ui-library-plan.md` (locked, **plan only / no implementation started**).  
+> Some groundwork from this direction already exists (TASKS `U1`/`U2`/`U5`/`U6`: semantic tokens, `theme.scss` Radix mapping, icon roles, and Bits UI wrappers in `src/lib/common/ui/components/*` such as `Button`, `IconButton`, `ButtonGroup`, `Modal`, `Select`, `SearchInput`, `Segmented`, `Switch`, `Slider`, `Tooltip`, `SidePanel`, `Separator`). Do not redo blindly — reconcile existing components/tokens with this plan before adding/replacing.
+
+- [ ] **UI-1. Tokens foundation (reconcile + complete)**
+  - [ ] Audit existing tokens (`src/app.css`, `src/styles/theme.scss`, timeline `--timeline-*`) against plan layers (palette -> semantic intent -> component tokens).
+  - [ ] Add/normalize semantic intent tokens (`neutral/primary/danger/warning/success/info` + role/state tokens) and component aliases where needed.
+  - [ ] Add/normalize spacing scale (`--space-base` + `--space-0..6`), radii, typography, control-size, focus/shadow/motion, and semantic z-index tokens.
+  - [ ] Ensure components use semantic tokens only (no ad-hoc values in component styles except token defs / 1px / SVG geometry).
+
+- [ ] **UI-2. Button system (align existing primitives)**
+  - [ ] Reconcile existing `Button`/`IconButton`/`ButtonGroup` with plan axes: `intent × variant(solid/soft/surface/outline/ghost) × size(sm-xl) × radius × state`.
+  - [ ] Confirm Bits UI `Button`/`Toggle` usage where appropriate; keep icon-only a11y (`aria-label`) and pressed/loading/disabled states.
+  - [ ] Add/update Svelte CSF stories with variant/size/state matrices.
+
+- [ ] **UI-3. Form primitives**
+  - [ ] Build/reconcile: `Field`, `Input/TextField`, `Textarea`, `SearchInput`, `Checkbox`, `RadioGroup`, `Switch` (tokenized sizes/states/invalid/help).
+  - [ ] Reuse existing `SearchInput`/`Switch` groundwork; avoid duplicate patterns.
+
+- [ ] **UI-4. Overlay/selection primitives**
+  - [ ] Reconcile/wrap: `Dialog` (consolidate Modal), `Select`, `Tooltip`, `Popover`, `DropdownMenu`, `Tabs`/`Segmented`, `Command` palette wrapper.
+  - [ ] Reuse existing `Modal`/`Select`/`Tooltip`/`SidePanel`/`Segmented` groundwork; features should not import Bits directly for standard controls.
+
+- [ ] **UI-5. Feedback/display primitives**
+  - [ ] Add as needed: `Badge/Chip/Tag`, `Alert/InlineNotice`, `Toast/Toaster` API, `Card`, `EmptyState`, `Skeleton/Spinner`, `Kbd`, `Progress`, `Meter`.
+  - [ ] Use `Meter` for compare-card year/age/gap visualization where appropriate.
+
+- [ ] **UI-6. Audit + migrate Admin**
+  - [ ] Inventory raw controls/ad-hoc styles in `src/lib/admin/components/*`; replace with shared primitives.
+  - [ ] Behavior-preserving migration (save/validation/keyboard flows unchanged).
+
+- [ ] **UI-7. Audit + migrate Timeline**
+  - [ ] Inventory raw controls/ad-hoc styles in `src/lib/timeline/components/*` and timeline route UI; replace with shared primitives.
+  - [ ] Includes compare/details/controls/settings/palette surfaces where practical.
+
+- [ ] **UI-8. `/ui-showcase` page (dev-only)**
+  - [ ] Add `src/routes/ui-showcase/+page.svelte` (dev-only/noindex) with token reference + component matrices + real compositions.
+  - [ ] Mock/local state only; no business data.
+
+- [ ] **UI-9. QA pass**
+  - [ ] Run `pnpm run format && pnpm run lint && pnpm run check && pnpm run test`.
+  - [ ] Manual dark/light + keyboard/focus/a11y sanity; `/ui-review` after UI changes.
+
 ## Approved plan (locked) — do only after explicit "start/build" approval
 
 ### Admin panel (full-fledged, page-based editor)
@@ -168,11 +213,11 @@ Goal: make /admin a real admin workspace. Default editor is a **separate page** 
   - [x] Sticky table header, compact rows/secondary columns.
   - [x] Row actions: Edit, Copy/Duplicate, Open URL, Delete.
 - [x] **A5. Inline quick flags** — toggle Important/Bookmarked directly in rows (small edits without opening editor page).
-- [~] **A6. Full editor pages (default)** — routes for create/edit (e.g. `/admin/events/new`, `/admin/events/[id]`, same for eras); shared form component; future-proof space for long description/images/preview/validation.
+- [x] **A6. Full editor pages (default)** — routes for create/edit (e.g. `/admin/events/new`, `/admin/events/[id]`, same for eras); shared form component; future-proof space for long description/images/preview/validation.
   - [x] Interim: inline split editor workspace on admin page (list + editor + live preview), not modal.
   - [x] Live preview updates as user types (title/date/description/tags/important/bookmarked/url).
   - [x] Connections field supported in admin form.
-  - [ ] Separate editor routes + unsaved-changes guard (follow-up).
+  - [x] Separate editor routes + unsaved-changes guard (follow-up). Admin layout keeps editor state mounted across admin routes; editor open/close is route-driven; beforeNavigate guards leaving admin with unsaved changes.
 - [x] **A7. Validation panel** — clickable issues that focus affected row/field.
   - [x] Click issue to select/open affected row and focus matching field (same tab); prompts when issue is in the other tab.
 - [x] **A8. Import preview/confirm** — validate + summary + replace/merge confirm before apply.

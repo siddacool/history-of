@@ -1,18 +1,2 @@
-﻿<script lang="ts">
-  import AdminPanel from '#lib/admin/components/AdminPanel/AdminPanel.svelte';
-  import type { PageProps } from './$types';
-
-  let { data }: PageProps = $props();
+<script lang="ts">
 </script>
-
-<svelte:head>
-  <title>Timeline Admin - Eras</title>
-</svelte:head>
-
-<AdminPanel
-  initialTimeline={data.timeline}
-  sourceMode={data.sourceMode}
-  sourceLabel={data.sourceLabel}
-  isDev={data.isDev}
-  activeTab="eras"
-/>
