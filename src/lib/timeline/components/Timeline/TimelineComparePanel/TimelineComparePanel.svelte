@@ -174,7 +174,7 @@
 <section
   class="compare-panel"
   aria-label="Compare items"
-  style={`--compare-max:${rows.length <= 2 ? '750px' : rows.length === 3 ? '980px' : '1180px'}`}
+  style={`--compare-max:1100px`}
 >
   <header class="compare-panel__header">
     <div class="compare-panel__heading">
@@ -350,7 +350,7 @@
       left: 50%;
       bottom: 16px;
       transform: translateX(-50%);
-      width: min(calc(100% - 24px), var(--compare-max, 1180px));
+      width: min(calc(100% - 24px), var(--compare-max, 1100px));
       height: min(48dvh, 460px);
       z-index: 25;
       display: flex;
