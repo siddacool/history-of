@@ -957,7 +957,7 @@
 <div class="hv-timeline" bind:this={container}>
   <TimelineControls
     onOpenSearch={() => (searchPaletteOpen = true)}
-    onSettings={onSettings}
+    {onSettings}
     onFit={fit}
     onZoomIn={zoomIn}
     onZoomOut={zoomOut}
@@ -1134,7 +1134,6 @@
       items={compareItems}
       onClose={closeCompare}
       onRemove={removeFromCompare}
-      onAdd={addToCompare}
       onFit={fitToCompare}
       onRequestAdd={() => (compareAddOpen = true)}
       onOpen={(ref) => {

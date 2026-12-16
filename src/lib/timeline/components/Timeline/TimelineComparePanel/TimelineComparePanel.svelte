@@ -20,12 +20,6 @@
     description: string;
     sortMs: number;
   }
-  interface AddItem {
-    kind: 'point' | 'era';
-    id: string;
-    label: string;
-    meta: string;
-  }
 
   interface Props {
     pointEvents: PointEvent[];
@@ -34,19 +28,24 @@
     onClose: () => void;
     onRemove: (ref: CompareRef) => void;
     onOpen: (ref: CompareRef) => void;
-    onAdd: (ref: CompareRef) => void;
     onFit?: () => void;
     onRequestAdd?: () => void;
   }
 
   const PREFS_KEY = 'history-of:compare:prefs';
-  function loadPrefs(): { sortKey: 'date' | 'name'; sortDir: 1 | -1; visibleCols: Record<ColKey, boolean> } | null {
+  function loadPrefs(): {
+    sortKey: 'date' | 'name';
+    sortDir: 1 | -1;
+    visibleCols: Record<ColKey, boolean>;
+  } | null {
     if (typeof localStorage === 'undefined') return null;
     try {
       const raw = localStorage.getItem(PREFS_KEY);
       if (!raw) return null;
       return JSON.parse(raw);
-    } catch { return null; }
+    } catch {
+      return null;
+    }
   }
   const savedPrefs = loadPrefs();
   let sortKey = $state<'date' | 'name'>(savedPrefs?.sortKey === 'name' ? 'name' : 'date');
@@ -61,7 +60,7 @@
     savePrefs();
   }
 
-  let { pointEvents, eras, items, onClose, onRemove, onOpen, onAdd, onFit, onRequestAdd }: Props =
+  let { pointEvents, eras, items, onClose, onRemove, onOpen, onFit, onRequestAdd }: Props =
     $props();
 
   type ColKey = 'yearsAgo' | 'gap' | 'tags' | 'description';
@@ -80,7 +79,11 @@
 
   function savePrefs() {
     if (typeof localStorage === 'undefined') return;
-    try { localStorage.setItem(PREFS_KEY, JSON.stringify({ sortKey, sortDir, visibleCols })); } catch {}
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ sortKey, sortDir, visibleCols }));
+    } catch {
+      // ignore storage errors
+    }
   }
 
   function toggleCol(key: ColKey) {
@@ -234,14 +237,39 @@
         <table class="compare-table">
           <thead>
             <tr>
-              <th class="compare-table__name-col" aria-sort={sortKey === 'name' ? (sortDir === 1 ? 'ascending' : 'descending') : 'none'}>
-                <button type="button" class="compare-table__sort" onclick={() => toggleSort('name')}>
-                  Event / Era <span class="compare-table__sort-ind" aria-hidden="true">{sortKey === 'name' ? (sortDir === 1 ? '↑' : '↓') : ''}</span>
+              <th
+                class="compare-table__name-col"
+                aria-sort={sortKey === 'name'
+                  ? sortDir === 1
+                    ? 'ascending'
+                    : 'descending'
+                  : 'none'}
+              >
+                <button
+                  type="button"
+                  class="compare-table__sort"
+                  onclick={() => toggleSort('name')}
+                >
+                  Event / Era <span class="compare-table__sort-ind" aria-hidden="true">
+                    {sortKey === 'name' ? (sortDir === 1 ? '↑' : '↓') : ''}
+                  </span>
                 </button>
               </th>
-              <th aria-sort={sortKey === 'date' ? (sortDir === 1 ? 'ascending' : 'descending') : 'none'}>
-                <button type="button" class="compare-table__sort" onclick={() => toggleSort('date')}>
-                  Date <span class="compare-table__sort-ind" aria-hidden="true">{sortKey === 'date' ? (sortDir === 1 ? '↑' : '↓') : ''}</span>
+              <th
+                aria-sort={sortKey === 'date'
+                  ? sortDir === 1
+                    ? 'ascending'
+                    : 'descending'
+                  : 'none'}
+              >
+                <button
+                  type="button"
+                  class="compare-table__sort"
+                  onclick={() => toggleSort('date')}
+                >
+                  Date <span class="compare-table__sort-ind" aria-hidden="true">
+                    {sortKey === 'date' ? (sortDir === 1 ? '↑' : '↓') : ''}
+                  </span>
                 </button>
               </th>
               {#if visibleCols.yearsAgo}<th>Years ago</th>{/if}
@@ -511,8 +539,13 @@
       color: inherit;
       font: inherit;
     }
-    .compare-table__sort:hover { color: var(--text); }
-    .compare-table__sort-ind { min-width: 10px; color: var(--text-muted); }
+    .compare-table__sort:hover {
+      color: var(--text);
+    }
+    .compare-table__sort-ind {
+      min-width: 10px;
+      color: var(--text-muted);
+    }
     .compare-table__name-col {
       min-width: 240px;
     }
