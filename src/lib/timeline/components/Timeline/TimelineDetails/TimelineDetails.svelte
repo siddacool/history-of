@@ -14,6 +14,7 @@
     focusedEraActive?: boolean;
     onCompare?: () => void;
     compareActive?: boolean;
+    onShare?: () => void;
     onPrev?: () => void;
     onNext?: () => void;
     canPrev?: boolean;
@@ -29,6 +30,7 @@
     focusedEraActive = false,
     onCompare,
     compareActive = false,
+    onShare,
     onPrev,
     onNext,
     canPrev = false,
@@ -77,8 +79,13 @@
     <header class="timeline-details__header">
       <div class="timeline-details__header-left">
         {#if titleHidden}
-          <span class={`timeline-details__dot ${selectedEra ? 'is-era' : 'is-event'}`} aria-hidden="true"></span>
-          <p class="timeline-details__header-title">{selectedPoint?.title ?? selectedEra?.title ?? ''}</p>
+          <span
+            class={`timeline-details__dot ${selectedEra ? 'is-era' : 'is-event'}`}
+            aria-hidden="true"
+          ></span>
+          <p class="timeline-details__header-title">
+            {selectedPoint?.title ?? selectedEra?.title ?? ''}
+          </p>
         {:else}
           <span
             class={`timeline-details__chip ${selectedEra ? 'timeline-details__chip--era' : 'timeline-details__chip--event'}`}
@@ -115,7 +122,9 @@
         {:else if selectedEra}
           <h2 class="timeline-details__title" bind:this={titleEl}>{selectedEra.title}</h2>
           <p class="timeline-details__meta">
-            {formatIsoToDisplayDateTime(selectedEra.start)} &rarr; {formatIsoToDisplayDateTime(selectedEra.end)}
+            {formatIsoToDisplayDateTime(selectedEra.start)} &rarr; {formatIsoToDisplayDateTime(
+              selectedEra.end,
+            )}
           </p>
         {/if}
       </div>
@@ -143,9 +152,15 @@
         </Button>
       {/if}
       {#if onFocusEra && selectedEra}
-        <Button size="sm" variant="ghost" onclick={onFocusEra}>
-          {focusedEraActive ? 'Unfocus' : 'Focus era'}
-        </Button>
+        <IconButton
+          label={focusedEraActive ? 'Unfocus era' : 'Focus era'}
+          variant={focusedEraActive ? 'default' : 'ghost'}
+          pressed={focusedEraActive}
+          onclick={onFocusEra}
+          size="sm"
+        >
+          <Icon role="focus" size={16} />
+        </IconButton>
       {/if}
       {#if onCompare && (selectedPoint || selectedEra)}
         <Button
@@ -155,6 +170,11 @@
           onclick={onCompare}
         >
           <Icon name="check" size={15} />{compareActive ? 'Comparing' : 'Compare'}
+        </Button>
+      {/if}
+      {#if onShare}
+        <Button size="sm" variant="ghost" onclick={onShare}>
+          <Icon role="share" size={15} />Share
         </Button>
       {/if}
     </footer>

@@ -24,7 +24,9 @@
     | 'chevron-right'
     | 'sun'
     | 'moon'
-    | 'monitor';
+    | 'monitor'
+    | 'share'
+    | 'crosshair';
   interface Props {
     name?: IconName;
     role?: IconRole;
@@ -77,6 +79,14 @@
     <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path
       d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"
     />
+  {:else if resolved === 'share'}
+    <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle
+      cx="18"
+      cy="19"
+      r="3"
+    /><path d="m8.59 13.51 6.83 3.98M15.41 6.51 8.59 10.49" />
+  {:else if resolved === 'crosshair'}
+    <circle cx="12" cy="12" r="7" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
   {:else if resolved === 'link'}
     <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path
       d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"

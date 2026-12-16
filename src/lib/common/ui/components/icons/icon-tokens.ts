@@ -24,6 +24,8 @@
   sun: 'sun',
   moon: 'moon',
   monitor: 'monitor',
+  share: 'share',
+  focus: 'crosshair',
 } as const;
 
 export type IconRole = keyof typeof iconTokens;

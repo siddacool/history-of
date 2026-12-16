@@ -142,10 +142,10 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
   - [x] When main title scrolls past/clips under header, show truncated title in sticky header.
   - [x] When title is clipped, replace Event/Era chip with the small dot (event circle / era square); restore chip when title visible.
   - [x] Use IntersectionObserver (scroll container as root) to avoid flicker.
-- [ ] **C3. Card actions**
-  - [ ] Keep Prev/Next/Close/Fit/Compare; make Focus icon-only (tooltip + aria-label + pressed state).
-  - [ ] Add Share button: copy link, or native share on mobile (`navigator.share`) with clipboard fallback + toast.
-  - [ ] Share URL must represent current open-card state (build from current viewport/selection state, not stale debounced URL).
+- [x] **C3. Card actions**
+  - [x] Keep Prev/Next/Close/Fit/Compare; make Focus icon-only (tooltip + aria-label + pressed state).
+  - [x] Add Share button: copy link, or native share on mobile (`navigator.share`) with clipboard fallback + toast.
+  - [x] Share URL must represent current open-card state (build from current viewport/selection state, not stale debounced URL).
 - [ ] **C4. Connected events (later, data-dependent)**
   - [ ] Add schema/types/validation for connections (`connections?: { eventId: string; relation?: string }[]` or minimal related IDs).
   - [ ] Render connected-events list rows (date/title/relation/relative offset + before/after arrow). No mini timeline strip.

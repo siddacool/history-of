@@ -54,6 +54,7 @@
   import TimelineCommandPalette from './TimelineCommandPalette/TimelineCommandPalette.svelte';
   import TimelineStatusBar from './TimelineStatusBar/TimelineStatusBar.svelte';
   import { gridStore } from '#lib/common/store/grid/grid.store.svelte.ts';
+  import { pushToast } from '#lib/common/logic/toast/toast.ts';
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
@@ -654,6 +655,33 @@
     a.click();
   }
 
+  async function shareSelection(): Promise<void> {
+    if (typeof window === 'undefined') return;
+    const state = getViewportState();
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(state))))
+      .replaceAll('+', '-')
+      .replaceAll('/', '_')
+      .replace(/=+$/g, '');
+    const url = new URL(window.location.href);
+    url.searchParams.set('v', b64);
+    const href = url.toString();
+    const title = selectedPoint?.title ?? selectedEra?.title ?? 'Timeline';
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url: href });
+        return;
+      }
+    } catch {
+      // user cancelled or share unavailable
+    }
+    try {
+      await navigator.clipboard.writeText(href);
+      pushToast('Link copied', 'success');
+    } catch {
+      window.prompt('Copy link', href);
+    }
+  }
+
   function toggleFocusEra(): void {
     if (!selectedEra) return;
     if (focusedEraId === selectedEra.id) {
@@ -821,6 +849,7 @@
         onCompare={toggleCompare}
         compareActive={(comparePointId !== null && comparePointId === selectedPointId) ||
           (compareEraId !== null && compareEraId === selectedEraId)}
+        onShare={shareSelection}
         onPrev={() => selectNavigable(-1)}
         onNext={() => selectNavigable(1)}
         canPrev={navigableItems.findIndex((item) =>
