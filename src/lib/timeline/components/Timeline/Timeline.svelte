@@ -869,7 +869,7 @@
       <div class="hv-timeline__overlay-row">
         <div class="hv-timeline__list-toggle-row">
           <span class="hv-timeline__mobile-only">
-            <IconButton label="Fit to view" onclick={fit} class="hv-timeline__action-btn">
+            <IconButton label="Fit to view" variant="default" onclick={fit} class="hv-timeline__action-btn">
               <Icon role="fit" size={18} />
             </IconButton>
           </span>
