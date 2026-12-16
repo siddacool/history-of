@@ -39,6 +39,17 @@
     onRequestAdd?: () => void;
   }
 
+  let sortKey = $state<'date' | 'name'>('date');
+  let sortDir = $state<1 | -1>(1);
+
+  function toggleSort(key: 'date' | 'name') {
+    if (sortKey === key) sortDir = sortDir === 1 ? -1 : 1;
+    else {
+      sortKey = key;
+      sortDir = 1;
+    }
+  }
+
   let { pointEvents, eras, items, onClose, onRemove, onOpen, onAdd, onFit, onRequestAdd }: Props =
     $props();
 
@@ -136,13 +147,19 @@
         });
       }
     }
-    resolved.sort((a, b) => a.sortMs - b.sortMs);
-    for (let i = 0; i < resolved.length; i++) {
+    const chrono = [...resolved].sort((a, b) => a.sortMs - b.sortMs);
+    for (let i = 0; i < chrono.length; i++) {
       if (i === 0) continue;
-      const g = yearsBetween(resolved[i - 1].sortMs, resolved[i].sortMs);
-      resolved[i] = { ...resolved[i], gap: g.label, gapValue: g.value };
+      const g = yearsBetween(chrono[i - 1].sortMs, chrono[i].sortMs);
+      chrono[i] = { ...chrono[i], gap: g.label, gapValue: g.value };
     }
-    return resolved;
+    const byId = new Map(chrono.map((r) => [r.ref.kind + ':' + r.ref.id, r]));
+    const out = resolved.map((r) => byId.get(r.ref.kind + ':' + r.ref.id) ?? r);
+    out.sort((a, b) => {
+      if (sortKey === 'name') return sortDir * a.title.localeCompare(b.title);
+      return sortDir * (a.sortMs - b.sortMs);
+    });
+    return out;
   });
 
   const maxYearsAgo = $derived(Math.max(1, ...rows.map((r) => r.yearsAgoValue)));
@@ -200,8 +217,16 @@
         <table class="compare-table">
           <thead>
             <tr>
-              <th class="compare-table__name-col">Event / Era</th>
-              <th>Date</th>
+              <th class="compare-table__name-col" aria-sort={sortKey === 'name' ? (sortDir === 1 ? 'ascending' : 'descending') : 'none'}>
+                <button type="button" class="compare-table__sort" onclick={() => toggleSort('name')}>
+                  Event / Era <span class="compare-table__sort-ind" aria-hidden="true">{sortKey === 'name' ? (sortDir === 1 ? '↑' : '↓') : ''}</span>
+                </button>
+              </th>
+              <th aria-sort={sortKey === 'date' ? (sortDir === 1 ? 'ascending' : 'descending') : 'none'}>
+                <button type="button" class="compare-table__sort" onclick={() => toggleSort('date')}>
+                  Date <span class="compare-table__sort-ind" aria-hidden="true">{sortKey === 'date' ? (sortDir === 1 ? '↑' : '↓') : ''}</span>
+                </button>
+              </th>
               {#if visibleCols.yearsAgo}<th>Years ago</th>{/if}
               {#if visibleCols.gap}<th>Gap</th>{/if}
               {#if visibleCols.tags}<th>Tags</th>{/if}
@@ -312,17 +337,18 @@
     .compare-panel {
       position: absolute;
       left: 50%;
-      bottom: 16px;
+      bottom: 0;
       transform: translateX(-50%);
-      width: min(calc(100% - 24px), 1100px);
+      width: min(100%, 2000px);
       height: min(52dvh, 520px);
       z-index: 25;
       display: flex;
       flex-direction: column;
       border: 1px solid var(--border);
-      border-radius: 18px;
-      background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
-      box-shadow: 0 18px 50px var(--shadow-color);
+      border-bottom: 0;
+      border-radius: 18px 18px 0 0;
+      background: color-mix(in srgb, var(--bg-elevated) 97%, transparent);
+      box-shadow: 0 -10px 40px var(--shadow-color);
       backdrop-filter: blur(8px);
       overflow: hidden;
     }
@@ -459,6 +485,17 @@
     .compare-table tbody tr:hover td {
       background: color-mix(in srgb, var(--bg-ui-hover) 40%, transparent);
     }
+    .compare-table__sort {
+      all: unset;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: inherit;
+      font: inherit;
+    }
+    .compare-table__sort:hover { color: var(--text); }
+    .compare-table__sort-ind { min-width: 10px; color: var(--text-muted); }
     .compare-table__name-col {
       min-width: 240px;
     }
@@ -601,7 +638,6 @@
 
     @media (max-width: 700px) {
       .compare-panel {
-        width: min(calc(100% - 16px), 1100px);
         height: min(64dvh, 560px);
       }
       .compare-panel__header {
