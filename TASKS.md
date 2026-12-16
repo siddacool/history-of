@@ -69,8 +69,9 @@ See [PLAN.md](./PLAN.md) for full roadmap.
     - [ ] Search results panel: marker dot (event/era), title/meta, kind, hover/active, no-results state.
     - [ ] Right tools grouped: zoom (- + fit) group; admin/theme/settings group. Floating shadow/border, consistent sizing.
     - [ ] Mobile layout: search + compact actions; no duplicate buttons.
+    - [ ] **Search direction (decided proposal):** replace search bar + List button with a search trigger that opens a modal command palette (Bits UI Command inside Dialog). Default open shows full list (Eras/Events grouped); typing filters. Select jumps to item. Shortcuts: `Ctrl/Cmd+K` primary + `/` fallback. (Use Command defaults for in-palette behavior; app owns open shortcut.)
   - [ ] **U4. Timeline overlays/panels**
-    - [ ] Bottom-right actions: List/PNG buttons styled consistently.
+    - [ ] Bottom-right actions: List/PNG buttons styled consistently. (If command palette search lands, List button may be removed/replaced by palette.)
     - [ ] Details card/panel: clean header/actions, ghost close, chips/meta, compare/focus actions styled with shared buttons.
     - [ ] List view panel: match reference list style (dot, date, title, type/tag), selected/hover states.
     - [ ] Status bar single source (no duplicate range bars).
