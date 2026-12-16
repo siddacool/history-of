@@ -874,16 +874,16 @@
   @layer components {
     .admin-shell {
       min-height: 100dvh;
-      background: #f6f1e8;
+      background: var(--bg-subtle);
     }
 
     .admin-topbar {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(246, 241, 232, 0.94);
+      background: color-mix(in srgb, var(--bg-subtle) 94%, transparent);
       backdrop-filter: blur(8px);
-      border-bottom: 1px solid #d8cfbf;
+      border-bottom: 1px solid var(--border);
     }
 
     .admin-topbar__inner {
@@ -912,7 +912,7 @@
     }
 
     .admin-topbar__sep {
-      color: #b8aa98;
+      color: var(--text-faint);
     }
     .admin-topbar__section {
       font-size: 14px;
@@ -922,9 +922,9 @@
     .admin-topbar__pending {
       font-size: 12px;
       font-weight: 600;
-      color: #8a5a3a;
-      background: #f3e7d8;
-      border: 1px solid #e2cdb2;
+      color: var(--accent-text);
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
       border-radius: 999px;
       padding: 2px 10px;
     }
@@ -981,10 +981,10 @@
 
     .admin-page__button {
       padding: 9px 14px;
-      border: 1px solid #8a5a3a;
+      border: 1px solid var(--accent-solid);
       border-radius: 8px;
-      background: #8a5a3a;
-      color: #fffaf3;
+      background: var(--accent-solid);
+      color: var(--accent-solid-text);
       font: inherit;
       font-size: 14px;
       cursor: pointer;
@@ -997,7 +997,7 @@
 
     .admin-page__button--secondary {
       background: var(--bg-muted);
-      border-color: #cfc2ad;
+      border-color: var(--border-hover);
       color: var(--text);
     }
     .admin-field {
@@ -1005,14 +1005,14 @@
       flex-direction: column;
       gap: 6px;
       font-size: 14px;
-      color: #4d453d;
+      color: var(--text-muted);
     }
 
     .admin-field input {
       padding: 10px 12px;
       border: 1px solid var(--border-strong);
       border-radius: 8px;
-      background: #fff;
+      background: var(--bg-elevated);
       color: var(--text);
       font: inherit;
     }

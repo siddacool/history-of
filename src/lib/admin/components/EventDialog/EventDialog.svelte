@@ -247,12 +247,12 @@
       width: min(720px, calc(100vw - 32px));
       max-height: calc(100dvh - 32px);
       overflow: auto;
-      background: #fffdf9;
-      border: 1px solid #d8cfbf;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px;
       z-index: 41;
-      box-shadow: 0 20px 60px rgba(47, 42, 37, 0.18);
+      box-shadow: 0 20px 60px var(--shadow-color-strong);
     }
 
     .event-dialog__header {
@@ -292,7 +292,7 @@
       flex-direction: column;
       gap: 6px;
       font-size: 14px;
-      color: #4d453d;
+      color: var(--text-muted);
     }
 
     .event-dialog__field input,
@@ -301,14 +301,14 @@
       padding: 10px 12px;
       border: 1px solid var(--border-strong);
       border-radius: 8px;
-      background: #fff;
+      background: var(--bg-elevated);
       color: var(--text);
       font: inherit;
     }
 
     .event-dialog__error {
       margin: 0;
-      color: #8a2f2f;
+      color: var(--danger-text);
       font-size: 14px;
     }
 

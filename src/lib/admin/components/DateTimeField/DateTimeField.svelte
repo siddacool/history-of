@@ -174,7 +174,7 @@
       padding: 10px 8px;
       border: 1px solid var(--border-strong);
       border-radius: 8px;
-      background: #fffdf9;
+      background: var(--bg-elevated);
       color: var(--text);
       font: inherit;
       font-size: 14px;
