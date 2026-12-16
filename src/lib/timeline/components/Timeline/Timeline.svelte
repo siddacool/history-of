@@ -52,6 +52,7 @@
   import TimelineDetails from './TimelineDetails/TimelineDetails.svelte';
   import TimelineControls from './TimelineControls/TimelineControls.svelte';
   import TimelineCommandPalette from './TimelineCommandPalette/TimelineCommandPalette.svelte';
+  import TimelineComparePanel from './TimelineComparePanel/TimelineComparePanel.svelte';
   import TimelineStatusBar from './TimelineStatusBar/TimelineStatusBar.svelte';
   import { gridStore } from '#lib/common/store/grid/grid.store.svelte.ts';
   import { pushToast } from '#lib/common/logic/toast/toast.ts';
@@ -908,8 +909,10 @@
         onFocusEra={toggleFocusEra}
         focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId}
         onCompare={toggleCompare}
-        compareActive={(selectedPointId !== null && compareItems.some((i) => i.kind === 'point' && i.id === selectedPointId)) ||
-          (selectedEraId !== null && compareItems.some((i) => i.kind === 'era' && i.id === selectedEraId))}
+        compareActive={(selectedPointId !== null &&
+          compareItems.some((i) => i.kind === 'point' && i.id === selectedPointId)) ||
+          (selectedEraId !== null &&
+            compareItems.some((i) => i.kind === 'era' && i.id === selectedEraId))}
         onShare={shareSelection}
         onPrev={() => selectNavigable(-1)}
         onNext={() => selectNavigable(1)}
@@ -1021,6 +1024,28 @@
       }
     }}
   />
+
+  {#if compareOpen}
+    <TimelineComparePanel
+      pointEvents={displayPointEvents}
+      eras={displayEras}
+      items={compareItems}
+      layout={compareLayout}
+      onLayoutChange={(v) => (compareLayout = v)}
+      onClose={closeCompare}
+      onRemove={removeFromCompare}
+      onAdd={addToCompare}
+      onOpen={(ref) => {
+        if (ref.kind === 'point') {
+          selectedPointId = ref.id;
+          selectedEraId = null;
+        } else {
+          selectedEraId = ref.id;
+          selectedPointId = null;
+        }
+      }}
+    />
+  {/if}
 </div>
 
 <style lang="scss">

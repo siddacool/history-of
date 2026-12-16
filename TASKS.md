@@ -108,22 +108,22 @@ References: `docs/references/compare-table/` (v1/v2/v3). **v3 is the main layout
 - Add items two ways: (1) internal search/add inside compare panel, (2) main command menu remains normal select/open (**Option B**; add-to-compare is explicit).
 - Light description shown (clipped).
 
-- [ ] **CMP1. Compare state/model**
-  - [ ] Add compare state (anchor + compared item IDs/list, active layout mode `columns|rows`) in timeline UI state (Hashira: store state only, logic in `logic/`).
-  - [ ] Support event-event, era-era, event-era; dedupe; safe cleanup when items missing.
-  - [ ] Define add-vs-select rule (Option B): main command palette selects normally; compare panel has explicit add.
-- [ ] **CMP2. Compare panel shell (full-width overlay)**
-  - [ ] Full-width panel above footer/status bar (overlay), fixed/max height, internal vertical/horizontal scroll as needed.
-  - [ ] Header: title/count/span (“X selected · Y years from earliest to latest”), layout toggle (Rows/Columns), close.
-  - [ ] Uses shared UI components + semantic tokens; no ad-hoc colors/shadows outside tokens.
-- [ ] **CMP3. Compare table/content**
-  - [ ] Fixed attribute set (no toggles): Title/Type, Date/Range, Years ago, Gap from previous, Tags, Light description (clipped).
-  - [ ] Columns mode default: sticky attribute column + horizontally scrollable event/era columns.
-  - [ ] Rows mode: event/era rows with attribute columns.
-  - [ ] Chronological ordering only; remove item action; jump/open card action.
-- [ ] **CMP4. Add-to-compare flows**
-  - [ ] Internal compare-panel search/add picker (reuse command-palette/list patterns/components where possible).
-  - [ ] Main command menu stays normal selection (Option B); no accidental compare adds.
+- [x] **CMP1. Compare state/model**
+  - [x] Add compare state (anchor + compared item IDs/list, active layout mode `columns|rows`) in timeline UI state (Hashira: store state only, logic in `logic/`).
+  - [x] Support event-event, era-era, event-era; dedupe; safe cleanup when items missing.
+  - [x] Define add-vs-select rule (Option B): main command palette selects normally; compare panel has explicit add.
+- [x] **CMP2. Compare panel shell (full-width overlay)**
+  - [x] Full-width panel above footer/status bar (overlay), fixed/max height, internal vertical/horizontal scroll as needed.
+  - [x] Header: title/count/span (“X selected · Y years from earliest to latest”), layout toggle (Rows/Columns), close.
+  - [x] Uses shared UI components + semantic tokens; no ad-hoc colors/shadows outside tokens.
+- [x] **CMP3. Compare table/content**
+  - [x] Fixed attribute set (no toggles): Title/Type, Date/Range, Years ago, Gap from previous, Tags, Light description (clipped).
+  - [x] Columns mode default: sticky attribute column + horizontally scrollable event/era columns.
+  - [x] Rows mode: event/era rows with attribute columns.
+  - [x] Chronological ordering only; remove item action; jump/open card action.
+- [x] **CMP4. Add-to-compare flows**
+  - [x] Internal compare-panel search/add picker (reuse command-palette/list patterns/components where possible).
+  - [x] Main command menu stays normal selection (Option B); no accidental compare adds.
 - [ ] **CMP5. Timeline sync + polish**
   - [ ] Highlight compared items on canvas; optional hover/focus highlight sync.
   - [ ] Keyboard/focus behavior safe (no conflicts with dialog/canvas shortcuts).
