@@ -1,4 +1,5 @@
 ﻿<script lang="ts">
+  import Button from '#lib/common/ui/components/Button/Button.svelte';
   interface Props {
     label: string;
     value: string;
@@ -76,7 +77,7 @@
 <div class="date-time-field">
   <div class="date-time-field__label-row">
     <span class="date-time-field__label">{label}</span>
-    <button type="button" class="date-time-field__clear" onclick={clear}>Clear</button>
+    <Button size="sm" variant="ghost" onclick={clear}>Clear</Button>
   </div>
 
   <div class="date-time-field__grid">
@@ -150,18 +151,7 @@
 
     .date-time-field__label {
       font-size: 14px;
-      color: #4d453d;
-    }
-
-    .date-time-field__clear {
-      padding: 4px 10px;
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      background: var(--bg-muted);
-      color: var(--text);
-      font: inherit;
-      font-size: 12px;
-      cursor: pointer;
+      color: var(--text-muted);
     }
 
     .date-time-field__grid {
