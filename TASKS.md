@@ -53,7 +53,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 ## Current
 
-- [ ] **UI polish pass (Claude reference aligned, use shared components/tokens)**
+- [x] **UI polish pass (Claude reference aligned, use shared components/tokens)**
 - [x] **Hashira Svelte feature-folder audit (structure/conventions)**
   - [x] Audit `src/lib/` top-level folders against Hashira: only feature folders + reserved `common/` and `server/` allowed (no loose `ui/` top-level).
   - [x] Move/refactor `src/lib/ui/` into `common/` (app-level cross-feature): components -> `common/components/`; stores/state -> `common/store/` with logic in `common/logic/`.
