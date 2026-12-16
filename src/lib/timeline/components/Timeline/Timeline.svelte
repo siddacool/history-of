@@ -151,7 +151,10 @@
       selectedEraId,
       zoomK: transform.k,
       focusedEraId,
-
+      comparePointId,
+      compareEraId,
+      comparePointIds: compareItems.filter((i) => i.kind === 'point').map((i) => i.id),
+      compareEraIds: compareItems.filter((i) => i.kind === 'era').map((i) => i.id),
       selectionPulse,
       showGrid: gridStore.visible,
       timeToPixel: (ms: number) => z(new Date(ms)),
