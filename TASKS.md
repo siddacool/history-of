@@ -74,16 +74,15 @@ See [PLAN.md](./PLAN.md) for full roadmap.
     - [x] Row layout: label + description left, control right; sections with headings.
     - [x] Theme control = Tabs/segmented with icons (System/Light/Dark). Add single outside theme toggle button (cycles 3 options) like reference.
     - [x] Motion control = segmented/tabs (System/Reduce/Full). Use Switch for boolean settings when added.
-  - [ ] **U3. Timeline top controls (match reference)**
-    - [ ] Center search field: icon, placeholder, result count, custom clear button (no native webkit cancel), focus ring.
-    - [ ] Search results panel: marker dot (event/era), title/meta, kind, hover/active, no-results state.
-    - [ ] Right tools grouped: zoom (- + fit) group; admin/theme/settings group. Floating shadow/border, consistent sizing.
-    - [ ] Mobile layout: search + compact actions; no duplicate buttons.
-    - [x] **Search direction (decided proposal):** replace search bar + List button with a search trigger that opens a modal command palette (Bits UI Command inside Dialog). Default open shows full list (Eras/Events grouped); typing filters. Select jumps to item. Shortcuts: `Ctrl/Cmd+K` primary + `/` fallback. (Use Command defaults for in-palette behavior; app owns open shortcut.)
+  - [x] **U3. Timeline top controls (command palette direction)**
+    - [x] Search trigger opens modal command palette (Bits UI Command inside Dialog); full list on open (Eras/Events), typing filters, select jumps/zooms to item. Shortcuts: `Ctrl/Cmd+K` + `/`.
+    - [x] Command palette list: marker dot (event/era), title/meta, kind, hover/selected state, no-results state.
+    - [x] Right tools grouped: zoom (- + fit) group; admin/theme/settings group. Floating shadow/border, consistent sizing.
+    - [x] Mobile layout: compact search trigger + actions; no duplicate buttons.
   - [ ] **U4. Timeline overlays/panels**
-    - [ ] Bottom-right actions: List/PNG buttons styled consistently. (If command palette search lands, List button may be removed/replaced by palette.)
+    - [x] Bottom-right actions: PNG action styled consistently; List replaced by command palette.
     - [ ] Details card/panel: clean header/actions, ghost close, chips/meta, compare/focus actions styled with shared buttons.
-    - [ ] List view panel: match reference list style (dot, date, title, type/tag), selected/hover states.
+    - [x] List view panel replaced by command palette (grouped list with dot/date/title/type/selected states).
     - [ ] Status bar single source (no duplicate range bars).
   - [ ] **U5. Admin UI consistency**
     - [ ] Admin toolbar/filters use shared SearchInput/Select/Tabs/Button/IconButton/Switch.
