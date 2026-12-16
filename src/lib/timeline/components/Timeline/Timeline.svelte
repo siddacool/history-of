@@ -912,7 +912,7 @@
               </Popover.Content>
             </Popover.Portal>
           </Popover.Root>
-          <Button size="sm" variant="default" onclick={exportPng} aria-label="Export PNG" class="hv-timeline__action-btn">
+          <Button size="sm" variant="default" onclick={exportPng} aria-label="Export PNG" class="hv-timeline__action-btn hv-timeline__action-btn--desktop-only">
             <Icon name="download" size={15} /><span class="hv-timeline__action-label">PNG</span>
           </Button>
         </div>
@@ -989,7 +989,14 @@
     .hv-timeline__action-label { display: inline; }
     @media (max-width: 700px) {
       .hv-timeline__action-label { display: none; }
-      :global(.hv-timeline__action-btn.ui-btn) { padding-inline: 8px; min-width: 34px; }
+      :global(.hv-timeline__action-btn.ui-btn) {
+        width: 34px;
+        min-width: 34px;
+        height: 34px;
+        padding: 0;
+        justify-content: center;
+      }
+      :global(.hv-timeline__action-btn--desktop-only.ui-btn) { display: none; }
     }
     :global(.hv-timeline__list-popover) {
       width: min(420px, calc(100vw - 32px));
