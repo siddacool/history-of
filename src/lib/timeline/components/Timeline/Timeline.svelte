@@ -890,6 +890,9 @@
         selectedEraId = item.id;
         selectedPointId = null;
       }
+      comparePointId = null;
+      compareEraId = null;
+      focusedEraId = null;
     }}
   />
 </div>
