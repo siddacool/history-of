@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { defineMeta } from '@storybook/sveltekit';
   import ToastHost from './ToastHost.svelte';
-  import { toastStore } from '../../toast/toast.svelte.ts';
+  import { pushToast } from '#lib/common/logic/toast/toast.ts';
 
   const { Story } = defineMeta({
     title: 'UI/ToastHost',
@@ -16,17 +16,17 @@
       <button
         type="button"
         onclick={() =>
-          toastStore.push('Saved to GitHub (siddacool/history-of-data@main)', 'success')}
+          pushToast('Saved to GitHub (siddacool/history-of-data@main)', 'success')}
       >
         Success
       </button>
       <button
         type="button"
-        onclick={() => toastStore.push('timeline.json does not match ...', 'error', 5000)}
+        onclick={() => pushToast('timeline.json does not match ...', 'error', 5000)}
       >
         Error
       </button>
-      <button type="button" onclick={() => toastStore.push('Loading timeline...', 'info')}>
+      <button type="button" onclick={() => pushToast('Loading timeline...', 'info')}>
         Info
       </button>
     </div>

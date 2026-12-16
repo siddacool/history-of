@@ -2,9 +2,9 @@
   import { onMount } from 'svelte';
   import { readTimeline } from '#lib/events';
   import { Timeline } from '#lib/timeline';
-  import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
+  import { pushToast } from '#lib/common/logic/toast/toast.ts';
   import Button from '#lib/common/ui/components/Button/Button.svelte';
-  import SettingsModal from '#lib/ui/components/SettingsModal/SettingsModal.svelte';
+  import SettingsModal from '#lib/common/components/SettingsModal/SettingsModal.svelte';
   import type { TimelineData } from '#lib/events';
   import { isViewportState, type TimelineViewportApi, type ViewportState } from '#lib/timeline';
   import type { PageProps } from './$types';
@@ -89,7 +89,7 @@
       }
     } catch (err) {
       loadError = err instanceof Error ? err.message : 'Failed to load timeline data.';
-      toastStore.push(loadError, 'error', 5000);
+      pushToast(loadError, 'error', 5000);
     }
     if (pendingViewport && timelineApi) {
       // wait a tick for layout

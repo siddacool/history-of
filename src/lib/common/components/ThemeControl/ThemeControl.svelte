@@ -3,7 +3,8 @@
     type SegmentedItem,
   } from '#lib/common/ui/components/Segmented/Segmented.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
-  import { themeStore, type ThemePreference } from '#lib/ui/theme/theme.svelte.ts';
+  import { themeStore, type ThemePreference } from '#lib/common/store/theme/theme.store.svelte.ts';
+	import { setThemePreference } from '#lib/common/logic/theme/theme.ts';
 
   const options: Array<{
     value: ThemePreference;
@@ -20,7 +21,7 @@
   value={themeStore.preference}
   items={options}
   ariaLabel="Theme"
-  onValueChange={(v) => themeStore.set(v as ThemePreference)}
+  onValueChange={(v) => setThemePreference(v as ThemePreference)}
 >
   {#snippet item(it: SegmentedItem)}
     {@const opt = options.find((o) => o.value === it.value)}

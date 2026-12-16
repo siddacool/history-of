@@ -30,7 +30,7 @@
     type ZoomBehavior,
     type ZoomTransform,
   } from 'd3-zoom';
-  import { densityStore } from '#lib/ui/density/density.svelte.ts';
+  import { densityStore } from '#lib/common/store/density/density.store.svelte.ts';
   import { DEFAULT_TIMELINE_THEME, readTimelineThemeFromCss, renderTimeline } from '../../canvas';
   import {
     PADDING_X,
@@ -48,7 +48,7 @@
   import TimelineDetails from './TimelineDetails/TimelineDetails.svelte';
   import TimelineControls from './TimelineControls/TimelineControls.svelte';
   import TimelineStatusBar from './TimelineStatusBar/TimelineStatusBar.svelte';
-  import { gridStore } from '#lib/ui/grid/grid.svelte.ts';
+  import { gridStore } from '#lib/common/store/grid/grid.store.svelte.ts';
   import { Popover } from 'bits-ui';
   import TimelineListView from './TimelineListView/TimelineListView.svelte';
   import Button from '#lib/common/ui/components/Button/Button.svelte';

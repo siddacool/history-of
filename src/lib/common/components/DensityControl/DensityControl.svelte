@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Select } from 'bits-ui';
-  import { densityStore, type Density } from '#lib/ui/density/density.svelte.ts';
+  import { densityStore, type Density } from '#lib/common/store/density/density.store.svelte.ts';
+  import { setDensity } from '#lib/common/logic/density/density.ts';
 
   const options: { value: Density; label: string }[] = [
     { value: 'compact', label: 'Compact' },
@@ -14,7 +15,7 @@
 
   function onValueChange(value: string): void {
     if (value === 'compact' || value === 'normal' || value === 'comfortable') {
-      densityStore.set(value);
+      setDensity(value);
     }
   }
 </script>

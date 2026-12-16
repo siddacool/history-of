@@ -35,11 +35,11 @@
   import AdminPointsTable from '#lib/admin/components/AdminPointsTable/AdminPointsTable.svelte';
   import AdminErasTable from '#lib/admin/components/AdminErasTable/AdminErasTable.svelte';
   import AdminDataActions from '#lib/admin/components/AdminDataActions/AdminDataActions.svelte';
-  import { toastStore } from '#lib/ui/toast/toast.svelte.ts';
-  import DensityControl from '#lib/ui/components/DensityControl/DensityControl.svelte';
+  import { pushToast } from '#lib/common/logic/toast/toast.ts';
+  import DensityControl from '#lib/common/components/DensityControl/DensityControl.svelte';
   import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
-  import ThemeControl from '#lib/ui/components/ThemeControl/ThemeControl.svelte';
-  import MotionControl from '#lib/ui/components/MotionControl/MotionControl.svelte';
+  import ThemeControl from '#lib/common/components/ThemeControl/ThemeControl.svelte';
+  import MotionControl from '#lib/common/components/MotionControl/MotionControl.svelte';
   import { SvelteSet } from 'svelte/reactivity';
 
   type EventKind = 'point' | 'era';
@@ -260,7 +260,7 @@
         } catch (err) {
           const message = err instanceof Error ? err.message : 'Failed to load timeline data.';
           statusKind = 'error';
-          toastStore.push(message, 'error', 5000);
+          pushToast(message, 'error', 5000);
         }
       }
 
@@ -272,7 +272,7 @@
         if (!same) {
           pointEvents = structuredClone(draft.pointEvents);
           eras = structuredClone(draft.eras);
-          toastStore.push('Restored local admin draft (unsaved changes).', 'success', 3500);
+          pushToast('Restored local admin draft (unsaved changes).', 'success', 3500);
         } else {
           clearDraft();
         }
@@ -509,7 +509,7 @@
     storeAdminToken(githubToken);
     tokenStatusKind = 'idle';
     statusKind = 'saved';
-    toastStore.push('GitHub token saved on this device.', 'success');
+    pushToast('GitHub token saved on this device.', 'success');
   }
 
   function removeToken(): void {
@@ -517,20 +517,20 @@
     clearStoredAdminToken();
     tokenStatusKind = 'idle';
     statusKind = 'idle';
-    toastStore.push('GitHub token removed from this device.', 'info');
+    pushToast('GitHub token removed from this device.', 'info');
   }
 
   async function runTokenCheck(): Promise<void> {
     tokenStatusKind = 'checking';
     const result = await checkGithubToken(githubToken, fetch);
     tokenStatusKind = result.ok ? 'ok' : 'error';
-    toastStore.push(result.message, result.ok ? 'success' : 'error');
+    pushToast(result.message, result.ok ? 'success' : 'error');
   }
 
   async function save(): Promise<void> {
     if (validationIssues.length > 0) {
       statusKind = 'error';
-      toastStore.push(validationIssues[0], 'error', 5000);
+      pushToast(validationIssues[0], 'error', 5000);
       return;
     }
     statusKind = 'saving';
@@ -544,7 +544,7 @@
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Validation failed';
       statusKind = 'error';
-      toastStore.push(message, 'error', 5000);
+      pushToast(message, 'error', 5000);
       return;
     }
 
@@ -553,11 +553,11 @@
       savedPointEvents = structuredClone($state.snapshot(pointEvents));
       savedEras = structuredClone($state.snapshot(eras));
       statusKind = 'saved';
-      toastStore.push(result.message, 'success');
+      pushToast(result.message, 'success');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Save failed.';
       statusKind = 'error';
-      toastStore.push(message, 'error', 5000);
+      pushToast(message, 'error', 5000);
     }
   }
 
@@ -590,7 +590,7 @@
       'timeline.json',
       new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' }),
     );
-    toastStore.push('Exported timeline JSON.', 'success');
+    pushToast('Exported timeline JSON.', 'success');
   }
 
   function csvEscape(value: string): string {
@@ -645,7 +645,7 @@
     ];
     const csv = rows.map((r) => r.map((c) => csvEscape(String(c ?? ''))).join(',')).join('\n');
     downloadBlob('timeline.csv', new Blob([csv + '\n'], { type: 'text/csv;charset=utf-8' }));
-    toastStore.push('Exported timeline CSV.', 'success');
+    pushToast('Exported timeline CSV.', 'success');
   }
 
   async function importJsonFile(file: File): Promise<void> {
@@ -658,10 +658,10 @@
       pushHistory();
       pointEvents = structuredClone(data.pointEvents);
       eras = structuredClone(data.eras);
-      toastStore.push('Imported timeline JSON.', 'success');
+      pushToast('Imported timeline JSON.', 'success');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Import failed.';
-      toastStore.push(message, 'error', 5000);
+      pushToast(message, 'error', 5000);
     }
   }
 </script>

@@ -55,11 +55,11 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 
 - [ ] **UI polish pass (Claude reference aligned, use shared components/tokens)**
 - [ ] **Hashira Svelte feature-folder audit (structure/conventions)**
-  - [ ] Audit `src/lib/` top-level folders against Hashira: only feature folders + reserved `common/` and `server/` allowed (no loose `ui/` top-level).
-  - [ ] Move/refactor `src/lib/ui/` into `common/` (app-level cross-feature): components -> `common/components/` (or `common/ui/components/` as project convention), stores/state -> appropriate `common/store/` (or feature-owned) with clear boundaries.
+  - [x] Audit `src/lib/` top-level folders against Hashira: only feature folders + reserved `common/` and `server/` allowed (no loose `ui/` top-level).
+  - [x] Move/refactor `src/lib/ui/` into `common/` (app-level cross-feature): components -> `common/components/`; stores/state -> `common/store/` with logic in `common/logic/`.
   - [ ] Follow Hashira feature folder structure (only needed folders): `api/`, `db/`, `logic/`, `store/`, `validation/`, `types/`, `constants/`, `config/`, `utils/`, `resources/`, `mocks/`, `components/`, `server/`, `styles/`, `index.ts`. Do not invent ad-hoc folders like `canvas/`/`core/` outside that structure; reconcile/relocate (`timeline/` needs a migration plan that preserves package-extraction boundaries while conforming).
   - [ ] Audit feature internals (`events/`, `admin/`, `timeline/`) for Hashira folder responsibilities and move misplaced code.
-  - [ ] Store boundary fix: stores hold reactive state only; mutation/business logic goes in `logic/` (or pure utils where appropriate). Components/logic call functions that update store state; do not put edit/manipulation logic directly in stores.
+  - [x] Store boundary fix (Phase 1, common): stores hold reactive state only; manipulation/side effects moved to `common/logic/` (theme/motion/grid/density/toast). Components call logic functions.
   - [ ] Ensure `common/` does not import from features; features may import from `common/`; no cross-feature deep imports.
   - [ ] Check naming conventions (kebab-case folders/files where required, PascalCase components, tests/stories placement) and folder-per-unit where useful.
   - [x] Produce a short migration plan before moving files (to avoid broken imports/routes). (See `docs/hashira-structure-audit.md`)

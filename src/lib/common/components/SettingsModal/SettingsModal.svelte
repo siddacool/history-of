@@ -1,9 +1,10 @@
 ﻿<script lang="ts">
-  import MotionControl from '#lib/ui/components/MotionControl/MotionControl.svelte';
-  import ThemeControl from '#lib/ui/components/ThemeControl/ThemeControl.svelte';
+  import MotionControl from '#lib/common/components/MotionControl/MotionControl.svelte';
+  import ThemeControl from '#lib/common/components/ThemeControl/ThemeControl.svelte';
   import Switch from '#lib/common/ui/components/Switch/Switch.svelte';
   import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
-  import { gridStore } from '#lib/ui/grid/grid.svelte.ts';
+  import { gridStore } from '#lib/common/store/grid/grid.store.svelte.ts';
+  import { setGridVisible } from '#lib/common/logic/grid/grid.ts';
 
   interface Props {
     open?: boolean;
@@ -56,7 +57,7 @@
         <Switch
           label="Gridlines"
           checked={gridStore.visible}
-          onCheckedChange={(v: boolean) => gridStore.setVisible(v)}
+          onCheckedChange={(v: boolean) => setGridVisible(v)}
         />
       </div>
     </section>

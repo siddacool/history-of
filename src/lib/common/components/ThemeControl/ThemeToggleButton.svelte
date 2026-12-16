@@ -1,7 +1,8 @@
 <script lang="ts">
   import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
-  import { themeStore, type ThemePreference } from '#lib/ui/theme/theme.svelte.ts';
+  import { themeStore, type ThemePreference } from '#lib/common/store/theme/theme.store.svelte.ts';
+  import { setThemePreference } from '#lib/common/logic/theme/theme.ts';
 
   interface Props {
     class?: string;
@@ -12,7 +13,7 @@
   const order: ThemePreference[] = ['system', 'light', 'dark'];
   function next() {
     const idx = order.indexOf(themeStore.preference);
-    themeStore.set(order[(idx + 1) % order.length] ?? 'system');
+    setThemePreference(order[(idx + 1) % order.length] ?? 'system');
   }
   const icon = $derived(
     themeStore.preference === 'dark'

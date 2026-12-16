@@ -3,7 +3,7 @@
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
   import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
   import ButtonGroup from '#lib/common/ui/components/ButtonGroup/ButtonGroup.svelte';
-  import ThemeToggleButton from '#lib/ui/components/ThemeControl/ThemeToggleButton.svelte';
+  import ThemeToggleButton from '#lib/common/components/ThemeControl/ThemeToggleButton.svelte';
   const appBase = import.meta.env.BASE_URL.replace(/\/$/, '');
   interface Props {
     search?: string;
