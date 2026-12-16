@@ -890,7 +890,6 @@
         selectedEraId = item.id;
         selectedPointId = null;
       }
-      search = item.label;
     }}
   />
 </div>
