@@ -176,7 +176,7 @@
       inset-inline-start: 50%;
       inset-block-end: 16px;
       transform: translateX(-50%);
-      width: min(480px, calc(100% - 32px));
+      width: min(750px, calc(100% - 32px));
       height: min(420px, calc(100% - 96px));
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -328,7 +328,7 @@
         inset-inline-start: 50%;
         inset-block-end: 12px;
         transform: translateX(-50%);
-        width: min(480px, calc(100% - 24px));
+        width: min(750px, calc(100% - 24px));
         height: min(56dvh, 440px);
         max-inline-size: none;
         z-index: 20;

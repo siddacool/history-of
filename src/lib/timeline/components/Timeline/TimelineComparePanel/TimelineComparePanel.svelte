@@ -16,7 +16,6 @@
     yearsAgo: string;
     gap: string;
     tags: string;
-    description: string;
     sortMs: number;
   }
 
@@ -37,6 +36,7 @@
     onRemove: (ref: CompareRef) => void;
     onOpen: (ref: CompareRef) => void;
     onAdd: (ref: CompareRef) => void;
+    onFit?: () => void;
   }
 
   let {
@@ -49,6 +49,7 @@
     onRemove,
     onOpen,
     onAdd,
+    onFit,
   }: Props = $props();
   let addQuery = $state('');
 
@@ -97,7 +98,6 @@
           yearsAgo: yearsAgoLabel(p.date),
           gap: '',
           tags: (p.tags ?? []).join(', '),
-          description: p.description ?? '',
           sortMs: ms,
         });
       } else {
@@ -112,7 +112,6 @@
           yearsAgo: yearsAgoLabel(e.start),
           gap: '',
           tags: '',
-          description: e.description ?? '',
           sortMs: ms,
         });
       }
@@ -125,11 +124,6 @@
       };
     }
     return resolved;
-  });
-
-  const spanLabel = $derived.by(() => {
-    if (rows.length < 2) return '';
-    return `${yearsBetween(rows[0].sortMs, rows[rows.length - 1].sortMs)} from earliest to latest`;
   });
 
   const addOptions = $derived.by(() => {
@@ -159,16 +153,12 @@
 <section
   class="compare-panel"
   aria-label="Compare items"
-  style={`--compare-max:${rows.length <= 1 ? '560px' : rows.length === 2 ? '760px' : rows.length === 3 ? '1040px' : '1280px'}`}
+  style={`--compare-max:${rows.length <= 2 ? '750px' : rows.length === 3 ? '1040px' : '1280px'}`}
 >
   <header class="compare-panel__header">
     <div class="compare-panel__heading">
       <p class="compare-panel__eyebrow">Compare</p>
-      <h2 class="compare-panel__title">
-        {rows.length} selected{#if spanLabel}<span class="compare-panel__span">
-            · {spanLabel}
-          </span>{/if}
-      </h2>
+      <h2 class="compare-panel__title">{rows.length} selected</h2>
     </div>
     <div class="compare-panel__header-actions">
       <Segmented
@@ -180,9 +170,12 @@
         ]}
         onValueChange={(v) => onLayoutChange(v as 'columns' | 'rows')}
       />
-      <IconButton label="Close compare" variant="ghost" onclick={onClose}>
-        <Icon role="close" />
-      </IconButton>
+      {#if onFit}
+        <Button size="sm" variant="ghost" onclick={onFit}><Icon role="fit" size={15} />Fit</Button>
+      {/if}
+      <Button size="sm" variant="ghost" onclick={onClose}>
+        <Icon role="close" size={15} />Close
+      </Button>
     </div>
   </header>
 
@@ -296,7 +289,7 @@
             <tr>
               <th>Event/Era</th><th>Type</th><th>Date</th><th>Years ago</th><th>Gap</th><th>
                 Tags
-              </th><th>Description</th><th></th>
+              </th><th></th>
             </tr>
           </thead>
           <tbody>
@@ -540,13 +533,6 @@
       padding: 0;
       text-decoration: underline;
       text-underline-offset: 2px;
-    }
-    .compare-table__desc {
-      max-width: 320px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      color: var(--text-muted);
     }
     @media (max-width: 700px) {
       .compare-panel {

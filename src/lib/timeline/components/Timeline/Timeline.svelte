@@ -151,10 +151,7 @@
       selectedEraId,
       zoomK: transform.k,
       focusedEraId,
-      comparePointId,
-      compareEraId,
-      comparePointIds: compareItems.filter((i) => i.kind === 'point').map((i) => i.id),
-      compareEraIds: compareItems.filter((i) => i.kind === 'era').map((i) => i.id),
+
       selectionPulse,
       showGrid: gridStore.visible,
       timeToPixel: (ms: number) => z(new Date(ms)),
@@ -275,6 +272,41 @@
     return () => obs.disconnect();
   });
 
+  function fitToCompare(): void {
+    if (!canvas || !zoomBehavior || compareItems.length === 0) return;
+    const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
+    const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
+    let min = Infinity;
+    let max = -Infinity;
+    for (const ref of compareItems) {
+      if (ref.kind === 'point') {
+        const p = displayPointEvents.find((x) => x.id === ref.id);
+        if (!p) continue;
+        const ms = isoToTimestampMs(p.date);
+        min = Math.min(min, ms);
+        max = Math.max(max, ms);
+      } else {
+        const e = displayEras.find((x) => x.id === ref.id);
+        if (!e) continue;
+        min = Math.min(min, isoToTimestampMs(e.start));
+        max = Math.max(max, isoToTimestampMs(e.end));
+      }
+    }
+    if (!Number.isFinite(min) || !Number.isFinite(max)) return;
+    if (min === max) {
+      const pad = Math.max(domainSpan / 200, 1);
+      min -= pad;
+      max += pad;
+    } else {
+      const pad = Math.max((max - min) * 0.15, domainSpan / 200, 1);
+      min -= pad;
+      max += pad;
+    }
+    setViewportState(
+      createViewportState({ startMs: min, endMs: max, selectedPointId, selectedEraId, search }),
+    );
+  }
+
   function fitToItem(item: { kind: 'point' | 'era'; id: string }): void {
     if (!canvas || !zoomBehavior) return;
     const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
@@ -324,6 +356,7 @@
         : Math.max(0, Math.min(navigableItems.length - 1, currentIndex + offset));
     const next = navigableItems[nextIndex];
     if (!next) return;
+    closeCompare();
     selectedPointId = next.kind === 'point' ? next.id : null;
     selectedEraId = next.kind === 'era' ? next.id : null;
     fitToItem(next);
@@ -578,15 +611,15 @@
     });
 
     if (hit?.kind === 'point') {
+      closeCompare();
       selectedPointId = hit.id;
       selectedEraId = null;
-
       return;
     }
     if (hit?.kind === 'era') {
+      closeCompare();
       selectedEraId = hit.id;
       selectedPointId = null;
-
       return;
     }
 
@@ -698,6 +731,8 @@
       compareItems = [ref];
       comparePointId = ref.kind === 'point' ? ref.id : null;
       compareEraId = ref.kind === 'era' ? ref.id : null;
+      selectedPointId = null;
+      selectedEraId = null;
       return;
     }
     if (isCompared(ref)) {
@@ -746,6 +781,12 @@
     compareItems = [];
     comparePointId = null;
     compareEraId = null;
+  }
+
+  function openDetailsFor(ref: { kind: 'point' | 'era'; id: string }): void {
+    closeCompare();
+    selectedPointId = ref.kind === 'point' ? ref.id : null;
+    selectedEraId = ref.kind === 'era' ? ref.id : null;
   }
 
   function exportPng(): void {
@@ -1004,6 +1045,7 @@
     items={paletteItems}
     onSelect={(item) => {
       if (item.kind === 'point') {
+        closeCompare();
         selectedPointId = item.id;
         selectedEraId = null;
         comparePointId = null;
@@ -1026,6 +1068,7 @@
           );
         }
       } else {
+        closeCompare();
         selectedEraId = item.id;
         selectedPointId = null;
         comparePointId = null;
@@ -1062,14 +1105,10 @@
       onClose={closeCompare}
       onRemove={removeFromCompare}
       onAdd={addToCompare}
+      onFit={fitToCompare}
       onOpen={(ref) => {
-        if (ref.kind === 'point') {
-          selectedPointId = ref.id;
-          selectedEraId = null;
-        } else {
-          selectedEraId = ref.id;
-          selectedPointId = null;
-        }
+        openDetailsFor(ref);
+        fitToItem(ref);
       }}
     />
   {/if}

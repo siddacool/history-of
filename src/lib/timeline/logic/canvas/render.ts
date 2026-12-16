@@ -31,10 +31,6 @@ export interface RenderTimelineArgs {
   zoomK?: number;
   /** Focused era id (dims non-focused content). */
   focusedEraId?: string | null;
-  comparePointId?: string | null;
-  compareEraId?: string | null;
-  comparePointIds?: string[];
-  compareEraIds?: string[];
   selectionPulse?: number;
   showGrid?: boolean;
   /** Maps a timestamp (ms) to a pixel coordinate on the main axis. */
@@ -59,10 +55,6 @@ export function renderTimeline(args: RenderTimelineArgs): void {
     selectedEraId,
     zoomK = 1,
     focusedEraId = null,
-    comparePointId = null,
-    compareEraId = null,
-    comparePointIds = [],
-    compareEraIds = [],
     selectionPulse = 0,
     showGrid = true,
     timeToPixel,
@@ -93,10 +85,7 @@ export function renderTimeline(args: RenderTimelineArgs): void {
       selectedEraId,
       zoomK,
       focusedEraId,
-      comparePointId,
-      compareEraId,
-      comparePointIds,
-      compareEraIds,
+
       selectionPulse,
       showGrid,
       timeToPixel,
@@ -118,10 +107,6 @@ export function renderTimeline(args: RenderTimelineArgs): void {
       selectedEraId,
       zoomK,
       focusedEraId,
-      comparePointId,
-      compareEraId,
-      comparePointIds,
-      compareEraIds,
       selectionPulse,
       showGrid,
       timeToPixel,
@@ -172,10 +157,7 @@ interface DrawArgs {
   selectedEraId: string | null;
   zoomK: number;
   focusedEraId: string | null;
-  comparePointId: string | null;
-  compareEraId: string | null;
-  comparePointIds: string[];
-  compareEraIds: string[];
+
   selectionPulse: number;
   showGrid: boolean;
   timeToPixel: (ms: number) => number;
@@ -198,10 +180,7 @@ function drawHorizontal(args: DrawArgs): void {
     selectedEraId,
     zoomK,
     focusedEraId,
-    comparePointId,
-    compareEraId,
-    comparePointIds,
-    compareEraIds,
+
     selectionPulse,
     showGrid,
     timeToPixel,
@@ -409,42 +388,6 @@ function drawHorizontal(args: DrawArgs): void {
     }
     ctx.globalAlpha = 1;
   }
-
-  // compare ghost
-  const cmpPointIds = new Set([...(comparePointId ? [comparePointId] : []), ...comparePointIds]);
-  const cmpEraIds = new Set([...(compareEraId ? [compareEraId] : []), ...compareEraIds]);
-  for (const id of cmpPointIds) {
-    if (id === selectedPointId) continue;
-    const p = pointEvents.find((x) => x.id === id);
-    if (!p) continue;
-    const x = Math.round(timeToPixel(isoToTimestampMs(p.date))) + 0.5;
-    ctx.save();
-    ctx.strokeStyle = theme.pointSelected;
-    ctx.setLineDash([4, 3]);
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(x, axisY);
-    ctx.lineTo(x, layout.pointAreaY - 8);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.arc(x, axisY, 7 * uiScale, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
-  for (const id of cmpEraIds) {
-    if (id === selectedEraId) continue;
-    const e = eras.find((x) => x.id === id);
-    if (!e) continue;
-    const x1 = timeToPixel(isoToTimestampMs(e.start));
-    const x2 = timeToPixel(isoToTimestampMs(e.end));
-    ctx.save();
-    ctx.strokeStyle = theme.eraStrokeSelected;
-    ctx.setLineDash([5, 4]);
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(x1, layout.eraTop, Math.max(2, x2 - x1), ERA_HEIGHT);
-    ctx.restore();
-  }
 }
 
 function drawVertical(args: DrawArgs): void {
@@ -462,10 +405,6 @@ function drawVertical(args: DrawArgs): void {
     selectedEraId,
     zoomK,
     focusedEraId,
-    comparePointId,
-    compareEraId,
-    comparePointIds,
-    compareEraIds,
     selectionPulse,
     showGrid,
     timeToPixel,
@@ -667,41 +606,6 @@ function drawVertical(args: DrawArgs): void {
       ctx.fillText(String(cluster.items.length), axisX, y + 0.5);
     }
     ctx.globalAlpha = 1;
-  }
-
-  const cmpPointIds = new Set([...(comparePointId ? [comparePointId] : []), ...comparePointIds]);
-  const cmpEraIds = new Set([...(compareEraId ? [compareEraId] : []), ...compareEraIds]);
-  for (const id of cmpPointIds) {
-    if (id === selectedPointId) continue;
-    const p = pointEvents.find((x) => x.id === id);
-    if (!p) continue;
-    const y = Math.round(timeToPixel(isoToTimestampMs(p.date))) + 0.5;
-    ctx.save();
-    ctx.strokeStyle = theme.pointSelected;
-    ctx.setLineDash([4, 3]);
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(axisX, y);
-    ctx.lineTo(axisX - 16, y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.arc(axisX, y, 7 * uiScale, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
-  for (const id of cmpEraIds) {
-    if (id === selectedEraId) continue;
-    const e = eras.find((x) => x.id === id);
-    if (!e) continue;
-    const y1 = timeToPixel(isoToTimestampMs(e.start));
-    const y2 = timeToPixel(isoToTimestampMs(e.end));
-    ctx.save();
-    ctx.strokeStyle = theme.eraStrokeSelected;
-    ctx.setLineDash([5, 4]);
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(layout.eraLeft, y1, ERA_HEIGHT, Math.max(2, y2 - y1));
-    ctx.restore();
   }
 }
 
