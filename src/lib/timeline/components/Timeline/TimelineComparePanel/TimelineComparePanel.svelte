@@ -172,7 +172,7 @@
   });
 </script>
 
-<section class="compare-panel" aria-label="Compare items" style={`--compare-max:1100px`}>
+<section class="compare-panel" aria-label="Compare items" style="--compare-max:1100px">
   <header class="compare-panel__header">
     <div class="compare-panel__heading">
       <p class="compare-panel__eyebrow">Compare</p>
@@ -192,6 +192,28 @@
     <div class="compare-panel__add-search">
       <SearchInput bind:value={addQuery} placeholder="Add event or era..." label="Add to compare" />
     </div>
+    <div class="compare-panel__add-results" role="listbox" aria-label="Add results">
+      {#if addOptions.length === 0}
+        <p class="compare-panel__empty">{addQuery.trim() ? 'No matches.' : 'All items added.'}</p>
+      {:else}
+        {#each addOptions as opt (opt.kind + ':' + opt.id)}
+          <button
+            type="button"
+            class="compare-panel__add-item"
+            onclick={() => {
+              onAdd({ kind: opt.kind, id: opt.id });
+              addQuery = '';
+            }}
+          >
+            <span class={`compare-panel__kind ${opt.kind === 'era' ? 'is-era' : 'is-event'}`}>
+              {opt.kind === 'era' ? 'Era' : 'Event'}
+            </span>
+            <span class="compare-panel__add-label">{opt.label}</span>
+            <span class="compare-panel__add-meta">{opt.meta}</span>
+          </button>
+        {/each}
+      {/if}
+    </div>
     <div class="compare-panel__cols" aria-label="Show columns">
       {#each colDefs as col (col.key)}
         <button
@@ -205,29 +227,6 @@
       {/each}
     </div>
   </div>
-
-  {#if addQuery.trim()}
-    <div class="compare-panel__add-results" role="listbox" aria-label="Add results">
-      {#if addOptions.length === 0}
-        <p class="compare-panel__empty">No matches.</p>
-      {:else}
-        {#each addOptions as opt (opt.kind + ':' + opt.id)}
-          <button
-            type="button"
-            class="compare-panel__add-item"
-            onclick={() => {
-              onAdd({ kind: opt.kind, id: opt.id });
-              addQuery = '';
-            }}
-          >
-            <span class={`compare-panel__dot ${opt.kind === 'era' ? 'is-era' : ''}`}></span>
-            <span class="compare-panel__add-label">{opt.label}</span>
-            <span class="compare-panel__add-meta">{opt.meta}</span>
-          </button>
-        {/each}
-      {/if}
-    </div>
-  {/if}
 
   <div class="compare-panel__body">
     {#if rows.length === 0}
@@ -250,28 +249,26 @@
             {#each rows as row (row.ref.kind + ':' + row.ref.id)}
               <tr>
                 <td class="compare-table__name-col">
-                  <div class="compare-table__name-cell">
-                    <span class={`compare-panel__dot ${row.ref.kind === 'era' ? 'is-era' : ''}`}
-                    ></span>
-                    <div class="compare-table__name-main">
-                      <button
-                        type="button"
-                        class="compare-table__open"
-                        onclick={() => onOpen(row.ref)}
-                      >
-                        {row.title}
-                      </button>
-                      <span class={`compare-table__type ${row.ref.kind === 'era' ? 'is-era' : ''}`}>
-                        {row.type}
-                      </span>
-                    </div>
+                  <div class="compare-table__name-main">
+                    <button
+                      type="button"
+                      class="compare-table__open"
+                      onclick={() => onOpen(row.ref)}
+                    >
+                      {row.title}
+                    </button>
+                    <span
+                      class={`compare-table__chip ${row.ref.kind === 'era' ? 'compare-table__chip--era' : 'compare-table__chip--event'}`}
+                    >
+                      {row.type}
+                    </span>
                   </div>
                 </td>
                 <td class="compare-table__date">
                   <span class="compare-table__date-line">{row.dateLabel}</span>
                   {#if row.dateLabelEnd}
                     <span class="compare-table__date-line compare-table__date-line--end">
-                      → {row.dateLabelEnd}
+                      {row.dateLabelEnd}
                     </span>
                   {/if}
                 </td>
@@ -353,42 +350,39 @@
       left: 50%;
       bottom: 16px;
       transform: translateX(-50%);
-      width: min(calc(100% - 24px), var(--compare-max, 1100px));
-      height: min(48dvh, 460px);
+      width: min(calc(100% - 24px), 1100px);
+      height: min(52dvh, 520px);
       z-index: 25;
       display: flex;
       flex-direction: column;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 18px;
       background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
-      box-shadow: 0 10px 32px var(--shadow-color);
+      box-shadow: 0 18px 50px var(--shadow-color);
       backdrop-filter: blur(8px);
       overflow: hidden;
     }
     .compare-panel__header {
-      flex: 0 0 auto;
+      flex: none;
       display: flex;
-      justify-content: space-between;
       align-items: flex-start;
-      gap: 16px;
-      padding: 16px 18px 12px;
-      border-bottom: 1px solid var(--border-subtle);
+      gap: 10px;
+      padding: 16px 18px 10px;
     }
     .compare-panel__heading {
       min-width: 0;
+      flex: 1;
     }
     .compare-panel__eyebrow {
-      margin: 0;
-      font-size: 11px;
-      font-weight: 700;
+      margin: 0 0 2px;
+      font-size: 12px;
+      font-weight: 600;
       color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
     }
     .compare-panel__title {
-      margin: 4px 0 0;
-      font-size: 22px;
-      line-height: 1.15;
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.2;
       font-weight: 800;
       color: var(--text);
       letter-spacing: -0.01em;
@@ -397,24 +391,85 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      flex: none;
     }
+
     .compare-panel__toolbar {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 16px;
+      flex: none;
+      display: grid;
+      gap: 10px;
+      padding: 0 18px 12px;
       border-bottom: 1px solid var(--border-subtle);
-      flex-wrap: wrap;
     }
     .compare-panel__add-search {
-      width: min(340px, 100%);
+      width: 100%;
     }
+    .compare-panel__add-results {
+      max-height: 220px;
+      overflow: auto;
+      padding: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .compare-panel__add-item {
+      width: 100%;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 9px 10px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .compare-panel__add-item:hover {
+      background: var(--bg-ui-hover);
+    }
+    .compare-panel__kind {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: transparent;
+      white-space: nowrap;
+    }
+    .compare-panel__kind.is-era {
+      color: #1f7a34;
+      background: color-mix(in srgb, #2ea043 12%, transparent);
+      border-color: color-mix(in srgb, #2ea043 28%, transparent);
+    }
+    :global([data-theme='dark']) .compare-panel__kind.is-era {
+      color: #7ee787;
+    }
+    .compare-panel__kind.is-event {
+      color: var(--tomato-11, #d13415);
+      background: color-mix(in srgb, var(--tomato-9, #e54d2e) 10%, transparent);
+      border-color: color-mix(in srgb, var(--tomato-9, #e54d2e) 24%, transparent);
+    }
+    .compare-panel__add-label {
+      font-size: 14px;
+      line-height: 1.35;
+      color: var(--text);
+      min-width: 0;
+    }
+    .compare-panel__add-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
     .compare-panel__cols {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
     }
     .compare-panel__col-toggle {
@@ -422,10 +477,10 @@
       background: transparent;
       color: var(--text-muted);
       font: inherit;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       line-height: 1;
-      padding: 7px 12px;
+      padding: 8px 12px;
       border-radius: 999px;
       cursor: pointer;
     }
@@ -434,58 +489,13 @@
       color: var(--text);
     }
     .compare-panel__col-toggle[aria-pressed='true'] {
-      background: var(--accent-subtle);
-      border-color: transparent;
-      color: var(--accent-text);
-    }
-    .compare-panel__add-results {
-      max-height: 200px;
-      overflow: auto;
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      background: var(--bg);
-    }
-    .compare-panel__add-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border: 0;
-      background: transparent;
-      color: inherit;
-      font: inherit;
-      text-align: left;
-      cursor: pointer;
-    }
-    .compare-panel__add-item:hover {
-      background: var(--bg-ui-hover);
-    }
-    .compare-panel__add-label {
-      font-size: 13px;
+      background: color-mix(in srgb, var(--amber-4, #ffe7b3) 75%, var(--bg-elevated));
+      border-color: color-mix(in srgb, var(--amber-7, #e0a458) 35%, transparent);
       color: var(--text);
-      min-width: 0;
     }
-    .compare-panel__add-meta {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-left: auto;
-      white-space: nowrap;
-    }
-    .compare-panel__dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 999px;
-      background: var(--timeline-event-color);
-      flex: none;
-      display: inline-block;
-    }
-    .compare-panel__dot.is-era {
-      border-radius: 2px;
-      background: var(--timeline-era-color);
-    }
+
     .compare-panel__body {
-      flex: 1 1 auto;
+      flex: 1;
       min-height: 0;
       overflow: hidden;
     }
@@ -495,51 +505,52 @@
     }
     .compare-panel__empty {
       margin: 0;
-      padding: 16px;
+      padding: 18px;
       color: var(--text-muted);
-      font-size: 13px;
+      font-size: 14px;
     }
 
     .compare-table {
       width: 100%;
+      min-width: 760px;
       border-collapse: separate;
       border-spacing: 0;
-      font-size: 13px;
+      font-size: 1rem;
       color: var(--text);
     }
     .compare-table th,
     .compare-table td {
-      padding: 14px 14px;
+      padding: 14px 16px;
       border-bottom: 1px solid var(--border-subtle);
-      vertical-align: middle;
+      vertical-align: top;
       text-align: left;
     }
     .compare-table th {
-      color: var(--text-muted);
-      font-weight: 600;
-      font-size: 12px;
-      background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
       position: sticky;
       top: 0;
       z-index: 1;
+      background: color-mix(in srgb, var(--bg-elevated) 97%, transparent);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
       white-space: nowrap;
     }
+    .compare-table tbody tr:hover td {
+      background: color-mix(in srgb, var(--bg-ui-hover) 40%, transparent);
+    }
     .compare-table__name-col {
-      min-width: 220px;
+      min-width: 240px;
     }
     .compare-table__actions-col {
-      width: 44px;
+      width: 52px;
       text-align: right;
+      vertical-align: middle;
     }
-    .compare-table__name-cell {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-    }
+
     .compare-table__name-main {
       display: grid;
-      gap: 4px;
-      min-width: 0;
+      gap: 8px;
+      align-content: start;
     }
     .compare-table__open {
       border: 0;
@@ -547,8 +558,9 @@
       color: var(--text);
       cursor: pointer;
       font: inherit;
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.3;
       padding: 0;
       text-align: left;
     }
@@ -557,38 +569,64 @@
       text-decoration: underline;
       text-underline-offset: 2px;
     }
-    .compare-table__type {
+
+    .compare-table__chip {
       display: inline-flex;
       width: fit-content;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
-      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      flex: none;
     }
-    .compare-table__type.is-era {
-      color: var(--timeline-era-color);
+    .compare-table__chip--event {
+      background: color-mix(in srgb, var(--tomato-9, #e54d2e) 14%, var(--bg-muted));
+      color: var(--tomato-11, #d13415);
+      border: 1px solid color-mix(in srgb, var(--tomato-9, #e54d2e) 24%, transparent);
     }
+    .compare-table__chip--era {
+      background: color-mix(in srgb, #2ea043 14%, var(--bg-muted));
+      color: #1f7a34;
+      border: 1px solid color-mix(in srgb, #2ea043 24%, transparent);
+    }
+    :global([data-theme='dark']) .compare-table__chip--era {
+      color: #7ee787;
+    }
+
     .compare-table__date {
-      white-space: nowrap;
-      color: var(--text);
+      min-width: 170px;
     }
+    .compare-table__date-line {
+      display: block;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .compare-table__date-line--end {
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
     .compare-table__metric {
       display: grid;
-      gap: 6px;
-      min-width: 110px;
+      gap: 8px;
+      min-width: 120px;
     }
     .compare-table__metric-value {
-      font-variant-numeric: tabular-nums;
-      font-size: 13px;
+      font-size: 1rem;
+      font-weight: 600;
       color: var(--text);
+      font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
     .compare-table__bar {
       display: block;
-      width: 100%;
-      max-width: 120px;
+      width: 112px;
       height: 4px;
       border-radius: 999px;
-      background: color-mix(in srgb, var(--border) 80%, transparent);
+      background: color-mix(in srgb, var(--border) 85%, transparent);
       overflow: hidden;
     }
     .compare-table__bar-fill {
@@ -596,20 +634,21 @@
       height: 100%;
       border-radius: 999px;
       background: var(--accent-solid);
-      min-width: 0;
     }
     .compare-table__bar-fill.is-muted {
-      background: color-mix(in srgb, var(--text-muted) 70%, transparent);
+      background: var(--text-muted);
     }
+
     .compare-table__tags {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
+      min-width: 140px;
     }
     .compare-table__tag {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
-      padding: 3px 8px;
+      padding: 3px 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
       color: var(--text-muted);
@@ -617,27 +656,42 @@
     }
     .compare-table__muted {
       color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .compare-table__desc-cell {
+      width: 300px;
+      min-width: 300px;
+      max-width: 300px;
+    }
+    .compare-table__desc {
+      margin: 0;
+      width: 300px;
+      max-width: 300px;
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
     }
 
     @media (max-width: 700px) {
       .compare-panel {
-        width: min(calc(100% - 16px), var(--compare-max, 1180px));
-        height: min(62dvh, 520px);
+        width: min(calc(100% - 16px), 1100px);
+        height: min(64dvh, 560px);
       }
       .compare-panel__header {
-        padding: 12px;
+        padding: 14px 14px 10px;
       }
       .compare-panel__toolbar {
-        padding: 10px 12px;
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .compare-panel__add-search {
-        width: 100%;
+        padding: 0 14px 12px;
       }
       .compare-table th,
       .compare-table td {
-        padding: 12px 10px;
+        padding: 12px 12px;
       }
     }
   }
