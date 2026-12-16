@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare table – many events at once</title>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#121212; --panel:#1a1a19; --raise:#232321; --row:#2a2a27; --line:#2e2e2b; --line2:#3a3a36;
+  --text:#f1efe9; --mute:#9b988f; --dim:#6d6b64; --gold:#d9b25f; --same:#8fc7a0; --focus:#8ab4ff;
+}
+*{box-sizing:border-box;margin:0}
+body{background:#0c0c0c;color:var(--text);font-family:Raleway,system-ui,sans-serif;line-height:1.5;padding:32px 20px 64px}
+h1.page{font-size:14px;font-weight:600;color:var(--mute);margin-bottom:6px}
+p.hint{font-size:13px;color:var(--dim);margin-bottom:16px;max-width:76ch}
+.tbar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--raise);color:var(--text);font:600 13px Raleway,sans-serif;cursor:pointer;white-space:nowrap}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn:hover{border-color:var(--mute)}
+.btn.solid{background:var(--text);color:#141414;border-color:var(--text)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.stage{display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start}
+.frame{position:relative;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;container-type:inline-size}
+.frame.wide{flex:1 1 700px;min-width:320px;height:680px}
+.frame.phone{width:390px;height:780px;border-radius:30px;border-width:6px;border-color:#2a2a28}
+.cap{position:absolute;left:14px;top:12px;font-size:12px;color:var(--dim);z-index:1}
+
+/* timeline map: fills the frame until compare is active, then shrinks */
+.map{position:relative;flex:1;min-height:0;transition:flex-basis .3s ease;background:repeating-linear-gradient(90deg,transparent 0 79px,#181817 79px 80px)}
+.tbl .map{flex:0 0 190px}
+.mi{position:absolute;left:28px;right:28px;bottom:54%;height:120px}
+.tbl .mi{bottom:30px;height:120px}
+.ax{position:absolute;left:0;right:0;bottom:0;border-top:1px solid var(--line2)}
+.tk{position:absolute;top:100%;margin-top:7px;transform:translateX(-50%);font:500 11px Raleway,sans-serif;color:var(--dim);font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums}
+.era{position:absolute;height:22px;border-radius:6px;font-size:11px;font-weight:700;padding:2px 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#121212;background:var(--c);opacity:.92}
+.pv{position:absolute;bottom:0;width:0}
+.pv .dt{position:absolute;left:-6px;bottom:-6px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+.pv .st{position:absolute;left:0;bottom:0;border-left:1px solid var(--c);opacity:.6}
+.pv .lb{position:absolute;left:0;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;color:var(--c)}
+
+/* event card stub (before compare) */
+.stub{position:absolute;left:16px;bottom:16px;width:min(380px,calc(100% - 32px));background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.tbl .stub{display:none}
+.pill{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:rgba(229,112,90,.14);color:#e5705a;border:1px solid rgba(229,112,90,.35)}
+.stub h2{font-size:20px;font-weight:800;margin:8px 0 2px;line-height:1.2}
+.stub .d{font-size:13px;color:var(--mute);margin-bottom:12px}
+.stub .btn{flex:1}.stub .rb{display:flex;gap:8px}
+
+/* compare panel */
+.panel{display:none;flex:1;min-height:0;flex-direction:column;background:var(--panel);border-top:1px solid var(--line2);border-radius:18px 18px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.45);position:relative;z-index:2}
+.tbl .panel{display:flex}
+.ph{flex:none;display:flex;align-items:center;gap:8px;padding:14px 16px 8px}
+.ph h2{font-size:18px;font-weight:800}
+.ph .sub{font-size:13px;color:var(--mute);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line2);background:var(--raise);color:var(--text);cursor:pointer}
+.ib svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.ib:hover{border-color:var(--mute)}
+.cols{flex:none;display:flex;align-items:center;gap:6px;padding:4px 16px 10px;overflow-x:auto;scrollbar-width:none}
+.cols span{font-size:12px;color:var(--dim);margin-right:4px;white-space:nowrap}
+.cc{flex:none;font:600 12px Raleway,sans-serif;color:var(--mute);background:none;border:1px solid var(--line2);border-radius:999px;padding:4px 11px;cursor:pointer}
+.cc[aria-pressed=true]{color:var(--text);background:var(--row)}
+.tw{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;border-top:1px solid var(--line)}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:560px}
+th{position:sticky;top:0;z-index:2;background:var(--panel);text-align:left;font-size:12px;font-weight:700;color:var(--mute);padding:10px 14px;border-bottom:1px solid var(--line2);white-space:nowrap}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+th button:hover{color:var(--text)}
+th[aria-sort] button{color:var(--text)}
+td{padding:14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th:first-child,td:first-child{position:sticky;left:0;background:var(--panel);padding-left:16px}
+th:first-child{z-index:3}
+td:first-child{z-index:1;min-width:190px}
+tbody tr:hover td{background:#1e1e1d}
+.nm{display:flex;gap:10px;align-items:flex-start}
+.nm i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--c)}
+.nm b{display:block;font-size:15px;line-height:1.3}
+.nm small,.s{display:block;font-size:12px;color:var(--dim)}
+.nm em{font-style:normal;color:var(--gold)}
+.n{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.mb{display:block;height:3px;border-radius:3px;background:var(--line);margin-top:7px;width:96px;overflow:hidden}
+.mb u{display:block;height:100%;background:var(--mute);border-radius:3px}
+.tg{display:flex;flex-wrap:wrap;gap:5px;min-width:130px}
+.tg span{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--mute)}
+.tg span.some{color:var(--same);border-color:rgba(143,199,160,.45);background:rgba(143,199,160,.09)}
+.sm{min-width:240px;max-width:340px;color:#cfccc3;font-size:13px;line-height:1.5}
+.x{width:44px;padding-right:12px;text-align:right}
+.x button{width:30px;height:30px;border-radius:50%;border:0;background:none;color:var(--dim);cursor:pointer}
+.x button:hover{background:var(--row);color:var(--text)}
+.x svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.addrow td{padding:10px 16px;border-bottom:0}
+.addrow button{all:unset;cursor:pointer;display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--mute);padding:6px 4px}
+.addrow button:hover{color:var(--text)}
+.addrow svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+
+/* add-event menu (same search list as the compare picker) */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:4;display:none}
+.menu{position:absolute;z-index:5;left:50%;top:44px;transform:translateX(-50%);width:min(440px,calc(100% - 28px));max-height:calc(100% - 88px);display:none;flex-direction:column;background:var(--panel);border:1px solid var(--line2);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.7);overflow:hidden}
+.open{display:flex}.scrim.open{display:block}
+.menu input{background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);font:500 15px Raleway,sans-serif;padding:14px 16px;outline:none}
+.menu input::placeholder{color:var(--dim)}
+.ml{overflow:auto;padding:6px}
+.mo{display:grid;grid-template-columns:12px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:9px 10px;border:0;border-radius:10px;background:none;color:var(--text);font-family:inherit;cursor:pointer}
+.mo[aria-selected=true]{background:var(--row)}
+.mo .k{width:10px;height:10px;border-radius:3px}.k.Era{background:#3fae4d}.k.Event{background:#f0553b}
+.mo b{font-size:14px}.mo small{display:block;font-size:12px;color:var(--mute)}
+.mo .g{font-size:12px;font-weight:700;color:var(--mute);text-align:right}
+.none{padding:22px;text-align:center;color:var(--mute);font-size:14px}
+
+@container (max-width:520px){
+  .tbl .map{flex-basis:170px}
+  .ph{padding:12px 12px 6px}
+  td,th{padding-left:12px;padding-right:12px}
+  td:first-child{min-width:170px}
+}
+@media (prefers-reduced-motion:reduce){.map{transition:none}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:#111;font:600 13px Raleway,sans-serif;padding:9px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.show{opacity:1}
+@media (max-width:480px){.frame.phone{width:100%}}
+</style>
+</head>
+<body>
+<h1 class="page">Compare table · light, no images, any number of events</h1>
+<p class="hint">Starts with four items already compared. Use “Add event” to search and add more, × to remove, the pills to choose columns, and the Event and Date headers to sort. Replay the flow from the event card to see the layout shift.</p>
+<div class="tbar">
+  <button class="btn" id="replay"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9M3 4v5h5"/></svg>Replay from event card</button>
+  <button class="btn solid" id="exp"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>Export as HTML</button>
+</div>
+<div class="stage"><div class="frame wide" id="f1"></div><div class="frame phone" id="f2"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const NOW=2026;
+const ALL=[
+ {id:1,t:"Signing of Magna Carta",k:"Event",s:1215,d:"15-06-1215",tags:["Law","Monarchy"],x:"King John agrees to limits on royal power after a baronial revolt."},
+ {id:2,t:"Printing Press",k:"Event",s:1440,d:"01-01-1440",tags:["Technology","Communication"],x:"Gutenberg’s movable-type press makes printing fast and cheap in Europe."},
+ {id:3,t:"Renaissance",k:"Era",s:1300,e:1600,d:"01-01-1300",de:"01-01-1600",tags:["Culture","Europe"],x:"A revival of art, science and learning that began in Italy."},
+ {id:4,t:"Declaration of Independence",k:"Event",s:1776,d:"04-07-1776",tags:["Law","Revolution"],x:"Thirteen colonies declare independence from Britain."},
+ {id:5,t:"Moon Landing 3",k:"Event",s:1969,d:"20-07-1969",tags:["Technology","Space"],x:"Astronauts land on the Moon and return safely to Earth."},
+ {id:6,t:"Fall of the Berlin Wall",k:"Event",s:1989,d:"09-11-1989",tags:["Politics","Europe"],x:"The border between East and West Berlin opens."},
+ {id:7,t:"Roman Empire",k:"Era",s:-26,e:476,d:"16-01-0026 BCE",de:"04-09-0476",tags:["Europe","Politics"],x:"Rome is ruled by emperors across the Mediterranean world."},
+ {id:8,t:"Battle of Hastings",k:"Event",s:1066,d:"14-10-1066",tags:["War","Monarchy"],x:"William of Normandy defeats King Harold and takes the English crown."},
+ {id:9,t:"World War II",k:"Era",s:1939,e:1945,d:"01-09-1939",de:"02-09-1945",tags:["War","Politics"],x:"A global war between the Allied and Axis powers."}
+];
+const COL=['#e5705a','#7fb2e5','#d9b25f','#8fc7a0','#b69be0','#e58fb6','#6fcfd0','#c8c46a'];
+const get=id=>ALL.find(a=>a.id===id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fy=y=>y<0?`${-y} BCE`:`${y}`;
+const yrs=n=>`${Math.abs(n).toLocaleString()} ${Math.abs(n)===1?'year':'years'}`;
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1500)};
+const X='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const COLS=[['date','Date'],['ago','Years ago'],['gap','Since previous'],['tags','Tags'],['sum','Summary']];
+
+function make(root,label,startTable){
+  const S={sel:startTable?[1,3,4,5]:[1],col:{},sort:{k:'date',dir:1},cols:new Set(['date','ago','gap','tags']),q:'',mi:0};
+  const colorOf=id=>S.col[id]||(S.col[id]=COL[Object.keys(S.col).length%COL.length]);
+  S.sel.forEach(colorOf);
+  root.classList.toggle('tbl',startTable);
+  root.innerHTML=`<span class="cap">${label}</span><div class="map"></div>
+  <article class="stub"><span class="pill">Event</span><h2>${ALL[0].t}</h2><div class="d">${ALL[0].d} · 811 years ago</div><div class="rb"><button class="btn">Fit</button><button class="btn solid" data-cmp>Compare</button></div></article>
+  <section class="panel" aria-label="Compare"></section>
+  <div class="scrim"></div>
+  <div class="menu" role="dialog" aria-label="Add an event to compare"><input type="text" placeholder="Search events and eras to add…" aria-label="Search"><div class="ml" role="listbox"></div></div>`;
+  const $=s=>root.querySelector(s);
+
+  /* ---- timeline map ---- */
+  function drawMap(){
+    const it=S.sel.map(get).sort((a,b)=>a.s-b.s);
+    let lo=Math.min(...it.map(i=>i.s)),hi=Math.max(...it.map(i=>i.e||i.s));
+    if(hi-lo<120){const m=(hi+lo)/2;lo=m-70;hi=m+70}
+    const pad=(hi-lo)*.1;lo-=pad;hi+=pad;
+    const pos=y=>((y-lo)/(hi-lo)*100);
+    const ticks=[0,.25,.5,.75,1].map(f=>`<i class="tk" style="left:${f*100}%">${fy(Math.round((lo+(hi-lo)*f)/10)*10)}</i>`).join('');
+    let ends=[];
+    const eras=it.filter(i=>i.e).map(i=>{let r=0;while(ends[r]>pos(i.s)-1)r++;ends[r]=pos(i.e);return `<span class="era" style="--c:${colorOf(i.id)};left:${pos(i.s)}%;width:${pos(i.e)-pos(i.s)}%;top:${r*26}px">${esc(i.t)}</span>`}).join('');
+    const ev=it.filter(i=>!i.e).map((i,n)=>{const h=n%2?58:24;return `<span class="pv" style="--c:${colorOf(i.id)};left:${pos(i.s)}%"><span class="lb" style="bottom:${h+4}px">${esc(i.t)}</span><span class="st" style="height:${h}px"></span><span class="dt"></span></span>`}).join('');
+    $('.map').innerHTML=`<div class="mi"><div class="ax"></div>${ticks}${eras}${ev}</div>`;
+  }
+
+  /* ---- compare table ---- */
+  function drawPanel(){
+    const items=S.sel.map(get), chrono=[...items].sort((a,b)=>a.s-b.s);
+    const prev={};chrono.forEach((it,n)=>prev[it.id]=n?it.s-chrono[n-1].s:null);
+    const maxGap=Math.max(1,...Object.values(prev).map(v=>v||0)), maxAgo=Math.max(1,...items.map(i=>NOW-i.s));
+    const cnt={};items.forEach(i=>i.tags.forEach(t=>cnt[t]=(cnt[t]||0)+1));
+    const rows=[...items].sort((a,b)=>S.sort.k==='name'?S.sort.dir*a.t.localeCompare(b.t):S.sort.dir*(a.s-b.s));
+    const span=chrono.length>1?chrono[chrono.length-1].s-chrono[0].s:0;
+    const th=(k,l,sortable)=>S.cols.has(k)||k==='ev'?(sortable?`<th scope="col" aria-sort="${S.sort.k===(k==='ev'?'name':'date')?(S.sort.dir>0?'ascending':'descending'):'none'}"><button data-sort="${k==='ev'?'name':'date'}">${l}<span aria-hidden="true">${S.sort.k===(k==='ev'?'name':'date')?(S.sort.dir>0?'↑':'↓'):''}</span></button></th>`:`<th scope="col">${l}</th>`):'';
+    const body=rows.map(i=>{
+      const c=colorOf(i.id),first=i.id===chrono[0].id&&chrono.length>1,last=i.id===chrono[chrono.length-1].id&&chrono.length>1,g=prev[i.id];
+      return `<tr style="--c:${c}">
+      <td><div class="nm"><i></i><div><b>${esc(i.t)}</b><small>${i.k}${first?' · <em>earliest</em>':''}${last?' · <em>latest</em>':''}</small></div></div></td>
+      ${S.cols.has('date')?`<td><span class="n">${i.d}</span><span class="s">${i.e?`to ${i.de} · ${yrs(i.e-i.s)}`:''}</span></td>`:''}
+      ${S.cols.has('ago')?`<td><span class="n">${yrs(NOW-i.s)}</span><span class="mb"><u style="width:${(NOW-i.s)/maxAgo*100}%"></u></span></td>`:''}
+      ${S.cols.has('gap')?`<td>${g===null?'<span class="s">First</span>':`<span class="n">+${yrs(g)}</span><span class="mb"><u style="width:${g/maxGap*100}%"></u></span>`}</td>`:''}
+      ${S.cols.has('tags')?`<td><div class="tg">${i.tags.map(t=>`<span class="${cnt[t]>1?'some':''}">${esc(t)}</span>`).join('')}</div></td>`:''}
+      ${S.cols.has('sum')?`<td class="sm">${esc(i.x)}</td>`:''}
+      <td class="x"><button data-rm="${i.id}" aria-label="Remove ${esc(i.t)}">${X}</button></td></tr>`}).join('');
+    const n=items.length, cs=1+S.cols.size+1;
+    $('.panel').innerHTML=`
+    <div class="ph"><h2>Compare</h2><span class="sub">${n} selected${n>1?` · ${yrs(span)} from earliest to latest`:' · add one more to compare'}</span>
+      <button class="btn" data-add><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add event</button>
+      <button class="btn" data-fit>Fit all</button>
+      <button class="ib" data-close aria-label="Close compare" title="Close compare">${X}</button></div>
+    <div class="cols" role="group" aria-label="Columns"><span>Show</span>${COLS.map(([k,l])=>`<button class="cc" data-col="${k}" aria-pressed="${S.cols.has(k)}">${l}</button>`).join('')}</div>
+    <div class="tw"><table><thead><tr>${th('ev','Event',true)}${th('date','Date',true)}${th('ago','Years ago')}${th('gap','Since previous')}${th('tags','Tags')}${th('sum','Summary')}<th class="x"><span class="s" style="display:none">Remove</span></th></tr></thead>
+    <tbody>${body}<tr class="addrow"><td colspan="${cs}"><button data-add><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add event</button></td></tr></tbody></table></div>`;
+  }
+  function draw(){drawMap();if(root.classList.contains('tbl'))drawPanel()}
+
+  /* ---- add menu ---- */
+  function menuRows(){
+    const q=S.q.toLowerCase();
+    const dist=a=>Math.min(...S.sel.map(id=>Math.abs(get(id).s-a.s)));
+    S.opts=ALL.filter(a=>!S.sel.includes(a.id)&&(`${a.t} ${a.d} ${a.k}`).toLowerCase().includes(q)).sort((a,b)=>dist(a)-dist(b));
+    if(S.mi>=S.opts.length)S.mi=Math.max(0,S.opts.length-1);
+    $('.ml').innerHTML=S.opts.length?S.opts.map((a,n)=>`<button class="mo" role="option" data-pick="${a.id}" data-n="${n}" aria-selected="${n===S.mi}"><span class="k ${a.k}"></span><span><b>${esc(a.t)}</b><small>${a.d}${a.e?' → '+a.de:''}</small></span><span class="g">${yrs(dist(a))}<br><small>from nearest</small></span></button>`).join(''):`<div class="none">${S.q?`Nothing matches “${esc(S.q)}”.`:'Everything is already in the comparison.'}</div>`;
+  }
+  const openMenu=()=>{S.q='';S.mi=0;$('.menu input').value='';menuRows();$('.menu').classList.add('open');$('.scrim').classList.add('open');$('.menu input').focus()};
+  const closeMenu=()=>{$('.menu').classList.remove('open');$('.scrim').classList.remove('open')};
+  function add(id){S.sel.push(id);colorOf(id);closeMenu();root.classList.add('tbl');draw();toast(`Added ${get(id).t}`)}
+
+  root.addEventListener('click',e=>{
+    const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.cmp!==undefined)openMenu();
+    else if(t.dataset.add!==undefined)openMenu();
+    else if(t.dataset.pick)add(+t.dataset.pick);
+    else if(t.dataset.rm){S.sel=S.sel.filter(i=>i!==+t.dataset.rm);if(!S.sel.length){S.sel=[1];root.classList.remove('tbl')}draw()}
+    else if(t.dataset.col){const k=t.dataset.col;S.cols.has(k)?S.cols.delete(k):S.cols.add(k);drawPanel()}
+    else if(t.dataset.sort){const k=t.dataset.sort;S.sort=S.sort.k===k?{k,dir:-S.sort.dir}:{k,dir:1};drawPanel()}
+    else if(t.dataset.close!==undefined){S.sel=[S.sel.map(get).sort((a,b)=>a.s-b.s)[0].id];root.classList.remove('tbl');draw()}
+    else if(t.dataset.fit!==undefined)toast('Timeline zoomed to all selected');
+  });
+  $('.scrim').onclick=closeMenu;
+  $('.menu input').oninput=e=>{S.q=e.target.value.trim();S.mi=0;menuRows()};
+  $('.menu').onkeydown=e=>{
+    const sel=()=>{menuRows();const a=$('.mo[aria-selected=true]');a&&a.scrollIntoView({block:'nearest'})};
+    if(e.key==='ArrowDown'){e.preventDefault();S.mi=Math.min(S.mi+1,S.opts.length-1);sel()}
+    else if(e.key==='ArrowUp'){e.preventDefault();S.mi=Math.max(S.mi-1,0);sel()}
+    else if(e.key==='Enter'&&S.opts[S.mi]){e.preventDefault();add(S.opts[S.mi].id)}
+    else if(e.key==='Escape')closeMenu();
+  };
+  draw();
+}
+const f1=document.getElementById('f1'),f2=document.getElementById('f2');
+const boot=t=>{make(f1,'Horizontal',t);make(f2,'Vertical',t)};
+boot(true);
+document.getElementById('replay').onclick=()=>boot(false);
+document.getElementById('exp').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>\n'+document.documentElement.outerHTML],{type:'text/html'}));
+  a.download='compare-table.html';a.click();URL.revokeObjectURL(a.href);
+};
+</script>
+</body>
+</html>

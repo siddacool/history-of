@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <script>
+      (function() {
+        // Capture host references before any artifact code runs: Window.parent
+        // is [Replaceable] (a top-level `var parent` in artifact code would
+        // replace the accessor with a data property), and a top-level
+        // `const crypto` would shadow the global — either would otherwise
+        // silently break the bridge for artifacts that worked before.
+        const realParent = window.parent;
+        const downloadTarget = '/';
+        const cryptoObj = window.crypto;
+        const RealURL = URL;
+        const realDecodeURIComponent = decodeURIComponent;
+        const RealTextEncoder = TextEncoder;
+        const realAtob = atob;
+        const realHistory = window.history;
+        const RealHashChangeEvent = window.HashChangeEvent;
+        const realDispatchEvent = window.dispatchEvent.bind(window);
+        // html-to-image is only used by takeScreenshot: fetched on first use, not as a
+        // parser-blocking tag. Native fetch, captured before the proxy override below.
+        const realFetch = typeof window.fetch === 'function' ? window.fetch.bind(window) : null;
+        const HTML_TO_IMAGE_SRC = "https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.13/html-to-image.min.js";
+        const HTML_TO_IMAGE_INTEGRITY = "sha512-iZ2ORl595Wx6miw+GuadDet4WQbdSWS3JLMoNfY8cRGoEFy6oT3G9IbcrBeL6AfkgpA51ETt/faX6yLV+/gFJg==";
+        let htmlToImageLoad = null;
+        const loadHtmlToImage = () => {
+          if (!htmlToImageLoad) {
+            htmlToImageLoad = (realFetch
+              ? realFetch(HTML_TO_IMAGE_SRC, { integrity: HTML_TO_IMAGE_INTEGRITY, credentials: 'omit', referrerPolicy: 'no-referrer' })
+              : Promise.reject(new Error('fetch unavailable'))
+            )
+              .then((res) => {
+                if (!res.ok) throw new Error('html-to-image failed to load (' + res.status + ')');
+                return res.text();
+              })
+              .then((source) => {
+                // UMD bundle: hide the artifact's AMD/CommonJS globals so it takes the
+                // window-global branch; inline script text runs synchronously on insert.
+                const hidden = ['define', 'module', 'exports'].map((k) => {
+                  const entry = { k, own: Object.prototype.hasOwnProperty.call(window, k), v: window[k] };
+                  try { window[k] = undefined; } catch (e) {}
+                  return entry;
+                });
+                try {
+                  const el = document.createElement('script');
+                  el.text = source;
+                  (document.head || document.documentElement).appendChild(el);
+                } finally {
+                  hidden.forEach(({ k, own, v }) => {
+                    try { if (own) { window[k] = v; } else { delete window[k]; } } catch (e) {}
+                  });
+                }
+                if (!window.htmlToImage) throw new Error('html-to-image unavailable after load');
+                return window.htmlToImage;
+              });
+            // A failed load may be transient; let the next screenshot retry.
+            htmlToImageLoad.catch(() => { htmlToImageLoad = null; });
+          }
+          return htmlToImageLoad;
+        };
+        // crypto.randomUUID exists only in Secure Contexts; fall back to a
+        // unique non-crypto id elsewhere (http://LAN-IP dev flows) —
+        // uniqueness is what the bridge needs, unpredictability is
+        // defense-in-depth on top of the source guards.
+        const newRequestId =
+          cryptoObj && typeof cryptoObj.randomUUID === "function"
+            ? function () { return cryptoObj.randomUUID(); }
+            : function () { return Date.now() + "-" + Math.random(); };
+
+        // Bridge request ids are crypto-random (not sequential) so they
+        // cannot be predicted by other frames in the tab.
+        let callbacksMap = new Map();
+        let streamControllers = new Map();
+        
+        window.claude = {
+          complete: (prompt) => {
+            return new Promise((resolve, reject) => {
+              const id = newRequestId();
+              callbacksMap.set(id, { resolve, reject });
+              realParent.postMessage({ type: 'claudeComplete', id, prompt }, '*');
+            });
+          }
+        };
+
+        // storage.get and .list calls not yet answered, read by the parent at this frame's 'load' (an answer may restyle the page); counted
+        // here, not there, because WebKit can run this frame's 'load' in the parent before a message posted while parsing has arrived.
+        let storageReadsOut = 0;
+        try { Object.defineProperty(window, '__storageReadsOut', { configurable: true, get: () => storageReadsOut }); } catch (e) {}
+        window.storage = {
+          get: (key, shared = false) => {
+            return new Promise((resolve, reject) => {
+              const id = newRequestId();
+              callbacksMap.set(id, { resolve, reject });
+              realParent.postMessage({ type: 'storageGet', id, key, shared }, '*');
+              storageReadsOut += 1;
+            });
+          },
+          set: (key, value, shared = false) => {
+            return new Promise((resolve, reject) => {
+              const id = newRequestId();
+              callbacksMap.set(id, { resolve, reject });
+              realParent.postMessage({ type: 'storageSet', id, key, value, shared }, '*');
+            });
+          },
+          delete: (key, shared = false) => {
+            return new Promise((resolve, reject) => {
+              const id = newRequestId();
+              callbacksMap.set(id, { resolve, reject });
+              realParent.postMessage({ type: 'storageDelete', id, key, shared }, '*');
+            });
+          },
+          list: (prefix, shared = false) => {
+            return new Promise((resolve, reject) => {
+              const id = newRequestId();
+              callbacksMap.set(id, { resolve, reject });
+              realParent.postMessage({ type: 'storageList', id, prefix, shared }, '*');
+              storageReadsOut += 1;
+            });
+          }
+        };
+
+        // Same as installObjectUrlProxy in @ant/chat's sandboxObjectUrlProxy.ts, which gives the reasons; change both together.
+        const blobsByUrl = new Map();
+        const realCreateObjectURL = URL.createObjectURL;
+        const realRevokeObjectURL = URL.revokeObjectURL;
+        const hasNoOrigin = window.origin === "null";
+        URL.createObjectURL = (blob) => {
+          const type = String(blob?.type);
+          const url = !hasNoOrigin && /^image[/](png|jpe?g|gif|webp|avif|bmp|hei[cf])$/.test(type)
+            ? realCreateObjectURL(blob.slice(0, blob.size, type))
+            : `blob-request://blob-${Date.now()}-${Math.random()}`;
+          blobsByUrl.set(url, blob);
+          return url;
+        };
+        URL.revokeObjectURL = (url) => {
+          setTimeout(() => blobsByUrl.delete(url));
+          realRevokeObjectURL(url);
+        };
+
+        // Override global fetch with streaming support
+        window.fetch = (url, init = {}) => {
+          return new Promise((resolve, reject) => {
+            const id = newRequestId();
+            const channelId = `fetch-${id}-${Date.now()}`;
+            
+            callbacksMap.set(id, { 
+              resolve: (response) => {
+                // Null-body statuses: Response(stream, {status: 204}) throws
+                // per the Fetch spec, which would escape this resolver and
+                // hang the artifact's await forever.
+                if (response.status === 204 || response.status === 205 || response.status === 304) {
+                  try {
+                    resolve(new Response(null, {
+                      status: response.status,
+                      statusText: response.statusText,
+                      headers: response.headers
+                    }));
+                  } catch (err) {
+                    // Invalid statusText/header bytes can throw here too.
+                    reject(new TypeError(
+                      'Bridge fetch: unconstructable response (status ' + response.status + ')'
+                    ));
+                  }
+                  return;
+                }
+                // Create a ReadableStream for the response body
+                const stream = new ReadableStream({
+                  start(controller) {
+                    streamControllers.set(channelId, controller);
+                  },
+                  cancel() {
+                    streamControllers.delete(channelId);
+                  }
+                });
+                
+                // Create and return the Response with the stream. Response()
+                // requires status in [200, 599]; an opaque/no-cors fetch
+                // forwards status 0, which would throw here and escape the
+                // resolver, hanging the artifact's await. Surface it as a
+                // network-error-shaped rejection instead.
+                try {
+                  resolve(new Response(stream, {
+                    status: response.status,
+                    statusText: response.statusText,
+                    headers: response.headers
+                  }));
+                } catch (err) {
+                  streamControllers.delete(channelId);
+                  reject(new TypeError(
+                    'Bridge fetch: unconstructable response (status ' + response.status + ')'
+                  ));
+                }
+              },
+              reject,
+              channelId
+            });
+            
+            realParent.postMessage({
+              type: 'proxyFetch',
+              id,
+              url,
+              init,
+              channelId
+            }, '*');
+          });
+        };
+
+        window.addEventListener('message', async (event) => {
+          // Only the embedding parent may drive the bridge — sibling and
+          // nested frames can also postMessage into this window.
+          if (event.source !== realParent) return;
+          if (event.data.type === 'takeScreenshot') {
+            // Echo the request's nonce so the requester can correlate the
+            // reply to ITS request — a reply without the expected nonce
+            // (e.g. from a stale pre-remount artifact) is ignored upstream.
+            const screenshotNonce = event.data.nonce;
+            const rootElement = document.getElementById('artifacts-component-root-html');
+            if (!rootElement) {
+              realParent.postMessage({
+                type: 'screenshotError',
+                nonce: screenshotNonce,
+                error: new Error('Root element not found'),
+              }, '*');
+              return;
+            }
+            // Catch CDN load failures and toPng errors so the parent always
+            // gets a response instead of hanging forever.
+            try {
+              const htmlToImage = await loadHtmlToImage();
+              // Draws only the top, 630/1200 of the width tall, as the link preview is 1200x630. `height` also shortens html-to-image's copy of the root and
+              // what its % min- and max-height resolve against, which moves centred content; `style` undoes that. Keep in step with app/page.tsx.
+              const previewHeight = Math.ceil((rootElement.offsetWidth * 630) / 1200);
+              const screenshot = await htmlToImage.toPng(rootElement, {
+                ...(rootElement.offsetHeight > previewHeight && {
+                  height: previewHeight,
+                  style: { height: window.getComputedStyle(rootElement).height, minHeight: '0', maxHeight: 'none' },
+                }),
+                imagePlaceholder:
+                  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAA1JREFUGFdjePDgwX8ACOQDoNsk0PMAAAAASUVORK5CYII=",
+              });
+              realParent.postMessage({
+                type: 'screenshotData',
+                nonce: screenshotNonce,
+                data: screenshot,
+              }, '*');
+            } catch (err) {
+              realParent.postMessage({
+                type: 'screenshotError',
+                nonce: screenshotNonce,
+                error: err instanceof Error ? err : new Error(String(err)),
+              }, '*');
+            }
+          } else if (event.data.type === 'claudeComplete') {
+            const callback = callbacksMap.get(event.data.id);
+            if (!callback) return;
+            if (event.data.error) {
+              callback.reject(new Error(event.data.error));
+            } else {
+              callback.resolve(event.data.completion);
+            }
+            callbacksMap.delete(event.data.id);
+          } else if (event.data.type === 'proxyFetchResponse') {
+            const callback = callbacksMap.get(event.data.id);
+            if (!callback) return;
+            if (event.data.error) {
+              callback.reject(new Error(event.data.error));
+              callbacksMap.delete(event.data.id);
+            } else {
+              // Initial response with headers, status, etc.
+              callback.resolve({
+                status: event.data.status,
+                statusText: event.data.statusText,
+                headers: event.data.headers
+              });
+              // Don't delete the callback yet if streaming
+              if (!event.data.body) {
+                callbacksMap.delete(event.data.id);
+              }
+            }
+          } else if (event.data.type === 'proxyFetchStream') {
+            // Handle streaming data chunks
+            const controller = streamControllers.get(event.data.channelId);
+            if (controller) {
+              if (event.data.error) {
+                controller.error(new Error(event.data.error));
+                streamControllers.delete(event.data.channelId);
+              } else if (event.data.done) {
+                controller.close();
+                streamControllers.delete(event.data.channelId);
+                // Clean up the callback
+                const callback = Array.from(callbacksMap.entries()).find(
+                  ([_, value]) => value.channelId === event.data.channelId
+                );
+                if (callback) {
+                  callbacksMap.delete(callback[0]);
+                }
+              } else if (event.data.chunk) {
+                controller.enqueue(new Uint8Array(event.data.chunk));
+              }
+            }
+          } else if (event.data.type === 'storageGet') {
+            const callback = callbacksMap.get(event.data.id);
+            if (!callback) return;
+            storageReadsOut -= 1;
+            if (event.data.error) {
+              callback.reject(Object.assign(new Error(event.data.error), { code: event.data.code }));
+            } else {
+              callback.resolve(event.data.result);
+            }
+            callbacksMap.delete(event.data.id);
+          } else if (event.data.type === 'storageSet') {
+            const callback = callbacksMap.get(event.data.id);
+            if (!callback) return;
+            if (event.data.error) {
+              callback.reject(new Error(event.data.error));
+            } else {
+              callback.resolve(event.data.result);
+            }
+            callbacksMap.delete(event.data.id);
+          } else if (event.data.type === 'storageDelete') {
+            const callback = callbacksMap.get(event.data.id);
+            if (!callback) return;
+            if (event.data.error) {
+              callback.reject(new Error(event.data.error));
+            } else {
+              callback.resolve(event.data.result);
+            }
+            callbacksMap.delete(event.data.id);
+          } else if (event.data.type === 'storageList') {
+            const callback = callbacksMap.get(event.data.id);
+            if (!callback) return;
+            storageReadsOut -= 1;
+            if (event.data.error) {
+              callback.reject(new Error(event.data.error));
+            } else {
+              callback.resolve(event.data.result);
+            }
+            callbacksMap.delete(event.data.id);
+          }
+        });
+
+        // An SVG <a> exposes href as an SVGAnimatedString; its baseVal is the attribute
+        // as written, so resolve it against the base URL as the browser does for an HTML <a>.
+        const resolvedHref = (linkEl) => {
+          if (typeof linkEl.href === "string") return linkEl.href;
+          const written = linkEl.href?.baseVal;
+          // A same-document SVG link, such as one that begins an animation, stays with the browser.
+          if (!written || written.trim().startsWith("#")) return "";
+          try {
+            return new RealURL(written, linkEl.baseURI).href;
+          } catch (error) {
+            return written;
+          }
+        };
+
+        // This frame's URL is about:srcdoc, so the browser resolves "#id" against the renderer
+        // page and would load that page in the frame instead of scrolling.
+        const sameDocumentFragment = (linkEl) => {
+          const written = linkEl.getAttribute("href")?.trim();
+          if (!written?.startsWith("#") || document.querySelector("base[href]")) return null;
+          return written.slice(1);
+        };
+
+        // Same as focusFragmentTarget in app/page.tsx; change both together.
+        const focusFragmentTarget = (target, focusVisible) => {
+          if (!document.hasFocus() || target === document.body) return;
+          target.focus({ preventScroll: true, focusVisible });
+          if (document.activeElement === target || target.hasAttribute("tabindex")) return;
+          const takeBack = () => {
+            if (document.activeElement === target) return;
+            target.removeAttribute("tabindex");
+            target.removeEventListener("blur", takeBack);
+          };
+          target.setAttribute("tabindex", "-1");
+          target.addEventListener("blur", takeBack);
+          target.focus({ preventScroll: true, focusVisible });
+          takeBack();
+        };
+
+        // Not location.replace: a navigation also scrolls and moves focus. replaceState fires no hashchange, so the page is told here.
+        const moveAddress = (fragment) => {
+          const oldURL = window.location.href;
+          const newURL = new RealURL("#" + fragment, oldURL).href;
+          if (newURL === oldURL) return;
+          try {
+            realHistory.replaceState(realHistory.state, "", newURL);
+          } catch (error) {
+            // Safari and Firefox throw when it is called too often.
+            return;
+          }
+          setTimeout(() => realDispatchEvent(new RealHashChangeEvent("hashchange", { oldURL, newURL })));
+        };
+
+        const scrollToFragment = (fragment, linkEl) => {
+          let decoded = fragment;
+          try {
+            decoded = realDecodeURIComponent(fragment);
+          } catch (error) {}
+          let target = document.getElementById(fragment) ?? document.getElementById(decoded);
+          for (const named of target ? [] : document.getElementsByName(decoded)) {
+            if (named.localName === "a") {
+              target = named;
+              break;
+            }
+          }
+          if (target) {
+            target.scrollIntoView();
+            focusFragmentTarget(target, linkEl.matches(":focus-visible"));
+          } else if (decoded.toLowerCase() === "top") {
+            window.scrollTo(0, 0);
+          } else {
+            return false;
+          }
+          return true;
+        };
+
+        // Same decoder as dataUrlFile in app/page.tsx; change both together.
+        const hexPair = /^[0-9a-f]{2}$/i;
+        const dataUrlFile = (href) => {
+          const hash = href.indexOf("#");
+          const url = hash === -1 ? href : href.slice(0, hash);
+          const comma = url.indexOf(",");
+          if (comma === -1) return null;
+          const header = url.slice(0, comma);
+          const payload = url.slice(comma + 1);
+          const mimeMatch = header.match(/data:([^;]+)/);
+          const mimeType = mimeMatch ? mimeMatch[1] : "application/octet-stream";
+          const declaredBase64 = header
+            .split(";")
+            .slice(1)
+            .some((param) => param.trim().toLowerCase() === "base64");
+          const type = mimeMatch ? mimeMatch[1].trim().toLowerCase() : "";
+          const binaryType = type !== "" && !type.startsWith("text/");
+          if (declaredBase64 || (binaryType && !payload.includes("%"))) {
+            let binary = null;
+            try {
+              binary = realAtob(
+                payload.replace(/%([0-9a-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16))),
+              );
+            } catch (error) {
+              if (declaredBase64) return null;
+            }
+            if (binary !== null) {
+              const bytes = new Uint8Array(binary.length);
+              for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+              }
+              return { mimeType, data: bytes.buffer };
+            }
+          }
+          const input = new RealTextEncoder().encode(payload);
+          const bytes = new Uint8Array(input.length);
+          let length = 0;
+          for (let i = 0; i < input.length; i++) {
+            if (input[i] === 0x25 && i + 2 < input.length) {
+              const pair = String.fromCharCode(input[i + 1], input[i + 2]);
+              if (hexPair.test(pair)) {
+                bytes[length++] = parseInt(pair, 16);
+                i += 2;
+                continue;
+              }
+            }
+            bytes[length++] = input[i];
+          }
+          return { mimeType, data: bytes.slice(0, length).buffer };
+        };
+
+        const onLinkClick = (event) => {
+          // Not instanceof Element: an artifact's own top-level class Element shadows the global.
+          if (typeof event.target?.closest !== "function") return;
+    
+          const linkEl = event.target.closest("a, area[href]");
+          const href = linkEl && resolvedHref(linkEl);
+          if (!href) return;
+
+          const fragment = sameDocumentFragment(linkEl);
+          if (fragment !== null) {
+            const handledByArtifact = event.defaultPrevented;
+            event.preventDefault();
+            if (handledByArtifact || fragment === "") return;
+            // Not for a script's click while the person is in the chat: the page may take the keyboard when its address changes.
+            if (false && (event.isTrusted || document.hasFocus())) moveAddress(fragment);
+            if (scrollToFragment(fragment, linkEl)) return;
+            // A fragment that names nothing in the artifact may name something in the host,
+            // such as a project thread. The artifact's own listeners still see the click.
+            realParent.postMessage({ type: 'openExternal', href }, '*');
+            return;
+          }
+          const filename = linkEl.getAttribute("download") ?? "";
+    
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          followLink(href, filename);
+        };
+
+        const followLink = (href, filename) => {
+          if (/^blob(-request)?:/.test(href)) {
+            const blob = blobsByUrl.get(href);
+            if (!blob) return;
+            void blob.arrayBuffer().then((data) => {
+              realParent.postMessage({
+                type: "downloadFile",
+                filename,
+                data,
+                mimeType: blob.type || "application/octet-stream",
+              }, downloadTarget);
+            });
+          } else if (href.startsWith("data:")) {
+            const file = dataUrlFile(href);
+            if (!file) return;
+            realParent.postMessage({
+              type: "downloadFile",
+              filename,
+              data: file.data,
+              mimeType: file.mimeType,
+            }, downloadTarget);
+          } else {
+            let linkUrl;
+            try {
+              linkUrl = new URL(href);
+            } catch (error) {
+              return;
+            }
+    
+            if (linkUrl.hostname === window.location.hostname) return;
+      
+            realParent.postMessage({
+              type: 'openExternal',
+              href,
+            }, '*');
+          }
+        };
+        window.addEventListener('click', onLinkClick);
+
+        // HACK: a click on an <a download> or blob: link that is not in the document, or a dispatched click that does not bubble, never reaches the window
+        // listener, so the link gets a listener of its own while its click() or dispatchEvent() runs, after the artifact's. Change with app/page.tsx.
+        const RealAnchor = window.HTMLAnchorElement;
+        const RealMouseEvent = window.MouseEvent;
+        const anchorProto = RealAnchor?.prototype;
+        const superProto = anchorProto && Object.getPrototypeOf(anchorProto);
+        if (typeof RealAnchor === 'function' && typeof RealMouseEvent === 'function' && typeof superProto?.click === 'function' && typeof superProto?.dispatchEvent === 'function') {
+          const onMissedClick = (event) => {
+            if (!event.defaultPrevented) onLinkClick(event);
+          };
+          // A click that the artifact stops on its way up, or one in a shadow root, is missed too, and the browser drops that download without a word.
+          // An input, label or summary inside the link takes the click. The wait lets the artifact cancel it first.
+          window.addEventListener('click', (event) => {
+            const pressed = event.composedPath().find((el) => ['a', 'input', 'label', 'summary'].includes(el.localName));
+            if (pressed instanceof RealAnchor && !pressed.isContentEditable && event instanceof RealMouseEvent && event.cancelable) setTimeout(() => {
+              if (!event.defaultPrevented && pressed.matches('[download][href^="blob:"]')) followLink(pressed.href, pressed.download);
+            });
+          }, true);
+          // Links whose click() or dispatchEvent() is running, so a call made during it leaves the outer call's listener in place.
+          const listening = new WeakSet();
+          const callHearingMissed = (anchor, bubbles, call) => {
+            if (!(anchor instanceof RealAnchor) || !anchor.matches('[download], [href^="blob:"]') || (anchor.isConnected && bubbles) || listening.has(anchor)) {
+              return call();
+            }
+            listening.add(anchor);
+            anchor.addEventListener('click', onMissedClick);
+            try {
+              return call();
+            } finally {
+              listening.delete(anchor);
+              anchor.removeEventListener('click', onMissedClick);
+            }
+          };
+          anchorProto.click = function () {
+            return callHearingMissed(this, true, () => superProto.click.call(this));
+          };
+          anchorProto.dispatchEvent = function (event) {
+            const call = () => superProto.dispatchEvent.call(this, event);
+            return event instanceof RealMouseEvent && event.type === 'click' ? callHearingMissed(this, event.bubbles, call) : call();
+          };
+        }
+
+        const originalOpen = window.open;
+        window.open = function (url) {
+          realParent.postMessage({
+            type: "openExternal",
+            href: url,
+          }, "*");
+        };
+
+        window.addEventListener('error', (event) => {
+          realParent.postMessage({ type: 'console', message: 'Uncaught Error: ' + event.message }, '*');
+        });
+        const { failedLoadText, forwardConsole } = (() => {
+          function failedLoadText(r){try{const t=r;if(t.isTrusted!==!0||t.type!=="error")return;const e=t.target,i=e.complete===!1||e.naturalWidth>0||e.error===null;if(e.nodeType!==1||i)return;const n=e.currentSrc!==e.src&&e.currentSrc||e.getAttribute("src")||e.getAttribute("href");return n?`Couldn\u2019t load ${n.length>200?n.slice(0,100)+"\u2026"+n.slice(-100):n}`:void 0}catch{return}}function forwardConsole(r,t){const e=String,i=o=>{try{return failedLoadText(o)??e(o??"")}catch{return"[object Object]"}},n=[["log",""],["error","Error: "],["warn","Warning: "]];for(const[o,s]of n){const u=r[o];r[o]=(...c)=>{u.apply(r,c),t(s+c.map(i).join(" "))}}}
+          return { failedLoadText, forwardConsole };
+        })();
+        // Only for a page that still shows nothing a second later: one that draws usually works on after a refused sound or a failed side call.
+        // A frame hidden behind the code view has no height, so a full-window canvas there would read as empty.
+        window.addEventListener('unhandledrejection', (event) => {
+          // Read now: within the second, the page can point the same element at another file.
+          const failedLoad = failedLoadText(event.reason);
+          setTimeout(() => {
+            if (event.defaultPrevented || document.readyState === 'loading' || !window.innerHeight) return;
+            for (const el of document.querySelectorAll('body *')) {
+              if (el.getBoundingClientRect().height > 0) return;
+            }
+            if (document.body?.innerText.trim()) return;
+            realParent.postMessage({ type: 'console', message: 'Uncaught Error: ' + (event.reason?.message || failedLoad || event.reason) }, '*');
+          }, 1000);
+        });
+
+        try {
+          (() => {
+            const u=URL;function guardAgainstLeaving(t,d,g){const{navigation:n}=t;if(t===t.top||!(n instanceof t.EventTarget&&"currentEntry"in n))return()=>{};const{document:o,navigator:s}=t,i="userAgentData"in s,v=i?/^about:/:/^(?!https?:|data:|blob:)/,c=a=>{const{canIntercept:f,destination:l,downloadRequest:h}=a;if(a.defaultPrevented||!a.cancelable||f||h!==null||v.test(l.url)||(a.preventDefault(),!o.hasFocus()||!i&&o.activeElement?.matches(":read-write")))return;const e=new u(l.url),r=new u(o.baseURI);e.protocol==="blob:"||e.origin!==r.origin?s.userActivation?.isActive!==!1&&d(e.href):i&&e.hash&&e.pathname+e.search===r.pathname+r.search&&g?.(e.hash.slice(1))};return n.addEventListener("navigate",c),()=>n.removeEventListener("navigate",c)}
+            guardAgainstLeaving(window, (href) => followLink(href, ""), (fragment) => {
+              if (false) moveAddress(fragment);
+              scrollToFragment(fragment, document.activeElement ?? document.documentElement);
+            });
+          })();
+        } catch (e) {}
+
+        // Before sendSubmitEvents, which wraps addEventListener.
+        try {
+          (() => {
+            function hearStoppedLinkClicks(o,l){const i=Reflect.get(o.EventTarget.prototype,"addEventListener"),r=o.setTimeout.bind(o);o.addEventListener("click",t=>{const s=t.target.closest?.("a, area[href], input, label, select, summary, textarea");if(!s?.matches("a, area")||!(t.isTrusted||s.hasAttribute("download")))return;const a=t.composedPath(),n=a.slice(a.indexOf(s),-1),c=e=>{e===t&&t.cancelBubble&&!t.defaultPrevented&&l(t,s)};for(const e of n)i.call(e,"click",c);r(()=>{for(const e of n)e.removeEventListener("click",c)})},!0)}
+            hearStoppedLinkClicks(window, (event, linkEl) => {
+              // Only websites and files. A javascript:, #id or relative link is often a button that the page answers itself.
+              const href = resolvedHref(linkEl);
+              const elsewhere = /^(https?|blob-request|data):/.test(href) && !href.startsWith(new RealURL(linkEl.baseURI).origin + "/");
+              if (elsewhere && !linkEl.isContentEditable) onLinkClick(event);
+            });
+          })();
+        } catch (e) {}
+
+        try {
+          if (false) (() => {
+            const z=/^(text|search|url|tel|email|password|number|date|month|week|time|datetime-local)$/;function sendSubmitEvents(o,x){const{document:d,SubmitEvent:K}=o,{apply:C,get:m,getPrototypeOf:D}=Reflect,{stringify:I}=JSON,{max:R}=Math,q=String,s=o.HTMLFormElement.prototype,V=o.Document.prototype,p=m(s,"requestSubmit");let M=!p;const u=d.createElement("form");if(u.addEventListener("submit",t=>{M=!0,t.preventDefault(),t.stopPropagation()}),d.documentElement.append(u),u.requestSubmit?.(),u.remove(),M)return()=>{};const k=o.setTimeout.bind(o),_=o.clearTimeout.bind(o),c=(t,e)=>m(s,e,t),E=new WeakSet,H=t=>/^(submit|image)$/.test(t.type),f=(t,e)=>{if(E.has(t)||!c(t,"isConnected"))return;const n=V.hasFocus.call(d)?"reportValidity":"checkValidity";E.add(t);const r=(c(t,"noValidate")||e?.formNoValidate||s[n].call(t))&&s.dispatchEvent.call(t,new K("submit",{bubbles:!0,cancelable:!0,submitter:e}));E.delete(t),r&&(e?.formMethod||c(t,"method"))==="dialog"&&s.closest.call(t,"dialog")?.close(e?.getAttribute("value")??void 0)},T=t=>t.composedPath().find(e=>e.tagName==="BUTTON"||e.tagName==="INPUT");let b=0,S=0;const O=t=>{b+=t.filter(({target:e,attributeName:n,oldValue:r})=>!n||s.getAttribute.call(e,n)!==r).length},g=new o.MutationObserver(O),h=t=>{O(g.takeRecords());const e=[...c(t,"elements")];return I([b,e.map(n=>[n.checked,q(n.value)])])},N=(t,e)=>{for(const n of[d,t.getRootNode()])g.observe(n,{subtree:!0,childList:!0,attributeOldValue:!0,characterData:!0});return _(S),S=k(()=>g.disconnect(),1e3),h(e)},v=()=>{b++};let L;const F=t=>{const e=T(t);L=t.type==="keydown"&&t.key==="Enter"&&e?.form?N(e,e.form):void 0},P=new WeakMap,W=t=>{const e=T(t);if(e?.form){const n=N(e,e.form);P.set(e,t.isTrusted&&!t.detail&&L||n)}},A=new WeakSet,y=o.EventTarget.prototype,U=Object.freeze({__proto__:null,apply(t,e,n){C(t,e,n),e&&n[0]==="click"&&A.add(e)}}),B=m(y,"addEventListener");y.addEventListener=new Proxy(B,U);const j=t=>{const e=x?.(t);return!!(e?e.onClick:t.onclick)},$=(t,e)=>{const n=t.composedPath(),r=R(n.indexOf(e.form),n.indexOf(e)+1),i=e.hasAttribute("type");return n.slice(0,r).some(l=>j(l)||!i&&A.has(l))},w=Object.entries({click:W,copy:v,DOMActivate:t=>{const e=T(t);t.isTrusted&&e?.form&&H(e)&&!e.matches(":disabled")&&!$(t,e)&&h(e.form)===P.get(e)&&f(e.form,e)},keydown:F,keypress:t=>{const e=t.composedPath()[0],{form:n}=e,r=a=>a.tagName==="INPUT"&&z.test(a.type);if(!t.isTrusted||t.key!=="Enter"||!n||!r(e))return;const i=e.getRootNode(),l=[...c(n,"elements"),...D(i).querySelectorAll.call(i,"input[type=image]")].filter(a=>a.form===n);if(l.filter(r).length===1&&!l.some(H)){const a=L;k(()=>{!t.defaultPrevented&&h(n)===a&&f(n,null)})}},keyup:F,focusin:v,submit:v});for(const[t,e]of w)o.addEventListener(t,e,!0);return s.requestSubmit=function(t){p.call(this,t),f(this,t??null)},()=>{for(const[t,e]of w)o.removeEventListener(t,e,!0);s.requestSubmit=p,y.addEventListener=B}}
+            sendSubmitEvents(window);
+          })();
+        } catch (e) {}
+
+        try {
+          (() => {
+            const m=1e3,b=Reflect.apply;function lacksWebgl(e,l=Object.getOwnPropertyDescriptor(e.HTMLCanvasElement.prototype,"getContext")?.value){if(typeof e.WebGLRenderingContext!="function")return!0;if(typeof l!="function")return!1;const u=e.document.createElement("canvas"),o=b(l,u,["webgl"])??b(l,u,["experimental-webgl"]);return o instanceof e.WebGLRenderingContext&&o.getExtension("WEBGL_lose_context")?.loseContext(),o===null}function watchWebgl(e,l){const u=e.setTimeout.bind(e),o=e.HTMLCanvasElement.prototype,i=Object.getOwnPropertyDescriptor(o,"getContext"),f=i?.value;if(!i||typeof f!="function")return()=>{};let s=!1,d=!1,p=!1,c=null;const g=new WeakSet,h=new WeakSet,C=t=>{const{width:n,height:r}=t.getBoundingClientRect();return t.isConnected&&t.ownerDocument===e.document&&n>0&&r>0},a=()=>{d||(d=p)},L=(t,n,r)=>{if(n!=="webgl"&&n!=="webgl2"&&n!=="experimental-webgl"){r&&h.add(t);return}if(r){c=!0;return}s||g.has(t)||(c??(c=!lacksWebgl(e,f)),!c&&(g.add(t),e.addEventListener("error",a),e.addEventListener("unhandledrejection",a),p=!0,u(()=>{p=!1},0),u(()=>{!s&&!h.has(t)&&(d||C(t))&&(s=!0,l())},1e3)))};return Object.defineProperty(o,"getContext",{...i,value:function(...n){const r=b(f,this,n);try{L(this,n[0],r!==null)}catch{}return r}}),()=>{s=!0,e.removeEventListener("error",a),e.removeEventListener("unhandledrejection",a),Object.defineProperty(o,"getContext",i)}}
+            watchWebgl(window, () => realParent.postMessage({ type: 'webglUnavailable' }, '*'));
+          })();
+        } catch (e) {}
+
+        try {
+          (() => {
+            const H=Reflect.apply,x=/^(pointer|mouse)(down|up)$|^touch(start|end)$|^click$/,R=500;function gateFocus(t,M){const o=t.document,a=o.hasFocus.bind(o),m=t.setTimeout.bind(t),g=t.queueMicrotask.bind(t),y=t.performance.now.bind(t.performance),L=t.Element;let l=null,i={},E=null,f=!1,d=!1,p=0;const r=(e,n)=>{const s=e,b=s[n];return s[n]=function(...v){const k=t.event;if(a()||y()<p||k?.isTrusted&&x.test(k.type)){H(b,this,v);return}E=o.activeElement,this instanceof L?(this===l||!f)&&(i={...this===l&&i,[n]:v},l=this,f=!0,g(()=>f=!1)):l??(l=o.body),d||(d=!0,M())},()=>{s[n]=b}},S=[r(t,"focus"),r(t.HTMLElement.prototype,"focus"),r(t.SVGElement.prototype,"focus"),r(t.HTMLInputElement.prototype,"select"),r(t.HTMLTextAreaElement.prototype,"select")];let u=null;const T=()=>{const e=u;if(u=null,!a())return;const n=l,s=i;l=null,i={},(o.activeElement===o.body||e===null&&o.activeElement===E)&&o.getSelection()?.isCollapsed!==!1&&(e===null||e==="mouse")&&(n?.localName==="iframe"&&n.blur(),n?.focus({...s.focus?.[0],...e!==null&&{preventScroll:!0}}),s.select&&n?.select())},h=new AbortController,c=(e,n,s=!1)=>t.addEventListener(e,n,{capture:s,signal:h.signal});c("pointerdown",e=>u=e.pointerType,!0),c("pointercancel",()=>u=null,!0),c("blur",()=>{u=null,p=0});for(const e of["pointerdown","contextmenu"])c(e,n=>{n.isTrusted&&(n.button>0||e==="contextmenu")&&(p=y()+R)},!0);return c("click",e=>{e.isTrusted&&u!==null&&!a()&&t.focus(),m(T,0)},!0),c("focus",()=>{d=!1,m(()=>u??T(),0)},!0),()=>{h.abort(),l=null,S.forEach(e=>e())}}
+            gateFocus(window, () => realParent.postMessage({ type: 'focusRefused' }, '*'));
+          })();
+        } catch (e) {}
+
+        // Last, so that if this throws, everything above is already set up.
+        forwardConsole(window.console, (line) => realParent.postMessage({ type: 'console', message: line }, '*'));
+      })();
+    </script>
+  <style id="claude-scrollbar">@layer claude-scrollbar{*{scrollbar-width:thin}html{scrollbar-color:rgb(128 128 128 / 50%) transparent}}</style><script>
+(function(){"use strict";if(window.__coworkHtmlReviewGuest)return;window.__coworkHtmlReviewGuest=2;var READY_TYPE="__cowork_html_review_ready__";var SEL_CLASS="__cwhr-sel";var CONTEXT_LEN=32;var EXACT_CAP=1000;var port=null;var mode=false;var chordLive=false;var altLive=false;var altText=false;var aiming=false;var altPress=false;var tookWords=false;var pointerEl=null;var overField=false;var pins=[];var quotes=[];var quoteRanges=Object.create(null);var hoverEl=null;var selected=null;var hasTextSel=false;var rafPending=false;var _MessageChannel=window.MessageChannel;var _topPost=window.top.postMessage.bind(window.top);var _frame=window.frameElement;function scaled(px){return _frame&&_frame.offsetWidth?px*_frame.getBoundingClientRect().width/ _frame.offsetWidth:px;}function scaledBox(r){var k=scaled(1);return{x:r.left*k,y:r.top*k,w:r.width*k,h:r.height*k};}function visibleText(el){var t=typeof el.innerText==="string"?el.innerText:(el.textContent||"");return t.replace(/\s+/g," ").trim();}var BUBBLE_CURSOR= "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'24'%20height%3D'24'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20d%3D'M12%20.5h0A11.5%2011.5%200%200%201%2023.5%2012v0A11.5%2011.5%200%200%201%2012%2023.5H2.5a2%202%200%200%201-2-2V12A11.5%2011.5%200%200%201%2012%20.5Z'%20fill%3D'%23fff'%20stroke%3D'rgba(0%2C0%2C0%2C0.22)'%20stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E\") 1 23, url(\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAACjklEQVR4AbRWS2gaURR9TGpiFTUEWpKQkA+EruqizWcRSBRT/G8KKpXiyo0ra1fVNiDFLmypFUo3iht/iO4Uay1FGwtFECl1p6KWLly4CGqrSMTY+wRFQ7WhGYd7Zu697845b+7M8B6BJh+UxcXFG3a7XeTxeHQAC+C12+1+ZLPZhHgMbp8FjLWxAkaj8U48Hg8lEomfIpEoLBaLLTKZTAd4LJFI3kD8HsZ+xGKxoMFgYI9T+JvAtUAg8FylUn3hcDj8ra0t6vLyMmKxWIhCofSAfZyDMRqXy+Wr1eqvPp/vKYjMAEZsRMDpdN6MRCKf+Xz+8cbGBm2kckIAtXShUGgKh8Mnfr9/Ybh0IKDT6a4vLS19EggE+wwGY7jmUj6TyUTQyv35+fmP0MbBexkISKVS+97e3u1LsU0oAo67Go3G1i/pCZjN5t3Nzc0H/zPzPlH/ip8EWvbQYrHs4hwWmN3e3n62traGfZy7MtbX12fYbPYTIKIQOzs7C6urq/cgINVWVlaO4EtjEXq9nken06mksgMZtJthtVp5xNzcHBsEIEWu0Wg0RKVS2USz2WTigFx6hPCkMTfRarXgB6WQzd/j63Q6bdK+nB7j0KnRaCCCIMpTE4D2oEql8m1qAvV6/VSr1U5PIJvN+qFjv6fyBIVC4ZfD4XgJAmekC9RqNZROp1+FQqESCCDSBWCVO1EoFC8wOQZpAnjm0Wj0O/xX94H4HNAzotvtNnreFU6lUgllMplAMpnclcvlp8NURC6Xi8BLGc5N9NvtNqpWq6hcLqN8Pn8OLUkAMe/g4EAOG4WzizcTJpPpA6zFIpfL9Ra2I45/IRgM2lKp1LtisXjs9XpvHR4eHimVythF4n78BwAA//8r8OPFAAAABklEQVQDAPCY8Oae0TJxAAAAAElFTkSuQmCC\") 1 23, default";function injectStyle(){var style=document.createElement("style");var ANY=":not(#__cwhr_)";var MODE="html[data-cwhr-mode]";var COMPOSING=MODE+"[data-cwhr-composing]";var AIM="html[data-cwhr-aim]";style.textContent="."+SEL_CLASS+"{outline:1px solid hsl(40 70% 40%) !important;outline-offset:0;}"+MODE+ANY+","+MODE+" "+ANY+"{cursor:"+BUBBLE_CURSOR+" !important;}"+COMPOSING+ANY+","+COMPOSING+" "+ANY+"{cursor:default !important;}"+AIM+ANY+","+AIM+" "+ANY+"{cursor:"+BUBBLE_CURSOR+" !important;}";(document.head||document.documentElement).appendChild(style);}function isUnique(sel){try{return document.querySelectorAll(sel).length===1;}catch(e){return false;}}function hasInvisibles(s){for(var i=0;i<s.length;i++){var c=s.codePointAt(i);if(c>0xffff)i++;if(c<=0x1f||c===0x061c||c===0x070f||c===0xad||(c>=0x7f&&c<=0x9f)||c===0x115f||c===0x1160||c===0x180e||(c>=0x200b&&c<=0x200f)||(c>=0x202a&&c<=0x202e)||(c>=0x2060&&c<=0x2064)||(c>=0x2066&&c<=0x2069)||c===0x3164||c===0xfeff||(c>=0xfff9&&c<=0xfffb)||c===0xffa0||(c>=0xe0000&&c<=0xe007f)){return true;}}return false;}function escapeAttr(v){return String(v).replace(/\\/g,"\\\\").replace(/"/g,'\\"');}function selectorFor(el){if(el.id&&!hasInvisibles(el.id)&&isUnique("#"+CSS.escape(el.id))){return"#"+CSS.escape(el.id);}for(var i=0;i<el.attributes.length;i++){var attr=el.attributes[i];if(attr.name.indexOf("data-")===0&&attr.value&&!hasInvisibles(attr.value)){var dataSel="["+attr.name+'="'+escapeAttr(attr.value)+'"]';if(isUnique(dataSel))return dataSel;}}var parts=[];var cur=el;while(cur&&cur!==document.body&&cur.nodeType===1&&parts.length<10){var sel=cur.tagName.toLowerCase();var parent=cur.parentElement;if(parent){var sameTag=[];for(var c=0;c<parent.children.length;c++){if(parent.children[c].tagName===cur.tagName)sameTag.push(parent.children[c]);}if(sameTag.length>1){sel+=":nth-of-type("+(sameTag.indexOf(cur)+1)+")";}}parts.unshift(sel);if(parent&&parent.id&&!hasInvisibles(parent.id)&&isUnique("#"+CSS.escape(parent.id))){parts.unshift("#"+CSS.escape(parent.id));return parts.join(" > ");}cur=parent;}if(cur===document.body){parts.unshift("body");return parts.join(" > ");}return":not(*)";}function descriptorFor(el){var tag="<"+el.tagName.toLowerCase()+">";var idPart=el.id?" #"+el.id:"";var text=visibleText(el).slice(0,60);var textPart=text?' "'+text+'"':"";var section=el.parentElement;while(section&&(!section.id||section.id.indexOf("artifacts-component-root")===0)){section=section.parentElement;}var sectionPart=section&&section.id?" in #"+section.id:"";return(tag+idPart+textPart+sectionPart).slice(0,400);}function textOffset(node,offset){var body=document.body;if(!body)return-1;try{var pre=document.createRange();pre.selectNodeContents(body);pre.setEnd(node,offset);return pre.toString().length;}catch(e){return-1;}}function rangeForOffsets(start,end){var body=document.body;if(!body)return null;var walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);var acc=0;var range=document.createRange();var haveStart=false;var t;while((t=walker.nextNode())){var next=acc+t.length;if(!haveStart&&start<next){range.setStart(t,start-acc);haveStart=true;}if(haveStart&&end<=next){range.setEnd(t,end-acc);return range;}acc=next;}return null;}function locateQuote(text,q){var ex=q.exact;if(!ex)return null;var hint=q.startOffset>=0?q.startOffset:0;if(text.slice(hint,hint+ex.length)===ex){return{start:hint,end:hint+ex.length};}var best=-1;var bestScore=-1;var bestDist=Infinity;var scanned=0;for(var idx=text.indexOf(ex);idx!==-1&&++scanned<=1000;idx=text.indexOf(ex,idx+1)){var before=text.slice(Math.max(0,idx-CONTEXT_LEN),idx);var after=text.slice(idx+ex.length,idx+ex.length+CONTEXT_LEN);var sc=0;for(var i=1;i<=q.prefix.length&&i<=before.length;i++){if(q.prefix[q.prefix.length-i]!==before[before.length-i])break;sc++;}for(var j=0;j<q.suffix.length&&j<after.length;j++){if(q.suffix[j]!==after[j])break;sc++;}var dist=Math.abs(idx-hint);if(sc>bestScore||(sc===bestScore&&dist<bestDist)){best=idx;bestScore=sc;bestDist=dist;}}return best===-1?null:{start:best,end:best+ex.length};}function collectLineRects(range,cap){var out=[];var rects=range.getClientRects();for(var i=0;i<rects.length&&out.length<cap;i++){var r=rects[i];if(r.width>0&&r.height>0){out.push(scaledBox(r));}}return out;}function reportTextSel(full,alt){if(!port)return;var sel=window.getSelection();var r=sel&&!sel.isCollapsed&&sel.rangeCount>0?sel.getRangeAt(0):null;if(!r||!document.body||!document.body.contains(r.commonAncestorContainer)){if(hasTextSel){hasTextSel=false;port.postMessage({type:"textClear"});}return;}hasTextSel=true;var br=r.getBoundingClientRect();var msg={type:"textCapture",rect:scaledBox(br),lineRects:collectLineRects(r,80),};if(full){var live=document.body.textContent||"";var so=textOffset(r.startContainer,r.startOffset);var eo=textOffset(r.endContainer,r.endOffset);if(so<0||eo<0||eo<=so){hasTextSel=false;port.postMessage({type:"textClear"});return;}var capped=Math.min(eo,so+EXACT_CAP);if(capped<eo){var hc=live.charCodeAt(capped-1);if(hc>=0xd800&&hc<=0xdbff)capped--;}if(capped<=so){port.postMessage(msg);return;}var pStart=Math.max(0,so-CONTEXT_LEN);var pc=live.charCodeAt(pStart);if(pc>=0xdc00&&pc<=0xdfff)pStart++;var sEnd=Math.min(live.length,capped+CONTEXT_LEN);if(sEnd<live.length){var sc=live.charCodeAt(sEnd-1);if(sc>=0xd800&&sc<=0xdbff)sEnd--;}msg.exact=live.slice(so,capped);msg.prefix=live.slice(pStart,so);msg.suffix=live.slice(capped,sEnd);msg.startOffset=so;msg.endOffset=capped;msg.alt=alt===true;}port.postMessage(msg);}function clearSelection(){if(selected){selected.classList.remove(SEL_CLASS);selected=null;}}var cursorPending=false;var cursorX=-1;var cursorY=-1;function flushCursor(){cursorPending=false;if(!port)return;var hover=null;if(hoverEl&&hoverEl.nodeType===1&&hoverEl!==document.body&&hoverEl!==document.documentElement){var r=hoverEl.getBoundingClientRect();if(r.width>0||r.height>0){hover=scaledBox(r);}}port.postMessage({type:"cursor",x:scaled(cursorX),y:scaled(cursorY),hover:hover});}function scheduleCursor(){if(!cursorPending){cursorPending=true;requestAnimationFrame(flushCursor);}}function isField(t){return!!t&&(t.isContentEditable===true||t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT");}function aims(ev){return altLive&&!mode&&!overField&&ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&!ev.shiftKey&&!document.pointerLockElement&&!document.fullscreenElement;}function setAiming(on){if(on===aiming)return;aiming=on;document.documentElement.toggleAttribute("data-cwhr-aim",on);if(!on&&!mode)hideHover();}function deepTarget(ev){return ev.composedPath?ev.composedPath()[0]:ev.target;}function onAltKey(ev){if(altPress)return;setAiming(!!pointerEl&&aims(ev));if(aiming){hoverEl=pointerEl;cursorX=cursorY=0;scheduleCursor();}}function onMouseDown(ev){overField=isField(deepTarget(ev));altPress=ev.button===0&&aims(ev);if(!altPress)return;window.focus();var s=window.getSelection();if(s&&!s.containsNode(ev.target,true))s.removeAllRanges();}function onMouseMove(ev){pointerEl=ev.target;if(!(ev.buttons&1)){altPress=false;overField=isField(deepTarget(ev));setAiming(aims(ev));}if(!(mode||aiming)||!port)return;var de=document.documentElement;if(ev.clientX>=de.clientWidth||ev.clientY>=de.clientHeight){cursorX=-1;cursorY=-1;hoverEl=null;scheduleCursor();return;}cursorX=ev.clientX;cursorY=ev.clientY;hoverEl=ev.target;scheduleCursor();}function hideHover(){cursorX=-1;cursorY=-1;hoverEl=null;scheduleCursor();}function onMouseLeave(){pointerEl=null;setAiming(false);if(mode&&port)hideHover();}function onClick(ev){if(!port)return;var alt=altPress&&!mode&&ev.detail>0;altPress=false;if(!mode&&!alt){var s=window.getSelection();if(!s||s.isCollapsed)port.postMessage({type:"clickAway"});return;}ev.preventDefault();ev.stopImmediatePropagation();if(alt&&tookWords)return;var el=ev.target;if(!el||el.nodeType!==1||el===document.documentElement)return;if(el===document.body&&el.firstElementChild){}clearSelection();selected=el;el.classList.add(SEL_CLASS);var rect=el.getBoundingClientRect();var pinX=rect.width>0?(ev.clientX-rect.left)/ rect.width:0.5;var pinY=rect.height>0?(ev.clientY-rect.top)/ rect.height:0.5;port.postMessage({type:"capture",selector:selectorFor(el).slice(0,1000),textHint:visibleText(el).slice(0,300),descriptor:descriptorFor(el),pinX:Math.min(1,Math.max(0,pinX)),pinY:Math.min(1,Math.max(0,pinY)),clientX:scaled(ev.clientX),clientY:scaled(ev.clientY),rectLeft:scaled(rect.left),rectTop:scaled(rect.top),alt:alt,});}var keyEl=null;var keyAt=-1;function collectBlocks(el,out){for(var c=el.firstElementChild;c&&out.length<2000;c=c.nextElementSibling){var drawn=c.getClientRects().length>0;var own=/^(tr|img|svg|canvas|video|iframe|input|select|textarea|button|pre)$/i.test(c.tagName);for(var n=c.firstChild;n&&!own;n=n.nextSibling)own=n.nodeType===3&&/\S/.test(n.data);if(drawn&&own)out.push(c);var inner=!own||c.querySelector("p,h1,h2,h3,h4,h5,h6,li")?c:null;if(inner&&(drawn||getComputedStyle(c).display==="contents"))collectBlocks(inner,out);}return out;}function step(by){if(!mode||by===null)return onMouseLeave();var blocks=collectBlocks(document.body,[]);var i=blocks.indexOf(keyEl);if(i<0&&keyEl)i=keyAt;if(i<0)i=blocks.findIndex(function(b){return b.getBoundingClientRect().top>=0;});else i+=by;i=Math.max(0,Math.min(blocks.length-1,i));keyEl=hoverEl=blocks[i]||null;keyAt=i;if(!keyEl)return;keyEl.scrollIntoView({block:"nearest",inline:"nearest",behavior:"instant"});cursorX=cursorY=0;scheduleCursor();var tag=keyEl.tagName.toLowerCase();var label=keyEl.getAttribute("aria-label");var drawn=tag==="svg"||tag==="canvas"||keyEl.getAttribute("role")==="img";var text=(drawn&&label)||visibleText(keyEl)||keyEl.getAttribute("alt")||label||"";port.postMessage({type:"block",text:text.slice(0,300),tag:tag,index:i,count:blocks.length});}function pick(){if(!mode||!keyEl||!keyEl.isConnected)return;var r=keyEl.getBoundingClientRect();var nothing=function(){};onClick({target:keyEl,clientX:Math.max(0,r.left)+Math.min(12,r.width/ 2),clientY:Math.max(0,r.top)+Math.min(12,r.height/ 2),preventDefault:nothing,stopImmediatePropagation:nothing,});}function reportRects(){rafPending=false;if(!port)return;if(selected){var sr=scaledBox(selected.getBoundingClientRect());port.postMessage({type:"selRect",left:sr.x,top:sr.y,w:sr.w,h:sr.h,found:(sr.w>0||sr.h>0)&&document.documentElement.contains(selected),});}var rects=[];for(var i=0;i<pins.length;i++){var p=pins[i];var el=null;try{el=document.querySelector(p.selector);}catch(e){el=null;}if(!el){rects.push({id:p.id,x:0,y:0,found:false});continue;}var r=el.getBoundingClientRect();if(r.width===0&&r.height===0){rects.push({id:p.id,x:0,y:0,found:false});continue;}rects.push({id:p.id,x:scaled(r.left+p.pinX*r.width),y:scaled(r.top+p.pinY*r.height),found:true,});}var quoteRects=[];if(quotes.length>0){var live=null;for(var qi=0;qi<quotes.length;qi++){var q=quotes[qi];var qr=quoteRanges[q.id];if(qr===undefined){if(live===null){live=(document.body&&document.body.textContent)||"";}var loc=locateQuote(live,q);qr=(loc&&rangeForOffsets(loc.start,loc.end))||null;quoteRanges[q.id]=qr;}var qlr=qr?collectLineRects(qr,80):[];quoteRects.push(qlr.length>0?{id:q.id,found:true,lineRects:qlr}:{id:q.id,found:false,lineRects:[]});}}if(revealId!==null&&!revealed&&reveal())return reportRects();sentScrollY=window.scrollY||0;port.postMessage({type:"rects",rects:rects,quoteRects:quoteRects,scrollY:sentScrollY,reveal:revealId,});}var revealId=null;var revealed=false;function endReveal(){revealId=null;}function revealAgain(){revealed=false;scheduleRects();}function reveal(){var pin=pins.find(function(p){return p.id===revealId;});var range=quoteRanges[revealId];var el=null;try{el=pin?document.querySelector(pin.selector):range&&range.startContainer.parentElement;}catch(e){return;}if(!el||(pin?el:range).getBoundingClientRect().height===0)return;revealed=true;function spot(){var r=(pin?el:range).getBoundingClientRect();return{x:r.left+(pin?pin.pinX*r.width:1),y:r.top+(pin?pin.pinY*r.height:1),};}var at=spot();if(el.contains(document.elementFromPoint(at.x,at.y)))return;function centre(scroller,style,r){var p=spot();var locked=/hidden|clip/;var movesX=!locked.test(style.overflowX)&&(p.x<r.left||p.x>r.right);scroller.scrollBy({left:movesX?p.x-(r.left+r.right)/ 2:0,top:locked.test(style.overflowY)?0:p.y-(r.top+r.bottom)/ 2,behavior:"instant",});}var root=document.documentElement;for(var box=el;box!==root;box=box.parentElement){var own=getComputedStyle(box);if(box!==el||!pin)centre(box,own,box.getBoundingClientRect());if(own.position==="fixed")return true;}var page=getComputedStyle(root).overflow==="visible"?document.body:root;centre(window,getComputedStyle(page),new DOMRect(0,0,window.innerWidth,window.innerHeight));return true;}function scheduleRects(){if(rafPending)return;rafPending=true;var done=false;function run(){if(done)return;done=true;reportRects();}requestAnimationFrame(run);setTimeout(run,150);}var sentScrollY=0;function scheduleAnchoredRects(){if(selected||pins.length>0||quotes.length>0)scheduleRects();}function setMode(on){mode=!!on;setAiming(false);document.documentElement.toggleAttribute("data-cwhr-mode",mode);if(!mode){hoverEl=keyEl=null;if(altLive)hideHover();clearSelection();}}function setComposing(open){document.documentElement.toggleAttribute("data-cwhr-composing",!!open);}function onPortMessage(ev){var data=ev.data;if(!data)return;if(data.type==="mode")setMode(data.on);else if(data.type==="composing")setComposing(data.open);else if(data.type==="chordLive")chordLive=!!data.on;else if(data.type==="alt"){altLive=!!data.on;altText=!!data.text;setAiming(false);}else if(data.type==="step")step(data.by);else if(data.type==="pick")pick();else if(data.type==="reveal"){revealId=data.id;revealed=false;reportRects();}else if(data.type==="pins"){pins=Array.isArray(data.pins)?data.pins:[];scheduleRects();}else if(data.type==="quotes"){quotes=Array.isArray(data.quotes)?data.quotes:[];quoteRanges=Object.create(null);scheduleRects();}else if(data.type==="clearSelection"){clearSelection();}else if(data.type==="clearTextSel"){var ts=window.getSelection();if(ts)ts.removeAllRanges();if(hasTextSel)port.postMessage({type:"textClear"});hasTextSel=false;}else if(data.type==="restoreScroll"){var ry=Number(data.y);if(isFinite(ry)&&ry>0){window.scrollTo(0,ry);window.addEventListener("load",function(){window.scrollTo(0,ry);});}}}function start(){injectStyle();var channel=new _MessageChannel();port=channel.port1;port.onmessage=onPortMessage;_topPost({type:READY_TYPE,token:"ad364c5e-5bea-4ebd-8dec-6760b7275357"},"*",[channel.port2]);document.addEventListener("mousemove",onMouseMove,true);document.documentElement.addEventListener("mouseleave",onMouseLeave);document.addEventListener("click",onClick,true);function onSelCommit(){reportTextSel(true);}document.addEventListener("mousedown",onMouseDown,true);document.addEventListener("mouseup",function(){var s=window.getSelection();tookWords=altPress&&altText&&!!s&&/\S/.test(s.toString());reportTextSel(true,tookWords);},true);document.addEventListener("dragstart",function(ev){if(altPress)ev.preventDefault();},true);document.addEventListener("keyup",onSelCommit,true);document.addEventListener("keyup",onAltKey,true);document.addEventListener("keydown",onAltKey,true);window.addEventListener("blur",function(){setAiming(false);});document.addEventListener("selectionchange",function(){var s=window.getSelection();if(hasTextSel&&(!s||s.isCollapsed))reportTextSel(false);});document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&port)port.postMessage({type:"dismiss"});if(chordLive&&port&&ev.altKey){var editable=isField(deepTarget(ev));if(!editable&&ev.code==="KeyC"&&!ev.metaKey&&!ev.ctrlKey&&!ev.shiftKey)ev.preventDefault();if(!ev.repeat){port.postMessage({type:"chord",key:ev.key,code:ev.code,meta:ev.metaKey,ctrl:ev.ctrlKey,shift:ev.shiftKey,composing:ev.isComposing===true,editable:editable,});}}},true);var textSelPending=false;function scheduleTextSel(){if(textSelPending)return;textSelPending=true;requestAnimationFrame(function(){textSelPending=false;reportTextSel(false);});}function onLayoutChange(){scheduleRects();if((mode||aiming)&&hoverEl)scheduleCursor();if(hasTextSel)scheduleTextSel();}window.addEventListener("scroll",onLayoutChange,true);window.addEventListener("resize",onLayoutChange);window.addEventListener("resize",revealAgain);window.addEventListener("load",revealAgain);["wheel","pointerdown","mousedown","keydown"].forEach(function(type){window.addEventListener(type,endReveal,{capture:true,passive:true});});var observer=new MutationObserver(function(){quoteRanges=Object.create(null);scheduleAnchoredRects();if(hasTextSel)scheduleTextSel();});function observe(){if(document.body)observer.observe(document.body,{childList:true,subtree:true});}if(document.body)observe();else document.addEventListener("DOMContentLoaded",observe);setInterval(function(){if((window.scrollY||0)!==sentScrollY)scheduleRects();else scheduleAnchoredRects();},2000);}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",start);}else{start();}})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare table – many events at once</title>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#121212; --panel:#1a1a19; --raise:#232321; --row:#2a2a27; --line:#2e2e2b; --line2:#3a3a36;
+  --text:#f1efe9; --mute:#9b988f; --dim:#6d6b64; --gold:#d9b25f; --same:#8fc7a0; --focus:#8ab4ff;
+}
+*{box-sizing:border-box;margin:0}
+body{background:#0c0c0c;color:var(--text);font-family:Raleway,system-ui,sans-serif;line-height:1.5;padding:32px 20px 64px}
+h1.page{font-size:14px;font-weight:600;color:var(--mute);margin-bottom:6px}
+p.hint{font-size:13px;color:var(--dim);margin-bottom:16px;max-width:76ch}
+.tbar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--raise);color:var(--text);font:600 13px Raleway,sans-serif;cursor:pointer;white-space:nowrap}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn:hover{border-color:var(--mute)}
+.btn.solid{background:var(--text);color:#141414;border-color:var(--text)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.stage{display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start}
+.frame{position:relative;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;container-type:inline-size}
+.frame.wide{flex:1 1 700px;min-width:320px;height:680px}
+.frame.phone{width:390px;height:780px;border-radius:30px;border-width:6px;border-color:#2a2a28}
+.cap{position:absolute;left:14px;top:12px;font-size:12px;color:var(--dim);z-index:1}
+
+/* timeline map: fills the frame until compare is active, then shrinks */
+.map{position:relative;flex:1;min-height:0;transition:flex-basis .3s ease;background:repeating-linear-gradient(90deg,transparent 0 79px,#181817 79px 80px)}
+.tbl .map{flex:0 0 190px}
+.mi{position:absolute;left:28px;right:28px;bottom:54%;height:120px}
+.tbl .mi{bottom:30px;height:120px}
+.ax{position:absolute;left:0;right:0;bottom:0;border-top:1px solid var(--line2)}
+.tk{position:absolute;top:100%;margin-top:7px;transform:translateX(-50%);font:500 11px Raleway,sans-serif;color:var(--dim);font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums}
+.era{position:absolute;height:22px;border-radius:6px;font-size:11px;font-weight:700;padding:2px 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#121212;background:var(--c);opacity:.92}
+.pv{position:absolute;bottom:0;width:0}
+.pv .dt{position:absolute;left:-6px;bottom:-6px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+.pv .st{position:absolute;left:0;bottom:0;border-left:1px solid var(--c);opacity:.6}
+.pv .lb{position:absolute;left:0;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;color:var(--c)}
+
+/* event card stub (before compare) */
+.stub{position:absolute;left:16px;bottom:16px;width:min(380px,calc(100% - 32px));background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.tbl .stub{display:none}
+.pill{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:rgba(229,112,90,.14);color:#e5705a;border:1px solid rgba(229,112,90,.35)}
+.stub h2{font-size:20px;font-weight:800;margin:8px 0 2px;line-height:1.2}
+.stub .d{font-size:13px;color:var(--mute);margin-bottom:12px}
+.stub .btn{flex:1}.stub .rb{display:flex;gap:8px}
+
+/* compare panel */
+.panel{display:none;flex:1;min-height:0;flex-direction:column;background:var(--panel);border-top:1px solid var(--line2);border-radius:18px 18px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.45);position:relative;z-index:2}
+.tbl .panel{display:flex}
+.ph{flex:none;display:flex;align-items:center;gap:8px;padding:14px 16px 8px}
+.ph h2{font-size:18px;font-weight:800}
+.ph .sub{font-size:13px;color:var(--mute);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line2);background:var(--raise);color:var(--text);cursor:pointer}
+.ib svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.ib:hover{border-color:var(--mute)}
+.cols{flex:none;display:flex;align-items:center;gap:6px;padding:4px 16px 10px;overflow-x:auto;scrollbar-width:none}
+.cols span{font-size:12px;color:var(--dim);margin-right:4px;white-space:nowrap}
+.cc{flex:none;font:600 12px Raleway,sans-serif;color:var(--mute);background:none;border:1px solid var(--line2);border-radius:999px;padding:4px 11px;cursor:pointer}
+.cc[aria-pressed=true]{color:var(--text);background:var(--row)}
+.tw{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;border-top:1px solid var(--line)}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:560px}
+th{position:sticky;top:0;z-index:2;background:var(--panel);text-align:left;font-size:12px;font-weight:700;color:var(--mute);padding:10px 14px;border-bottom:1px solid var(--line2);white-space:nowrap}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+th button:hover{color:var(--text)}
+th[aria-sort] button{color:var(--text)}
+td{padding:14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th:first-child,td:first-child{position:sticky;left:0;background:var(--panel);padding-left:16px}
+th:first-child{z-index:3}
+td:first-child{z-index:1;min-width:190px}
+tbody tr:hover td{background:#1e1e1d}
+.nm{display:flex;gap:10px;align-items:flex-start}
+.nm i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--c)}
+.nm b{display:block;font-size:15px;line-height:1.3}
+.nm small,.s{display:block;font-size:12px;color:var(--dim)}
+.nm em{font-style:normal;color:var(--gold)}
+.n{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.mb{display:block;height:3px;border-radius:3px;background:var(--line);margin-top:7px;width:96px;overflow:hidden}
+.mb u{display:block;height:100%;background:var(--mute);border-radius:3px}
+.tg{display:flex;flex-wrap:wrap;gap:5px;min-width:130px}
+.tg span{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--mute)}
+.tg span.some{color:var(--same);border-color:rgba(143,199,160,.45);background:rgba(143,199,160,.09)}
+.sm{min-width:240px;max-width:340px;color:#cfccc3;font-size:13px;line-height:1.5}
+.x{width:44px;padding-right:12px;text-align:right}
+.x button{width:30px;height:30px;border-radius:50%;border:0;background:none;color:var(--dim);cursor:pointer}
+.x button:hover{background:var(--row);color:var(--text)}
+.x svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.addrow td{padding:10px 16px;border-bottom:0}
+.addrow button{all:unset;cursor:pointer;display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--mute);padding:6px 4px}
+.addrow button:hover{color:var(--text)}
+.addrow svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+
+/* add-event menu (same search list as the compare picker) */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:4;display:none}
+.menu{position:absolute;z-index:5;left:50%;top:44px;transform:translateX(-50%);width:min(440px,calc(100% - 28px));max-height:calc(100% - 88px);display:none;flex-direction:column;background:var(--panel);border:1px solid var(--line2);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.7);overflow:hidden}
+.open{display:flex}.scrim.open{display:block}
+.menu input{background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);font:500 15px Raleway,sans-serif;padding:14px 16px;outline:none}
+.menu input::placeholder{color:var(--dim)}
+.ml{overflow:auto;padding:6px}
+.mo{display:grid;grid-template-columns:12px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:9px 10px;border:0;border-radius:10px;background:none;color:var(--text);font-family:inherit;cursor:pointer}
+.mo[aria-selected=true]{background:var(--row)}
+.mo .k{width:10px;height:10px;border-radius:3px}.k.Era{background:#3fae4d}.k.Event{background:#f0553b}
+.mo b{font-size:14px}.mo small{display:block;font-size:12px;color:var(--mute)}
+.mo .g{font-size:12px;font-weight:700;color:var(--mute);text-align:right}
+.none{padding:22px;text-align:center;color:var(--mute);font-size:14px}
+
+@container (max-width:520px){
+  .tbl .map{flex-basis:170px}
+  .ph{padding:12px 12px 6px}
+  td,th{padding-left:12px;padding-right:12px}
+  td:first-child{min-width:170px}
+}
+@media (prefers-reduced-motion:reduce){.map{transition:none}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:#111;font:600 13px Raleway,sans-serif;padding:9px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.show{opacity:1}
+@media (max-width:480px){.frame.phone{width:100%}}
+</style>
+<style>.__cwhr-sel{outline:1px solid hsl(40 70% 40%) !important;outline-offset:0;}html[data-cwhr-mode]:not(#__cwhr_),html[data-cwhr-mode] :not(#__cwhr_){cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'24'%20height%3D'24'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20d%3D'M12%20.5h0A11.5%2011.5%200%200%201%2023.5%2012v0A11.5%2011.5%200%200%201%2012%2023.5H2.5a2%202%200%200%201-2-2V12A11.5%2011.5%200%200%201%2012%20.5Z'%20fill%3D'%23fff'%20stroke%3D'rgba(0%2C0%2C0%2C0.22)'%20stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E") 1 23, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAACjklEQVR4AbRWS2gaURR9TGpiFTUEWpKQkA+EruqizWcRSBRT/G8KKpXiyo0ra1fVNiDFLmypFUo3iht/iO4Uay1FGwtFECl1p6KWLly4CGqrSMTY+wRFQ7WhGYd7Zu697845b+7M8B6BJh+UxcXFG3a7XeTxeHQAC+C12+1+ZLPZhHgMbp8FjLWxAkaj8U48Hg8lEomfIpEoLBaLLTKZTAd4LJFI3kD8HsZ+xGKxoMFgYI9T+JvAtUAg8FylUn3hcDj8ra0t6vLyMmKxWIhCofSAfZyDMRqXy+Wr1eqvPp/vKYjMAEZsRMDpdN6MRCKf+Xz+8cbGBm2kckIAtXShUGgKh8Mnfr9/Ybh0IKDT6a4vLS19EggE+wwGY7jmUj6TyUTQyv35+fmP0MbBexkISKVS+97e3u1LsU0oAo67Go3G1i/pCZjN5t3Nzc0H/zPzPlH/ip8EWvbQYrHs4hwWmN3e3n62traGfZy7MtbX12fYbPYTIKIQOzs7C6urq/cgINVWVlaO4EtjEXq9nken06mksgMZtJthtVp5xNzcHBsEIEWu0Wg0RKVS2USz2WTigFx6hPCkMTfRarXgB6WQzd/j63Q6bdK+nB7j0KnRaCCCIMpTE4D2oEql8m1qAvV6/VSr1U5PIJvN+qFjv6fyBIVC4ZfD4XgJAmekC9RqNZROp1+FQqESCCDSBWCVO1EoFC8wOQZpAnjm0Wj0O/xX94H4HNAzotvtNnreFU6lUgllMplAMpnclcvlp8NURC6Xi8BLGc5N9NvtNqpWq6hcLqN8Pn8OLUkAMe/g4EAOG4WzizcTJpPpA6zFIpfL9Ra2I45/IRgM2lKp1LtisXjs9XpvHR4eHimVythF4n78BwAA//8r8OPFAAAABklEQVQDAPCY8Oae0TJxAAAAAElFTkSuQmCC") 1 23, default !important;}html[data-cwhr-mode][data-cwhr-composing]:not(#__cwhr_),html[data-cwhr-mode][data-cwhr-composing] :not(#__cwhr_){cursor:default !important;}html[data-cwhr-aim]:not(#__cwhr_),html[data-cwhr-aim] :not(#__cwhr_){cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'24'%20height%3D'24'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20d%3D'M12%20.5h0A11.5%2011.5%200%200%201%2023.5%2012v0A11.5%2011.5%200%200%201%2012%2023.5H2.5a2%202%200%200%201-2-2V12A11.5%2011.5%200%200%201%2012%20.5Z'%20fill%3D'%23fff'%20stroke%3D'rgba(0%2C0%2C0%2C0.22)'%20stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E") 1 23, url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAACjklEQVR4AbRWS2gaURR9TGpiFTUEWpKQkA+EruqizWcRSBRT/G8KKpXiyo0ra1fVNiDFLmypFUo3iht/iO4Uay1FGwtFECl1p6KWLly4CGqrSMTY+wRFQ7WhGYd7Zu697845b+7M8B6BJh+UxcXFG3a7XeTxeHQAC+C12+1+ZLPZhHgMbp8FjLWxAkaj8U48Hg8lEomfIpEoLBaLLTKZTAd4LJFI3kD8HsZ+xGKxoMFgYI9T+JvAtUAg8FylUn3hcDj8ra0t6vLyMmKxWIhCofSAfZyDMRqXy+Wr1eqvPp/vKYjMAEZsRMDpdN6MRCKf+Xz+8cbGBm2kckIAtXShUGgKh8Mnfr9/Ybh0IKDT6a4vLS19EggE+wwGY7jmUj6TyUTQyv35+fmP0MbBexkISKVS+97e3u1LsU0oAo67Go3G1i/pCZjN5t3Nzc0H/zPzPlH/ip8EWvbQYrHs4hwWmN3e3n62traGfZy7MtbX12fYbPYTIKIQOzs7C6urq/cgINVWVlaO4EtjEXq9nken06mksgMZtJthtVp5xNzcHBsEIEWu0Wg0RKVS2USz2WTigFx6hPCkMTfRarXgB6WQzd/j63Q6bdK+nB7j0KnRaCCCIMpTE4D2oEql8m1qAvV6/VSr1U5PIJvN+qFjv6fyBIVC4ZfD4XgJAmekC9RqNZROp1+FQqESCCDSBWCVO1EoFC8wOQZpAnjm0Wj0O/xX94H4HNAzotvtNnreFU6lUgllMplAMpnclcvlp8NURC6Xi8BLGc5N9NvtNqpWq6hcLqN8Pn8OLUkAMe/g4EAOG4WzizcTJpPpA6zFIpfL9Ra2I45/IRgM2lKp1LtisXjs9XpvHR4eHimVythF4n78BwAA//8r8OPFAAAABklEQVQDAPCY8Oae0TJxAAAAAElFTkSuQmCC") 1 23, default !important;}</style></head>
+<body id="artifacts-component-root-html">
+<h1 class="page">Compare table · light, no images, any number of events</h1>
+<p class="hint">Starts with four items already compared. Use “Add event” to search and add more, × to remove, the pills to choose columns, and the Event and Date headers to sort. Replay the flow from the event card to see the layout shift.</p>
+<div class="tbar">
+  <button class="btn" id="replay"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9M3 4v5h5"></path></svg>Replay from event card</button>
+  <button class="btn solid" id="exp"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"></path></svg>Export as HTML</button>
+</div>
+<div class="stage"><div class="frame wide tbl" id="f1"><span class="cap">Horizontal</span><div class="map"><div class="mi"><div class="ax"></div><i class="tk" style="left:0%">190 BCE</i><i class="tk" style="left:25%">300</i><i class="tk" style="left:50%">790</i><i class="tk" style="left:75%">1270</i><i class="tk" style="left:100%">1760</i><span class="era" style="--c:#e5705a;left:8.333333333333336%;width:25.727757277572778%;top:0px">Roman Empire</span><span class="era" style="--c:#7fb2e5;left:76.29151291512916%;width:15.37515375153751%;top:0px">Renaissance</span><span class="pv" style="--c:#6fcfd0;left:64.2988929889299%"><span class="lb" style="bottom:28px">Battle of Hastings</span><span class="st" style="height:24px"></span><span class="dt"></span></span><span class="pv" style="--c:#e5705a;left:71.93521935219353%"><span class="lb" style="bottom:62px">Signing of Magna Carta</span><span class="st" style="height:58px"></span><span class="dt"></span></span><span class="pv" style="--c:#e58fb6;left:83.46658466584667%"><span class="lb" style="bottom:28px">Printing Press</span><span class="st" style="height:24px"></span><span class="dt"></span></span></div></div>
+  <article class="stub"><span class="pill">Event</span><h2>Signing of Magna Carta</h2><div class="d">15-06-1215 · 811 years ago</div><div class="rb"><button class="btn">Fit</button><button class="btn solid" data-cmp="">Compare</button></div></article>
+  <section class="panel" aria-label="Compare">
+    <div class="ph"><h2>Compare</h2><span class="sub">5 selected · 1,466 years from earliest to latest</span>
+      <button class="btn" data-add=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>Add event</button>
+      <button class="btn" data-fit="">Fit all</button>
+      <button class="ib" data-close="" aria-label="Close compare" title="Close compare"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <div class="cols" role="group" aria-label="Columns"><span>Show</span><button class="cc" data-col="date" aria-pressed="true">Date</button><button class="cc" data-col="ago" aria-pressed="true">Years ago</button><button class="cc" data-col="gap" aria-pressed="true">Since previous</button><button class="cc" data-col="tags" aria-pressed="true">Tags</button><button class="cc" data-col="sum" aria-pressed="false">Summary</button></div>
+    <div class="tw"><table><thead><tr><th scope="col" aria-sort="none"><button data-sort="name">Event<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="ascending"><button data-sort="date">Date<span aria-hidden="true">↑</span></button></th><th scope="col">Years ago</th><th scope="col">Since previous</th><th scope="col">Tags</th><th class="x"><span class="s" style="display:none">Remove</span></th></tr></thead>
+    <tbody><tr style="--c:#e5705a">
+      <td><div class="nm"><i></i><div><b>Roman Empire</b><small>Era · <em>earliest</em></small></div></div></td>
+      <td><span class="n">16-01-0026 BCE</span><span class="s">to 04-09-0476 · 502 years</span></td>
+      <td><span class="n">2,052 years</span><span class="mb"><u style="width:100%"></u></span></td>
+      <td><span class="s">First</span></td>
+      <td><div class="tg"><span class="some">Europe</span><span class="">Politics</span></div></td>
+      
+      <td class="x"><button data-rm="7" aria-label="Remove Roman Empire"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr><tr style="--c:#6fcfd0">
+      <td><div class="nm"><i></i><div><b>Battle of Hastings</b><small>Event</small></div></div></td>
+      <td><span class="n">14-10-1066</span><span class="s"></span></td>
+      <td><span class="n">960 years</span><span class="mb"><u style="width:46.783625730994146%"></u></span></td>
+      <td><span class="n">+1,092 years</span><span class="mb"><u style="width:100%"></u></span></td>
+      <td><div class="tg"><span class="">War</span><span class="some">Monarchy</span></div></td>
+      
+      <td class="x"><button data-rm="8" aria-label="Remove Battle of Hastings"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr><tr style="--c:#e5705a">
+      <td><div class="nm"><i></i><div><b>Signing of Magna Carta</b><small>Event</small></div></div></td>
+      <td><span class="n">15-06-1215</span><span class="s"></span></td>
+      <td><span class="n">811 years</span><span class="mb"><u style="width:39.5224171539961%"></u></span></td>
+      <td><span class="n">+149 years</span><span class="mb"><u style="width:13.644688644688644%"></u></span></td>
+      <td><div class="tg"><span class="">Law</span><span class="some">Monarchy</span></div></td>
+      
+      <td class="x"><button data-rm="1" aria-label="Remove Signing of Magna Carta"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr><tr style="--c:#7fb2e5">
+      <td><div class="nm"><i></i><div><b>Renaissance</b><small>Era</small></div></div></td>
+      <td><span class="n">01-01-1300</span><span class="s">to 01-01-1600 · 300 years</span></td>
+      <td><span class="n">726 years</span><span class="mb"><u style="width:35.38011695906433%"></u></span></td>
+      <td><span class="n">+85 years</span><span class="mb"><u style="width:7.783882783882784%"></u></span></td>
+      <td><div class="tg"><span class="">Culture</span><span class="some">Europe</span></div></td>
+      
+      <td class="x"><button data-rm="3" aria-label="Remove Renaissance"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr><tr style="--c:#e58fb6">
+      <td><div class="nm"><i></i><div><b>Printing Press</b><small>Event · <em>latest</em></small></div></div></td>
+      <td><span class="n">01-01-1440</span><span class="s"></span></td>
+      <td><span class="n">586 years</span><span class="mb"><u style="width:28.55750487329435%"></u></span></td>
+      <td><span class="n">+140 years</span><span class="mb"><u style="width:12.82051282051282%"></u></span></td>
+      <td><div class="tg"><span class="">Technology</span><span class="">Communication</span></div></td>
+      
+      <td class="x"><button data-rm="2" aria-label="Remove Printing Press"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr><tr class="addrow"><td colspan="6"><button data-add=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>Add event</button></td></tr></tbody></table></div></section>
+  <div class="scrim"></div>
+  <div class="menu" role="dialog" aria-label="Add an event to compare"><input type="text" placeholder="Search events and eras to add…" aria-label="Search"><div class="ml" role="listbox"><button class="mo" role="option" data-pick="2" data-n="0" aria-selected="true"><span class="k Event"></span><span><b>Printing Press</b><small>01-01-1440</small></span><span class="g">140 years<br><small>from nearest</small></span></button><button class="mo" role="option" data-pick="4" data-n="1" aria-selected="false"><span class="k Event"></span><span><b>Declaration of Independence</b><small>04-07-1776</small></span><span class="g">476 years<br><small>from nearest</small></span></button><button class="mo" role="option" data-pick="9" data-n="2" aria-selected="false"><span class="k Era"></span><span><b>World War II</b><small>01-09-1939 → 02-09-1945</small></span><span class="g">639 years<br><small>from nearest</small></span></button><button class="mo" role="option" data-pick="5" data-n="3" aria-selected="false"><span class="k Event"></span><span><b>Moon Landing 3</b><small>20-07-1969</small></span><span class="g">669 years<br><small>from nearest</small></span></button><button class="mo" role="option" data-pick="6" data-n="4" aria-selected="false"><span class="k Event"></span><span><b>Fall of the Berlin Wall</b><small>09-11-1989</small></span><span class="g">689 years<br><small>from nearest</small></span></button></div></div></div><div class="frame phone tbl" id="f2"><span class="cap">Vertical</span><div class="map"><div class="mi"><div class="ax"></div><i class="tk" style="left:0%">1140</i><i class="tk" style="left:25%">1370</i><i class="tk" style="left:50%">1590</i><i class="tk" style="left:75%">1820</i><i class="tk" style="left:100%">2040</i><span class="era" style="--c:#7fb2e5;left:17.727674624226356%;width:33.156498673740046%;top:0px">Renaissance</span><span class="pv" style="--c:#e5705a;left:8.333333333333341%"><span class="lb" style="bottom:28px">Signing of Magna Carta</span><span class="st" style="height:24px"></span><span class="dt"></span></span><span class="pv" style="--c:#d9b25f;left:70.33598585322723%"><span class="lb" style="bottom:62px">Declaration of Independence</span><span class="st" style="height:58px"></span><span class="dt"></span></span><span class="pv" style="--c:#8fc7a0;left:91.66666666666666%"><span class="lb" style="bottom:28px">Moon Landing 3</span><span class="st" style="height:24px"></span><span class="dt"></span></span></div></div>
+  <article class="stub"><span class="pill">Event</span><h2>Signing of Magna Carta</h2><div class="d">15-06-1215 · 811 years ago</div><div class="rb"><button class="btn">Fit</button><button class="btn solid" data-cmp="">Compare</button></div></article>
+  <section class="panel" aria-label="Compare">
+    <div class="ph"><h2>Compare</h2><span class="sub">4 selected · 754 years from earliest to latest</span>
+      <button class="btn" data-add=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>Add event</button>
+      <button class="btn" data-fit="">Fit all</button>
+      <button class="ib" data-close="" aria-label="Close compare" title="Close compare"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <div class="cols" role="group" aria-label="Columns"><span>Show</span><button class="cc" data-col="date" aria-pressed="true">Date</button><button class="cc" data-col="ago" aria-pressed="true">Years ago</button><button class="cc" data-col="gap" aria-pressed="true">Since previous</button><button class="cc" data-col="tags" aria-pressed="true">Tags</button><button class="cc" data-col="sum" aria-pressed="false">Summary</button></div>
+    <div class="tw"><table><thead><tr><th scope="col" aria-sort="none"><button data-sort="name">Event<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="ascending"><button data-sort="date">Date<span aria-hidden="true">↑</span></button></th><th scope="col">Years ago</th><th scope="col">Since previous</th><th scope="col">Tags</th><th class="x"><span class="s" style="display:none">Remove</span></th></tr></thead>
+    <tbody><tr style="--c:#e5705a">
+      <td><div class="nm"><i></i><div><b>Signing of Magna Carta</b><small>Event · <em>earliest</em></small></div></div></td>
+      <td><span class="n">15-06-1215</span><span class="s"></span></td>
+      <td><span class="n">811 years</span><span class="mb"><u style="width:100%"></u></span></td>
+      <td><span class="s">First</span></td>
+      <td><div class="tg"><span class="some">Law</span><span class="">Monarchy</span></div></td>
+      
+      <td class="x"><button data-rm="1" aria-label="Remove Signing of Magna Carta"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr><tr style="--c:#7fb2e5">
+      <td><div class="nm"><i></i><div><b>Renaissance</b><small>Era</small></div></div></td>
+      <td><span class="n">01-01-1300</span><span class="s">to 01-01-1600 · 300 years</span></td>
+      <td><span class="n">726 years</span><span class="mb"><u style="width:89.51911220715166%"></u></span></td>
+      <td><span class="n">+85 years</span><span class="mb"><u style="width:17.857142857142858%"></u></span></td>
+      <td><div class="tg"><span class="">Culture</span><span class="">Europe</span></div></td>
+      
+      <td class="x"><button data-rm="3" aria-label="Remove Renaissance"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr><tr style="--c:#d9b25f">
+      <td><div class="nm"><i></i><div><b>Declaration of Independence</b><small>Event</small></div></div></td>
+      <td><span class="n">04-07-1776</span><span class="s"></span></td>
+      <td><span class="n">250 years</span><span class="mb"><u style="width:30.826140567200987%"></u></span></td>
+      <td><span class="n">+476 years</span><span class="mb"><u style="width:100%"></u></span></td>
+      <td><div class="tg"><span class="some">Law</span><span class="">Revolution</span></div></td>
+      
+      <td class="x"><button data-rm="4" aria-label="Remove Declaration of Independence"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr><tr style="--c:#8fc7a0">
+      <td><div class="nm"><i></i><div><b>Moon Landing 3</b><small>Event · <em>latest</em></small></div></div></td>
+      <td><span class="n">20-07-1969</span><span class="s"></span></td>
+      <td><span class="n">57 years</span><span class="mb"><u style="width:7.028360049321824%"></u></span></td>
+      <td><span class="n">+193 years</span><span class="mb"><u style="width:40.54621848739496%"></u></span></td>
+      <td><div class="tg"><span class="">Technology</span><span class="">Space</span></div></td>
+      
+      <td class="x"><button data-rm="5" aria-label="Remove Moon Landing 3"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></td></tr><tr class="addrow"><td colspan="6"><button data-add=""><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>Add event</button></td></tr></tbody></table></div></section>
+  <div class="scrim"></div>
+  <div class="menu" role="dialog" aria-label="Add an event to compare"><input type="text" placeholder="Search events and eras to add…" aria-label="Search"><div class="ml" role="listbox"></div></div></div></div>
+<div class="toast" id="toast" role="status">Added Printing Press</div>
+
+<script>
+const NOW=2026;
+const ALL=[
+ {id:1,t:"Signing of Magna Carta",k:"Event",s:1215,d:"15-06-1215",tags:["Law","Monarchy"],x:"King John agrees to limits on royal power after a baronial revolt."},
+ {id:2,t:"Printing Press",k:"Event",s:1440,d:"01-01-1440",tags:["Technology","Communication"],x:"Gutenberg’s movable-type press makes printing fast and cheap in Europe."},
+ {id:3,t:"Renaissance",k:"Era",s:1300,e:1600,d:"01-01-1300",de:"01-01-1600",tags:["Culture","Europe"],x:"A revival of art, science and learning that began in Italy."},
+ {id:4,t:"Declaration of Independence",k:"Event",s:1776,d:"04-07-1776",tags:["Law","Revolution"],x:"Thirteen colonies declare independence from Britain."},
+ {id:5,t:"Moon Landing 3",k:"Event",s:1969,d:"20-07-1969",tags:["Technology","Space"],x:"Astronauts land on the Moon and return safely to Earth."},
+ {id:6,t:"Fall of the Berlin Wall",k:"Event",s:1989,d:"09-11-1989",tags:["Politics","Europe"],x:"The border between East and West Berlin opens."},
+ {id:7,t:"Roman Empire",k:"Era",s:-26,e:476,d:"16-01-0026 BCE",de:"04-09-0476",tags:["Europe","Politics"],x:"Rome is ruled by emperors across the Mediterranean world."},
+ {id:8,t:"Battle of Hastings",k:"Event",s:1066,d:"14-10-1066",tags:["War","Monarchy"],x:"William of Normandy defeats King Harold and takes the English crown."},
+ {id:9,t:"World War II",k:"Era",s:1939,e:1945,d:"01-09-1939",de:"02-09-1945",tags:["War","Politics"],x:"A global war between the Allied and Axis powers."}
+];
+const COL=['#e5705a','#7fb2e5','#d9b25f','#8fc7a0','#b69be0','#e58fb6','#6fcfd0','#c8c46a'];
+const get=id=>ALL.find(a=>a.id===id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fy=y=>y<0?`${-y} BCE`:`${y}`;
+const yrs=n=>`${Math.abs(n).toLocaleString()} ${Math.abs(n)===1?'year':'years'}`;
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1500)};
+const X='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const COLS=[['date','Date'],['ago','Years ago'],['gap','Since previous'],['tags','Tags'],['sum','Summary']];
+
+function make(root,label,startTable){
+  const S={sel:startTable?[1,3,4,5]:[1],col:{},sort:{k:'date',dir:1},cols:new Set(['date','ago','gap','tags']),q:'',mi:0};
+  const colorOf=id=>S.col[id]||(S.col[id]=COL[Object.keys(S.col).length%COL.length]);
+  S.sel.forEach(colorOf);
+  root.classList.toggle('tbl',startTable);
+  root.innerHTML=`<span class="cap">${label}</span><div class="map"></div>
+  <article class="stub"><span class="pill">Event</span><h2>${ALL[0].t}</h2><div class="d">${ALL[0].d} · 811 years ago</div><div class="rb"><button class="btn">Fit</button><button class="btn solid" data-cmp>Compare</button></div></article>
+  <section class="panel" aria-label="Compare"></section>
+  <div class="scrim"></div>
+  <div class="menu" role="dialog" aria-label="Add an event to compare"><input type="text" placeholder="Search events and eras to add…" aria-label="Search"><div class="ml" role="listbox"></div></div>`;
+  const $=s=>root.querySelector(s);
+
+  /* ---- timeline map ---- */
+  function drawMap(){
+    const it=S.sel.map(get).sort((a,b)=>a.s-b.s);
+    let lo=Math.min(...it.map(i=>i.s)),hi=Math.max(...it.map(i=>i.e||i.s));
+    if(hi-lo<120){const m=(hi+lo)/2;lo=m-70;hi=m+70}
+    const pad=(hi-lo)*.1;lo-=pad;hi+=pad;
+    const pos=y=>((y-lo)/(hi-lo)*100);
+    const ticks=[0,.25,.5,.75,1].map(f=>`<i class="tk" style="left:${f*100}%">${fy(Math.round((lo+(hi-lo)*f)/10)*10)}</i>`).join('');
+    let ends=[];
+    const eras=it.filter(i=>i.e).map(i=>{let r=0;while(ends[r]>pos(i.s)-1)r++;ends[r]=pos(i.e);return `<span class="era" style="--c:${colorOf(i.id)};left:${pos(i.s)}%;width:${pos(i.e)-pos(i.s)}%;top:${r*26}px">${esc(i.t)}</span>`}).join('');
+    const ev=it.filter(i=>!i.e).map((i,n)=>{const h=n%2?58:24;return `<span class="pv" style="--c:${colorOf(i.id)};left:${pos(i.s)}%"><span class="lb" style="bottom:${h+4}px">${esc(i.t)}</span><span class="st" style="height:${h}px"></span><span class="dt"></span></span>`}).join('');
+    $('.map').innerHTML=`<div class="mi"><div class="ax"></div>${ticks}${eras}${ev}</div>`;
+  }
+
+  /* ---- compare table ---- */
+  function drawPanel(){
+    const items=S.sel.map(get), chrono=[...items].sort((a,b)=>a.s-b.s);
+    const prev={};chrono.forEach((it,n)=>prev[it.id]=n?it.s-chrono[n-1].s:null);
+    const maxGap=Math.max(1,...Object.values(prev).map(v=>v||0)), maxAgo=Math.max(1,...items.map(i=>NOW-i.s));
+    const cnt={};items.forEach(i=>i.tags.forEach(t=>cnt[t]=(cnt[t]||0)+1));
+    const rows=[...items].sort((a,b)=>S.sort.k==='name'?S.sort.dir*a.t.localeCompare(b.t):S.sort.dir*(a.s-b.s));
+    const span=chrono.length>1?chrono[chrono.length-1].s-chrono[0].s:0;
+    const th=(k,l,sortable)=>S.cols.has(k)||k==='ev'?(sortable?`<th scope="col" aria-sort="${S.sort.k===(k==='ev'?'name':'date')?(S.sort.dir>0?'ascending':'descending'):'none'}"><button data-sort="${k==='ev'?'name':'date'}">${l}<span aria-hidden="true">${S.sort.k===(k==='ev'?'name':'date')?(S.sort.dir>0?'↑':'↓'):''}</span></button></th>`:`<th scope="col">${l}</th>`):'';
+    const body=rows.map(i=>{
+      const c=colorOf(i.id),first=i.id===chrono[0].id&&chrono.length>1,last=i.id===chrono[chrono.length-1].id&&chrono.length>1,g=prev[i.id];
+      return `<tr style="--c:${c}">
+      <td><div class="nm"><i></i><div><b>${esc(i.t)}</b><small>${i.k}${first?' · <em>earliest</em>':''}${last?' · <em>latest</em>':''}</small></div></div></td>
+      ${S.cols.has('date')?`<td><span class="n">${i.d}</span><span class="s">${i.e?`to ${i.de} · ${yrs(i.e-i.s)}`:''}</span></td>`:''}
+      ${S.cols.has('ago')?`<td><span class="n">${yrs(NOW-i.s)}</span><span class="mb"><u style="width:${(NOW-i.s)/maxAgo*100}%"></u></span></td>`:''}
+      ${S.cols.has('gap')?`<td>${g===null?'<span class="s">First</span>':`<span class="n">+${yrs(g)}</span><span class="mb"><u style="width:${g/maxGap*100}%"></u></span>`}</td>`:''}
+      ${S.cols.has('tags')?`<td><div class="tg">${i.tags.map(t=>`<span class="${cnt[t]>1?'some':''}">${esc(t)}</span>`).join('')}</div></td>`:''}
+      ${S.cols.has('sum')?`<td class="sm">${esc(i.x)}</td>`:''}
+      <td class="x"><button data-rm="${i.id}" aria-label="Remove ${esc(i.t)}">${X}</button></td></tr>`}).join('');
+    const n=items.length, cs=1+S.cols.size+1;
+    $('.panel').innerHTML=`
+    <div class="ph"><h2>Compare</h2><span class="sub">${n} selected${n>1?` · ${yrs(span)} from earliest to latest`:' · add one more to compare'}</span>
+      <button class="btn" data-add><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add event</button>
+      <button class="btn" data-fit>Fit all</button>
+      <button class="ib" data-close aria-label="Close compare" title="Close compare">${X}</button></div>
+    <div class="cols" role="group" aria-label="Columns"><span>Show</span>${COLS.map(([k,l])=>`<button class="cc" data-col="${k}" aria-pressed="${S.cols.has(k)}">${l}</button>`).join('')}</div>
+    <div class="tw"><table><thead><tr>${th('ev','Event',true)}${th('date','Date',true)}${th('ago','Years ago')}${th('gap','Since previous')}${th('tags','Tags')}${th('sum','Summary')}<th class="x"><span class="s" style="display:none">Remove</span></th></tr></thead>
+    <tbody>${body}<tr class="addrow"><td colspan="${cs}"><button data-add><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add event</button></td></tr></tbody></table></div>`;
+  }
+  function draw(){drawMap();if(root.classList.contains('tbl'))drawPanel()}
+
+  /* ---- add menu ---- */
+  function menuRows(){
+    const q=S.q.toLowerCase();
+    const dist=a=>Math.min(...S.sel.map(id=>Math.abs(get(id).s-a.s)));
+    S.opts=ALL.filter(a=>!S.sel.includes(a.id)&&(`${a.t} ${a.d} ${a.k}`).toLowerCase().includes(q)).sort((a,b)=>dist(a)-dist(b));
+    if(S.mi>=S.opts.length)S.mi=Math.max(0,S.opts.length-1);
+    $('.ml').innerHTML=S.opts.length?S.opts.map((a,n)=>`<button class="mo" role="option" data-pick="${a.id}" data-n="${n}" aria-selected="${n===S.mi}"><span class="k ${a.k}"></span><span><b>${esc(a.t)}</b><small>${a.d}${a.e?' → '+a.de:''}</small></span><span class="g">${yrs(dist(a))}<br><small>from nearest</small></span></button>`).join(''):`<div class="none">${S.q?`Nothing matches “${esc(S.q)}”.`:'Everything is already in the comparison.'}</div>`;
+  }
+  const openMenu=()=>{S.q='';S.mi=0;$('.menu input').value='';menuRows();$('.menu').classList.add('open');$('.scrim').classList.add('open');$('.menu input').focus()};
+  const closeMenu=()=>{$('.menu').classList.remove('open');$('.scrim').classList.remove('open')};
+  function add(id){S.sel.push(id);colorOf(id);closeMenu();root.classList.add('tbl');draw();toast(`Added ${get(id).t}`)}
+
+  root.addEventListener('click',e=>{
+    const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.cmp!==undefined)openMenu();
+    else if(t.dataset.add!==undefined)openMenu();
+    else if(t.dataset.pick)add(+t.dataset.pick);
+    else if(t.dataset.rm){S.sel=S.sel.filter(i=>i!==+t.dataset.rm);if(!S.sel.length){S.sel=[1];root.classList.remove('tbl')}draw()}
+    else if(t.dataset.col){const k=t.dataset.col;S.cols.has(k)?S.cols.delete(k):S.cols.add(k);drawPanel()}
+    else if(t.dataset.sort){const k=t.dataset.sort;S.sort=S.sort.k===k?{k,dir:-S.sort.dir}:{k,dir:1};drawPanel()}
+    else if(t.dataset.close!==undefined){S.sel=[S.sel.map(get).sort((a,b)=>a.s-b.s)[0].id];root.classList.remove('tbl');draw()}
+    else if(t.dataset.fit!==undefined)toast('Timeline zoomed to all selected');
+  });
+  $('.scrim').onclick=closeMenu;
+  $('.menu input').oninput=e=>{S.q=e.target.value.trim();S.mi=0;menuRows()};
+  $('.menu').onkeydown=e=>{
+    const sel=()=>{menuRows();const a=$('.mo[aria-selected=true]');a&&a.scrollIntoView({block:'nearest'})};
+    if(e.key==='ArrowDown'){e.preventDefault();S.mi=Math.min(S.mi+1,S.opts.length-1);sel()}
+    else if(e.key==='ArrowUp'){e.preventDefault();S.mi=Math.max(S.mi-1,0);sel()}
+    else if(e.key==='Enter'&&S.opts[S.mi]){e.preventDefault();add(S.opts[S.mi].id)}
+    else if(e.key==='Escape')closeMenu();
+  };
+  draw();
+}
+const f1=document.getElementById('f1'),f2=document.getElementById('f2');
+const boot=t=>{make(f1,'Horizontal',t);make(f2,'Vertical',t)};
+boot(true);
+document.getElementById('replay').onclick=()=>boot(false);
+document.getElementById('exp').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>\n'+document.documentElement.outerHTML],{type:'text/html'}));
+  a.download='compare-table.html';a.click();URL.revokeObjectURL(a.href);
+};
+</script>
+
+
+</body></html>
