@@ -923,11 +923,7 @@
         end={visibleRange.end}
         pointCount={visibleRange.pointCount}
         eraCount={visibleRange.eraCount}
-        selectedLabel={selectedPoint
-          ? `Selected: ${selectedPoint.title}`
-          : selectedEra
-            ? `Selected: ${selectedEra.title}`
-            : ''}
+        selectedLabel={''}
       />
     </div>
   </div>
