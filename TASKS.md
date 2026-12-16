@@ -160,18 +160,21 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
 Goal: make /admin a real admin workspace. Default editor is a **separate page** (future-proof for long descriptions/images). Side panel is not the default.
 
 - [ ] **A1. Admin shell layout** — sidebar nav (Events, Eras, Data, Settings) + top bar (title, source badge `Local: timeline.json`, save state, Undo/Redo/Save/Settings).
-- [ ] **A2. Stats strip** — counts for events/eras/important/bookmarked/unsaved.
+- [x] **A2. Stats strip** — counts for events/eras/important/bookmarked/unsaved.
 - [ ] **A3. Filters & sort** — search + filters (Important, Bookmarked, Has link, Has tags, Unsaved only) + sort (Date/Title/Updated) using shared `Select`/UI components.
 - [ ] **A4. List UX polish** — sticky header, row actions (Edit, Duplicate, Open URL, Delete), compact secondary columns.
-- [ ] **A5. Inline quick flags** — toggle Important/Bookmarked directly in rows (small edits without opening editor page).
+- [x] **A5. Inline quick flags** — toggle Important/Bookmarked directly in rows (small edits without opening editor page).
 - [~] **A6. Full editor pages (default)** — routes for create/edit (e.g. `/admin/events/new`, `/admin/events/[id]`, same for eras); shared form component; future-proof space for long description/images/preview/validation.
   - [x] Interim: inline split editor workspace on admin page (list + editor + live preview), not modal.
   - [x] Live preview updates as user types (title/date/description/tags/important/bookmarked/url).
   - [x] Connections field supported in admin form.
   - [ ] Separate editor routes + unsaved-changes guard (follow-up).
-- [ ] **A7. Validation panel** — clickable issues that focus affected row/field.
-- [ ] **A8. Import preview/confirm** — validate + summary + replace/merge confirm before apply.
-- [ ] **A9. Save/draft status UX** — last saved timestamp, autosave indicator, clearer unsaved state.
+- [~] **A7. Validation panel** — clickable issues that focus affected row/field.
+  - [x] Click issue to select/open affected row (same tab); prompts when issue is in the other tab.
+- [~] **A8. Import preview/confirm** — validate + summary + replace/merge confirm before apply.
+  - [x] Validates JSON, shows counts + sample titles, confirms before replace (undo available).
+- [~] **A9. Save/draft status UX** — last saved timestamp, autosave indicator, clearer unsaved state.
+  - [x] Shows unsaved count and last-saved timestamp in top bar.
 - [ ] **A10. Responsive + shortcuts + empty states** — mobile-friendly layout, keyboard shortcuts, polished empty states.
 
 ### Parked (suggestion, not approved to build now)

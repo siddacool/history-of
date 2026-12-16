@@ -17,6 +17,8 @@
     onToggle?: (id: string, checked: boolean) => void;
     onToggleAll?: (checked: boolean) => void;
     onRename?: (id: string, title: string) => void;
+    onToggleImportant?: (id: string) => void;
+    onToggleBookmarked?: (id: string) => void;
   }
   let {
     points,
@@ -33,6 +35,8 @@
     onToggle,
     onToggleAll,
     onRename,
+    onToggleImportant,
+    onToggleBookmarked,
   }: Props = $props();
   const allSelected = $derived(
     points.length > 0 && points.every((p) => selectedIds.includes(p.id)),
@@ -73,6 +77,7 @@
     <button type="button" class="admin-table__sort" onclick={() => toggleSort('updatedAt')}>
       Updated{sortMark('updatedAt')}
     </button>
+    <span class="admin-table__label">Flags</span>
     <span class="admin-table__label">Actions</span>
   </div>
   <div class="admin-table__body" bind:this={scrollEl}>
@@ -135,6 +140,10 @@
             <div class="admin-table__cell" title={point.updatedAt}>
               {fmtDateTime(point.updatedAt)}
             </div>
+            <div class="admin-table__cell admin-table__cell--flags">
+              <button type="button" class="admin-flag" class:is-on={!!point.important} aria-pressed={!!point.important} title="Toggle important" onclick={() => onToggleImportant?.(point.id)}>★</button>
+              <button type="button" class="admin-flag" class:is-on={!!point.bookmarked} aria-pressed={!!point.bookmarked} title="Toggle bookmark" onclick={() => onToggleBookmarked?.(point.id)}>◆</button>
+            </div>
             <div class="admin-table__cell admin-table__cell--actions">
               <Button size="sm" variant="ghost" onclick={() => onEdit(point)}>Edit</Button>
               <Button size="sm" variant="danger" onclick={() => onDelete(point.id)}>Delete</Button>
@@ -173,8 +182,8 @@
     }
     .admin-table__row--points {
       grid-template-columns:
-        40px minmax(160px, 1.4fr) minmax(120px, 0.9fr) minmax(180px, 2fr)
-        minmax(120px, 0.9fr) minmax(120px, 0.9fr) minmax(120px, 0.8fr);
+        40px minmax(160px, 1.4fr) minmax(120px, 0.9fr) minmax(180px, 1.8fr)
+        minmax(110px, 0.8fr) minmax(110px, 0.8fr) minmax(84px, 0.5fr) minmax(120px, 0.8fr);
     }
     .admin-table__check {
       display: flex;

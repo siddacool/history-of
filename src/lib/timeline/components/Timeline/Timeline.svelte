@@ -265,6 +265,7 @@
   type CompareRef = { kind: 'point' | 'era'; id: string };
   let compareOpen = $state(false);
   let compareItems = $state<CompareRef[]>([]);
+  let detailsHistory = $state<{ kind: 'point' | 'era'; id: string }[]>([]);
 
   $effect(() => {
     if (typeof document === 'undefined') return;
@@ -804,10 +805,29 @@
     compareEraId = null;
   }
 
-  function openDetailsFor(ref: { kind: 'point' | 'era'; id: string }): void {
+  function openDetailsFor(ref: { kind: 'point' | 'era'; id: string }, pushHistory = false): void {
     closeCompare();
+    const current = selectedPointId
+      ? { kind: 'point' as const, id: selectedPointId }
+      : selectedEraId
+        ? { kind: 'era' as const, id: selectedEraId }
+        : null;
+    if (pushHistory && current && (current.kind !== ref.kind || current.id !== ref.id)) {
+      detailsHistory = [...detailsHistory, current];
+    } else if (!pushHistory) {
+      detailsHistory = [];
+    }
     selectedPointId = ref.kind === 'point' ? ref.id : null;
     selectedEraId = ref.kind === 'era' ? ref.id : null;
+  }
+
+  function goBackDetails(): void {
+    const prev = detailsHistory[detailsHistory.length - 1];
+    if (!prev) return;
+    detailsHistory = detailsHistory.slice(0, -1);
+    selectedPointId = prev.kind === 'point' ? prev.id : null;
+    selectedEraId = prev.kind === 'era' ? prev.id : null;
+    fitToItem(prev);
   }
 
   async function shareSelection(): Promise<void> {

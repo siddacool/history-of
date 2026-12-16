@@ -70,6 +70,7 @@
   // svelte-ignore state_referenced_locally
   let savedEras = $state<EraEvent[]>(structuredClone($state.snapshot(initialTimeline.eras)));
   let statusKind = $state<StatusKind>('idle');
+  let lastSavedAt = $state<string | null>(null);
   // svelte-ignore state_referenced_locally
   let sourceLabel = $state(initialSourceLabel);
   let githubToken = $state('');
@@ -472,6 +473,31 @@
     );
   }
 
+  function togglePointImportant(id: string): void {
+    pushHistory();
+    pointEvents = pointEvents.map((p) =>
+      p.id === id ? { ...p, important: !p.important, updatedAt: new Date().toISOString() } : p,
+    );
+  }
+  function togglePointBookmarked(id: string): void {
+    pushHistory();
+    pointEvents = pointEvents.map((p) =>
+      p.id === id ? { ...p, bookmarked: !p.bookmarked, updatedAt: new Date().toISOString() } : p,
+    );
+  }
+  function toggleEraImportant(id: string): void {
+    pushHistory();
+    eras = eras.map((e) =>
+      e.id === id ? { ...e, important: !e.important, updatedAt: new Date().toISOString() } : e,
+    );
+  }
+  function toggleEraBookmarked(id: string): void {
+    pushHistory();
+    eras = eras.map((e) =>
+      e.id === id ? { ...e, bookmarked: !e.bookmarked, updatedAt: new Date().toISOString() } : e,
+    );
+  }
+
   function togglePointSelected(id: string, checked: boolean): void {
     selectedPointIds = checked
       ? [...new Set([...selectedPointIds, id])]
@@ -571,6 +597,32 @@
     return iso.replace('T', ' ').slice(0, 19);
   }
 
+  function focusValidationIssue(issue: string): void {
+    const pointMatch = issue.match(/^pointEvents\[(\d+)\]/);
+    const eraMatch = issue.match(/^eras\[(\d+)\]/);
+    if (pointMatch) {
+      const idx = Number(pointMatch[1]);
+      const item = pointEvents[idx];
+      if (item) {
+        if (activeTab !== 'points') { pushToast('Validation issue is in Events tab. Switch to Events to edit it.', 'info'); return; }
+        selectedPointIds = [item.id];
+        selectedEraIds = [];
+        openEdit('point', item);
+      }
+      return;
+    }
+    if (eraMatch) {
+      const idx = Number(eraMatch[1]);
+      const item = eras[idx];
+      if (item) {
+        if (activeTab !== 'eras') { pushToast('Validation issue is in Eras tab. Switch to Eras to edit it.', 'info'); return; }
+        selectedEraIds = [item.id];
+        selectedPointIds = [];
+        openEdit('era', item);
+      }
+    }
+  }
+
   function downloadBlob(name: string, blob: Blob): void {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -653,7 +705,15 @@
       const text = await file.text();
       const parsed: unknown = JSON.parse(text);
       const data = parseTimelineData(parsed);
-      const msg = `Import ${data.pointEvents.length} events and ${data.eras.length} eras? This replaces current admin data (you can Undo).`;
+      const pointNames = data.pointEvents.slice(0, 3).map((p) => p.title).join(', ');
+      const eraNames = data.eras.slice(0, 3).map((e) => e.title).join(', ');
+      const msg = [
+        `Import preview (validated):`,
+        `• Events: ${data.pointEvents.length}${pointNames ? ` (${pointNames}${data.pointEvents.length > 3 ? ', …' : ''})` : ''}`,
+        `• Eras: ${data.eras.length}${eraNames ? ` (${eraNames}${data.eras.length > 3 ? ', …' : ''})` : ''}`,
+        '',
+        'Replace current admin data with this file? (You can Undo.)',
+      ].join('\n');
       if (!confirm(msg)) return;
       pushHistory();
       pointEvents = structuredClone(data.pointEvents);
@@ -686,6 +746,8 @@
           <span class="admin-topbar__section">{activeTab === 'points' ? 'Events' : 'Eras'}</span>
           {#if totalChanges > 0}
             <span class="admin-topbar__pending">{totalChanges} unsaved</span>
+          {:else if lastSavedAt}
+            <span class="admin-topbar__saved">Saved {fmtDateTime(lastSavedAt)}</span>
           {/if}
         </div>
         <div class="admin-topbar__right">
@@ -713,6 +775,14 @@
 
     <main class="admin-page">
       <div class="admin-page__meta">
+
+      <div class="admin-stats" aria-label="Stats">
+        <div class="admin-stat"><span class="admin-stat__value">{pointEvents.length}</span><span class="admin-stat__label">Events</span></div>
+        <div class="admin-stat"><span class="admin-stat__value">{eras.length}</span><span class="admin-stat__label">Eras</span></div>
+        <div class="admin-stat"><span class="admin-stat__value">{pointEvents.filter(p=>p.important).length + eras.filter(e=>e.important).length}</span><span class="admin-stat__label">Important</span></div>
+        <div class="admin-stat"><span class="admin-stat__value">{pointEvents.filter(p=>p.bookmarked).length + eras.filter(e=>e.bookmarked).length}</span><span class="admin-stat__label">Bookmarked</span></div>
+        <div class="admin-stat"><span class="admin-stat__value">{totalChanges}</span><span class="admin-stat__label">Unsaved</span></div>
+      </div>
         <div class="admin-page__meta-row">
           <p class="admin-page__source" title={sourceLabel}>Source: {sourceLabel}</p>
           <AdminDataActions
@@ -726,7 +796,7 @@
             <strong>Validation issues:</strong>
             <ul>
               {#each validationIssues as issue, i (i)}
-                <li>{issue}</li>
+                <li><button type="button" class="admin-page__issue-btn" onclick={() => focusValidationIssue(issue)}>{issue}</button></li>
               {/each}
             </ul>
           </div>
@@ -777,6 +847,8 @@
               onToggle={togglePointSelected}
               onToggleAll={toggleAllPoints}
               onRename={renamePoint}
+              onToggleImportant={togglePointImportant}
+              onToggleBookmarked={togglePointBookmarked}
             />
           {:else}
             <AdminErasTable
@@ -794,6 +866,8 @@
               onToggle={toggleEraSelected}
               onToggleAll={toggleAllEras}
               onRename={renameEra}
+              onToggleImportant={toggleEraImportant}
+              onToggleBookmarked={toggleEraBookmarked}
             />
           {/if}
         </div>
@@ -927,6 +1001,7 @@
       color: var(--text-muted);
     }
 
+    .admin-topbar__saved { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
     .admin-topbar__pending {
       font-size: 12px;
       font-weight: 600;
@@ -1069,4 +1144,10 @@
       position: static;
     }
   }
-</style>
+
+    .admin-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .admin-stat { border: 1px solid var(--border); border-radius: 10px; background: var(--bg-elevated); padding: 12px; display: grid; gap: 4px; }
+    .admin-stat__value { font-size: 20px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+    .admin-stat__label { font-size: 12px; color: var(--text-muted); }
+    @media (max-width: 800px) { .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  </style>
