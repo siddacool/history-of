@@ -1,5 +1,12 @@
 # history-of-v1
 
+## 0.3.2
+
+### Patch Changes
+
+- Make admin create/edit routes full separate pages (no split list+editor), with route-driven editor state and unsaved-change navigation guard.
+- Remove the display density (compact/normal) control from the admin panel.
+
 ## 0.3.1
 
 ### Patch Changes
