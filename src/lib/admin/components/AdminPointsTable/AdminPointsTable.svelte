@@ -20,6 +20,7 @@
     onToggleImportant?: (id: string) => void;
     onToggleBookmarked?: (id: string) => void;
     onDuplicate?: (item: any) => void;
+    totalCount?: number;
   }
   let {
     points,
@@ -39,6 +40,7 @@
     onToggleImportant,
     onToggleBookmarked,
     onDuplicate,
+    totalCount = 0,
   }: Props = $props();
   const allSelected = $derived(
     points.length > 0 && points.every((p) => selectedIds.includes(p.id)),
@@ -182,7 +184,7 @@
       {/each}
     </div>
     {#if points.length === 0}
-      <p class="admin-table__empty">No events found.</p>
+      <p class="admin-table__empty">{totalCount > 0 ? 'No events match your filters.' : 'No events yet. Create one to get started.'}</p>
     {/if}
   </div>
 </div>

@@ -20,6 +20,7 @@
     onToggleImportant?: (id: string) => void;
     onToggleBookmarked?: (id: string) => void;
     onDuplicate?: (item: any) => void;
+    totalCount?: number;
   }
   let {
     eras,
@@ -39,6 +40,7 @@
     onToggleImportant,
     onToggleBookmarked,
     onDuplicate,
+    totalCount = 0,
   }: Props = $props();
   const allSelected = $derived(eras.length > 0 && eras.every((e) => selectedIds.includes(e.id)));
   let editingId = $state<string | null>(null);
@@ -180,7 +182,7 @@
       {/each}
     </div>
     {#if eras.length === 0}
-      <p class="admin-table__empty">No eras found.</p>
+      <p class="admin-table__empty">{totalCount > 0 ? 'No eras match your filters.' : 'No eras yet. Create one to get started.'}</p>
     {/if}
   </div>
 </div>

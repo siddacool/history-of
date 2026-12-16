@@ -180,6 +180,7 @@ Goal: make /admin a real admin workspace. Default editor is a **separate page** 
   - [x] Shows unsaved count and last-saved timestamp in top bar.
 - [~] **A10. Responsive + shortcuts + empty states** — mobile-friendly layout, keyboard shortcuts, polished empty states.
   - [x] Ctrl/Cmd+S save, Esc close editor; responsive split layout.
+  - [x] Empty states distinguish "no data" vs "no filter matches".
 
 ### Parked (suggestion, not approved to build now)
 

@@ -937,6 +937,7 @@
               onToggleImportant={togglePointImportant}
               onToggleBookmarked={togglePointBookmarked}
               onDuplicate={duplicatePoint}
+              totalCount={pointEvents.length}
             />
           {:else}
             <AdminErasTable
@@ -957,6 +958,7 @@
               onToggleImportant={toggleEraImportant}
               onToggleBookmarked={toggleEraBookmarked}
               onDuplicate={duplicateEra}
+              totalCount={eras.length}
             />
           {/if}
         </div>
