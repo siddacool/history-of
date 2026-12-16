@@ -21,6 +21,7 @@
     onToggleBookmarked?: (id: string) => void;
     onDuplicate?: (item: any) => void;
     totalCount?: number;
+    editHref?: (id: string) => string;
   }
   let {
     points,
@@ -41,6 +42,7 @@
     onToggleBookmarked,
     onDuplicate,
     totalCount = 0,
+    editHref,
   }: Props = $props();
   const allSelected = $derived(
     points.length > 0 && points.every((p) => selectedIds.includes(p.id)),
@@ -167,7 +169,13 @@
               </button>
             </div>
             <div class="admin-table__cell admin-table__cell--actions">
-              <Button size="sm" variant="ghost" onclick={() => onEdit(point)}>Edit</Button>
+              {#if editHref}
+                <a class="admin-table__link admin-table__link--edit" href={editHref(point.id)}>
+                  Edit
+                </a>
+              {:else}
+                <Button size="sm" variant="ghost" onclick={() => onEdit(point)}>Edit</Button>
+              {/if}
               <Button size="sm" variant="ghost" onclick={() => onDuplicate?.(point)}>Copy</Button>
               {#if point.url}<a
                   class="admin-table__link"
@@ -184,7 +192,11 @@
       {/each}
     </div>
     {#if points.length === 0}
-      <p class="admin-table__empty">{totalCount > 0 ? 'No events match your filters.' : 'No events yet. Create one to get started.'}</p>
+      <p class="admin-table__empty">
+        {totalCount > 0
+          ? 'No events match your filters.'
+          : 'No events yet. Create one to get started.'}
+      </p>
     {/if}
   </div>
 </div>
@@ -251,7 +263,10 @@
       min-width: 0;
     }
     .admin-table__title-text,
-    .admin-table__cell--secondary { color: var(--text-muted); font-size: 12px; }
+    .admin-table__cell--secondary {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
     .admin-table__cell--desc {
       overflow: hidden;
       text-overflow: ellipsis;

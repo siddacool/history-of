@@ -21,6 +21,7 @@
     onToggleBookmarked?: (id: string) => void;
     onDuplicate?: (item: any) => void;
     totalCount?: number;
+    editHref?: (id: string) => string;
   }
   let {
     eras,
@@ -41,6 +42,7 @@
     onToggleBookmarked,
     onDuplicate,
     totalCount = 0,
+    editHref,
   }: Props = $props();
   const allSelected = $derived(eras.length > 0 && eras.every((e) => selectedIds.includes(e.id)));
   let editingId = $state<string | null>(null);
@@ -140,8 +142,12 @@
             <div class="admin-table__cell admin-table__cell--desc" title={era.description ?? ''}>
               {era.description ?? ''}
             </div>
-            <div class="admin-table__cell admin-table__cell--secondary" title={era.createdAt}>{fmtDateTime(era.createdAt)}</div>
-            <div class="admin-table__cell admin-table__cell--secondary" title={era.updatedAt}>{fmtDateTime(era.updatedAt)}</div>
+            <div class="admin-table__cell admin-table__cell--secondary" title={era.createdAt}>
+              {fmtDateTime(era.createdAt)}
+            </div>
+            <div class="admin-table__cell admin-table__cell--secondary" title={era.updatedAt}>
+              {fmtDateTime(era.updatedAt)}
+            </div>
             <div class="admin-table__cell admin-table__cell--flags">
               <button
                 type="button"
@@ -165,7 +171,13 @@
               </button>
             </div>
             <div class="admin-table__cell admin-table__cell--actions">
-              <Button size="sm" variant="ghost" onclick={() => onEdit(era)}>Edit</Button>
+              {#if editHref}
+                <a class="admin-table__link admin-table__link--edit" href={editHref(era.id)}>
+                  Edit
+                </a>
+              {:else}
+                <Button size="sm" variant="ghost" onclick={() => onEdit(era)}>Edit</Button>
+              {/if}
               <Button size="sm" variant="ghost" onclick={() => onDuplicate?.(era)}>Copy</Button>
               {#if era.url}<a
                   class="admin-table__link"
@@ -182,7 +194,9 @@
       {/each}
     </div>
     {#if eras.length === 0}
-      <p class="admin-table__empty">{totalCount > 0 ? 'No eras match your filters.' : 'No eras yet. Create one to get started.'}</p>
+      <p class="admin-table__empty">
+        {totalCount > 0 ? 'No eras match your filters.' : 'No eras yet. Create one to get started.'}
+      </p>
     {/if}
   </div>
 </div>
@@ -252,7 +266,10 @@
       min-width: 0;
     }
     .admin-table__title-text,
-    .admin-table__cell--secondary { color: var(--text-muted); font-size: 12px; }
+    .admin-table__cell--secondary {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
     .admin-table__cell--desc {
       overflow: hidden;
       text-overflow: ellipsis;

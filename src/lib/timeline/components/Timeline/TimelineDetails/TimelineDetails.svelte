@@ -132,9 +132,16 @@
     <div class="timeline-details__body-scroll" bind:this={bodyEl}>
       <div class="timeline-details__heading">
         {#if onBack}
-          <button type="button" class="timeline-details__back" onclick={onBack} aria-label={backLabel ? `Back to ${backLabel}` : 'Back'}>
+          <button
+            type="button"
+            class="timeline-details__back"
+            onclick={onBack}
+            aria-label={backLabel ? `Back to ${backLabel}` : 'Back'}
+          >
             <Icon name="chevron-left" size={14} />
-            <span class="timeline-details__back-text">Back{backLabel ? ` to ${backLabel}` : ''}</span>
+            <span class="timeline-details__back-text">
+              Back{backLabel ? ` to ${backLabel}` : ''}
+            </span>
           </button>
         {/if}
         {#if selectedPoint}

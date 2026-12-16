@@ -7,6 +7,8 @@
     sourceLabel: string;
     isDev: boolean;
     activeTab: 'points' | 'eras';
+    initialEditId?: string | null;
+    initialEditNew?: boolean;
   }
 </script>
 
@@ -829,6 +831,42 @@
       </div>
     </header>
 
+    <nav class="admin-subnav" aria-label="Admin sections">
+      <a
+        class="admin-subnav__link"
+        class:is-active={activeTab === 'points'}
+        href="{appBase}/admin/events"
+      >
+        Events
+      </a>
+      <a
+        class="admin-subnav__link"
+        class:is-active={activeTab === 'eras'}
+        href="{appBase}/admin/eras"
+      >
+        Eras
+      </a>
+      <span class="admin-subnav__sep" aria-hidden="true"></span>
+      <button type="button" class="admin-subnav__link" onclick={exportJson}>Export JSON</button>
+      <button type="button" class="admin-subnav__link" onclick={exportCsv}>Export CSV</button>
+      <label class="admin-subnav__link admin-subnav__link--file">
+        Import JSON<input
+          type="file"
+          accept="application/json,.json"
+          onchange={(e) => {
+            const f = e.currentTarget.files?.[0];
+            if (f) void importJsonFile(f);
+            e.currentTarget.value = '';
+          }}
+        />
+      </label>
+      {#if sourceMode === 'github'}
+        <button type="button" class="admin-subnav__link" onclick={() => (tokenModalOpen = true)}>
+          Connection
+        </button>
+      {/if}
+    </nav>
+
     <main class="admin-page">
       <div class="admin-page__meta">
         <div class="admin-stats" aria-label="Stats">
@@ -905,8 +943,12 @@
         selectedCount={activeTab === 'points' ? selectedPointIds.length : selectedEraIds.length}
         {canUndo}
         {canRedo}
-        onCreatePoint={() => openCreate('point')}
-        onCreateEra={() => openCreate('era')}
+        onCreatePoint={() => {
+          window.location.href = appBase + '/admin/events/new';
+        }}
+        onCreateEra={() => {
+          window.location.href = appBase + '/admin/eras/new';
+        }}
         onDeleteSelected={activeTab === 'points' ? deleteSelectedPoints : deleteSelectedEras}
         onClearSelection={() => {
           if (activeTab === 'points') selectedPointIds = [];
@@ -938,6 +980,7 @@
               onToggleBookmarked={togglePointBookmarked}
               onDuplicate={duplicatePoint}
               totalCount={pointEvents.length}
+              editHref={(id) => appBase + '/admin/events/' + id}
             />
           {:else}
             <AdminErasTable
@@ -959,6 +1002,7 @@
               onToggleBookmarked={toggleEraBookmarked}
               onDuplicate={duplicateEra}
               totalCount={eras.length}
+              editHref={(id) => appBase + '/admin/eras/' + id}
             />
           {/if}
         </div>
@@ -1267,5 +1311,48 @@
     .admin-stats {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+
+  .admin-subnav {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 8px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-subtle);
+    overflow-x: auto;
+  }
+  .admin-subnav__link {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .admin-subnav__link:hover {
+    background: var(--bg-ui-hover);
+    color: var(--text);
+  }
+  .admin-subnav__link.is-active {
+    background: var(--bg-ui);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .admin-subnav__sep {
+    width: 1px;
+    height: 18px;
+    background: var(--border);
+    margin: 0 4px;
+    flex: none;
+  }
+  .admin-subnav__link--file input {
+    display: none;
   }
 </style>
