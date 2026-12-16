@@ -52,6 +52,7 @@
   import { Popover } from 'bits-ui';
   import TimelineListView from './TimelineListView/TimelineListView.svelte';
   import Button from '#lib/common/ui/components/Button/Button.svelte';
+  import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
 
   let {
@@ -867,6 +868,11 @@
     <div class="hv-timeline__overlay-bottom">
       <div class="hv-timeline__overlay-row">
         <div class="hv-timeline__list-toggle-row">
+          <span class="hv-timeline__mobile-only">
+            <IconButton label="Fit to view" onclick={fit} class="hv-timeline__action-btn">
+              <Icon role="fit" size={18} />
+            </IconButton>
+          </span>
           <Popover.Root
             bind:open={showListView}
             onOpenChange={(open) => {
@@ -997,6 +1003,8 @@
         justify-content: center;
       }
       :global(.hv-timeline__action-btn--desktop-only.ui-btn) { display: none; }
+      .hv-timeline__list-toggle-row { flex-direction: column; align-items: flex-end; }
+      .hv-timeline__mobile-only { display: inline-flex; }
     }
     :global(.hv-timeline__list-popover) {
       width: min(420px, calc(100vw - 32px));
@@ -1014,8 +1022,8 @@
       justify-content: flex-end;
       gap: 8px;
       padding: 0;
-      margin-top: -4px;
     }
+    .hv-timeline__mobile-only { display: none; }
 
     .hv-sr-only {
       position: absolute;
