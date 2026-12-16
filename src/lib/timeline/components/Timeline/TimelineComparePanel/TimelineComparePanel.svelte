@@ -222,14 +222,14 @@
                     <span class={`compare-panel__dot ${row.ref.kind === 'era' ? 'is-era' : ''}`}
                     ></span>
                     <span class="compare-table__col-title">{row.title}</span>
-                    <button
-                      type="button"
-                      class="compare-table__remove"
-                      aria-label={`Remove ${row.title}`}
+                    <IconButton
+                      label={`Remove ${row.title}`}
+                      variant="ghost"
+                      size="sm"
                       onclick={() => onRemove(row.ref)}
                     >
-                      ×
-                    </button>
+                      <Icon role="close" size={14} />
+                    </IconButton>
                   </div>
                   <button type="button" class="compare-table__open" onclick={() => onOpen(row.ref)}>
                     Open
@@ -306,14 +306,14 @@
                 <td>{row.gap}</td>
                 <td>{row.tags || '—'}</td>
                 <td>
-                  <button
-                    type="button"
-                    class="compare-table__remove"
-                    aria-label={`Remove ${row.title}`}
+                  <IconButton
+                    label={`Remove ${row.title}`}
+                    variant="ghost"
+                    size="sm"
                     onclick={() => onRemove(row.ref)}
                   >
-                    ×
-                  </button>
+                    <Icon role="close" size={14} />
+                  </IconButton>
                 </td>
               </tr>
             {/each}
@@ -499,20 +499,6 @@
       display: flex;
       align-items: center;
       gap: 8px;
-    }
-    .compare-table__remove {
-      margin-left: auto;
-      border: 0;
-      background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-      font: inherit;
-      font-size: 16px;
-      line-height: 1;
-      padding: 0 4px;
-    }
-    .compare-table__remove:hover {
-      color: var(--text);
     }
     .compare-table__open {
       border: 0;
