@@ -205,7 +205,7 @@
       pointer-events: none;
       transition: grid-template-columns 180ms ease;
     }
-    .hv-timeline-controls:has(.hv-timeline-controls__search:focus-within) {
+    .hv-timeline-controls:has(.hv-timeline-controls__search-input:focus) {
       grid-template-columns: 1fr minmax(240px, min(640px, 58vw)) 1fr;
     }
     .hv-timeline-controls__center,
@@ -237,7 +237,7 @@
       min-width: 0;
       transition: max-width 180ms ease;
     }
-    .hv-timeline-controls__center:focus-within .hv-timeline-controls__search-wrap {
+    .hv-timeline-controls__center:has(.hv-timeline-controls__search-input:focus) .hv-timeline-controls__search-wrap {
       max-width: 100%;
     }
     .hv-timeline-controls__search {
@@ -448,14 +448,14 @@
         transition: opacity 150ms ease, width 150ms ease, transform 150ms ease;
         overflow: hidden;
       }
-      .hv-timeline-controls__center:focus-within .hv-timeline-controls__mobile-only {
+      .hv-timeline-controls__center:has(.hv-timeline-controls__search-input:focus) .hv-timeline-controls__mobile-only {
         opacity: 0;
         width: 0 !important;
         min-width: 0;
         pointer-events: none;
         transform: translateX(6px);
       }
-      .hv-timeline-controls__center:focus-within .hv-timeline-controls__search-wrap {
+      .hv-timeline-controls__center:has(.hv-timeline-controls__search-input:focus) .hv-timeline-controls__search-wrap {
         flex: 1 1 100%;
         width: 100%;
       }
