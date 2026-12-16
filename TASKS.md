@@ -54,6 +54,15 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 ## Current
 
 - [ ] **UI polish pass (Claude reference aligned, use shared components/tokens)**
+- [ ] **Hashira Svelte feature-folder audit (structure/conventions)**
+  - [ ] Audit `src/lib/` top-level folders against Hashira: only feature folders + reserved `common/` and `server/` allowed (no loose `ui/` top-level).
+  - [ ] Move/refactor `src/lib/ui/` into `common/` (app-level cross-feature): components -> `common/components/` (or `common/ui/components/` as project convention), stores/state -> appropriate `common/store/` (or feature-owned) with clear boundaries.
+  - [ ] Reconcile `timeline/` package-extraction structure (`core/`, `canvas/`, `components/`, `utils/`) with Hashira feature rules; document/normalize conventions.
+  - [ ] Audit feature internals (`events/`, `admin/`, `timeline/`) for Hashira folder responsibilities (api/db/logic/store/validation/types/constants/config/utils/resources/mocks/components/server/styles/index.ts; only create needed folders).
+  - [ ] Ensure `common/` does not import from features; features may import from `common/`; no cross-feature deep imports.
+  - [ ] Check naming conventions (kebab-case folders/files where required, PascalCase components, tests/stories placement) and folder-per-unit where useful.
+  - [ ] Produce a short migration plan before moving files (to avoid broken imports/routes).
+
   - [x] **U1. Shared UI foundation (tokens + components)**
     - [x] Use semantic tokens everywhere (no ad-hoc colors); keep Radix/Sand/Tomato/Amber mapping in `theme.scss`.
     - [x] Icon roles/tokens in `common/ui/components/icons` (swap icons by role).
