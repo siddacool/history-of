@@ -62,7 +62,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - [ ] Store boundary fix: stores hold reactive state only; mutation/business logic goes in `logic/` (or pure utils where appropriate). Components/logic call functions that update store state; do not put edit/manipulation logic directly in stores.
   - [ ] Ensure `common/` does not import from features; features may import from `common/`; no cross-feature deep imports.
   - [ ] Check naming conventions (kebab-case folders/files where required, PascalCase components, tests/stories placement) and folder-per-unit where useful.
-  - [ ] Produce a short migration plan before moving files (to avoid broken imports/routes).
+  - [x] Produce a short migration plan before moving files (to avoid broken imports/routes). (See `docs/hashira-structure-audit.md`)
 
   - [x] **U1. Shared UI foundation (tokens + components)**
     - [x] Use semantic tokens everywhere (no ad-hoc colors); keep Radix/Sand/Tomato/Amber mapping in `theme.scss`.
