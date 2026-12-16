@@ -2,7 +2,6 @@
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
-  import SearchInput from '#lib/common/ui/components/SearchInput/SearchInput.svelte';
   import { formatIsoToDisplayDateTime } from '#lib/events';
   import type { EraEvent, PointEvent } from '#lib/events';
 
@@ -37,10 +36,11 @@
     onOpen: (ref: CompareRef) => void;
     onAdd: (ref: CompareRef) => void;
     onFit?: () => void;
+    onRequestAdd?: () => void;
   }
 
-  let { pointEvents, eras, items, onClose, onRemove, onOpen, onAdd, onFit }: Props = $props();
-  let addQuery = $state('');
+  let { pointEvents, eras, items, onClose, onRemove, onOpen, onAdd, onFit, onRequestAdd }: Props =
+    $props();
 
   type ColKey = 'yearsAgo' | 'gap' | 'tags' | 'description';
   const colDefs: { key: ColKey; label: string }[] = [
@@ -147,29 +147,6 @@
 
   const maxYearsAgo = $derived(Math.max(1, ...rows.map((r) => r.yearsAgoValue)));
   const maxGap = $derived(Math.max(1, ...rows.map((r) => r.gapValue)));
-
-  const addOptions = $derived.by(() => {
-    const q = addQuery.trim().toLowerCase();
-    const selected = new Set(items.map((i) => i.kind + ':' + i.id));
-    const all: AddItem[] = [
-      ...eras.map((e) => ({
-        kind: 'era' as const,
-        id: e.id,
-        label: e.title,
-        meta: `${formatIsoToDisplayDateTime(e.start)} → ${formatIsoToDisplayDateTime(e.end)}`,
-      })),
-      ...pointEvents.map((p) => ({
-        kind: 'point' as const,
-        id: p.id,
-        label: p.title,
-        meta: formatIsoToDisplayDateTime(p.date),
-      })),
-    ].filter((i) => !selected.has(i.kind + ':' + i.id));
-    const filtered = q
-      ? all.filter((i) => (i.label + ' ' + i.meta).toLowerCase().includes(q))
-      : all;
-    return filtered.slice(0, 20);
-  });
 </script>
 
 <section class="compare-panel" aria-label="Compare items" style="--compare-max:1100px">
@@ -179,6 +156,11 @@
       <h2 class="compare-panel__title">{rows.length} selected</h2>
     </div>
     <div class="compare-panel__header-actions">
+      {#if onRequestAdd}
+        <Button size="sm" variant="ghost" onclick={onRequestAdd}>
+          <Icon name="plus" size={15} />Add event
+        </Button>
+      {/if}
       {#if onFit}
         <Button size="sm" variant="ghost" onclick={onFit}><Icon role="fit" size={15} />Fit</Button>
       {/if}
@@ -189,31 +171,6 @@
   </header>
 
   <div class="compare-panel__toolbar">
-    <div class="compare-panel__add-search">
-      <SearchInput bind:value={addQuery} placeholder="Add event or era..." label="Add to compare" />
-    </div>
-    <div class="compare-panel__add-results" role="listbox" aria-label="Add results">
-      {#if addOptions.length === 0}
-        <p class="compare-panel__empty">{addQuery.trim() ? 'No matches.' : 'All items added.'}</p>
-      {:else}
-        {#each addOptions as opt (opt.kind + ':' + opt.id)}
-          <button
-            type="button"
-            class="compare-panel__add-item"
-            onclick={() => {
-              onAdd({ kind: opt.kind, id: opt.id });
-              addQuery = '';
-            }}
-          >
-            <span class={`compare-panel__kind ${opt.kind === 'era' ? 'is-era' : 'is-event'}`}>
-              {opt.kind === 'era' ? 'Era' : 'Event'}
-            </span>
-            <span class="compare-panel__add-label">{opt.label}</span>
-            <span class="compare-panel__add-meta">{opt.meta}</span>
-          </button>
-        {/each}
-      {/if}
-    </div>
     <div class="compare-panel__cols" aria-label="Show columns">
       {#each colDefs as col (col.key)}
         <button
@@ -230,7 +187,14 @@
 
   <div class="compare-panel__body">
     {#if rows.length === 0}
-      <p class="compare-panel__empty">No items to compare yet. Add an event or era.</p>
+      <div class="compare-panel__empty-state">
+        <p class="compare-panel__empty">No items to compare yet.</p>
+        {#if onRequestAdd}
+          <Button size="sm" variant="default" onclick={onRequestAdd}>
+            <Icon name="plus" size={15} />Add event
+          </Button>
+        {/if}
+      </div>
     {:else}
       <div class="compare-panel__scroll">
         <table class="compare-table">
@@ -404,14 +368,6 @@
     .compare-panel__add-search {
       width: 100%;
     }
-    .compare-panel__add-results {
-      max-height: 220px;
-      overflow: auto;
-      padding: 6px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-    }
     .compare-panel__add-item {
       width: 100%;
       display: grid;
@@ -429,41 +385,6 @@
     }
     .compare-panel__add-item:hover {
       background: var(--bg-ui-hover);
-    }
-    .compare-panel__kind {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      background: transparent;
-      white-space: nowrap;
-    }
-    .compare-panel__kind.is-era {
-      color: #1f7a34;
-      background: color-mix(in srgb, #2ea043 12%, transparent);
-      border-color: color-mix(in srgb, #2ea043 28%, transparent);
-    }
-    :global([data-theme='dark']) .compare-panel__kind.is-era {
-      color: #7ee787;
-    }
-    .compare-panel__kind.is-event {
-      color: var(--tomato-11, #d13415);
-      background: color-mix(in srgb, var(--tomato-9, #e54d2e) 10%, transparent);
-      border-color: color-mix(in srgb, var(--tomato-9, #e54d2e) 24%, transparent);
-    }
-    .compare-panel__add-label {
-      font-size: 14px;
-      line-height: 1.35;
-      color: var(--text);
-      min-width: 0;
-    }
-    .compare-panel__add-meta {
-      font-size: 12px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
     }
 
     .compare-panel__cols {

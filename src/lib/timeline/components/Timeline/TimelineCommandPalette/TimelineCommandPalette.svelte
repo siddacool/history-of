@@ -14,9 +14,20 @@
     onOpenChange: (open: boolean) => void;
     items: PaletteItem[];
     onSelect: (item: PaletteItem) => void;
+    placeholder?: string;
+    ariaLabel?: string;
+    emptyText?: string;
   }
 
-  let { open, onOpenChange, items, onSelect }: Props = $props();
+  let {
+    open,
+    onOpenChange,
+    items,
+    onSelect,
+    placeholder = 'Search events and eras...',
+    ariaLabel = 'Search timeline',
+    emptyText = 'No matching events or eras.',
+  }: Props = $props();
   let value = $state('');
 
   $effect(() => {
@@ -35,20 +46,15 @@
 <Dialog.Root {open} {onOpenChange}>
   <Dialog.Portal>
     <Dialog.Overlay class="hv-command__overlay" />
-    <Dialog.Content class="hv-command__content" aria-label="Search timeline">
+    <Dialog.Content class="hv-command__content" aria-label={ariaLabel}>
       <Command.Root class="hv-command" shouldFilter={true}>
         <div class="hv-command__input-wrap">
           <span class="hv-command__search-icon"><Icon role="search" size={16} /></span>
-          <Command.Input
-            class="hv-command__input"
-            placeholder="Search events and eras..."
-            bind:value
-            autofocus
-          />
+          <Command.Input class="hv-command__input" {placeholder} bind:value autofocus />
           <kbd class="hv-command__kbd">Esc</kbd>
         </div>
         <Command.List class="hv-command__list">
-          <Command.Empty class="hv-command__empty">No matching events or eras.</Command.Empty>
+          <Command.Empty class="hv-command__empty">{emptyText}</Command.Empty>
           {#if eras.length > 0}
             <Command.Group>
               <Command.GroupHeading class="hv-command__heading">Eras</Command.GroupHeading>

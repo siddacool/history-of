@@ -256,6 +256,7 @@
   let themeVersion = $state(0);
   let settingsOpen = $state(false);
   let searchPaletteOpen = $state(false);
+  let compareAddOpen = $state(false);
   let focusedEraId = $state<string | null>(null);
   let comparePointId = $state<string | null>(null);
   let compareEraId = $state<string | null>(null);
@@ -651,6 +652,24 @@
       })),
     ].sort((a, b) => a.ms - b.ms),
   );
+  const compareAddItems = $derived.by(() => {
+    const selected = new Set(compareItems.map((i) => i.kind + ':' + i.id));
+    return [
+      ...displayEras.map((e) => ({
+        kind: 'era' as const,
+        id: e.id,
+        label: e.title,
+        meta: `${formatIsoToDisplayDateTime(e.start)} → ${formatIsoToDisplayDateTime(e.end)}`,
+      })),
+      ...displayPointEvents.map((p) => ({
+        kind: 'point' as const,
+        id: p.id,
+        label: p.title,
+        meta: formatIsoToDisplayDateTime(p.date),
+      })),
+    ].filter((i) => !selected.has(i.kind + ':' + i.id));
+  });
+
   const paletteItems = $derived.by(() => {
     const eraItems = displayEras.map((e) => ({
       kind: 'era' as const,
@@ -1096,6 +1115,17 @@
       }
     }}
   />
+  <TimelineCommandPalette
+    open={compareAddOpen}
+    onOpenChange={(open) => (compareAddOpen = open)}
+    items={compareAddItems}
+    placeholder="Search events and eras to add..."
+    ariaLabel="Add to compare"
+    emptyText="No more items to add."
+    onSelect={(item) => {
+      addToCompare({ kind: item.kind, id: item.id });
+    }}
+  />
 
   {#if compareOpen}
     <TimelineComparePanel
@@ -1106,6 +1136,7 @@
       onRemove={removeFromCompare}
       onAdd={addToCompare}
       onFit={fitToCompare}
+      onRequestAdd={() => (compareAddOpen = true)}
       onOpen={(ref) => {
         openDetailsFor(ref);
         fitToItem(ref);
