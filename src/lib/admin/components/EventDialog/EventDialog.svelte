@@ -11,6 +11,7 @@
     onClose: () => void;
     onSave: (value: PointEvent | EraEvent) => void;
     inline?: boolean;
+    focusField?: string | null;
   }
 </script>
 
@@ -19,7 +20,7 @@
   import { Dialog } from 'bits-ui';
   import DateTimeField from '#lib/admin/components/DateTimeField/DateTimeField.svelte';
 
-  let { open, kind, editing, onClose, onSave, inline = false }: EventDialogProps = $props();
+  let { open, kind, editing, onClose, onSave, inline = false, focusField = null }: EventDialogProps = $props();
 
   type FormState = {
     title: string;
@@ -87,6 +88,23 @@
 
   let form = $state<FormState>(emptyForm());
   let error = $state('');
+  let formEl = $state<HTMLFormElement | null>(null);
+
+  $effect(() => {
+    if (!open || !focusField || !formEl) return;
+    const key = focusField.toLowerCase();
+    const map: Record<string, string> = { title: 'input[type="text"]', description: 'textarea', url: 'input[type="url"]', tags: 'input[placeholder="science, war, europe"]', date: 'input', start: 'input', end: 'input' };
+    // try to focus by label text
+    const labels = Array.from(formEl.querySelectorAll('label'));
+    for (const label of labels) {
+      const span = label.querySelector('span');
+      if (span && span.textContent?.toLowerCase().includes(key)) {
+        const control = label.querySelector('input,textarea,select') as HTMLElement | null;
+        control?.focus();
+        return;
+      }
+    }
+  });
 
   $effect(() => {
     if (open) {
@@ -217,7 +235,7 @@
     {/if}
   </div>
 
-  <form class="event-dialog__form" onsubmit={submit}>
+  <form class="event-dialog__form" onsubmit={submit} bind:this={formEl}>
     <label class="event-dialog__field">
       <span>Title</span>
       <input type="text" bind:value={form.title} required />

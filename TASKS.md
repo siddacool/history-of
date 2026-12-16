@@ -159,12 +159,11 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
 
 Goal: make /admin a real admin workspace. Default editor is a **separate page** (future-proof for long descriptions/images). Side panel is not the default.
 
-- [~] **A1. Admin shell layout** — sidebar nav (Events, Eras, Data, Settings) + top bar (title, source badge `Local: timeline.json`, save state, Undo/Redo/Save/Settings).
-  - [x] Top bar + section nav (Events/Eras/Data/Connection) added; save/unsaved state shown.
+- [x] **A1. Admin shell layout** — sidebar nav (Events, Eras, Data, Settings) + top bar (title, source badge `Local: timeline.json`, save state, Undo/Redo/Save/Settings).
+  - [x] Sidebar nav (Events/Eras/Data/Connection) + top bar with save/unsaved state.
 - [x] **A2. Stats strip** — counts for events/eras/important/bookmarked/unsaved.
-- [~] **A3. Filters & sort** — search + filters (Important, Bookmarked, Has link, Has tags, Unsaved only) + sort (Date/Title/Updated) using shared `Select`/UI components.
-  - [x] Search + Important/Bookmarked/Has link/Has tags/Unsaved-only filters; sort controls exist.
-  - [ ] Shared Select component polish for sort/filter controls (follow-up).
+- [x] **A3. Filters & sort** — search + filters (Important, Bookmarked, Has link, Has tags, Unsaved only) + sort (Date/Title/Updated) using shared `Select`/UI components.
+  - [x] Search + filters + shared Select sort controls.
 - [x] **A4. List UX polish** — sticky header, row actions (Edit, Duplicate, Open URL, Delete), compact secondary columns.
   - [x] Sticky table header, compact rows/secondary columns.
   - [x] Row actions: Edit, Copy/Duplicate, Open URL, Delete.
@@ -174,15 +173,15 @@ Goal: make /admin a real admin workspace. Default editor is a **separate page** 
   - [x] Live preview updates as user types (title/date/description/tags/important/bookmarked/url).
   - [x] Connections field supported in admin form.
   - [ ] Separate editor routes + unsaved-changes guard (follow-up).
-- [~] **A7. Validation panel** — clickable issues that focus affected row/field.
-  - [x] Click issue to select/open affected row (same tab); prompts when issue is in the other tab.
-- [~] **A8. Import preview/confirm** — validate + summary + replace/merge confirm before apply.
-  - [x] Validates JSON, shows counts + sample titles, confirms before replace (undo available).
+- [x] **A7. Validation panel** — clickable issues that focus affected row/field.
+  - [x] Click issue to select/open affected row and focus matching field (same tab); prompts when issue is in the other tab.
+- [x] **A8. Import preview/confirm** — validate + summary + replace/merge confirm before apply.
+  - [x] Validates JSON, shows preview modal (counts/sample titles), supports Replace or Merge (new IDs only), undo available.
 - [x] **A9. Save/draft status UX** — last saved timestamp, autosave indicator, clearer unsaved state.
   - [x] Shows unsaved count and last-saved timestamp in top bar.
   - [x] Local draft autosave/restore already wired.
-- [~] **A10. Responsive + shortcuts + empty states** — mobile-friendly layout, keyboard shortcuts, polished empty states.
-  - [x] Ctrl/Cmd+S save, Esc close editor; responsive split layout.
+- [x] **A10. Responsive + shortcuts + empty states** — mobile-friendly layout, keyboard shortcuts, polished empty states.
+  - [x] Ctrl/Cmd+S save, Esc close editor; responsive split/sidebar layout.
   - [x] Empty states distinguish "no data" vs "no filter matches".
 
 ### Parked (suggestion, not approved to build now)

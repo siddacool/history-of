@@ -2,6 +2,7 @@
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
   import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
+  import Select from '#lib/common/ui/components/Select/Select.svelte';
   interface Props {
     search?: string;
     activeTab: 'points' | 'eras';
@@ -13,12 +14,16 @@
     filterHasLink?: boolean;
     filterHasTags?: boolean;
     filterUnsavedOnly?: boolean;
+    sortKey?: string;
+    sortDir?: 'asc' | 'desc';
     onCreatePoint: () => void;
     onCreateEra: () => void;
     onDeleteSelected?: () => void;
     onClearSelection?: () => void;
     onUndo?: () => void;
     onRedo?: () => void;
+    onSortKeyChange?: (v: string) => void;
+    onSortDirChange?: (v: string) => void;
   }
   let {
     search = $bindable(''),
@@ -31,13 +36,31 @@
     filterHasLink = $bindable(false),
     filterHasTags = $bindable(false),
     filterUnsavedOnly = $bindable(false),
+    sortKey = 'createdAt',
+    sortDir = 'desc',
     onCreatePoint,
     onCreateEra,
     onDeleteSelected,
     onClearSelection,
     onUndo,
     onRedo,
+    onSortKeyChange,
+    onSortDirChange,
   }: Props = $props();
+
+  const pointSortOptions = [
+    { value: 'createdAt', label: 'Created' },
+    { value: 'updatedAt', label: 'Updated' },
+    { value: 'date', label: 'Date' },
+    { value: 'title', label: 'Title' },
+  ];
+  const eraSortOptions = [
+    { value: 'createdAt', label: 'Created' },
+    { value: 'updatedAt', label: 'Updated' },
+    { value: 'start', label: 'Start' },
+    { value: 'end', label: 'End' },
+    { value: 'title', label: 'Title' },
+  ];
 </script>
 
 <div class="admin-toolbar">
@@ -59,6 +82,11 @@
       </div>
     </label>
     <div class="admin-toolbar__filters" aria-label="Filters">
+      <div class="admin-toolbar__sort">
+        <span class="admin-toolbar__sort-label">Sort</span>
+        <Select value={sortKey} options={activeTab === 'points' ? pointSortOptions : eraSortOptions} ariaLabel="Sort by" onValueChange={(v) => onSortKeyChange?.(v)} />
+        <Select value={sortDir} options={[{ value: 'desc', label: 'Desc' }, { value: 'asc', label: 'Asc' }]} ariaLabel="Sort direction" onValueChange={(v) => onSortDirChange?.(v as 'asc'|'desc')} />
+      </div>
       <label class="admin-filter">
         <input type="checkbox" bind:checked={filterImportant} /> Important
       </label>

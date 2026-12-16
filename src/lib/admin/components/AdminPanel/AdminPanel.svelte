@@ -73,6 +73,9 @@
   let savedEras = $state<EraEvent[]>(structuredClone($state.snapshot(initialTimeline.eras)));
   let statusKind = $state<StatusKind>('idle');
   let lastSavedAt = $state<string | null>(null);
+  let importFileName = $state('');
+  let importPreview = $state<TimelineData | null>(null);
+  let importMode = $state<'replace' | 'merge'>('replace');
   // svelte-ignore state_referenced_locally
   let sourceLabel = $state(initialSourceLabel);
   let githubToken = $state('');
@@ -136,6 +139,7 @@
   let dialogOpen = $state(false);
   let dialogKind = $state<EventKind>('point');
   let editing = $state<PointEvent | EraEvent | null>(null);
+  let editorFocusField = $state<string | null>(null);
 
   let pointsScrollEl = $state<HTMLDivElement | null>(null);
   let erasScrollEl = $state<HTMLDivElement | null>(null);
@@ -431,18 +435,21 @@
   function openCreate(kind: EventKind): void {
     dialogKind = kind;
     editing = null;
+    editorFocusField = null;
     dialogOpen = true;
   }
 
-  function openEdit(kind: EventKind, item: PointEvent | EraEvent): void {
+  function openEdit(kind: EventKind, item: PointEvent | EraEvent, focusField: string | null = null): void {
     dialogKind = kind;
     editing = item;
+    editorFocusField = focusField;
     dialogOpen = true;
   }
 
   function closeDialog(): void {
     dialogOpen = false;
     editing = null;
+    editorFocusField = null;
   }
 
   function handleSave(value: PointEvent | EraEvent): void {
@@ -644,6 +651,8 @@
   function focusValidationIssue(issue: string): void {
     const pointMatch = issue.match(/^pointEvents\[(\d+)\]/);
     const eraMatch = issue.match(/^eras\[(\d+)\]/);
+    const fieldMatch = issue.match(/\.([a-zA-Z]+):/);
+    const focusField = fieldMatch?.[1] ?? null;
     if (pointMatch) {
       const idx = Number(pointMatch[1]);
       const item = pointEvents[idx];
@@ -654,7 +663,7 @@
         }
         selectedPointIds = [item.id];
         selectedEraIds = [];
-        openEdit('point', item);
+        openEdit('point', item, focusField);
       }
       return;
     }
@@ -668,7 +677,7 @@
         }
         selectedEraIds = [item.id];
         selectedPointIds = [];
-        openEdit('era', item);
+        openEdit('era', item, focusField);
       }
     }
   }
@@ -755,30 +764,32 @@
       const text = await file.text();
       const parsed: unknown = JSON.parse(text);
       const data = parseTimelineData(parsed);
-      const pointNames = data.pointEvents
-        .slice(0, 3)
-        .map((p) => p.title)
-        .join(', ');
-      const eraNames = data.eras
-        .slice(0, 3)
-        .map((e) => e.title)
-        .join(', ');
-      const msg = [
-        `Import preview (validated):`,
-        `• Events: ${data.pointEvents.length}${pointNames ? ` (${pointNames}${data.pointEvents.length > 3 ? ', …' : ''})` : ''}`,
-        `• Eras: ${data.eras.length}${eraNames ? ` (${eraNames}${data.eras.length > 3 ? ', …' : ''})` : ''}`,
-        '',
-        'Replace current admin data with this file? (You can Undo.)',
-      ].join('\n');
-      if (!confirm(msg)) return;
-      pushHistory();
-      pointEvents = structuredClone(data.pointEvents);
-      eras = structuredClone(data.eras);
-      pushToast('Imported timeline JSON.', 'success');
+      importPreview = data;
+      importFileName = file.name;
+      importMode = 'replace';
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Import failed.';
       pushToast(message, 'error', 5000);
     }
+  }
+
+  function applyImport(): void {
+    if (!importPreview) return;
+    pushHistory();
+    if (importMode === 'replace') {
+      pointEvents = structuredClone(importPreview.pointEvents);
+      eras = structuredClone(importPreview.eras);
+      pushToast('Imported timeline JSON (replaced).', 'success');
+    } else {
+      const existingPointIds = new Set(pointEvents.map((p) => p.id));
+      const existingEraIds = new Set(eras.map((e) => e.id));
+      const newPoints = importPreview.pointEvents.filter((p) => !existingPointIds.has(p.id));
+      const newEras = importPreview.eras.filter((e) => !existingEraIds.has(e.id));
+      pointEvents = [...pointEvents, ...newPoints];
+      eras = [...eras, ...newEras];
+      pushToast(`Merged ${newPoints.length} new events and ${newEras.length} new eras.`, 'success');
+    }
+    importPreview = null;
   }
 </script>
 
@@ -831,25 +842,27 @@
       </div>
     </header>
 
-    <nav class="admin-subnav" aria-label="Admin sections">
+    <div class="admin-shell__body">
+      <aside class="admin-sidebar" aria-label="Admin sections">
+        <p class="admin-sidebar__label">Workspace</p>
       <a
-        class="admin-subnav__link"
+        class="admin-sidebar__link"
         class:is-active={activeTab === 'points'}
         href="{appBase}/admin/events"
       >
         Events
       </a>
       <a
-        class="admin-subnav__link"
+        class="admin-sidebar__link"
         class:is-active={activeTab === 'eras'}
         href="{appBase}/admin/eras"
       >
         Eras
       </a>
-      <span class="admin-subnav__sep" aria-hidden="true"></span>
-      <button type="button" class="admin-subnav__link" onclick={exportJson}>Export JSON</button>
-      <button type="button" class="admin-subnav__link" onclick={exportCsv}>Export CSV</button>
-      <label class="admin-subnav__link admin-subnav__link--file">
+      <p class="admin-sidebar__label">Data</p>
+      <button type="button" class="admin-sidebar__link" onclick={exportJson}>Export JSON</button>
+      <button type="button" class="admin-sidebar__link" onclick={exportCsv}>Export CSV</button>
+      <label class="admin-sidebar__link admin-sidebar__link--file">
         Import JSON<input
           type="file"
           accept="application/json,.json"
@@ -861,11 +874,12 @@
         />
       </label>
       {#if sourceMode === 'github'}
-        <button type="button" class="admin-subnav__link" onclick={() => (tokenModalOpen = true)}>
+        <button type="button" class="admin-sidebar__link" onclick={() => (tokenModalOpen = true)}>
           Connection
         </button>
       {/if}
-    </nav>
+    {#if sourceMode !== 'github'}{/if}
+      </aside>
 
     <main class="admin-page">
       <div class="admin-page__meta">
@@ -1013,6 +1027,7 @@
               kind={dialogKind}
               {editing}
               inline={true}
+              focusField={editorFocusField}
               onClose={closeDialog}
               onSave={handleSave}
             />
@@ -1020,6 +1035,7 @@
         {/if}
       </div>
     </main>
+    </div>
   </div>
 
   <Modal bind:open={settingsOpen} title="Settings">
@@ -1081,6 +1097,39 @@
           >
             Remove token
           </button>
+        </div>
+      </Dialog.Content>
+    </Dialog.Portal>
+  </Dialog.Root>
+  <Dialog.Root open={!!importPreview} onOpenChange={(o) => { if (!o) importPreview = null; }}>
+    <Dialog.Portal>
+      <Dialog.Overlay class="admin-modal__overlay" />
+      <Dialog.Content class="admin-modal">
+        <div class="admin-modal__header">
+          <Dialog.Title class="admin-modal__title">Import preview</Dialog.Title>
+          <Dialog.Description class="admin-modal__desc">
+            Validated JSON{importFileName ? ` (${importFileName})` : ''}. Choose how to apply it.
+          </Dialog.Description>
+        </div>
+        {#if importPreview}
+          <div class="admin-import-preview">
+            <div class="admin-import-preview__stats">
+              <div><strong>{importPreview.pointEvents.length}</strong> events</div>
+              <div><strong>{importPreview.eras.length}</strong> eras</div>
+            </div>
+            <div class="admin-import-preview__names">
+              <p><strong>Events:</strong> {importPreview.pointEvents.length ? importPreview.pointEvents.slice(0,5).map((p)=>p.title).join(', ') + (importPreview.pointEvents.length>5 ? ', …' : '') : '—'}</p>
+              <p><strong>Eras:</strong> {importPreview.eras.length ? importPreview.eras.slice(0,5).map((e)=>e.title).join(', ') + (importPreview.eras.length>5 ? ', …' : '') : '—'}</p>
+            </div>
+            <div class="admin-import-preview__modes">
+              <label class="admin-import-preview__mode"><input type="radio" name="importMode" value="replace" checked={importMode==='replace'} onchange={() => (importMode='replace')} /> Replace current data</label>
+              <label class="admin-import-preview__mode"><input type="radio" name="importMode" value="merge" checked={importMode==='merge'} onchange={() => (importMode='merge')} /> Merge (add new IDs only)</label>
+            </div>
+          </div>
+        {/if}
+        <div class="admin-modal__actions">
+          <button type="button" class="admin-page__button admin-page__button--secondary" onclick={() => (importPreview = null)}>Cancel</button>
+          <button type="button" class="admin-page__button" onclick={applyImport}>{importMode === 'merge' ? 'Merge import' : 'Replace & import'}</button>
         </div>
       </Dialog.Content>
     </Dialog.Portal>
@@ -1322,7 +1371,7 @@
     background: var(--bg-subtle);
     overflow-x: auto;
   }
-  .admin-subnav__link {
+  .admin-sidebar__link {
     display: inline-flex;
     align-items: center;
     padding: 8px 10px;
@@ -1336,11 +1385,11 @@
     cursor: pointer;
     white-space: nowrap;
   }
-  .admin-subnav__link:hover {
+  .admin-sidebar__link:hover {
     background: var(--bg-ui-hover);
     color: var(--text);
   }
-  .admin-subnav__link.is-active {
+  .admin-sidebar__link.is-active {
     background: var(--bg-ui);
     color: var(--text);
     font-weight: 600;
@@ -1352,7 +1401,25 @@
     margin: 0 4px;
     flex: none;
   }
-  .admin-subnav__link--file input {
+  .admin-sidebar__link--file input {
     display: none;
   }
-</style>
+
+    .admin-import-preview { display: grid; gap: 12px; }
+    .admin-import-preview__stats { display: flex; gap: 16px; font-size: 14px; color: var(--text); }
+    .admin-import-preview__names { display: grid; gap: 6px; font-size: 13px; color: var(--text-muted); }
+    .admin-import-preview__names p { margin: 0; }
+    .admin-import-preview__modes { display: grid; gap: 8px; }
+    .admin-import-preview__mode { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--text); }
+  
+    .admin-shell__body { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; align-items: start; padding: 16px 24px 24px; }
+    .admin-shell__body > .admin-page { padding: 0; max-width: none; }
+    .admin-sidebar { position: sticky; top: 16px; display: grid; gap: 4px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-elevated); }
+    .admin-sidebar__label { margin: 8px 8px 4px; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+    .admin-sidebar__label:first-child { margin-top: 4px; }
+    .admin-sidebar__link { display: flex; align-items: center; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; text-align: left; }
+    .admin-sidebar__link:hover { background: var(--bg-ui-hover); color: var(--text); }
+    .admin-sidebar__link.is-active { background: var(--bg-ui); color: var(--text); font-weight: 600; }
+    .admin-sidebar__link--file input { display: none; }
+    @media (max-width: 900px) { .admin-shell__body { grid-template-columns: 1fr; padding: 12px 16px 20px; } .admin-sidebar { position: static; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } }
+  </style>
