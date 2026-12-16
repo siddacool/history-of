@@ -93,6 +93,28 @@ See [PLAN.md](./PLAN.md) for full roadmap.
     - [x] Remove dead/duplicate CSS and unused components. (Removed unused TimelineListView/TimelineBreadcrumbs; cleaned tokenized admin styles.)
     - [x] Visual sanity via Storybook/browser; mention /ui-review after UI changes.
 
+## Planned (locked for design) — info card redesign (build when approved)
+
+Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ignore v3 except before/after arrows on connected-event rows). Do not copy blindly; keep shared UI components + semantic tokens.
+
+- [ ] **C1. Card shell (fixed + overlay)**
+  - [ ] Fixed width/height (max-width on desktop) so layout never shifts; extra content scrolls inside card body.
+  - [ ] Card starts a bit above bottom and can overlay/cover content below it (including status/footer bar) with correct z-index.
+  - [ ] Sticky/fixed header + scrollable body (+ fixed footer/action row if used). No sticky header shadow.
+- [ ] **C2. Header scroll-title behavior**
+  - [ ] When main title scrolls past/clips under header, show truncated title in sticky header.
+  - [ ] When title is clipped, replace Event/Era chip with the small dot (event circle / era square); restore chip when title visible.
+  - [ ] Use IntersectionObserver (scroll container as root) to avoid flicker.
+- [ ] **C3. Card actions**
+  - [ ] Keep Prev/Next/Close/Fit/Compare; make Focus icon-only (tooltip + aria-label + pressed state).
+  - [ ] Add Share button: copy link, or native share on mobile (`navigator.share`) with clipboard fallback + toast.
+  - [ ] Share URL must represent current open-card state (build from current viewport/selection state, not stale debounced URL).
+- [ ] **C4. Connected events (later, data-dependent)**
+  - [ ] Add schema/types/validation for connections (`connections?: { eventId: string; relation?: string }[]` or minimal related IDs).
+  - [ ] Render connected-events list rows (date/title/relation/relative offset + before/after arrow). No mini timeline strip.
+  - [ ] Clicking connected event opens its card + pans/zooms; show “Back to …” card history when navigated via connection.
+  - [ ] Admin connection picker/editor (separate follow-up).
+
 ## Approved plan (locked) — do only after explicit "start/build" approval
 
 ### Admin panel (full-fledged, page-based editor)
