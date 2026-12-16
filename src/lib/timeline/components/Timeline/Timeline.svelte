@@ -873,7 +873,7 @@
         end={visibleRange.end}
         pointCount={visibleRange.pointCount}
         eraCount={visibleRange.eraCount}
-        selectedLabel={''}
+        selectedLabel=""
       />
     </div>
   </div>
@@ -895,7 +895,15 @@
           const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
           const ms = isoToTimestampMs(p.date);
           const pad = Math.max(domainSpan / 200, 1);
-          setViewportState(createViewportState({ startMs: ms - pad, endMs: ms + pad, selectedPointId: item.id, selectedEraId: null, search }));
+          setViewportState(
+            createViewportState({
+              startMs: ms - pad,
+              endMs: ms + pad,
+              selectedPointId: item.id,
+              selectedEraId: null,
+              search,
+            }),
+          );
         }
       } else {
         selectedEraId = item.id;
@@ -910,7 +918,15 @@
           const sMs = isoToTimestampMs(e.start);
           const eMs = isoToTimestampMs(e.end);
           const pad = Math.max((eMs - sMs) * 0.15, domainSpan / 200, 1);
-          setViewportState(createViewportState({ startMs: sMs - pad, endMs: eMs + pad, selectedPointId: null, selectedEraId: item.id, search }));
+          setViewportState(
+            createViewportState({
+              startMs: sMs - pad,
+              endMs: eMs + pad,
+              selectedPointId: null,
+              selectedEraId: item.id,
+              search,
+            }),
+          );
         }
       }
     }}

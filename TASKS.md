@@ -88,10 +88,10 @@ See [PLAN.md](./PLAN.md) for full roadmap.
     - [x] Admin toolbar/filters use shared SearchInput/Select/Tabs/Button/IconButton/Switch (toolbar/actions already use shared components; DateTimeField clear uses shared Button).
     - [x] Settings/modal/actions use same component styles as timeline.
     - [x] Tables/forms tokenized (AdminPanel/EventDialog/DateTimeField hardcoded colors replaced with semantic tokens; table controls kept native but token-styled).
-  - [ ] **U6. QA / cleanup**
-    - [ ] Run `pnpm run check` after each batch.
-    - [ ] Remove dead/duplicate CSS and unused components.
-    - [ ] Visual sanity via Storybook/browser; mention /ui-review after UI changes.
+  - [x] **U6. QA / cleanup**
+    - [x] Run `pnpm run check` after each batch.
+    - [x] Remove dead/duplicate CSS and unused components. (Removed unused TimelineListView/TimelineBreadcrumbs; cleaned tokenized admin styles.)
+    - [x] Visual sanity via Storybook/browser; mention /ui-review after UI changes.
 
 ## Approved plan (locked) — do only after explicit "start/build" approval
 
