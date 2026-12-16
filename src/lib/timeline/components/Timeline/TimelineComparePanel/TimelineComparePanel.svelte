@@ -3,7 +3,6 @@
   import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
   import SearchInput from '#lib/common/ui/components/SearchInput/SearchInput.svelte';
-  import Segmented from '#lib/common/ui/components/Segmented/Segmented.svelte';
   import { formatIsoToDisplayDateTime } from '#lib/events';
   import type { EraEvent, PointEvent } from '#lib/events';
 
@@ -14,11 +13,12 @@
     type: 'Event' | 'Era';
     dateLabel: string;
     yearsAgo: string;
+    yearsAgoValue: number;
     gap: string;
-    tags: string;
+    gapValue: number;
+    tags: string[];
     sortMs: number;
   }
-
   interface AddItem {
     kind: 'point' | 'era';
     id: string;
@@ -30,8 +30,6 @@
     pointEvents: PointEvent[];
     eras: EraEvent[];
     items: CompareRef[];
-    layout: 'columns' | 'rows';
-    onLayoutChange: (v: 'columns' | 'rows') => void;
     onClose: () => void;
     onRemove: (ref: CompareRef) => void;
     onOpen: (ref: CompareRef) => void;
@@ -39,19 +37,26 @@
     onFit?: () => void;
   }
 
-  let {
-    pointEvents,
-    eras,
-    items,
-    layout,
-    onLayoutChange,
-    onClose,
-    onRemove,
-    onOpen,
-    onAdd,
-    onFit,
-  }: Props = $props();
+  let { pointEvents, eras, items, onClose, onRemove, onOpen, onAdd, onFit }: Props = $props();
   let addQuery = $state('');
+
+  type ColKey = 'date' | 'yearsAgo' | 'gap' | 'tags';
+  const colDefs: { key: ColKey; label: string }[] = [
+    { key: 'date', label: 'Date' },
+    { key: 'yearsAgo', label: 'Years ago' },
+    { key: 'gap', label: 'Gap' },
+    { key: 'tags', label: 'Tags' },
+  ];
+  let visibleCols = $state<Record<ColKey, boolean>>({
+    date: true,
+    yearsAgo: true,
+    gap: true,
+    tags: true,
+  });
+
+  function toggleCol(key: ColKey) {
+    visibleCols[key] = !visibleCols[key];
+  }
 
   function yearsAgoLabel(iso: string): string {
     const year = Number(iso.slice(0, 4));
@@ -64,19 +69,24 @@
     return `in ${ahead}y`;
   }
 
-  function yearsBetween(a: number, b: number): string {
+  function yearsAgoValue(iso: string): number {
+    const year = Number(iso.slice(0, 4));
+    if (!Number.isFinite(year)) return 0;
+    return Math.abs(new Date().getFullYear() - year);
+  }
+
+  function yearsBetween(a: number, b: number): { label: string; value: number } {
     const years = Math.abs(b - a) / (1000 * 60 * 60 * 24 * 365.2425);
     if (years < 1) {
       const days = Math.round(Math.abs(b - a) / (1000 * 60 * 60 * 24));
-      return `${days}d`;
+      return { label: `${days}d`, value: years };
     }
-    return `${years.toFixed(years < 10 ? 1 : 0)}y`;
+    return { label: `${years.toFixed(years < 10 ? 1 : 0)}y`, value: years };
   }
 
   function tsFromIso(iso: string): number {
     const t = Date.parse(iso);
     if (Number.isFinite(t)) return t;
-    // fallback for BCE-ish or non-parseable
     const m = iso.match(/^(-?)(\d{4,})/);
     if (!m) return 0;
     const sign = m[1] === '-' ? -1 : 1;
@@ -96,8 +106,10 @@
           type: 'Event',
           dateLabel: formatIsoToDisplayDateTime(p.date),
           yearsAgo: yearsAgoLabel(p.date),
-          gap: '',
-          tags: (p.tags ?? []).join(', '),
+          yearsAgoValue: yearsAgoValue(p.date),
+          gap: '-',
+          gapValue: 0,
+          tags: p.tags ?? [],
           sortMs: ms,
         });
       } else {
@@ -110,21 +122,25 @@
           type: 'Era',
           dateLabel: `${formatIsoToDisplayDateTime(e.start)} → ${formatIsoToDisplayDateTime(e.end)}`,
           yearsAgo: yearsAgoLabel(e.start),
-          gap: '',
-          tags: '',
+          yearsAgoValue: yearsAgoValue(e.start),
+          gap: '-',
+          gapValue: 0,
+          tags: [],
           sortMs: ms,
         });
       }
     }
     resolved.sort((a, b) => a.sortMs - b.sortMs);
     for (let i = 0; i < resolved.length; i++) {
-      resolved[i] = {
-        ...resolved[i],
-        gap: i === 0 ? '—' : yearsBetween(resolved[i - 1].sortMs, resolved[i].sortMs),
-      };
+      if (i === 0) continue;
+      const g = yearsBetween(resolved[i - 1].sortMs, resolved[i].sortMs);
+      resolved[i] = { ...resolved[i], gap: g.label, gapValue: g.value };
     }
     return resolved;
   });
+
+  const maxYearsAgo = $derived(Math.max(1, ...rows.map((r) => r.yearsAgoValue)));
+  const maxGap = $derived(Math.max(1, ...rows.map((r) => r.gapValue)));
 
   const addOptions = $derived.by(() => {
     const q = addQuery.trim().toLowerCase();
@@ -153,7 +169,7 @@
 <section
   class="compare-panel"
   aria-label="Compare items"
-  style={`--compare-max:${rows.length <= 2 ? '750px' : rows.length === 3 ? '1040px' : '1280px'}`}
+  style={`--compare-max:${rows.length <= 2 ? '750px' : rows.length === 3 ? '980px' : '1180px'}`}
 >
   <header class="compare-panel__header">
     <div class="compare-panel__heading">
@@ -161,151 +177,137 @@
       <h2 class="compare-panel__title">{rows.length} selected</h2>
     </div>
     <div class="compare-panel__header-actions">
-      <Segmented
-        ariaLabel="Compare layout"
-        value={layout}
-        items={[
-          { value: 'columns', label: 'Columns' },
-          { value: 'rows', label: 'Rows' },
-        ]}
-        onValueChange={(v) => onLayoutChange(v as 'columns' | 'rows')}
-      />
       {#if onFit}
         <Button size="sm" variant="ghost" onclick={onFit}><Icon role="fit" size={15} />Fit</Button>
       {/if}
-      <Button size="sm" variant="ghost" onclick={onClose}>
-        <Icon role="close" size={15} />Close
-      </Button>
+      <IconButton label="Close compare" variant="ghost" onclick={onClose}>
+        <Icon role="close" />
+      </IconButton>
     </div>
   </header>
 
-  <div class="compare-panel__add">
+  <div class="compare-panel__toolbar">
     <div class="compare-panel__add-search">
       <SearchInput bind:value={addQuery} placeholder="Add event or era..." label="Add to compare" />
     </div>
-    {#if addQuery.trim()}
-      <div class="compare-panel__add-results" role="listbox" aria-label="Add results">
-        {#if addOptions.length === 0}
-          <p class="compare-panel__empty">No matches.</p>
-        {:else}
-          {#each addOptions as opt (opt.kind + ':' + opt.id)}
-            <button
-              type="button"
-              class="compare-panel__add-item"
-              onclick={() => {
-                onAdd({ kind: opt.kind, id: opt.id });
-                addQuery = '';
-              }}
-            >
-              <span class={`compare-panel__dot ${opt.kind === 'era' ? 'is-era' : ''}`}></span>
-              <span class="compare-panel__add-label">{opt.label}</span>
-              <span class="compare-panel__add-meta">{opt.meta}</span>
-            </button>
-          {/each}
-        {/if}
-      </div>
-    {/if}
+    <div class="compare-panel__cols" aria-label="Show columns">
+      <span class="compare-panel__cols-label">Show</span>
+      {#each colDefs as col (col.key)}
+        <button
+          type="button"
+          class="compare-panel__col-toggle"
+          aria-pressed={visibleCols[col.key]}
+          onclick={() => toggleCol(col.key)}
+        >
+          {col.label}
+        </button>
+      {/each}
+    </div>
   </div>
+
+  {#if addQuery.trim()}
+    <div class="compare-panel__add-results" role="listbox" aria-label="Add results">
+      {#if addOptions.length === 0}
+        <p class="compare-panel__empty">No matches.</p>
+      {:else}
+        {#each addOptions as opt (opt.kind + ':' + opt.id)}
+          <button
+            type="button"
+            class="compare-panel__add-item"
+            onclick={() => {
+              onAdd({ kind: opt.kind, id: opt.id });
+              addQuery = '';
+            }}
+          >
+            <span class={`compare-panel__dot ${opt.kind === 'era' ? 'is-era' : ''}`}></span>
+            <span class="compare-panel__add-label">{opt.label}</span>
+            <span class="compare-panel__add-meta">{opt.meta}</span>
+          </button>
+        {/each}
+      {/if}
+    </div>
+  {/if}
 
   <div class="compare-panel__body">
     {#if rows.length === 0}
       <p class="compare-panel__empty">No items to compare yet. Add an event or era.</p>
-    {:else if layout === 'columns'}
-      <div class="compare-panel__scroll">
-        <table class="compare-table compare-table--columns">
-          <thead>
-            <tr>
-              <th class="compare-table__attr">Attribute</th>
-              {#each rows as row (row.ref.kind + ':' + row.ref.id)}
-                <th class="compare-table__col-head">
-                  <div class="compare-table__col-head-top">
-                    <span class={`compare-panel__dot ${row.ref.kind === 'era' ? 'is-era' : ''}`}
-                    ></span>
-                    <span class="compare-table__col-title">{row.title}</span>
-                    <IconButton
-                      label={`Remove ${row.title}`}
-                      variant="ghost"
-                      size="sm"
-                      onclick={() => onRemove(row.ref)}
-                    >
-                      <Icon role="close" size={14} />
-                    </IconButton>
-                  </div>
-                  <button type="button" class="compare-table__open" onclick={() => onOpen(row.ref)}>
-                    Open
-                  </button>
-                </th>
-              {/each}
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th class="compare-table__attr">
-                Type
-              </th>{#each rows as row (row.ref.kind + ':' + row.ref.id)}<td>{row.type}</td>{/each}
-            </tr>
-            <tr>
-              <th class="compare-table__attr">
-                Date
-              </th>{#each rows as row (row.ref.kind + ':' + row.ref.id)}<td>
-                  {row.dateLabel}
-                </td>{/each}
-            </tr>
-            <tr>
-              <th class="compare-table__attr">
-                Years ago
-              </th>{#each rows as row (row.ref.kind + ':' + row.ref.id)}<td>
-                  {row.yearsAgo}
-                </td>{/each}
-            </tr>
-            <tr>
-              <th class="compare-table__attr">
-                Gap from previous
-              </th>{#each rows as row (row.ref.kind + ':' + row.ref.id)}<td>{row.gap}</td>{/each}
-            </tr>
-            <tr>
-              <th class="compare-table__attr">
-                Tags
-              </th>{#each rows as row (row.ref.kind + ':' + row.ref.id)}<td>
-                  {row.tags || '—'}
-                </td>{/each}
-            </tr>
-            <tr>
-          </tbody>
-        </table>
-      </div>
     {:else}
       <div class="compare-panel__scroll">
-        <table class="compare-table compare-table--rows">
+        <table class="compare-table">
           <thead>
             <tr>
-              <th>Event/Era</th><th>Type</th><th>Date</th><th>Years ago</th><th>Gap</th><th>
-                Tags
-              </th><th></th>
+              <th class="compare-table__name-col">Event / Era</th>
+              {#if visibleCols.date}<th>Date</th>{/if}
+              {#if visibleCols.yearsAgo}<th>Years ago</th>{/if}
+              {#if visibleCols.gap}<th>Gap</th>{/if}
+              {#if visibleCols.tags}<th>Tags</th>{/if}
+              <th class="compare-table__actions-col"></th>
             </tr>
           </thead>
           <tbody>
             {#each rows as row (row.ref.kind + ':' + row.ref.id)}
               <tr>
-                <td>
+                <td class="compare-table__name-col">
                   <div class="compare-table__name-cell">
                     <span class={`compare-panel__dot ${row.ref.kind === 'era' ? 'is-era' : ''}`}
                     ></span>
-                    <button
-                      type="button"
-                      class="compare-table__open"
-                      onclick={() => onOpen(row.ref)}
-                    >
-                      {row.title}
-                    </button>
+                    <div class="compare-table__name-main">
+                      <button
+                        type="button"
+                        class="compare-table__open"
+                        onclick={() => onOpen(row.ref)}
+                      >
+                        {row.title}
+                      </button>
+                      <span class={`compare-table__type ${row.ref.kind === 'era' ? 'is-era' : ''}`}>
+                        {row.type}
+                      </span>
+                    </div>
                   </div>
                 </td>
-                <td>{row.type}</td>
-                <td>{row.dateLabel}</td>
-                <td>{row.yearsAgo}</td>
-                <td>{row.gap}</td>
-                <td>{row.tags || '—'}</td>
-                <td>
+                {#if visibleCols.date}<td class="compare-table__date">{row.dateLabel}</td>{/if}
+                {#if visibleCols.yearsAgo}
+                  <td>
+                    <div class="compare-table__metric">
+                      <span class="compare-table__metric-value">{row.yearsAgo}</span>
+                      <span class="compare-table__bar" aria-hidden="true">
+                        <span
+                          class="compare-table__bar-fill"
+                          style={`width:${(row.yearsAgoValue / maxYearsAgo) * 100}%`}
+                        ></span>
+                      </span>
+                    </div>
+                  </td>
+                {/if}
+                {#if visibleCols.gap}
+                  <td>
+                    <div class="compare-table__metric">
+                      <span class="compare-table__metric-value">
+                        {row.gap === '-' ? 'First' : `+${row.gap}`}
+                      </span>
+                      <span class="compare-table__bar" aria-hidden="true">
+                        <span
+                          class="compare-table__bar-fill is-muted"
+                          style={`width:${row.gapValue <= 0 ? 0 : (row.gapValue / maxGap) * 100}%`}
+                        ></span>
+                      </span>
+                    </div>
+                  </td>
+                {/if}
+                {#if visibleCols.tags}
+                  <td>
+                    {#if row.tags.length > 0}
+                      <div class="compare-table__tags">
+                        {#each row.tags as tag (tag)}<span class="compare-table__tag">
+                            {tag}
+                          </span>{/each}
+                      </div>
+                    {:else}
+                      <span class="compare-table__muted">-</span>
+                    {/if}
+                  </td>
+                {/if}
+                <td class="compare-table__actions-col">
                   <IconButton
                     label={`Remove ${row.title}`}
                     variant="ghost"
@@ -331,8 +333,8 @@
       left: 50%;
       bottom: 16px;
       transform: translateX(-50%);
-      width: min(calc(100% - 24px), var(--compare-max, 1280px));
-      height: min(44dvh, 420px);
+      width: min(calc(100% - 24px), var(--compare-max, 1180px));
+      height: min(48dvh, 460px);
       z-index: 25;
       display: flex;
       flex-direction: column;
@@ -349,7 +351,7 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
-      padding: 12px 14px;
+      padding: 12px 16px 10px;
       border-bottom: 1px solid var(--border-subtle);
     }
     .compare-panel__heading {
@@ -365,12 +367,9 @@
     }
     .compare-panel__title {
       margin: 2px 0 0;
-      font-size: 16px;
+      font-size: 18px;
+      line-height: 1.2;
       color: var(--text);
-    }
-    .compare-panel__span {
-      color: var(--text-muted);
-      font-weight: 500;
     }
     .compare-panel__header-actions {
       display: flex;
@@ -378,15 +377,49 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .compare-panel__add {
-      padding: 10px 14px;
+    .compare-panel__toolbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
       border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
     }
     .compare-panel__add-search {
-      max-width: 360px;
+      width: min(340px, 100%);
+    }
+    .compare-panel__cols {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .compare-panel__cols-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .compare-panel__col-toggle {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font: 600 12px/1 inherit;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .compare-panel__col-toggle:hover {
+      background: var(--bg-ui-hover);
+      color: var(--text);
+    }
+    .compare-panel__col-toggle[aria-pressed='true'] {
+      background: color-mix(in srgb, var(--accent-subtle) 80%, transparent);
+      border-color: color-mix(in srgb, var(--accent-solid) 30%, var(--border));
+      color: var(--text);
     }
     .compare-panel__add-results {
-      margin-top: 8px;
+      margin: 0 16px 10px;
       max-height: 180px;
       overflow: auto;
       border: 1px solid var(--border-subtle);
@@ -443,10 +476,11 @@
     }
     .compare-panel__empty {
       margin: 0;
-      padding: 16px 14px;
+      padding: 16px;
       color: var(--text-muted);
       font-size: 13px;
     }
+
     .compare-table {
       width: 100%;
       border-collapse: separate;
@@ -456,9 +490,9 @@
     }
     .compare-table th,
     .compare-table td {
-      padding: 10px 12px;
+      padding: 14px 14px;
       border-bottom: 1px solid var(--border-subtle);
-      vertical-align: top;
+      vertical-align: middle;
       text-align: left;
     }
     .compare-table th {
@@ -469,59 +503,122 @@
       position: sticky;
       top: 0;
       z-index: 1;
+      white-space: nowrap;
     }
-    .compare-table--columns th.compare-table__attr,
-    .compare-table--columns td:first-child {
-      position: sticky;
-      left: 0;
-      background: color-mix(in srgb, var(--bg-elevated) 98%, transparent);
-      z-index: 2;
-      min-width: 140px;
-    }
-    .compare-table--columns thead th.compare-table__attr {
-      z-index: 3;
-    }
-    .compare-table--columns th.compare-table__col-head {
+    .compare-table__name-col {
       min-width: 220px;
     }
-    .compare-table__col-head-top {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .compare-table__col-title {
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      min-width: 0;
+    .compare-table__actions-col {
+      width: 44px;
+      text-align: right;
     }
     .compare-table__name-cell {
       display: flex;
-      align-items: center;
-      gap: 8px;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .compare-table__name-main {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
     }
     .compare-table__open {
       border: 0;
       background: transparent;
-      color: var(--accent-text);
+      color: var(--text);
       cursor: pointer;
       font: inherit;
-      font-size: 12px;
+      font-size: 14px;
+      font-weight: 600;
       padding: 0;
+      text-align: left;
+    }
+    .compare-table__open:hover {
+      color: var(--accent-text);
       text-decoration: underline;
       text-underline-offset: 2px;
     }
+    .compare-table__type {
+      display: inline-flex;
+      width: fit-content;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .compare-table__type.is-era {
+      color: var(--timeline-era-color);
+    }
+    .compare-table__date {
+      white-space: nowrap;
+      color: var(--text);
+    }
+    .compare-table__metric {
+      display: grid;
+      gap: 6px;
+      min-width: 110px;
+    }
+    .compare-table__metric-value {
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .compare-table__bar {
+      display: block;
+      width: 100%;
+      max-width: 120px;
+      height: 4px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--border) 80%, transparent);
+      overflow: hidden;
+    }
+    .compare-table__bar-fill {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent-solid);
+      min-width: 0;
+    }
+    .compare-table__bar-fill.is-muted {
+      background: color-mix(in srgb, var(--text-muted) 70%, transparent);
+    }
+    .compare-table__tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .compare-table__tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: transparent;
+    }
+    .compare-table__muted {
+      color: var(--text-muted);
+    }
+
     @media (max-width: 700px) {
       .compare-panel {
-        width: min(calc(100% - 16px), var(--compare-max, 1280px));
-        height: min(60dvh, 480px);
+        width: min(calc(100% - 16px), var(--compare-max, 1180px));
+        height: min(62dvh, 520px);
       }
       .compare-panel__header {
+        padding: 12px;
+      }
+      .compare-panel__toolbar {
+        padding: 10px 12px;
         flex-direction: column;
         align-items: stretch;
       }
-      .compare-panel__header-actions {
-        justify-content: space-between;
+      .compare-panel__add-search {
+        width: 100%;
+      }
+      .compare-table th,
+      .compare-table td {
+        padding: 12px 10px;
       }
     }
   }

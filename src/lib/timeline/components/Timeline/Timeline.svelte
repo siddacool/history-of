@@ -263,7 +263,6 @@
 
   type CompareRef = { kind: 'point' | 'era'; id: string };
   let compareOpen = $state(false);
-  let compareLayout = $state<'columns' | 'rows'>('columns');
   let compareItems = $state<CompareRef[]>([]);
 
   $effect(() => {
@@ -1103,8 +1102,6 @@
       pointEvents={displayPointEvents}
       eras={displayEras}
       items={compareItems}
-      layout={compareLayout}
-      onLayoutChange={(v) => (compareLayout = v)}
       onClose={closeCompare}
       onRemove={removeFromCompare}
       onAdd={addToCompare}
