@@ -316,7 +316,9 @@
                 {#if visibleCols.description}
                   <td class="compare-table__desc-cell">
                     {#if row.description}
-                      <p class="compare-table__desc">{row.description.slice(0, 140)}{row.description.length > 140 ? '…' : ''}</p>
+                      <p class="compare-table__desc">
+                        {row.description.slice(0, 140)}{row.description.length > 140 ? '…' : ''}
+                      </p>
                     {:else}
                       <span class="compare-table__muted">-</span>
                     {/if}
