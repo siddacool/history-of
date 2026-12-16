@@ -973,6 +973,9 @@
       z-index: 6;
       pointer-events: none;
     }
+    @media (max-width: 700px) {
+      .hv-timeline__overlay-bottom { left: 12px; right: 12px; }
+    }
     .hv-timeline__overlay-bottom > * {
       pointer-events: auto;
     }
@@ -1003,7 +1006,7 @@
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-      padding: 0 16px 8px;
+      padding: 0;
       margin-top: -4px;
     }
 
