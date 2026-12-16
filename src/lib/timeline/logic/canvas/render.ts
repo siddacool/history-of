@@ -1,10 +1,10 @@
 import { isoToTimestampMs } from '#lib/events';
 import type { EraEvent, PointEvent } from '#lib/events';
-import { layoutEras } from '../core/layout';
-import { layoutHorizontalPointLabels, layoutVerticalPointLabels } from '../core/label-layout';
-import { getTimelineTicks } from '../core/scale';
-import { ERA_GAP, ERA_HEIGHT, PADDING_X, VERTICAL_BOTTOM, VERTICAL_TOP } from '../core/viewport';
-import type { TimelineLayoutMetrics, TimelineTheme } from '../core/types';
+import { layoutEras } from '../../utils/layout';
+import { layoutHorizontalPointLabels, layoutVerticalPointLabels } from '../../utils/label-layout';
+import { getTimelineTicks } from '../../utils/scale';
+import { ERA_GAP, ERA_HEIGHT, PADDING_X, VERTICAL_BOTTOM, VERTICAL_TOP } from '../../utils/viewport';
+import type { TimelineLayoutMetrics, TimelineTheme } from '../../types';
 
 export interface RenderTimelineArgs {
   ctx: CanvasRenderingContext2D;

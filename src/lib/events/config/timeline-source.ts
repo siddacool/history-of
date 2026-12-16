@@ -22,7 +22,7 @@ export interface TimelineSourceConfig {
   };
 }
 
-const DEFAULT_GITHUB_PATH = 'src/lib/events/data/timeline.json';
+const DEFAULT_GITHUB_PATH = 'src/lib/events/resources/timeline.json';
 const DEFAULT_GITHUB_BRANCH = 'main';
 
 /**

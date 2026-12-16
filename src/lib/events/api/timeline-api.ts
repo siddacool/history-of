@@ -133,7 +133,7 @@ async function saveTimelineToLocalDev(
     );
   }
 
-  return { message: 'Saved to src/lib/events/data/timeline.json' };
+  return { message: 'Saved to src/lib/events/resources/timeline.json' };
 }
 
 async function saveTimelineToGithub(

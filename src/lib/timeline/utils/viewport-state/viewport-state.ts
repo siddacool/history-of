@@ -1,4 +1,4 @@
-import type { ViewportState } from '../types';
+import type { ViewportState } from '../../types';
 
 export function createViewportState(args: {
   startMs: number;

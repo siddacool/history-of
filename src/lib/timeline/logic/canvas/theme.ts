@@ -1,4 +1,4 @@
-﻿import type { TimelineTheme } from '../core/types';
+﻿import type { TimelineTheme } from '../../types';
 
 export const DEFAULT_TIMELINE_THEME: TimelineTheme = {
   background: '#f6f1e8',

@@ -1,7 +1,7 @@
 import { isoToTimestampMs } from '#lib/events';
 import type { EraEvent, PointEvent } from '#lib/events';
 import { getDomainBounds, padDomain } from '../scale';
-import type { TimelineLayoutMetrics, TimelineOrientation } from '../types';
+import type { TimelineLayoutMetrics, TimelineOrientation } from '../../types';
 
 export const PADDING_X = 56;
 export const PADDING_Y = 56;

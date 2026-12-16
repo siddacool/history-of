@@ -1,4 +1,4 @@
-﻿import timelineJson from '#lib/events/data/timeline.json';
+﻿import timelineJson from '#lib/events/resources/timeline.json';
 import { getTimelineSourceConfig, parseTimelineData } from '#lib/events';
 import type { LayoutLoad } from './$types';
 

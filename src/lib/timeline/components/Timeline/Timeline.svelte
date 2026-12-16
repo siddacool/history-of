@@ -1,7 +1,7 @@
 ﻿<script module lang="ts">
   import type { EraEvent, PointEvent } from '#lib/events';
   import { isoToTimestampMs, formatIsoToDisplayDateTime } from '#lib/events';
-  import type { ViewportState } from '../../core';
+  import type { ViewportState } from '../../types';
 
   export interface TimelineViewportApi {
     getViewportState: () => ViewportState;
@@ -31,7 +31,7 @@
     type ZoomTransform,
   } from 'd3-zoom';
   import { densityStore } from '#lib/common/store/density/density.store.svelte.ts';
-  import { DEFAULT_TIMELINE_THEME, readTimelineThemeFromCss, renderTimeline } from '../../canvas';
+  import { DEFAULT_TIMELINE_THEME, readTimelineThemeFromCss, renderTimeline } from '../../logic/canvas';
   import {
     PADDING_X,
     VERTICAL_BOTTOM,
@@ -44,7 +44,7 @@
     getRangeForLayout,
     hitTestTimeline,
     isVerticalMode,
-  } from '../../core';
+  } from '../../utils';
   import TimelineDetails from './TimelineDetails/TimelineDetails.svelte';
   import TimelineControls from './TimelineControls/TimelineControls.svelte';
   import TimelineStatusBar from './TimelineStatusBar/TimelineStatusBar.svelte';

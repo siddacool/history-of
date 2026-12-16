@@ -5,7 +5,7 @@ import {
   validatePointEvent,
   validateTimelineData,
 } from './validate-timeline';
-import timelineJson from '../../data/timeline.json';
+import timelineJson from '../../resources/timeline.json';
 
 const validPoint = {
   id: 'moon-landing',
