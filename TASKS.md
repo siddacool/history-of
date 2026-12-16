@@ -146,11 +146,12 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
   - [x] Keep Prev/Next/Close/Fit/Compare; make Focus icon-only (tooltip + aria-label + pressed state).
   - [x] Add Share button: copy link, or native share on mobile (`navigator.share`) with clipboard fallback + toast.
   - [x] Share URL must represent current open-card state (build from current viewport/selection state, not stale debounced URL).
-- [ ] **C4. Connected events (later, data-dependent)**
-  - [ ] Add schema/types/validation for connections (`connections?: { eventId: string; relation?: string }[]` or minimal related IDs).
-  - [ ] Render connected-events list rows (date/title/relation/relative offset + before/after arrow). No mini timeline strip.
-  - [ ] Clicking connected event opens its card + pans/zooms; show “Back to …” card history when navigated via connection.
-  - [ ] Admin connection picker/editor (separate follow-up).
+- [x] **C4. Connected events (foundation + card UI)**
+  - [x] Add schema/types/validation for connections (`connections?: { targetId: string; relation: 'before' | 'after' | 'related' }[]`).
+  - [x] Render connected-events list rows (date/title + before/after/related arrow).
+  - [x] Clicking connected event opens its card + pans/zooms to it.
+  - [ ] “Back to …” card history when navigated via connection (follow-up).
+  - [ ] Admin connection picker/editor (follow-up; basic text field exists in admin form).
 
 ## Approved plan (locked) — do only after explicit "start/build" approval
 
@@ -163,7 +164,11 @@ Goal: make /admin a real admin workspace. Default editor is a **separate page** 
 - [ ] **A3. Filters & sort** — search + filters (Important, Bookmarked, Has link, Has tags, Unsaved only) + sort (Date/Title/Updated) using shared `Select`/UI components.
 - [ ] **A4. List UX polish** — sticky header, row actions (Edit, Duplicate, Open URL, Delete), compact secondary columns.
 - [ ] **A5. Inline quick flags** — toggle Important/Bookmarked directly in rows (small edits without opening editor page).
-- [ ] **A6. Full editor pages (default)** — routes for create/edit (e.g. `/admin/events/new`, `/admin/events/[id]`, same for eras); shared form component; future-proof space for long description/images/preview/validation.
+- [~] **A6. Full editor pages (default)** — routes for create/edit (e.g. `/admin/events/new`, `/admin/events/[id]`, same for eras); shared form component; future-proof space for long description/images/preview/validation.
+  - [x] Interim: inline split editor workspace on admin page (list + editor + live preview), not modal.
+  - [x] Live preview updates as user types (title/date/description/tags/important/bookmarked/url).
+  - [x] Connections field supported in admin form.
+  - [ ] Separate editor routes + unsaved-changes guard (follow-up).
 - [ ] **A7. Validation panel** — clickable issues that focus affected row/field.
 - [ ] **A8. Import preview/confirm** — validate + summary + replace/merge confirm before apply.
 - [ ] **A9. Save/draft status UX** — last saved timestamp, autosave indicator, clearer unsaved state.

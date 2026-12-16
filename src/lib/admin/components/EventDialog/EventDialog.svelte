@@ -10,6 +10,7 @@
     editing: PointEvent | EraEvent | null;
     onClose: () => void;
     onSave: (value: PointEvent | EraEvent) => void;
+    inline?: boolean;
   }
 </script>
 
@@ -18,7 +19,7 @@
   import { Dialog } from 'bits-ui';
   import DateTimeField from '#lib/admin/components/DateTimeField/DateTimeField.svelte';
 
-  let { open, kind, editing, onClose, onSave }: EventDialogProps = $props();
+  let { open, kind, editing, onClose, onSave, inline = false }: EventDialogProps = $props();
 
   type FormState = {
     title: string;
@@ -109,13 +110,25 @@
     }
 
     const now = new Date().toISOString();
-    const tags = form.tags.split(',').map((t) => t.trim()).filter(Boolean);
-    const connections = form.connections.split(/\n+/).map((line) => line.trim()).filter(Boolean).map((line) => {
-      const [relRaw, ...rest] = line.split(':');
-      const relation = (relRaw || '').trim() as 'before' | 'after' | 'related';
-      const targetId = rest.join(':').trim();
-      return { relation, targetId };
-    }).filter((c) => c.targetId && (c.relation === 'before' || c.relation === 'after' || c.relation === 'related'));
+    const tags = form.tags
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean);
+    const connections = form.connections
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const [relRaw, ...rest] = line.split(':');
+        const relation = (relRaw || '').trim() as 'before' | 'after' | 'related';
+        const targetId = rest.join(':').trim();
+        return { relation, targetId };
+      })
+      .filter(
+        (c) =>
+          c.targetId &&
+          (c.relation === 'before' || c.relation === 'after' || c.relation === 'related'),
+      );
 
     const base = {
       id: editing?.id ?? '',
@@ -169,82 +182,159 @@
   }
 </script>
 
-<Dialog.Root {open} onOpenChange={handleOpenChange}>
-  <Dialog.Portal>
-    <Dialog.Overlay class="event-dialog__overlay" />
-    <Dialog.Content class="event-dialog">
-      <div class="event-dialog__header">
-        <Dialog.Title class="event-dialog__title">
-          {editing
-            ? kind === 'point'
-              ? 'Edit event'
-              : 'Edit era'
-            : kind === 'point'
-              ? 'Create event'
-              : 'Create era'}
-        </Dialog.Title>
-        <Dialog.Close class="event-dialog__close" aria-label="Close">×</Dialog.Close>
+{#snippet editorForm()}
+  <div class="event-dialog__header">
+    {#if inline}
+      <h2 class="event-dialog__title">
+        {editing
+          ? kind === 'point'
+            ? 'Edit event'
+            : 'Edit era'
+          : kind === 'point'
+            ? 'Add event'
+            : 'Add era'}
+      </h2>
+      <p class="event-dialog__desc">
+        {kind === 'point'
+          ? 'Point events need a title and a valid date.'
+          : 'Eras need a title, valid start/end dates, and start before end.'}
+      </p>
+    {:else}
+      <Dialog.Title class="event-dialog__title">
+        {editing
+          ? kind === 'point'
+            ? 'Edit event'
+            : 'Edit era'
+          : kind === 'point'
+            ? 'Add event'
+            : 'Add era'}
+      </Dialog.Title>
+      <Dialog.Description class="event-dialog__desc">
+        {kind === 'point'
+          ? 'Point events need a title and a valid date.'
+          : 'Eras need a title, valid start/end dates, and start before end.'}
+      </Dialog.Description>
+    {/if}
+  </div>
+
+  <form class="event-dialog__form" onsubmit={submit}>
+    <label class="event-dialog__field">
+      <span>Title</span>
+      <input type="text" bind:value={form.title} required />
+    </label>
+
+    {#if kind === 'point'}
+      <DateTimeField label="Date" bind:value={form.date} />
+    {:else}
+      <DateTimeField label="Start" bind:value={form.start} />
+      <DateTimeField label="End" bind:value={form.end} />
+      <label class="event-dialog__field">
+        <span>Color (optional)</span>
+        <input type="text" bind:value={form.color} placeholder="#22d3ee" />
+      </label>
+    {/if}
+
+    <label class="event-dialog__field event-dialog__field--full">
+      <span>Description</span>
+      <textarea rows="4" bind:value={form.description}></textarea>
+    </label>
+
+    <label class="event-dialog__field">
+      <span>Link (optional)</span>
+      <input type="url" bind:value={form.url} placeholder="https://..." />
+    </label>
+
+    <label class="event-dialog__field">
+      <span>Tags (comma separated)</span>
+      <input type="text" bind:value={form.tags} placeholder="science, war, europe" />
+    </label>
+    <label class="event-dialog__field event-dialog__field--full">
+      <span>Connections (one per line: before:id / after:id / related:id)</span>
+      <textarea rows="3" bind:value={form.connections} placeholder="before:point-123"></textarea>
+    </label>
+
+    <div class="event-dialog__flags">
+      <label class="event-dialog__flag">
+        <input type="checkbox" bind:checked={form.important} /> Important
+      </label>
+      <label class="event-dialog__flag">
+        <input type="checkbox" bind:checked={form.bookmarked} /> Bookmark
+      </label>
+    </div>
+
+    {#if error}
+      <p class="event-dialog__error">{error}</p>
+    {/if}
+
+    <div class="event-dialog__actions">
+      <Button variant="ghost" onclick={onClose}>Cancel</Button>
+      <Button type="submit" variant="primary">{editing ? 'Save changes' : 'Create'}</Button>
+    </div>
+  </form>
+{/snippet}
+
+{#snippet livePreview()}
+  <div class="event-preview">
+    <p class="event-preview__eyebrow">Live preview</p>
+    <div class="event-preview__card">
+      <div class="event-preview__badges">
+        <span class="event-preview__kind">{kind === 'point' ? 'Event' : 'Era'}</span>
+        {#if form.important}<span class="event-preview__badge is-important">Important</span>{/if}
+        {#if form.bookmarked}<span class="event-preview__badge">Bookmarked</span>{/if}
       </div>
-
-      <form class="event-dialog__form" onsubmit={submit}>
-        <label class="event-dialog__field">
-          <span>Title</span>
-          <input type="text" bind:value={form.title} required />
-        </label>
-
-        {#if kind === 'point'}
-          <div class="event-dialog__field">
-            <DateTimeField label="Date" bind:value={form.date} />
-          </div>
-        {:else}
-          <div class="event-dialog__field">
-            <DateTimeField label="Start date" bind:value={form.start} />
-          </div>
-          <div class="event-dialog__field">
-            <DateTimeField label="End date" bind:value={form.end} />
-          </div>
-          <label class="event-dialog__field">
-            <span>Color (optional)</span>
-            <input type="text" bind:value={form.color} placeholder="#d8cbb8 or css color" />
-          </label>
-        {/if}
-
-        <label class="event-dialog__field">
-          <span>Description</span>
-          <textarea rows="4" bind:value={form.description}></textarea>
-        </label>
-
-        <label class="event-dialog__field">
-          <span>Link (optional)</span>
-          <input type="url" bind:value={form.url} placeholder="https://..." />
-        </label>
-
-        <label class="event-dialog__field">
-          <span>Tags (comma separated)</span>
-          <input type="text" bind:value={form.tags} placeholder="science, war, europe" />
-        </label>
-
-        <div class="event-dialog__flags">
-          <label class="event-dialog__flag">
-            <input type="checkbox" bind:checked={form.important} /> Important
-          </label>
-          <label class="event-dialog__flag">
-            <input type="checkbox" bind:checked={form.bookmarked} /> Bookmark
-          </label>
+      <h3 class="event-preview__title">
+        {form.title.trim() || (kind === 'point' ? 'Untitled event' : 'Untitled era')}
+      </h3>
+      <p class="event-preview__meta">
+        {#if kind === 'point'}{form.date || 'No date'}{:else}{form.start || 'No start'} → {form.end ||
+            'No end'}{/if}
+      </p>
+      {#if form.description.trim()}
+        <p class="event-preview__desc">{form.description.trim()}</p>
+      {:else}
+        <p class="event-preview__desc is-empty">Description will appear here.</p>
+      {/if}
+      {#if form.tags.trim()}
+        <div class="event-preview__tags">
+          {#each form.tags
+            .split(',')
+            .map((t) => t.trim())
+            .filter(Boolean) as tag (tag)}
+            <span class="event-preview__tag">{tag}</span>
+          {/each}
         </div>
+      {/if}
+      {#if form.url.trim()}<p class="event-preview__link">{form.url.trim()}</p>{/if}
+    </div>
+  </div>
+{/snippet}
 
-        {#if error}
-          <p class="event-dialog__error">{error}</p>
-        {/if}
+{#snippet editorBody()}
+  {#if inline}
+    <div class="event-dialog__split">
+      <div class="event-dialog__main">{@render editorForm()}</div>
+      <div class="event-dialog__side">{@render livePreview()}</div>
+    </div>
+  {:else}
+    {@render editorForm()}
+  {/if}{/snippet}
 
-        <div class="event-dialog__actions">
-          <Button variant="ghost" onclick={onClose}>Cancel</Button>
-          <Button type="submit" variant="primary">{editing ? 'Save changes' : 'Create'}</Button>
-        </div>
-      </form>
-    </Dialog.Content>
-  </Dialog.Portal>
-</Dialog.Root>
+{#if inline}
+  {#if open}
+    <div class="event-dialog event-dialog--inline">
+      {@render editorBody()}
+    </div>
+  {/if}
+{:else}
+  <Dialog.Root {open} onOpenChange={handleOpenChange}>
+    <Dialog.Portal>
+      <Dialog.Overlay class="event-dialog__overlay" />
+      <Dialog.Content class="event-dialog">
+        {@render editorBody()}
+      </Dialog.Content>
+    </Dialog.Portal>
+  </Dialog.Root>
+{/if}
 
 <style lang="scss">
   @layer components {
@@ -334,6 +424,119 @@
       justify-content: flex-end;
       gap: 10px;
       margin-top: 4px;
+    }
+  }
+
+  :global(.event-dialog.event-dialog--inline) {
+    position: static;
+    inset: auto;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    border-radius: 12px;
+    box-shadow: none;
+    z-index: 1;
+  }
+
+  .event-dialog__split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 0.9fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .event-dialog__main {
+    min-width: 0;
+  }
+  .event-dialog__side {
+    min-width: 0;
+    position: sticky;
+    top: 12px;
+  }
+  .event-preview {
+    display: grid;
+    gap: 10px;
+  }
+  .event-preview__eyebrow {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .event-preview__card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg-subtle);
+    padding: 18px;
+    display: grid;
+    gap: 10px;
+  }
+  .event-preview__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .event-preview__kind,
+  .event-preview__badge,
+  .event-preview__tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    background: var(--bg-ui);
+  }
+  .event-preview__badge.is-important {
+    color: var(--amber-11, #ad5700);
+    border-color: rgba(245, 158, 11, 0.35);
+    background: rgba(245, 158, 11, 0.1);
+  }
+  .event-preview__title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.2;
+    color: var(--text);
+    word-break: break-word;
+  }
+  .event-preview__meta {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .event-preview__desc {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+  .event-preview__desc.is-empty {
+    color: var(--text-muted);
+  }
+  .event-preview__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .event-preview__link {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-muted);
+    word-break: break-all;
+  }
+  @media (max-width: 900px) {
+    .event-dialog__split {
+      grid-template-columns: 1fr;
+    }
+    .event-dialog__side {
+      position: static;
     }
   }
 </style>

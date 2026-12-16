@@ -759,51 +759,59 @@
         onRedo={redo}
       />
 
-      {#if activeTab === 'points'}
-        <AdminPointsTable
-          points={filteredPoints}
-          virtualizer={pointsVirtualizer}
-          bind:scrollEl={pointsScrollEl}
-          selectedIds={selectedPointIds}
-          {sortMark}
-          {toggleSort}
-          changeState={pointChangeState}
-          {fmtDate}
-          {fmtDateTime}
-          onEdit={(point) => openEdit('point', point)}
-          onDelete={removePoint}
-          onToggle={togglePointSelected}
-          onToggleAll={toggleAllPoints}
-          onRename={renamePoint}
-        />
-      {:else}
-        <AdminErasTable
-          eras={filteredEras}
-          virtualizer={erasVirtualizer}
-          bind:scrollEl={erasScrollEl}
-          selectedIds={selectedEraIds}
-          {sortMark}
-          {toggleSort}
-          changeState={eraChangeState}
-          {fmtDate}
-          {fmtDateTime}
-          onEdit={(era) => openEdit('era', era)}
-          onDelete={removeEra}
-          onToggle={toggleEraSelected}
-          onToggleAll={toggleAllEras}
-          onRename={renameEra}
-        />
-      {/if}
+      <div class:admin-workspace={true} class:admin-workspace--split={dialogOpen}>
+        <div class="admin-workspace__list">
+          {#if activeTab === 'points'}
+            <AdminPointsTable
+              points={filteredPoints}
+              virtualizer={pointsVirtualizer}
+              bind:scrollEl={pointsScrollEl}
+              selectedIds={selectedPointIds}
+              {sortMark}
+              {toggleSort}
+              changeState={pointChangeState}
+              {fmtDate}
+              {fmtDateTime}
+              onEdit={(point) => openEdit('point', point)}
+              onDelete={removePoint}
+              onToggle={togglePointSelected}
+              onToggleAll={toggleAllPoints}
+              onRename={renamePoint}
+            />
+          {:else}
+            <AdminErasTable
+              eras={filteredEras}
+              virtualizer={erasVirtualizer}
+              bind:scrollEl={erasScrollEl}
+              selectedIds={selectedEraIds}
+              {sortMark}
+              {toggleSort}
+              changeState={eraChangeState}
+              {fmtDate}
+              {fmtDateTime}
+              onEdit={(era) => openEdit('era', era)}
+              onDelete={removeEra}
+              onToggle={toggleEraSelected}
+              onToggleAll={toggleAllEras}
+              onRename={renameEra}
+            />
+          {/if}
+        </div>
+        {#if dialogOpen}
+          <aside class="admin-workspace__editor" aria-label="Editor">
+            <EventDialog
+              open={dialogOpen}
+              kind={dialogKind}
+              {editing}
+              inline={true}
+              onClose={closeDialog}
+              onSave={handleSave}
+            />
+          </aside>
+        {/if}
+      </div>
     </main>
   </div>
-
-  <EventDialog
-    open={dialogOpen}
-    kind={dialogKind}
-    {editing}
-    onClose={closeDialog}
-    onSave={handleSave}
-  />
 
   <Modal bind:open={settingsOpen} title="Settings">
     <div class="admin-settings">
@@ -1033,6 +1041,32 @@
 
     :global(.event-dialog--token) {
       max-width: 560px;
+    }
+  }
+
+  .admin-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .admin-workspace--split {
+    grid-template-columns: minmax(0, 1.25fr) minmax(340px, 0.75fr);
+  }
+  .admin-workspace__list {
+    min-width: 0;
+  }
+  .admin-workspace__editor {
+    min-width: 0;
+    position: sticky;
+    top: 16px;
+  }
+  @media (max-width: 1100px) {
+    .admin-workspace--split {
+      grid-template-columns: 1fr;
+    }
+    .admin-workspace__editor {
+      position: static;
     }
   }
 </style>
