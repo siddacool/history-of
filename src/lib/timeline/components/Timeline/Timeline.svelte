@@ -20,7 +20,7 @@
 </script>
 
 <script lang="ts">
-  /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unused-vars */
+  /* eslint-disable @typescript-eslint/no-unused-vars */
   import { scaleUtc } from 'd3-scale';
   import { select } from 'd3-selection';
   import {

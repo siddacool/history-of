@@ -1,5 +1,4 @@
 <script lang="ts">
-  /* eslint-disable @typescript-eslint/no-unsafe-argument */
   import Slider from '#lib/common/ui/components/Slider/Slider.svelte';
 
   interface Props {

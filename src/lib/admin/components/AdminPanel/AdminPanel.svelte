@@ -11,7 +11,6 @@
 </script>
 
 <script lang="ts">
-  /* eslint-disable @typescript-eslint/no-unsafe-argument */
   import { onMount } from 'svelte';
   import { get } from 'svelte/store';
   import { Dialog } from 'bits-ui';

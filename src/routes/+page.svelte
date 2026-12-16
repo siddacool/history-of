@@ -1,5 +1,4 @@
 <script lang="ts">
-  /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-redundant-type-constituents */
   import { onMount } from 'svelte';
   import { readTimeline } from '#lib/events';
   import { Timeline } from '#lib/timeline';

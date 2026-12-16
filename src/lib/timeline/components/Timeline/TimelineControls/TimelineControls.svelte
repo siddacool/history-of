@@ -385,7 +385,6 @@
       display: inline-flex;
     }
 
-
     @container (max-width: 980px) {
       .hv-timeline-controls {
         display: flex;

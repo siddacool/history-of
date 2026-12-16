@@ -1,5 +1,5 @@
 ﻿<script lang="ts">
-  /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access */
+  /* eslint-disable @typescript-eslint/no-explicit-any */
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import type { PointEvent } from '#lib/events';
   interface Props {

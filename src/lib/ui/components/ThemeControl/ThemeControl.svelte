@@ -1,5 +1,4 @@
 ﻿<script lang="ts">
-  /* eslint-disable @typescript-eslint/no-unsafe-member-access */
   import Segmented, {
     type SegmentedItem,
   } from '#lib/common/ui/components/Segmented/Segmented.svelte';
