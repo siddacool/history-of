@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Timeline Admin Mockup</title>
+<meta name="claude:search" content="Interactive admin panel mockup for a world history timeline app. Browse a table of events and eras, filter by data quality, select rows for bulk actions and edit in a side panel. Switch between wide and narrow layouts. Looks like a clean dashboard or CMS.">
+<style>
+:root{--bg:#f4f5f7;--surf:#fff;--surf2:#f0f2f5;--line:#e1e4ea;--tx:#1b1f27;--mut:#6a7280;--acc:#2f6fed;--acc2:#e8f0ff;--era:#b4691f;--era2:#fff1e0;--ok:#1f9d63;--warn:#d1531f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141a;--surf:#1a1d25;--surf2:#232733;--line:#2e3340;--tx:#e8eaf0;--mut:#8f97a8;--acc:#6b9bff;--acc2:#222f4d;--era:#e8a05a;--era2:#3a2c1c;--ok:#4cc58d;--warn:#f08a5d}}
+:root[data-theme="dark"]{--bg:#12141a;--surf:#1a1d25;--surf2:#232733;--line:#2e3340;--tx:#e8eaf0;--mut:#8f97a8;--acc:#6b9bff;--acc2:#222f4d;--era:#e8a05a;--era2:#3a2c1c;--ok:#4cc58d;--warn:#f08a5d}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center}
+button,input,select,textarea{font:inherit;color:inherit}
+.bar{width:100%;display:flex;gap:8px;align-items:center;justify-content:center;padding:8px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surf)}
+.seg button{border:0;background:none;padding:6px 12px;cursor:pointer;color:var(--mut)}
+.seg button.on{background:var(--acc);color:#fff}
+.frame{container-type:inline-size;width:100%;max-width:1200px;flex:1;min-height:0;transition:max-width .2s;padding:0 8px 8px}
+.frame.narrow{max-width:390px}
+.app{height:100%;display:grid;grid-template-columns:168px 1fr;grid-template-rows:auto 1fr auto;background:var(--surf);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}
+.top{grid-column:1/3;display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.top input[type=search]{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surf2)}
+.btn{border:1px solid var(--line);background:var(--surf);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.dng{color:var(--warn)}
+.side{border-right:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.side a{padding:7px 10px;border-radius:8px;color:var(--mut);cursor:pointer;display:flex;justify-content:space-between}
+.side a.on{background:var(--acc2);color:var(--acc);font-weight:600}
+.side small{opacity:.8}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.filters{display:flex;gap:6px;padding:10px 12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.chip{border:1px solid var(--line);background:none;border-radius:99px;padding:3px 10px;cursor:pointer;color:var(--mut);font-size:12.5px}
+.chip.on{background:var(--acc2);color:var(--acc);border-color:var(--acc)}
+.tw{flex:1;overflow:auto;min-height:0}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;background:var(--surf);text-align:left;font-weight:600;color:var(--mut);font-size:12px;padding:8px 12px;border-bottom:1px solid var(--line)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr.r{cursor:pointer}tr.r:hover{background:var(--surf2)}tr.r.sel{background:var(--acc2)}
+td.t{white-space:normal;font-weight:500}
+.badge{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--acc2);color:var(--acc)}
+.badge.era{background:var(--era2);color:var(--era)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok)}.dot.w{background:var(--warn)}
+.page{min-width:0;min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--surf)}.page>*{max-width:640px;width:100%}
+.page h3{margin:0;font-size:18px}.crumb{color:var(--mut);display:flex;gap:6px;align-items:center;flex-wrap:wrap}.crumb a{color:var(--acc);text-decoration:none}.crumb code{margin-left:auto;font-size:12px;background:var(--surf2);padding:2px 6px;border-radius:6px}
+label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+label input,label textarea,label select{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surf2);color:var(--tx)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini{position:relative;height:30px;border-radius:8px;background:var(--surf2);border:1px solid var(--line);overflow:hidden}
+.mini i{position:absolute;top:8px;height:12px;border-radius:4px;background:var(--acc)}
+.mini i.era{background:var(--era);opacity:.8;top:6px;height:16px}
+.acts{display:flex;gap:8px;margin-top:auto;position:sticky;bottom:0;background:var(--surf);padding-top:8px}
+.bulk{grid-column:1/3;display:none;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);background:var(--surf2)}
+.bulk.show{display:flex}
+.foot{grid-column:1/3;display:flex;justify-content:space-between;padding:6px 12px;border-top:1px solid var(--line);color:var(--mut);font-size:12px}
+.bulk.show~.foot{display:none}
+[hidden]{display:none!important}.app[data-route="form"] .bulk,.app[data-route="form"] .foot{display:none!important}
+.empty{color:var(--mut);padding:20px;text-align:center}
+@container (max-width:900px){
+.app{grid-template-columns:150px 1fr}
+}
+@container (max-width:640px){
+.app{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto}
+.top,.bulk,.foot{grid-column:1}
+.side{flex-direction:row;border-right:0;border-bottom:1px solid var(--line);padding:6px 8px}
+.side a{flex:1;justify-content:center;padding:6px}.side small{display:none}
+.hm{display:none}th,td{padding:9px 8px}
+.btn.hm2{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="seg" id="view"><button class="on" data-w="wide">Wide</button><button data-w="narrow">Narrow</button></div>
+  <button class="btn" id="theme">Toggle theme</button>
+</div>
+<div class="frame" id="frame">
+<div class="app" id="app" data-route="list">
+  <div class="top">
+    <input type="search" id="q" placeholder="Search events and eras…">
+    <button class="btn pri" id="new">+ New</button>
+    <button class="btn hm2">Import</button><button class="btn hm2">Export</button>
+  </div>
+  <nav class="side" id="nav">
+    <a class="on" data-k="all">Items <small id="cAll"></small></a>
+    <a data-k="event">Events <small id="cEv"></small></a>
+    <a data-k="era">Eras <small id="cEr"></small></a>
+    <a>Tags</a><a>Data</a><a>Settings</a>
+  </nav>
+  <section class="main" id="vList">
+    <div class="filters" id="filters">
+      <button class="chip" data-f="nodesc">No description</button>
+      <button class="chip" data-f="noimg">No image</button>
+      <button class="chip" data-f="draft">Draft</button>
+      <button class="chip" data-f="bc">BC only</button>
+    </div>
+    <div class="tw"><table><thead><tr><th style="width:30px"><input type="checkbox" id="all"></th><th>Title</th><th>Type</th><th>Date</th><th class="hm">Tags</th><th></th></tr></thead><tbody id="rows"></tbody></table><div class="empty" id="none" hidden>No matches</div></div>
+  </section>
+  <section class="page" id="vPage" hidden>
+    <div class="crumb"><a id="x" href="#list">← Items</a> / <span id="eh">Edit item</span><code id="rt"></code></div>
+    <h3 id="ph">Item details</h3>
+    <label>Title<input id="fT"></label>
+    <label>Type<select id="fK"><option value="event">Event (single point)</option><option value="era">Era (from – to)</option></select></label>
+    <div class="two"><label>Start year<input id="fS" type="number"></label><label id="fEw">End year<input id="fE" type="number"></label></div>
+    <div class="mini" id="mini"></div>
+    <label>Description<textarea id="fD" rows="3"></textarea></label>
+    <label>Tags<input id="fG" placeholder="Rome, war…"></label>
+    <label>Image<input type="file"></label>
+    <label>Connected events<input placeholder="Search events and eras…"></label>
+    <div class="acts"><button class="btn pri" id="save">Save</button><button class="btn" id="cancel">Cancel</button><button class="btn dng" id="del" style="margin-left:auto">Delete</button></div>
+  </section>
+  <div class="bulk" id="bulk"><b id="bn">0 selected</b><button class="btn">Add tag</button><button class="btn hm2">Move to era</button><button class="btn dng" id="bdel">Delete</button><button class="btn" id="bclr" style="margin-left:auto">Clear</button></div>
+  <div class="foot"><span id="fc"></span><span>Range −3000 to 1991</span></div>
+</div>
+</div>
+<script>
+let data=[
+{id:1,t:"Fall of Western Rome",k:"event",s:476,e:null,d:"End of the last Western emperor.",g:"Rome",img:1,dr:0},
+{id:2,t:"Han Dynasty",k:"era",s:-206,e:220,d:"Four centuries of imperial rule in China.",g:"China",img:1,dr:0},
+{id:3,t:"Battle of Hastings",k:"event",s:1066,e:null,d:"",g:"England, war",img:0,dr:0},
+{id:4,t:"Printing press",k:"event",s:1440,e:null,d:"Gutenberg’s movable type in Europe.",g:"Tech",img:1,dr:0},
+{id:5,t:"Renaissance",k:"era",s:1300,e:1600,d:"",g:"Europe, art",img:0,dr:1},
+{id:6,t:"Pyramid of Khufu built",k:"event",s:-2560,e:null,d:"Great Pyramid at Giza.",g:"Egypt",img:1,dr:0},
+{id:7,t:"Roman Republic",k:"era",s:-509,e:-27,d:"From the last king to Augustus.",g:"Rome",img:1,dr:0},
+{id:8,t:"Magna Carta",k:"event",s:1215,e:null,d:"",g:"England",img:0,dr:1},
+{id:9,t:"Industrial Revolution",k:"era",s:1760,e:1840,d:"Mechanised production spreads.",g:"Tech",img:1,dr:0},
+{id:10,t:"Fall of Constantinople",k:"event",s:1453,e:null,d:"Ottoman conquest of the city.",g:"Ottoman",img:0,dr:0}];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let kind="all",flt=new Set(),sel=new Set(),cur=null,nid=11;
+const yr=y=>y<0?Math.abs(y)+" BC":y+" AD";
+const dt=i=>i.k==="era"?yr(i.s)+" – "+yr(i.e):yr(i.s);
+function vis(){const q=$("#q").value.toLowerCase();return data.filter(i=>(kind==="all"||i.k===kind)&&(!q||(i.t+i.g).toLowerCase().includes(q))&&(!flt.has("nodesc")||!i.d)&&(!flt.has("noimg")||!i.img)&&(!flt.has("draft")||i.dr)&&(!flt.has("bc")||i.s<0)).sort((a,b)=>a.s-b.s)}
+function render(){const v=vis();$("#rows").innerHTML=v.map(i=>`<tr class="r ${cur===i.id?"sel":""}" data-id="${i.id}"><td><input type="checkbox" ${sel.has(i.id)?"checked":""} data-c="${i.id}"></td><td class="t">${i.t}</td><td><span class="badge ${i.k==="era"?"era":""}">${i.k}</span></td><td>${dt(i)}</td><td class="hm">${i.g}</td><td><span class="dot ${i.d&&i.img&&!i.dr?"":"w"}" title="${i.d&&i.img&&!i.dr?"Complete":"Needs attention"}"></span></td></tr>`).join("");
+$("#none").hidden=v.length>0;$("#cAll").textContent=data.length;$("#cEv").textContent=data.filter(i=>i.k==="event").length;$("#cEr").textContent=data.filter(i=>i.k==="era").length;
+$("#fc").textContent=v.length+" of "+data.length+" items";$("#bn").textContent=sel.size+" selected";$("#bulk").classList.toggle("show",sel.size>0)}
+function mini(){const s=+$("#fS").value||0,e=$("#fK").value==="era"?(+$("#fE").value||s):s,lo=-3000,span=5000,l=(s-lo)/span*100,w=Math.max((e-s)/span*100,1.2);$("#mini").innerHTML=`<i class="${$("#fK").value==="era"?"era":""}" style="left:${Math.min(Math.max(l,0),98)}%;width:${w}%"></i>`}
+function kindUI(){$("#fEw").style.display=$("#fK").value==="era"?"":"none";mini()}
+function open(i){cur=i?i.id:null;const n=i||{t:"",k:"event",s:0,e:0,d:"",g:""};$("#eh").textContent=i?"Edit item":"New item";$("#fT").value=n.t;$("#fK").value=n.k;$("#fS").value=n.s;$("#fE").value=n.e??"";$("#fD").value=n.d;$("#fG").value=n.g;kindUI();show("form");render()}
+function closeE(){go("list")}
+function go(h){location.hash=h}
+function show(v){$("#app").dataset.route=v;$("#vList").hidden=v!=="list";$("#vPage").hidden=v!=="form";$("#vPage").scrollTop=0}
+function route(){const h=location.hash.slice(1),m=h.match(/^edit-(\d+)$/),it=m&&data.find(i=>i.id==+m[1]);
+if(h==="new"){open(null);$("#rt").textContent="/items/new"}
+else if(it){open(it);$("#rt").textContent="/items/"+it.id+"/edit"}
+else{cur=null;show("list");render()}}
+addEventListener("hashchange",route);
+$("#rows").onclick=e=>{const c=e.target.dataset.c;if(c){sel.has(+c)?sel.delete(+c):sel.add(+c);render();return}const r=e.target.closest("tr");if(r)go("edit-"+r.dataset.id)};
+$("#all").onchange=e=>{vis().forEach(i=>e.target.checked?sel.add(i.id):sel.delete(i.id));render()};
+$("#nav").onclick=e=>{const a=e.target.closest("a");if(!a||!a.dataset.k)return;$$("#nav a").forEach(x=>x.classList.remove("on"));a.classList.add("on");kind=a.dataset.k;go("list");render()};
+$("#filters").onclick=e=>{const f=e.target.dataset.f;if(!f)return;flt.has(f)?flt.delete(f):flt.add(f);e.target.classList.toggle("on");render()};
+$("#q").oninput=render;$("#new").onclick=()=>go("new");$("#cancel").onclick=closeE;
+["#fS","#fE","#fK"].forEach(s=>$(s).oninput=kindUI);
+$("#save").onclick=()=>{const era=$("#fK").value==="era",o={t:$("#fT").value||"Untitled",k:$("#fK").value,s:+$("#fS").value,e:era?+$("#fE").value:null,d:$("#fD").value,g:$("#fG").value};if(cur){Object.assign(data.find(i=>i.id===cur),o)}else{o.id=nid++;o.img=0;o.dr=1;data.push(o);cur=o.id}closeE();render()};
+$("#del").onclick=()=>{data=data.filter(i=>i.id!==cur);sel.delete(cur);cur=null;closeE();render()};
+$("#bdel").onclick=()=>{data=data.filter(i=>!sel.has(i.id));sel.clear();render()};
+$("#bclr").onclick=()=>{sel.clear();$("#all").checked=false;render()};
+$("#view").onclick=e=>{const w=e.target.dataset.w;if(!w)return;$$("#view button").forEach(b=>b.classList.toggle("on",b===e.target));$("#frame").classList.toggle("narrow",w==="narrow")};
+$("#theme").onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"};
+render();route();
+</script>
+</body>
+</html>
