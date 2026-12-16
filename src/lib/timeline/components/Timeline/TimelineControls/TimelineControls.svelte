@@ -127,7 +127,6 @@
         <IconButton label="Fit to view" variant="ghost" onclick={onFit}>
           <Icon role="fit" />
         </IconButton>
-        <ThemeToggleButton variant="ghost" />
         {#if onSettings}
           <IconButton label="Settings" variant="ghost" onclick={onSettings}>
             <Icon role="settings" />

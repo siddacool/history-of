@@ -880,8 +880,8 @@
           >
             <Popover.Trigger>
               {#snippet child({ props })}
-                <Button {...props} size="sm" variant="default" pressed={showListView}>
-                  <Icon name="list" size={15} />List
+                <Button {...props} size="sm" variant="default" pressed={showListView} aria-label="List" class="hv-timeline__action-btn">
+                  <Icon name="list" size={15} /><span class="hv-timeline__action-label">List</span>
                 </Button>
               {/snippet}
             </Popover.Trigger>
@@ -912,8 +912,8 @@
               </Popover.Content>
             </Popover.Portal>
           </Popover.Root>
-          <Button size="sm" variant="default" onclick={exportPng}>
-            <Icon name="download" size={15} />PNG
+          <Button size="sm" variant="default" onclick={exportPng} aria-label="Export PNG" class="hv-timeline__action-btn">
+            <Icon name="download" size={15} /><span class="hv-timeline__action-label">PNG</span>
           </Button>
         </div>
       </div>
@@ -986,6 +986,11 @@
       gap: 8px;
       align-items: end;
       flex-wrap: wrap;
+    }
+    .hv-timeline__action-label { display: inline; }
+    @media (max-width: 700px) {
+      .hv-timeline__action-label { display: none; }
+      :global(.hv-timeline__action-btn.ui-btn) { padding-inline: 8px; min-width: 34px; }
     }
     :global(.hv-timeline__list-popover) {
       width: min(420px, calc(100vw - 32px));
