@@ -993,6 +993,7 @@
       flex-wrap: wrap;
     }
     .hv-timeline__action-label { display: inline; }
+    .hv-timeline__mobile-only { display: none; }
     @media (max-width: 700px) {
       .hv-timeline__action-label { display: none; }
       :global(.hv-timeline__action-btn.ui-btn) {
@@ -1023,7 +1024,6 @@
       gap: 8px;
       padding: 0;
     }
-    .hv-timeline__mobile-only { display: none; }
 
     .hv-sr-only {
       position: absolute;
