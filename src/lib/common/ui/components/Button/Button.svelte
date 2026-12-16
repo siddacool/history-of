@@ -105,8 +105,16 @@
         border-color 120ms ease,
         color 120ms ease;
     }
-    :global(.ui-btn:hover) {
-      background: var(--bg-muted);
+    :global(.ui-btn:hover:not(:disabled)) {
+      background: var(--bg-ui-hover);
+      border-color: var(--border-hover);
+    }
+    :global(.ui-btn:active:not(:disabled)) {
+      background: var(--bg-ui-active);
+    }
+    :global(.ui-btn:focus-visible) {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
     }
     :global(.ui-btn:disabled) {
       opacity: 0.5;
@@ -132,12 +140,24 @@
       border-color: var(--accent);
       color: white;
     }
-    :global(.ui-btn--primary:hover) {
+    :global(.ui-btn--primary:hover:not(:disabled)) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    :global(.ui-btn--primary:active:not(:disabled)) {
       background: var(--accent-hover);
     }
     :global(.ui-btn--ghost) {
       background: transparent;
       border-color: transparent;
+      box-shadow: none;
+    }
+    :global(.ui-btn--ghost:hover:not(:disabled)) {
+      background: var(--bg-ui-hover);
+      border-color: transparent;
+    }
+    :global(.ui-btn--ghost:active:not(:disabled)) {
+      background: var(--bg-ui-active);
     }
     :global(.ui-btn--danger) {
       color: var(--danger-text);
@@ -147,6 +167,12 @@
     :global(.ui-btn[aria-pressed='true']) {
       background: var(--bg-ui-active);
       border-color: var(--border-strong);
+      color: var(--text);
+    }
+    :global(.ui-btn--primary[aria-pressed='true']) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: white;
     }
   }
 </style>

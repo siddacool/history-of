@@ -21,7 +21,7 @@
 </script>
 
 <label class={`ui-search ${className}`.trim()} aria-label={label}>
-  <span class="ui-search__icon"><Icon name="search" size={16} /></span>
+  <span class="ui-search__icon"><Icon role="search" size={16} /></span>
   <input
     bind:this={inputEl}
     bind:value
@@ -40,7 +40,7 @@
         inputEl?.focus();
       }}
     >
-      <Icon name="close" size={14} />
+      <Icon role="clear" size={14} />
     </IconButton>
   {/if}
 </label>
@@ -57,6 +57,12 @@
       border-radius: 10px;
       background: var(--bg-elevated);
       color: var(--text);
+      box-shadow: 0 1px 2px var(--shadow-color);
+    }
+    .ui-search:focus-within {
+      border-color: var(--focus);
+      outline: 2px solid color-mix(in srgb, var(--focus) 25%, transparent);
+      outline-offset: 0;
     }
     .ui-search__icon {
       color: var(--text-muted);

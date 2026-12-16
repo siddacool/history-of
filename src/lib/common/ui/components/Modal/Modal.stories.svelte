@@ -17,7 +17,7 @@
 <Story name="Default">
   {#snippet template(args)}
     <Modal {...args}>
-      <p style="margin:0; color:#5f564d;">Modal body content goes here.</p>
+      <p style="margin:0; color:var(--text-muted);">Modal body content goes here.</p>
     </Modal>
   {/snippet}
 </Story>
