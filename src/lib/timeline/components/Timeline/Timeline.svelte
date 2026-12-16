@@ -810,14 +810,6 @@
     selectedEraId = ref.kind === 'era' ? ref.id : null;
   }
 
-  function exportPng(): void {
-    if (!canvas) return;
-    const a = document.createElement('a');
-    a.href = canvas.toDataURL('image/png');
-    a.download = 'timeline.png';
-    a.click();
-  }
-
   async function shareSelection(): Promise<void> {
     if (typeof window === 'undefined') return;
     const state = getViewportState();
@@ -995,6 +987,8 @@
       <TimelineDetails
         {selectedPoint}
         {selectedEra}
+        pointEvents={displayPointEvents}
+        eras={displayEras}
         onClose={closeDetails}
         onFitSelection={fitToSelection}
         onCompare={toggleCompare}
@@ -1038,15 +1032,6 @@
               <Icon role="fit" size={18} />
             </IconButton>
           </span>
-          <Button
-            size="sm"
-            variant="default"
-            onclick={exportPng}
-            aria-label="Export PNG"
-            class="hv-timeline__action-btn hv-timeline__action-btn--desktop-only"
-          >
-            <Icon name="download" size={15} /><span class="hv-timeline__action-label">PNG</span>
-          </Button>
         </div>
       </div>
 

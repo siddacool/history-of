@@ -1,3 +1,12 @@
+export type EventConnectionRelation = 'before' | 'after' | 'related';
+
+export interface EventConnection {
+  /** Target event/era id. */
+  targetId: string;
+  /** Relationship direction/type. */
+  relation: EventConnectionRelation;
+}
+
 /**
  * A single point-in-time event on the timeline.
  */
@@ -20,6 +29,8 @@ export interface PointEvent {
   date: string;
   /** ISO datetime when the record was created. */
   createdAt: string;
+  /** Related/connected timeline items. */
+  connections?: EventConnection[];
   /** ISO datetime when the record was last updated. */
   updatedAt: string;
 }
@@ -50,6 +61,8 @@ export interface EraEvent {
   end: string;
   /** ISO datetime when the record was created. */
   createdAt: string;
+  /** Related/connected timeline items. */
+  connections?: EventConnection[];
   /** ISO datetime when the record was last updated. */
   updatedAt: string;
 }

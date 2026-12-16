@@ -8,6 +8,8 @@
   export interface TimelineDetailsProps {
     selectedPoint: PointEvent | null;
     selectedEra: EraEvent | null;
+    pointEvents?: PointEvent[];
+    eras?: EraEvent[];
     onClose: () => void;
     onFitSelection?: () => void;
     onCompare?: () => void;
@@ -17,11 +19,14 @@
     onNext?: () => void;
     canPrev?: boolean;
     canNext?: boolean;
+    onOpenConnection?: (ref: { kind: 'point' | 'era'; id: string }) => void;
   }
 
   let {
     selectedPoint,
     selectedEra,
+    pointEvents = [],
+    eras = [],
     onClose,
     onFitSelection,
     onCompare,
@@ -31,6 +36,7 @@
     onNext,
     canPrev = false,
     canNext = false,
+    onOpenConnection,
   }: TimelineDetailsProps = $props();
 
   function yearsAgoLabel(iso: string): string {
@@ -61,6 +67,18 @@
     );
     obs.observe(target);
     return () => obs.disconnect();
+  });
+
+  const connections = $derived.by(() => {
+    const src = selectedPoint ?? selectedEra;
+    const list = src?.connections ?? [];
+    return list.map((c) => {
+      const p = pointEvents.find((x) => x.id === c.targetId);
+      if (p) return { ...c, kind: 'point' as const, title: p.title, date: p.date };
+      const e = eras.find((x) => x.id === c.targetId);
+      if (e) return { ...c, kind: 'era' as const, title: e.title, date: e.start };
+      return { ...c, kind: 'point' as const, title: c.targetId, date: '' };
+    });
   });
 </script>
 
@@ -138,6 +156,25 @@
         <a class="timeline-details__link" href={selectedPoint.url} target="_blank" rel="noreferrer">
           Open link
         </a>
+      {/if}
+
+      {#if connections.length > 0}
+        <div class="timeline-details__connections">
+          <p class="timeline-details__section-label">Connections</p>
+          <div class="timeline-details__connections-list">
+            {#each connections as c (c.targetId + ':' + c.relation)}
+              <button type="button" class="timeline-details__connection" onclick={() => onOpenConnection?.({ kind: c.kind, id: c.targetId })}>
+                <span class={`timeline-details__conn-arrow ${c.relation === 'before' ? 'is-before' : c.relation === 'after' ? 'is-after' : ''}`} aria-hidden="true">
+                  {c.relation === 'before' ? '←' : c.relation === 'after' ? '→' : '↔'}
+                </span>
+                <span class="timeline-details__conn-main">
+                  <span class="timeline-details__conn-title">{c.title}</span>
+                  {#if c.date}<span class="timeline-details__conn-date">{formatIsoToDisplayDateTime(c.date)}</span>{/if}
+                </span>
+              </button>
+            {/each}
+          </div>
+        </div>
       {/if}
     </div>
 
@@ -304,6 +341,21 @@
       text-underline-offset: 2px;
       width: fit-content;
     }
+    .timeline-details__connections { display: grid; gap: 8px; margin-top: 6px; }
+    .timeline-details__section-label { margin: 0; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+    .timeline-details__connections-list { display: grid; gap: 6px; }
+    .timeline-details__connection {
+      display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 10px 10px;
+      border: 1px solid var(--border-subtle); border-radius: 10px; background: transparent; color: inherit;
+      font: inherit; text-align: left; cursor: pointer;
+    }
+    .timeline-details__connection:hover { background: var(--bg-ui-hover); }
+    .timeline-details__conn-arrow { width: 18px; flex: none; color: var(--text-muted); font-size: 14px; line-height: 1.4; }
+    .timeline-details__conn-arrow.is-before { color: var(--amber-11, #ad5700); }
+    .timeline-details__conn-arrow.is-after { color: var(--accent-text); }
+    .timeline-details__conn-main { display: grid; gap: 2px; min-width: 0; }
+    .timeline-details__conn-title { font-size: 14px; font-weight: 600; color: var(--text); }
+    .timeline-details__conn-date { font-size: 12px; color: var(--text-muted); }
     .timeline-details__footer {
       flex: 0 0 auto;
       display: flex;

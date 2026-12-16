@@ -29,6 +29,7 @@ export function validatePointEvent(value: unknown, index: number): string[] {
   validateOptionalStringArray(value, 'tags', label, errors);
   validateOptionalBoolean(value, 'important', label, errors);
   validateOptionalBoolean(value, 'bookmarked', label, errors);
+  validateOptionalConnections(value, 'connections', label, errors);
 
   if (!hasRequiredString(value, 'date')) {
     errors.push(`${label}.date: is required`);
@@ -64,6 +65,7 @@ export function validateEraEvent(value: unknown, index: number): string[] {
   validateOptionalStringArray(value, 'tags', label, errors);
   validateOptionalBoolean(value, 'important', label, errors);
   validateOptionalBoolean(value, 'bookmarked', label, errors);
+  validateOptionalConnections(value, 'connections', label, errors);
 
   const hasStart = hasRequiredString(value, 'start');
   const hasEnd = hasRequiredString(value, 'end');
@@ -229,4 +231,29 @@ function validateRequiredIso(
   if (!isValidIsoDateTime(value[field])) {
     errors.push(`${label}.${field}: must be a valid ISO date/time`);
   }
+}
+
+function validateOptionalConnections(
+  value: Record<string, unknown>,
+  field: string,
+  label: string,
+  errors: string[],
+): void {
+  if (!(field in value) || value[field] === undefined) return;
+  const v = value[field];
+  if (!Array.isArray(v)) {
+    errors.push(`${label}.${field}: must be an array`);
+    return;
+  }
+  v.forEach((item, i) => {
+    const p = `${label}.${field}[${i}]`;
+    if (!isRecord(item)) {
+      errors.push(`${p}: must be an object`);
+      return;
+    }
+    if (!hasRequiredString(item, 'targetId')) errors.push(`${p}.targetId: is required`);
+    if (item.relation !== 'before' && item.relation !== 'after' && item.relation !== 'related') {
+      errors.push(`${p}.relation: must be "before", "after", or "related"`);
+    }
+  });
 }

@@ -80,7 +80,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
     - [x] Right tools grouped: zoom (- + fit) group; admin/theme/settings group. Floating shadow/border, consistent sizing.
     - [x] Mobile layout: compact search trigger + actions; no duplicate buttons.
   - [ ] **U4. Timeline overlays/panels**
-    - [x] Bottom-right actions: PNG action styled consistently; List replaced by command palette.
+    - [x] Bottom-right actions: List replaced by command palette. PNG export dropped.
     - [x] Details card/panel: clean header/actions, ghost close, chips/meta, compare/focus actions styled with shared buttons.
     - [x] List view panel replaced by command palette (grouped list with dot/date/title/type/selected states).
     - [x] Status bar single source (no duplicate range bars).
@@ -404,7 +404,7 @@ Goal: make /admin a real admin workspace. Default editor is a **separate page** 
   - Opening link restores the same view on static GitHub Pages.
   - No SEO/indexing changes; just shareable URL state.
 
-- [x] **PNG export of current view** (canvas PNG download)
+- [ ] ~~**PNG export of current view**~~ (dropped; not needed)
   - Files: timeline UI + canvas export utility
   - Export current canvas view as PNG (optional small watermark/title/date range).
   - Personal sharing use; no SEO.

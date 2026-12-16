@@ -1,4 +1,4 @@
-export type { EraEvent, PointEvent, TimelineData } from './types/timeline-event';
+export type { EraEvent, PointEvent, TimelineData, EventConnection, EventConnectionRelation } from './types/timeline-event';
 export { TIMELINE_SCHEMA_VERSION } from './types/timeline-event';
 export {
   DISPLAY_DATE_TIME_FORMAT,
