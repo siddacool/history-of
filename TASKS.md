@@ -56,9 +56,9 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - [ ] **UI polish pass (Claude reference aligned, use shared components/tokens)**
   - [ ] **U1. Shared UI foundation (tokens + components)**
     - [ ] Use semantic tokens everywhere (no ad-hoc colors); keep Radix/Sand/Tomato/Amber mapping in `theme.scss`.
-    - [ ] Icon roles/tokens in `common/ui/components/icons` (swap icons by role).
-    - [ ] Bits-UI wrappers styled to tokens: `Button`, `IconButton`, `ButtonGroup`, `Tabs` (segmented), `Switch`, `Select`, `Combobox`, `Tooltip`, `Modal`, `SidePanel`, `SearchInput`.
-    - [ ] Button states: hover/active/focus-visible/pressed/disabled consistent; ghost/icon buttons no border where appropriate.
+    - [x] Icon roles/tokens in `common/ui/components/icons` (swap icons by role).
+    - [x] Bits-UI wrappers styled to tokens: `Button`, `IconButton`, `ButtonGroup`, `Tabs` (segmented), `Switch`, `Select`, `Combobox`, `Tooltip`, `Modal`, `SidePanel`, `SearchInput`.
+    - [x] Button states: hover/active/focus-visible/pressed/disabled consistent; ghost/icon buttons no border where appropriate.
   - [x] **U2. Settings modal (match reference quality)**
     - [x] Modal header/body spacing like reference; close button ghost (no border).
     - [x] Row layout: label + description left, control right; sections with headings.
