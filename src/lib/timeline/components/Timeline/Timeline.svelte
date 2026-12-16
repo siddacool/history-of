@@ -51,10 +51,9 @@
   } from '../../utils';
   import TimelineDetails from './TimelineDetails/TimelineDetails.svelte';
   import TimelineControls from './TimelineControls/TimelineControls.svelte';
+  import TimelineCommandPalette from './TimelineCommandPalette/TimelineCommandPalette.svelte';
   import TimelineStatusBar from './TimelineStatusBar/TimelineStatusBar.svelte';
   import { gridStore } from '#lib/common/store/grid/grid.store.svelte.ts';
-  import { Popover } from 'bits-ui';
-  import TimelineListView from './TimelineListView/TimelineListView.svelte';
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
@@ -250,9 +249,9 @@
 
   let zoomTimer: ReturnType<typeof setInterval> | undefined;
   let suppressNextClick = false;
-  let searchInput = $state<HTMLInputElement | null>(null);
   let themeVersion = $state(0);
-  let showListView = $state(false);
+  let settingsOpen = $state(false);
+  let searchPaletteOpen = $state(false);
   let focusedEraId = $state<string | null>(null);
   let comparePointId = $state<string | null>(null);
   let compareEraId = $state<string | null>(null);
@@ -329,12 +328,13 @@
       '[role="dialog"][data-state="open"], [data-dialog-content][data-state="open"]',
     );
 
-    if (typing) {
-      if (event.key === 'Escape' && target === searchInput) {
-        searchInput?.blur();
-      }
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      searchPaletteOpen = !searchPaletteOpen;
       return;
     }
+
+    if (typing) return;
 
     if (dialogOpen) return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -350,7 +350,7 @@
       fit();
     } else if (event.key === '/') {
       event.preventDefault();
-      searchInput?.focus();
+      searchPaletteOpen = true;
     } else if (event.key === 'Escape') {
       if (selectedPointId || selectedEraId) {
         event.preventDefault();
@@ -534,13 +534,13 @@
     if (hit?.kind === 'point') {
       selectedPointId = hit.id;
       selectedEraId = null;
-      showListView = false;
+
       return;
     }
     if (hit?.kind === 'era') {
       selectedEraId = hit.id;
       selectedPointId = null;
-      showListView = false;
+
       return;
     }
 
@@ -570,33 +570,20 @@
       })),
     ].sort((a, b) => a.ms - b.ms),
   );
-  const searchSuggestions = $derived.by(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return [] as Array<{ kind: 'point' | 'era'; id: string; label: string; meta: string }>;
-    const items: Array<{ kind: 'point' | 'era'; id: string; label: string; meta: string }> = [];
-    for (const p of displayPointEvents) {
-      const hay = `${p.title} ${p.description ?? ''}`.toLowerCase();
-      if (hay.includes(q))
-        items.push({
-          kind: 'point',
-          id: p.id,
-          label: p.title,
-          meta: formatIsoToDisplayDateTime(p.date),
-        });
-      if (items.length >= 6) return items;
-    }
-    for (const e of displayEras) {
-      const hay = `${e.title} ${e.description ?? ''}`.toLowerCase();
-      if (hay.includes(q))
-        items.push({
-          kind: 'era',
-          id: e.id,
-          label: e.title,
-          meta: `${formatIsoToDisplayDateTime(e.start)} â†’ ${formatIsoToDisplayDateTime(e.end)}`,
-        });
-      if (items.length >= 6) return items;
-    }
-    return items;
+  const paletteItems = $derived.by(() => {
+    const eraItems = displayEras.map((e) => ({
+      kind: 'era' as const,
+      id: e.id,
+      label: e.title,
+      meta: `${formatIsoToDisplayDateTime(e.start)} → ${formatIsoToDisplayDateTime(e.end)}`,
+    }));
+    const pointItems = displayPointEvents.map((p) => ({
+      kind: 'point' as const,
+      id: p.id,
+      label: p.title,
+      meta: formatIsoToDisplayDateTime(p.date),
+    }));
+    return [...eraItems, ...pointItems];
   });
 
   const selectionAnnouncement = $derived(
@@ -788,27 +775,14 @@
 
 <div class="hv-timeline" bind:this={container}>
   <TimelineControls
-    bind:search
-    bind:searchInput
-    {onSettings}
+    onOpenSearch={() => (searchPaletteOpen = true)}
+    onSettings={() => (settingsOpen = true)}
     onFit={fit}
     onZoomIn={zoomIn}
     onZoomOut={zoomOut}
     onZoomStart={startZoom}
     onZoomStop={stopZoom}
     onZoomClick={handleZoomClick}
-    onJumpDate={jumpToDate}
-    suggestions={searchSuggestions}
-    onSelectSuggestion={(item) => {
-      if (item.kind === 'point') {
-        selectedPointId = item.id;
-        selectedEraId = null;
-      } else {
-        selectedEraId = item.id;
-        selectedPointId = null;
-      }
-      search = item.label;
-    }}
   />
 
   <div
@@ -820,7 +794,7 @@
         bind:this={canvas}
         class="hv-timeline__canvas"
         tabindex="0"
-        aria-label="History timeline. Use arrow keys to move selection, plus and minus to zoom, F to fit, slash to search."
+        aria-label="History timeline. Use arrow keys to move selection, plus and minus to zoom, F to fit, Ctrl+K or slash to search."
         aria-describedby="hv-timeline-a11y-help"
         onclick={handleCanvasClick}
         onkeydown={handleCanvasKeydown}
@@ -828,8 +802,8 @@
         onpointerleave={handlePointerLeave}
       ></canvas>
       <p id="hv-timeline-a11y-help" class="hv-sr-only">
-        Arrow keys move selection. Plus and minus zoom. F fits view. Slash focuses search. Escape
-        clears selection.
+        Arrow keys move selection. Plus and minus zoom. F fits view. Ctrl+K or slash opens search.
+        Escape clears selection.
       </p>
       <div class="hv-sr-only" aria-live="polite" aria-atomic="true">
         {selectionAnnouncement}. {visibleRange.start} to {visibleRange.end}.
@@ -882,58 +856,6 @@
               <Icon role="fit" size={18} />
             </IconButton>
           </span>
-          <Popover.Root
-            bind:open={showListView}
-            onOpenChange={(open) => {
-              if (open) {
-                selectedPointId = null;
-                selectedEraId = null;
-                comparePointId = null;
-                compareEraId = null;
-              }
-            }}
-          >
-            <Popover.Trigger>
-              {#snippet child({ props })}
-                <Button
-                  {...props}
-                  size="sm"
-                  variant="default"
-                  pressed={showListView}
-                  aria-label="List"
-                  class="hv-timeline__action-btn"
-                >
-                  <Icon name="list" size={15} /><span class="hv-timeline__action-label">List</span>
-                </Button>
-              {/snippet}
-            </Popover.Trigger>
-            <Popover.Portal>
-              <Popover.Content
-                class="hv-timeline__list-popover"
-                side="top"
-                align="end"
-                sideOffset={8}
-                collisionPadding={16}
-              >
-                <TimelineListView
-                  pointEvents={displayPointEvents}
-                  eras={displayEras}
-                  {selectedPointId}
-                  {selectedEraId}
-                  onSelectPoint={(id) => {
-                    selectedPointId = id;
-                    selectedEraId = null;
-                    showListView = false;
-                  }}
-                  onSelectEra={(id) => {
-                    selectedEraId = id;
-                    selectedPointId = null;
-                    showListView = false;
-                  }}
-                />
-              </Popover.Content>
-            </Popover.Portal>
-          </Popover.Root>
           <Button
             size="sm"
             variant="default"
@@ -955,6 +877,22 @@
       />
     </div>
   </div>
+
+  <TimelineCommandPalette
+    open={searchPaletteOpen}
+    onOpenChange={(open) => (searchPaletteOpen = open)}
+    items={paletteItems}
+    onSelect={(item) => {
+      if (item.kind === 'point') {
+        selectedPointId = item.id;
+        selectedEraId = null;
+      } else {
+        selectedEraId = item.id;
+        selectedPointId = null;
+      }
+      search = item.label;
+    }}
+  />
 </div>
 
 <style lang="scss">

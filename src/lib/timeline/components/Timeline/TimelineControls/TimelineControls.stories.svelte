@@ -9,7 +9,7 @@
     component: TimelineControls,
     tags: ['autodocs'],
     args: {
-      search: '',
+      onOpenSearch: noop,
       onFit: noop,
       onZoomIn: noop,
       onZoomOut: noop,
