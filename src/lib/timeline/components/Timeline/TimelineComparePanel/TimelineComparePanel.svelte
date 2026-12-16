@@ -17,6 +17,7 @@
     gap: string;
     gapValue: number;
     tags: string[];
+    description: string;
     sortMs: number;
   }
   interface AddItem {
@@ -40,18 +41,20 @@
   let { pointEvents, eras, items, onClose, onRemove, onOpen, onAdd, onFit }: Props = $props();
   let addQuery = $state('');
 
-  type ColKey = 'date' | 'yearsAgo' | 'gap' | 'tags';
+  type ColKey = 'date' | 'yearsAgo' | 'gap' | 'tags' | 'description';
   const colDefs: { key: ColKey; label: string }[] = [
     { key: 'date', label: 'Date' },
     { key: 'yearsAgo', label: 'Years ago' },
     { key: 'gap', label: 'Gap' },
     { key: 'tags', label: 'Tags' },
+    { key: 'description', label: 'Description' },
   ];
   let visibleCols = $state<Record<ColKey, boolean>>({
     date: true,
     yearsAgo: true,
     gap: true,
     tags: true,
+    description: false,
   });
 
   function toggleCol(key: ColKey) {
@@ -110,6 +113,7 @@
           gap: '-',
           gapValue: 0,
           tags: p.tags ?? [],
+          description: (p.description ?? '').trim(),
           sortMs: ms,
         });
       } else {
@@ -126,6 +130,7 @@
           gap: '-',
           gapValue: 0,
           tags: [],
+          description: (e.description ?? '').trim(),
           sortMs: ms,
         });
       }
@@ -241,6 +246,7 @@
               {#if visibleCols.yearsAgo}<th>Years ago</th>{/if}
               {#if visibleCols.gap}<th>Gap</th>{/if}
               {#if visibleCols.tags}<th>Tags</th>{/if}
+              {#if visibleCols.description}<th>Description</th>{/if}
               <th class="compare-table__actions-col"></th>
             </tr>
           </thead>
@@ -307,6 +313,15 @@
                     {/if}
                   </td>
                 {/if}
+                {#if visibleCols.description}
+                  <td class="compare-table__desc-cell">
+                    {#if row.description}
+                      <p class="compare-table__desc">{row.description.slice(0, 140)}{row.description.length > 140 ? '…' : ''}</p>
+                    {:else}
+                      <span class="compare-table__muted">-</span>
+                    {/if}
+                  </td>
+                {/if}
                 <td class="compare-table__actions-col">
                   <IconButton
                     label={`Remove ${row.title}`}
@@ -350,8 +365,8 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 12px;
-      padding: 12px 16px 10px;
+      gap: 16px;
+      padding: 16px 18px 12px;
       border-bottom: 1px solid var(--border-subtle);
     }
     .compare-panel__heading {
@@ -366,10 +381,12 @@
       letter-spacing: 0.04em;
     }
     .compare-panel__title {
-      margin: 2px 0 0;
-      font-size: 18px;
-      line-height: 1.2;
+      margin: 4px 0 0;
+      font-size: 22px;
+      line-height: 1.15;
+      font-weight: 800;
       color: var(--text);
+      letter-spacing: -0.01em;
     }
     .compare-panel__header-actions {
       display: flex;
@@ -404,8 +421,11 @@
       border: 1px solid var(--border);
       background: transparent;
       color: var(--text-muted);
-      font: 600 12px/1 inherit;
-      padding: 6px 10px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      padding: 7px 12px;
       border-radius: 999px;
       cursor: pointer;
     }
@@ -419,7 +439,6 @@
       color: var(--text);
     }
     .compare-panel__add-results {
-      margin: 0 16px 10px;
       max-height: 180px;
       overflow: auto;
       border: 1px solid var(--border-subtle);
