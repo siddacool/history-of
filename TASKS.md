@@ -93,6 +93,43 @@ See [PLAN.md](./PLAN.md) for full roadmap.
     - [x] Remove dead/duplicate CSS and unused components. (Removed unused TimelineListView/TimelineBreadcrumbs; cleaned tokenized admin styles.)
     - [x] Visual sanity via Storybook/browser; mention /ui-review after UI changes.
 
+## Planned (locked for design) — Compare panel (build when approved)
+
+Priority: **P2** (after C1–C3 info-card shell/actions; before C4 connected events). Replaces vague backlog “Compare two ranges/eras” with a concrete UI plan.
+
+References: `docs/references/compare-table/` (v1/v2/v3). **v3 is the main layout reference** (Rows / Columns toggle). Do not copy blindly; follow project standards (Svelte 5, TypeScript, SCSS, Hashira boundaries, `#lib/*` imports, shared `#lib/common/ui/components/*`, semantic tokens only).
+
+**Must-haves / decisions (locked)**
+- Full horizontal-width compare panel (edge-to-edge in timeline area), can overlay status/footer bar. Fixed/max height; internal scroll.
+- Horizontally scrollable content (especially Columns mode).
+- Default layout: **Columns / side-by-side** (events/eras as columns, attributes as rows). Also support **Rows** toggle. No attribute-column toggles.
+- Chronological order only (date/time; era start for eras). No sort UI.
+- No “Fit all” action.
+- Add items two ways: (1) internal search/add inside compare panel, (2) main command menu remains normal select/open (**Option B**; add-to-compare is explicit).
+- Light description shown (clipped).
+
+- [ ] **CMP1. Compare state/model**
+  - [ ] Add compare state (anchor + compared item IDs/list, active layout mode `columns|rows`) in timeline UI state (Hashira: store state only, logic in `logic/`).
+  - [ ] Support event-event, era-era, event-era; dedupe; safe cleanup when items missing.
+  - [ ] Define add-vs-select rule (Option B): main command palette selects normally; compare panel has explicit add.
+- [ ] **CMP2. Compare panel shell (full-width overlay)**
+  - [ ] Full-width panel above footer/status bar (overlay), fixed/max height, internal vertical/horizontal scroll as needed.
+  - [ ] Header: title/count/span (“X selected · Y years from earliest to latest”), layout toggle (Rows/Columns), close.
+  - [ ] Uses shared UI components + semantic tokens; no ad-hoc colors/shadows outside tokens.
+- [ ] **CMP3. Compare table/content**
+  - [ ] Fixed attribute set (no toggles): Title/Type, Date/Range, Years ago, Gap from previous, Tags, Light description (clipped).
+  - [ ] Columns mode default: sticky attribute column + horizontally scrollable event/era columns.
+  - [ ] Rows mode: event/era rows with attribute columns.
+  - [ ] Chronological ordering only; remove item action; jump/open card action.
+- [ ] **CMP4. Add-to-compare flows**
+  - [ ] Internal compare-panel search/add picker (reuse command-palette/list patterns/components where possible).
+  - [ ] Main command menu stays normal selection (Option B); no accidental compare adds.
+- [ ] **CMP5. Timeline sync + polish**
+  - [ ] Highlight compared items on canvas; optional hover/focus highlight sync.
+  - [ ] Keyboard/focus behavior safe (no conflicts with dialog/canvas shortcuts).
+  - [ ] Empty/loading/single-item states; mobile layout (stack/scroll friendly).
+  - [ ] `pnpm run check` + `pnpm run lint`; /ui-review after UI changes.
+
 ## Planned (locked for design) — info card redesign (build when approved)
 
 Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ignore v3 except before/after arrows on connected-event rows). Do not copy blindly; keep shared UI components + semantic tokens.
@@ -431,10 +468,10 @@ Goal: make /admin a real admin workspace. Default editor is a **separate page** 
 
 ## Later / optional (defer)
 
-- [ ] Distance tool (time between two selected items)
+- [ ] Distance tool (time between two selected items) — can reuse compare distance logic
 - [x] **Important/start event flags** (admin + schema + details/table indicators; replaced bookmarks)
 - [ ] Custom markers/icons per event/tag
-- [ ] Compare two ranges/eras
+- [ ] Compare two ranges/eras (superseded by planned Compare panel CMP1–CMP5; keep for extra range-specific cases if needed)
 - [ ] "Today in history" / random jump
 
 ## Completed
