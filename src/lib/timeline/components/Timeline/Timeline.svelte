@@ -990,9 +990,9 @@
     @media (max-width: 700px) {
       .hv-timeline__action-label { display: none; }
       :global(.hv-timeline__action-btn.ui-btn) {
-        width: 34px;
-        min-width: 34px;
-        height: 34px;
+        width: 42px;
+        min-width: 42px;
+        height: 42px;
         padding: 0;
         justify-content: center;
       }
