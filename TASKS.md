@@ -85,9 +85,9 @@ See [PLAN.md](./PLAN.md) for full roadmap.
     - [x] List view panel replaced by command palette (grouped list with dot/date/title/type/selected states).
     - [x] Status bar single source (no duplicate range bars).
   - [ ] **U5. Admin UI consistency**
-    - [ ] Admin toolbar/filters use shared SearchInput/Select/Tabs/Button/IconButton/Switch.
-    - [ ] Settings/modal/actions use same component styles as timeline.
-    - [ ] Tables/forms use tokenized borders/bg/text/focus states.
+    - [x] Admin toolbar/filters use shared SearchInput/Select/Tabs/Button/IconButton/Switch (toolbar/actions already use shared components; DateTimeField clear uses shared Button).
+    - [x] Settings/modal/actions use same component styles as timeline.
+    - [ ] Tables/forms use tokenized borders/bg/text/focus states (remaining: AdminPanel/EventDialog/table raw controls).
   - [ ] **U6. QA / cleanup**
     - [ ] Run `pnpm run check` after each batch.
     - [ ] Remove dead/duplicate CSS and unused components.
