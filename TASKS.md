@@ -81,7 +81,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
     - [x] Mobile layout: compact search trigger + actions; no duplicate buttons.
   - [ ] **U4. Timeline overlays/panels**
     - [x] Bottom-right actions: PNG action styled consistently; List replaced by command palette.
-    - [ ] Details card/panel: clean header/actions, ghost close, chips/meta, compare/focus actions styled with shared buttons.
+    - [x] Details card/panel: clean header/actions, ghost close, chips/meta, compare/focus actions styled with shared buttons.
     - [x] List view panel replaced by command palette (grouped list with dot/date/title/type/selected states).
     - [x] Status bar single source (no duplicate range bars).
   - [ ] **U5. Admin UI consistency**
