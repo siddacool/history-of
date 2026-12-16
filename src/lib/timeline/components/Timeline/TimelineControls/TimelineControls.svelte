@@ -124,6 +124,9 @@
     </div>
     <span class="hv-timeline-controls__mobile-only">
       <ButtonGroup>
+        <IconButton label="Fit to view" variant="ghost" onclick={onFit}>
+          <Icon role="fit" />
+        </IconButton>
         <ThemeToggleButton variant="ghost" />
         {#if onSettings}
           <IconButton label="Settings" variant="ghost" onclick={onSettings}>
@@ -188,16 +191,6 @@
   </div>
 </div>
 
-<button
-  type="button"
-  class="hv-timeline-controls__btn hv-timeline-controls__fit-float"
-  onclick={onFit}
-  aria-label="Fit to view"
-  title="Fit to view"
->
-  <Icon role="fit" />
-</button>
-
 <style lang="scss">
   @layer components {
     .hv-timeline-controls {
@@ -211,6 +204,10 @@
       gap: 12px;
       z-index: 4;
       pointer-events: none;
+      transition: grid-template-columns 180ms ease;
+    }
+    .hv-timeline-controls:has(.hv-timeline-controls__search:focus-within) {
+      grid-template-columns: 1fr minmax(240px, min(640px, 58vw)) 1fr;
     }
     .hv-timeline-controls__center,
     .hv-timeline-controls__right,
@@ -239,6 +236,10 @@
       position: relative;
       width: 100%;
       min-width: 0;
+      transition: max-width 180ms ease;
+    }
+    .hv-timeline-controls__center:focus-within .hv-timeline-controls__search-wrap {
+      max-width: 100%;
     }
     .hv-timeline-controls__search {
       display: inline-flex;
@@ -365,30 +366,7 @@
       font-size: 13px;
       color: var(--text-muted);
     }
-    .hv-timeline-controls__btn {
-      width: var(--control-size, 42px);
-      height: var(--control-size, 42px);
-      padding: 0;
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
-      color: var(--text);
-      font: inherit;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 8px var(--shadow-color);
-      transition:
-        background 120ms ease,
-        border-color 120ms ease;
-    }
-    .hv-timeline-controls__btn:hover {
-      background: var(--bg-muted);
-    }
-    .hv-timeline-controls__btn:active {
-      background: var(--bg-ui-active);
-    }
+
     :global(.hv-timeline-controls__float-btn) {
       box-shadow: 0 2px 8px var(--shadow-color);
       background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
@@ -406,9 +384,7 @@
     .hv-timeline-controls__desktop-only {
       display: inline-flex;
     }
-    .hv-timeline-controls__fit-float {
-      display: none;
-    }
+
 
     @container (max-width: 980px) {
       .hv-timeline-controls {
@@ -464,13 +440,14 @@
       }
       .hv-timeline-controls__mobile-only {
         display: inline-flex;
+        flex: 0 0 auto;
       }
-      .hv-timeline-controls__fit-float {
-        display: inline-flex;
-        position: absolute;
-        right: 12px;
-        bottom: calc(60px + env(safe-area-inset-bottom, 0px));
-        z-index: 3;
+      .hv-timeline-controls__center:focus-within .hv-timeline-controls__mobile-only {
+        display: none;
+      }
+      .hv-timeline-controls__center:focus-within .hv-timeline-controls__search-wrap {
+        flex: 1 1 100%;
+        width: 100%;
       }
     }
   }
