@@ -8,7 +8,14 @@
     {#each toastStore.items as item (item.id)}
       <div class="toast-host__item" role="status" data-kind={item.kind}>
         <p class="toast-host__message">{item.message}</p>
-        <button type="button" class="toast-host__dismiss" onclick={() => dismissToast(item.id)} aria-label="Dismiss">×</button>
+        <button
+          type="button"
+          class="toast-host__dismiss"
+          onclick={() => dismissToast(item.id)}
+          aria-label="Dismiss"
+        >
+          ×
+        </button>
       </div>
     {/each}
   </div>
@@ -39,9 +46,29 @@
       color: var(--text);
       box-shadow: 0 8px 24px var(--shadow-color);
     }
-    .toast-host__item[data-kind='success'] { border-color: var(--success-border); background: var(--success-bg); color: var(--success-text); }
-    .toast-host__item[data-kind='error'] { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger-text); }
-    .toast-host__message { margin: 0; font-size: 13px; line-height: 1.4; }
-    .toast-host__dismiss { border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; line-height: 1; padding: 2px; }
+    .toast-host__item[data-kind='success'] {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+    .toast-host__item[data-kind='error'] {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+    .toast-host__message {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .toast-host__dismiss {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+      line-height: 1;
+      padding: 2px;
+    }
   }
 </style>

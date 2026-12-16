@@ -1,5 +1,9 @@
 ﻿export type ToastKind = 'success' | 'error' | 'info';
-export interface ToastItem { id: string; kind: ToastKind; message: string; }
+export interface ToastItem {
+  id: string;
+  kind: ToastKind;
+  message: string;
+}
 
 class ToastStore {
   items = $state<ToastItem[]>([]);

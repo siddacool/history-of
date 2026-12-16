@@ -4,7 +4,7 @@
   } from '#lib/common/ui/components/Segmented/Segmented.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
   import { themeStore, type ThemePreference } from '#lib/common/store/theme/theme.store.svelte.ts';
-	import { setThemePreference } from '#lib/common/logic/theme/theme.ts';
+  import { setThemePreference } from '#lib/common/logic/theme/theme.ts';
 
   const options: Array<{
     value: ThemePreference;

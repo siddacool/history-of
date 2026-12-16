@@ -15,8 +15,7 @@
     <div style="padding: 16px; display: flex; gap: 8px;">
       <button
         type="button"
-        onclick={() =>
-          pushToast('Saved to GitHub (siddacool/history-of-data@main)', 'success')}
+        onclick={() => pushToast('Saved to GitHub (siddacool/history-of-data@main)', 'success')}
       >
         Success
       </button>
@@ -26,9 +25,7 @@
       >
         Error
       </button>
-      <button type="button" onclick={() => pushToast('Loading timeline...', 'info')}>
-        Info
-      </button>
+      <button type="button" onclick={() => pushToast('Loading timeline...', 'info')}> Info </button>
     </div>
     <ToastHost />
   {/snippet}

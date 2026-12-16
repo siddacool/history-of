@@ -1,6 +1,9 @@
 ﻿<script lang="ts">
   import Segmented from '#lib/common/ui/components/Segmented/Segmented.svelte';
-  import { motionStore, type MotionPreference } from '#lib/common/store/motion/motion.store.svelte.ts';
+  import {
+    motionStore,
+    type MotionPreference,
+  } from '#lib/common/store/motion/motion.store.svelte.ts';
   import { setMotionPreference } from '#lib/common/logic/motion/motion.ts';
 
   const options = [

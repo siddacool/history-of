@@ -234,7 +234,8 @@
       min-width: 0;
       transition: max-width 180ms ease;
     }
-    .hv-timeline-controls__center:has(.hv-timeline-controls__search-input:focus) .hv-timeline-controls__search-wrap {
+    .hv-timeline-controls__center:has(.hv-timeline-controls__search-input:focus)
+      .hv-timeline-controls__search-wrap {
       max-width: 100%;
     }
     .hv-timeline-controls__search {
@@ -428,7 +429,9 @@
         flex: 1 1 auto;
         width: auto;
         min-width: 0;
-        transition: flex-basis 180ms ease, width 180ms ease;
+        transition:
+          flex-basis 180ms ease,
+          width 180ms ease;
       }
       .hv-timeline-controls__search {
         flex: 1 1 auto;
@@ -442,17 +445,22 @@
       .hv-timeline-controls__mobile-only {
         display: inline-flex;
         flex: 0 0 auto;
-        transition: opacity 150ms ease, width 150ms ease, transform 150ms ease;
+        transition:
+          opacity 150ms ease,
+          width 150ms ease,
+          transform 150ms ease;
         overflow: hidden;
       }
-      .hv-timeline-controls__center:has(.hv-timeline-controls__search-input:focus) .hv-timeline-controls__mobile-only {
+      .hv-timeline-controls__center:has(.hv-timeline-controls__search-input:focus)
+        .hv-timeline-controls__mobile-only {
         opacity: 0;
         width: 0 !important;
         min-width: 0;
         pointer-events: none;
         transform: translateX(6px);
       }
-      .hv-timeline-controls__center:has(.hv-timeline-controls__search-input:focus) .hv-timeline-controls__search-wrap {
+      .hv-timeline-controls__center:has(.hv-timeline-controls__search-input:focus)
+        .hv-timeline-controls__search-wrap {
         flex: 1 1 100%;
         width: 100%;
       }

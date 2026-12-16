@@ -1,4 +1,7 @@
-﻿import { motionStore, type MotionPreference } from '#lib/common/store/motion/motion.store.svelte.ts';
+﻿import {
+  motionStore,
+  type MotionPreference,
+} from '#lib/common/store/motion/motion.store.svelte.ts';
 const STORAGE_KEY = 'history-of.motion';
 function isMotionPreference(value: string | null): value is MotionPreference {
   return value === 'system' || value === 'reduce' || value === 'full';

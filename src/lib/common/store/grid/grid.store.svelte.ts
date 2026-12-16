@@ -1,9 +1,9 @@
 ﻿class GridStore {
-	visible = $state(true);
+  visible = $state(true);
 
-	setVisibleState(v: boolean): void {
-		this.visible = v;
-	}
+  setVisibleState(v: boolean): void {
+    this.visible = v;
+  }
 }
 
 export const gridStore = new GridStore();

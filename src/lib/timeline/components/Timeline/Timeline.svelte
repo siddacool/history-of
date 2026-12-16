@@ -31,7 +31,11 @@
     type ZoomTransform,
   } from 'd3-zoom';
   import { densityStore } from '#lib/common/store/density/density.store.svelte.ts';
-  import { DEFAULT_TIMELINE_THEME, readTimelineThemeFromCss, renderTimeline } from '../../logic/canvas';
+  import {
+    DEFAULT_TIMELINE_THEME,
+    readTimelineThemeFromCss,
+    renderTimeline,
+  } from '../../logic/canvas';
   import {
     PADDING_X,
     VERTICAL_BOTTOM,
@@ -869,7 +873,12 @@
       <div class="hv-timeline__overlay-row">
         <div class="hv-timeline__list-toggle-row">
           <span class="hv-timeline__mobile-only">
-            <IconButton label="Fit to view" variant="default" onclick={fit} class="hv-timeline__action-btn">
+            <IconButton
+              label="Fit to view"
+              variant="default"
+              onclick={fit}
+              class="hv-timeline__action-btn"
+            >
               <Icon role="fit" size={18} />
             </IconButton>
           </span>
@@ -886,7 +895,14 @@
           >
             <Popover.Trigger>
               {#snippet child({ props })}
-                <Button {...props} size="sm" variant="default" pressed={showListView} aria-label="List" class="hv-timeline__action-btn">
+                <Button
+                  {...props}
+                  size="sm"
+                  variant="default"
+                  pressed={showListView}
+                  aria-label="List"
+                  class="hv-timeline__action-btn"
+                >
                   <Icon name="list" size={15} /><span class="hv-timeline__action-label">List</span>
                 </Button>
               {/snippet}
@@ -918,7 +934,13 @@
               </Popover.Content>
             </Popover.Portal>
           </Popover.Root>
-          <Button size="sm" variant="default" onclick={exportPng} aria-label="Export PNG" class="hv-timeline__action-btn hv-timeline__action-btn--desktop-only">
+          <Button
+            size="sm"
+            variant="default"
+            onclick={exportPng}
+            aria-label="Export PNG"
+            class="hv-timeline__action-btn hv-timeline__action-btn--desktop-only"
+          >
             <Icon name="download" size={15} /><span class="hv-timeline__action-label">PNG</span>
           </Button>
         </div>
@@ -980,7 +1002,10 @@
       pointer-events: none;
     }
     @media (max-width: 700px) {
-      .hv-timeline__overlay-bottom { left: 12px; right: 12px; }
+      .hv-timeline__overlay-bottom {
+        left: 12px;
+        right: 12px;
+      }
     }
     .hv-timeline__overlay-bottom > * {
       pointer-events: auto;
@@ -992,10 +1017,16 @@
       align-items: end;
       flex-wrap: wrap;
     }
-    .hv-timeline__action-label { display: inline; }
-    .hv-timeline__mobile-only { display: none; }
+    .hv-timeline__action-label {
+      display: inline;
+    }
+    .hv-timeline__mobile-only {
+      display: none;
+    }
     @media (max-width: 700px) {
-      .hv-timeline__action-label { display: none; }
+      .hv-timeline__action-label {
+        display: none;
+      }
       :global(.hv-timeline__action-btn.ui-btn) {
         width: 42px;
         min-width: 42px;
@@ -1003,9 +1034,16 @@
         padding: 0;
         justify-content: center;
       }
-      :global(.hv-timeline__action-btn--desktop-only.ui-btn) { display: none; }
-      .hv-timeline__list-toggle-row { flex-direction: column; align-items: flex-end; }
-      .hv-timeline__mobile-only { display: inline-flex; }
+      :global(.hv-timeline__action-btn--desktop-only.ui-btn) {
+        display: none;
+      }
+      .hv-timeline__list-toggle-row {
+        flex-direction: column;
+        align-items: flex-end;
+      }
+      .hv-timeline__mobile-only {
+        display: inline-flex;
+      }
     }
     :global(.hv-timeline__list-popover) {
       width: min(420px, calc(100vw - 32px));

@@ -1,4 +1,8 @@
-﻿import { themeStore, type ThemePreference, type ResolvedTheme } from '#lib/common/store/theme/theme.store.svelte.ts';
+﻿import {
+  themeStore,
+  type ThemePreference,
+  type ResolvedTheme,
+} from '#lib/common/store/theme/theme.store.svelte.ts';
 
 const STORAGE_KEY = 'history-of.theme';
 

@@ -3,7 +3,13 @@ import type { EraEvent, PointEvent } from '#lib/events';
 import { layoutEras } from '../../utils/layout';
 import { layoutHorizontalPointLabels, layoutVerticalPointLabels } from '../../utils/label-layout';
 import { getTimelineTicks } from '../../utils/scale';
-import { ERA_GAP, ERA_HEIGHT, PADDING_X, VERTICAL_BOTTOM, VERTICAL_TOP } from '../../utils/viewport';
+import {
+  ERA_GAP,
+  ERA_HEIGHT,
+  PADDING_X,
+  VERTICAL_BOTTOM,
+  VERTICAL_TOP,
+} from '../../utils/viewport';
 import type { TimelineLayoutMetrics, TimelineTheme } from '../../types';
 
 export interface RenderTimelineArgs {
