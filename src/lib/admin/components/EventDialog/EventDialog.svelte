@@ -31,6 +31,7 @@
     start: string;
     end: string;
     color: string;
+    connections: string;
   };
 
   function emptyForm(): FormState {
@@ -45,6 +46,7 @@
       start: '',
       end: '',
       color: '',
+      connections: '',
     };
   }
 
@@ -63,6 +65,7 @@
         start: '',
         end: '',
         color: '',
+        connections: (p.connections ?? []).map((c) => `${c.relation}:${c.targetId}`).join('\n'),
       };
     }
     const e = value as EraEvent;
@@ -72,11 +75,12 @@
       url: e.url ?? '',
       tags: (e.tags ?? []).join(', '),
       important: !!e.important,
-      bookmarked: false,
+      bookmarked: !!e.bookmarked,
       color: e.color ?? '',
       start: e.start,
       end: e.end,
       date: '',
+      connections: (e.connections ?? []).map((c) => `${c.relation}:${c.targetId}`).join('\n'),
     };
   }
 
@@ -105,10 +109,22 @@
     }
 
     const now = new Date().toISOString();
+    const tags = form.tags.split(',').map((t) => t.trim()).filter(Boolean);
+    const connections = form.connections.split(/\n+/).map((line) => line.trim()).filter(Boolean).map((line) => {
+      const [relRaw, ...rest] = line.split(':');
+      const relation = (relRaw || '').trim() as 'before' | 'after' | 'related';
+      const targetId = rest.join(':').trim();
+      return { relation, targetId };
+    }).filter((c) => c.targetId && (c.relation === 'before' || c.relation === 'after' || c.relation === 'related'));
+
     const base = {
       id: editing?.id ?? '',
       title,
-      description: form.description.trim(),
+      description: form.description.trim() || undefined,
+      url: form.url.trim() || undefined,
+      tags: tags.length ? tags : undefined,
+      important: form.important || undefined,
+      connections: connections.length ? connections : undefined,
       createdAt: editing?.createdAt ?? now,
       updatedAt: now,
     };
@@ -145,6 +161,7 @@
 
     onSave({
       ...base,
+      bookmarked: form.bookmarked || undefined,
       color: form.color.trim() || undefined,
       start: form.start,
       end: form.end,
