@@ -271,14 +271,6 @@
                 </td>{/each}
             </tr>
             <tr>
-              <th class="compare-table__attr">
-                Description
-              </th>{#each rows as row (row.ref.kind + ':' + row.ref.id)}<td
-                  class="compare-table__desc"
-                >
-                  {row.description || '—'}
-                </td>{/each}
-            </tr>
           </tbody>
         </table>
       </div>
@@ -313,7 +305,6 @@
                 <td>{row.yearsAgo}</td>
                 <td>{row.gap}</td>
                 <td>{row.tags || '—'}</td>
-                <td class="compare-table__desc">{row.description || '—'}</td>
                 <td>
                   <button
                     type="button"
