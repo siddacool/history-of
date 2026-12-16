@@ -138,8 +138,8 @@
             <div class="admin-table__cell admin-table__cell--desc" title={era.description ?? ''}>
               {era.description ?? ''}
             </div>
-            <div class="admin-table__cell" title={era.createdAt}>{fmtDateTime(era.createdAt)}</div>
-            <div class="admin-table__cell" title={era.updatedAt}>{fmtDateTime(era.updatedAt)}</div>
+            <div class="admin-table__cell admin-table__cell--secondary" title={era.createdAt}>{fmtDateTime(era.createdAt)}</div>
+            <div class="admin-table__cell admin-table__cell--secondary" title={era.updatedAt}>{fmtDateTime(era.updatedAt)}</div>
             <div class="admin-table__cell admin-table__cell--flags">
               <button
                 type="button"
@@ -196,13 +196,17 @@
     .admin-table__head {
       background: var(--bg-muted);
       border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 2;
     }
     .admin-table__row {
       display: grid;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
-      padding: 10px 12px;
+      padding: 8px 12px;
       border-bottom: 1px solid var(--border);
+      min-height: 44px;
     }
     .admin-table__row:last-child {
       border-bottom: 0;
@@ -246,6 +250,7 @@
       min-width: 0;
     }
     .admin-table__title-text,
+    .admin-table__cell--secondary { color: var(--text-muted); font-size: 12px; }
     .admin-table__cell--desc {
       overflow: hidden;
       text-overflow: ellipsis;

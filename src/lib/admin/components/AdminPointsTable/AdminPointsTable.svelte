@@ -136,10 +136,10 @@
             <div class="admin-table__cell admin-table__cell--desc" title={point.description ?? ''}>
               {point.description ?? ''}
             </div>
-            <div class="admin-table__cell" title={point.createdAt}>
+            <div class="admin-table__cell admin-table__cell--secondary" title={point.createdAt}>
               {fmtDateTime(point.createdAt)}
             </div>
-            <div class="admin-table__cell" title={point.updatedAt}>
+            <div class="admin-table__cell admin-table__cell--secondary" title={point.updatedAt}>
               {fmtDateTime(point.updatedAt)}
             </div>
             <div class="admin-table__cell admin-table__cell--flags">
@@ -198,13 +198,17 @@
     .admin-table__head {
       background: var(--bg-muted);
       border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 2;
     }
     .admin-table__row {
       display: grid;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
-      padding: 10px 12px;
+      padding: 8px 12px;
       border-bottom: 1px solid var(--border);
+      min-height: 44px;
     }
     .admin-table__row:last-child {
       border-bottom: 0;
@@ -245,6 +249,7 @@
       min-width: 0;
     }
     .admin-table__title-text,
+    .admin-table__cell--secondary { color: var(--text-muted); font-size: 12px; }
     .admin-table__cell--desc {
       overflow: hidden;
       text-overflow: ellipsis;

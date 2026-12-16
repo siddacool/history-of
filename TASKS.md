@@ -163,7 +163,8 @@ Goal: make /admin a real admin workspace. Default editor is a **separate page** 
 - [x] **A2. Stats strip** — counts for events/eras/important/bookmarked/unsaved.
 - [~] **A3. Filters & sort** — search + filters (Important, Bookmarked, Has link, Has tags, Unsaved only) + sort (Date/Title/Updated) using shared `Select`/UI components.
   - [x] Search + Important/Bookmarked/Has link/Has tags/Unsaved-only filters; sort controls exist.
-- [~] **A4. List UX polish** — sticky header, row actions (Edit, Duplicate, Open URL, Delete), compact secondary columns.
+- [x] **A4. List UX polish** — sticky header, row actions (Edit, Duplicate, Open URL, Delete), compact secondary columns.
+  - [x] Sticky table header, compact rows/secondary columns.
   - [x] Row actions: Edit, Copy/Duplicate, Open URL, Delete.
 - [x] **A5. Inline quick flags** — toggle Important/Bookmarked directly in rows (small edits without opening editor page).
 - [~] **A6. Full editor pages (default)** — routes for create/edit (e.g. `/admin/events/new`, `/admin/events/[id]`, same for eras); shared form component; future-proof space for long description/images/preview/validation.
