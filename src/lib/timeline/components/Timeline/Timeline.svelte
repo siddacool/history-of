@@ -258,6 +258,11 @@
   let compareEraId = $state<string | null>(null);
   let selectionPulse = 0;
 
+  type CompareRef = { kind: 'point' | 'era'; id: string };
+  let compareOpen = $state(false);
+  let compareLayout = $state<'columns' | 'rows'>('columns');
+  let compareItems = $state<CompareRef[]>([]);
+
   $effect(() => {
     if (typeof document === 'undefined') return;
     const obs = new MutationObserver(() => {
@@ -635,16 +640,72 @@
     );
   }
 
+  function compareRefForSelection(): CompareRef | null {
+    if (selectedPoint) return { kind: 'point', id: selectedPoint.id };
+    if (selectedEra) return { kind: 'era', id: selectedEra.id };
+    return null;
+  }
+
+  function isCompared(ref: CompareRef): boolean {
+    return compareItems.some((i) => i.kind === ref.kind && i.id === ref.id);
+  }
+
   function toggleCompare(): void {
-    if (selectedPoint) {
-      comparePointId = comparePointId === selectedPoint.id ? null : selectedPoint.id;
+    const ref = compareRefForSelection();
+    if (!ref) return;
+    if (!compareOpen) {
+      compareOpen = true;
+      compareItems = [ref];
+      comparePointId = ref.kind === 'point' ? ref.id : null;
+      compareEraId = ref.kind === 'era' ? ref.id : null;
+      return;
+    }
+    if (isCompared(ref)) {
+      compareItems = compareItems.filter((i) => !(i.kind === ref.kind && i.id === ref.id));
+      if (compareItems.length === 0) {
+        compareOpen = false;
+        comparePointId = null;
+        compareEraId = null;
+      } else {
+        const first = compareItems[0];
+        comparePointId = first.kind === 'point' ? first.id : null;
+        compareEraId = first.kind === 'era' ? first.id : null;
+      }
+      return;
+    }
+    compareItems = [...compareItems, ref];
+    comparePointId = compareItems[0]?.kind === 'point' ? compareItems[0].id : null;
+    compareEraId = compareItems[0]?.kind === 'era' ? compareItems[0].id : null;
+  }
+
+  function addToCompare(ref: CompareRef): void {
+    if (!compareOpen) {
+      compareOpen = true;
+      compareItems = [ref];
+    } else if (!isCompared(ref)) {
+      compareItems = [...compareItems, ref];
+    }
+    comparePointId = compareItems[0]?.kind === 'point' ? compareItems[0].id : null;
+    compareEraId = compareItems[0]?.kind === 'era' ? compareItems[0].id : null;
+  }
+
+  function removeFromCompare(ref: CompareRef): void {
+    compareItems = compareItems.filter((i) => !(i.kind === ref.kind && i.id === ref.id));
+    if (compareItems.length === 0) {
+      compareOpen = false;
+      comparePointId = null;
       compareEraId = null;
       return;
     }
-    if (selectedEra) {
-      compareEraId = compareEraId === selectedEra.id ? null : selectedEra.id;
-      comparePointId = null;
-    }
+    comparePointId = compareItems[0]?.kind === 'point' ? compareItems[0].id : null;
+    compareEraId = compareItems[0]?.kind === 'era' ? compareItems[0].id : null;
+  }
+
+  function closeCompare(): void {
+    compareOpen = false;
+    compareItems = [];
+    comparePointId = null;
+    compareEraId = null;
   }
 
   function exportPng(): void {
@@ -847,8 +908,8 @@
         onFocusEra={toggleFocusEra}
         focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId}
         onCompare={toggleCompare}
-        compareActive={(comparePointId !== null && comparePointId === selectedPointId) ||
-          (compareEraId !== null && compareEraId === selectedEraId)}
+        compareActive={(selectedPointId !== null && compareItems.some((i) => i.kind === 'point' && i.id === selectedPointId)) ||
+          (selectedEraId !== null && compareItems.some((i) => i.kind === 'era' && i.id === selectedEraId))}
         onShare={shareSelection}
         onPrev={() => selectNavigable(-1)}
         onNext={() => selectNavigable(1)}
