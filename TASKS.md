@@ -83,7 +83,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
     - [x] Bottom-right actions: PNG action styled consistently; List replaced by command palette.
     - [ ] Details card/panel: clean header/actions, ghost close, chips/meta, compare/focus actions styled with shared buttons.
     - [x] List view panel replaced by command palette (grouped list with dot/date/title/type/selected states).
-    - [ ] Status bar single source (no duplicate range bars).
+    - [x] Status bar single source (no duplicate range bars).
   - [ ] **U5. Admin UI consistency**
     - [ ] Admin toolbar/filters use shared SearchInput/Select/Tabs/Button/IconButton/Switch.
     - [ ] Settings/modal/actions use same component styles as timeline.
