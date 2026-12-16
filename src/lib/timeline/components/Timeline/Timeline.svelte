@@ -886,13 +886,33 @@
       if (item.kind === 'point') {
         selectedPointId = item.id;
         selectedEraId = null;
+        comparePointId = null;
+        compareEraId = null;
+        focusedEraId = null;
+        const p = displayPointEvents.find((x) => x.id === item.id);
+        if (p && canvas && zoomBehavior) {
+          const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
+          const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
+          const ms = isoToTimestampMs(p.date);
+          const pad = Math.max(domainSpan / 200, 1);
+          setViewportState(createViewportState({ startMs: ms - pad, endMs: ms + pad, selectedPointId: item.id, selectedEraId: null, search }));
+        }
       } else {
         selectedEraId = item.id;
         selectedPointId = null;
+        comparePointId = null;
+        compareEraId = null;
+        focusedEraId = null;
+        const e = displayEras.find((x) => x.id === item.id);
+        if (e && canvas && zoomBehavior) {
+          const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
+          const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
+          const sMs = isoToTimestampMs(e.start);
+          const eMs = isoToTimestampMs(e.end);
+          const pad = Math.max((eMs - sMs) * 0.15, domainSpan / 200, 1);
+          setViewportState(createViewportState({ startMs: sMs - pad, endMs: eMs + pad, selectedPointId: null, selectedEraId: item.id, search }));
+        }
       }
-      comparePointId = null;
-      compareEraId = null;
-      focusedEraId = null;
     }}
   />
 </div>
