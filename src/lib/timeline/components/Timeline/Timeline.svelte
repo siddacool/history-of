@@ -153,6 +153,8 @@
       focusedEraId,
       comparePointId,
       compareEraId,
+      comparePointIds: compareItems.filter((i) => i.kind === 'point').map((i) => i.id),
+      compareEraIds: compareItems.filter((i) => i.kind === 'era').map((i) => i.id),
       selectionPulse,
       showGrid: gridStore.visible,
       timeToPixel: (ms: number) => z(new Date(ms)),
@@ -273,6 +275,42 @@
     return () => obs.disconnect();
   });
 
+  function fitToItem(item: { kind: 'point' | 'era'; id: string }): void {
+    if (!canvas || !zoomBehavior) return;
+    const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
+    const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
+    if (item.kind === 'point') {
+      const p = displayPointEvents.find((x) => x.id === item.id);
+      if (!p) return;
+      const ms = isoToTimestampMs(p.date);
+      const pad = Math.max(domainSpan / 200, 1);
+      setViewportState(
+        createViewportState({
+          startMs: ms - pad,
+          endMs: ms + pad,
+          selectedPointId: item.id,
+          selectedEraId: null,
+          search,
+        }),
+      );
+      return;
+    }
+    const e = displayEras.find((x) => x.id === item.id);
+    if (!e) return;
+    const sMs = isoToTimestampMs(e.start);
+    const eMs = isoToTimestampMs(e.end);
+    const pad = Math.max((eMs - sMs) * 0.15, domainSpan / 200, 1);
+    setViewportState(
+      createViewportState({
+        startMs: sMs - pad,
+        endMs: eMs + pad,
+        selectedPointId: null,
+        selectedEraId: item.id,
+        search,
+      }),
+    );
+  }
+
   function selectNavigable(offset: number): void {
     if (navigableItems.length === 0) return;
     const currentIndex = navigableItems.findIndex((item) =>
@@ -288,6 +326,7 @@
     if (!next) return;
     selectedPointId = next.kind === 'point' ? next.id : null;
     selectedEraId = next.kind === 'era' ? next.id : null;
+    fitToItem(next);
   }
 
   function handleCanvasKeydown(event: KeyboardEvent): void {
@@ -744,16 +783,6 @@
     }
   }
 
-  function toggleFocusEra(): void {
-    if (!selectedEra) return;
-    if (focusedEraId === selectedEra.id) {
-      focusedEraId = null;
-      return;
-    }
-    focusedEraId = selectedEra.id;
-    fitToSelection();
-  }
-
   function fitToSelection(): void {
     if (!canvas || !zoomBehavior) return;
     const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
@@ -906,8 +935,6 @@
         {selectedEra}
         onClose={closeDetails}
         onFitSelection={fitToSelection}
-        onFocusEra={toggleFocusEra}
-        focusedEraActive={focusedEraId !== null && focusedEraId === selectedEraId}
         onCompare={toggleCompare}
         compareActive={(selectedPointId !== null &&
           compareItems.some((i) => i.kind === 'point' && i.id === selectedPointId)) ||

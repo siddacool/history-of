@@ -124,8 +124,8 @@ References: `docs/references/compare-table/` (v1/v2/v3). **v3 is the main layout
 - [x] **CMP4. Add-to-compare flows**
   - [x] Internal compare-panel search/add picker (reuse command-palette/list patterns/components where possible).
   - [x] Main command menu stays normal selection (Option B); no accidental compare adds.
-- [ ] **CMP5. Timeline sync + polish**
-  - [ ] Highlight all compared items on canvas (render currently supports single compare id; needs safe multi-id render refactor). Anchor item is highlighted now.
+- [x] **CMP5. Timeline sync + polish**
+  - [x] Highlight compared items on canvas (multi-id compare highlight supported).
   - [x] Keyboard/focus behavior safe (no conflicts with dialog/canvas shortcuts).
   - [x] Empty/loading/single-item states; mobile layout (stack/scroll friendly).
   - [x] `pnpm run check` + `pnpm run lint`; /ui-review after UI changes.

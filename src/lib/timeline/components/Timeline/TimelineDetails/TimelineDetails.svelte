@@ -10,8 +10,6 @@
     selectedEra: EraEvent | null;
     onClose: () => void;
     onFitSelection?: () => void;
-    onFocusEra?: () => void;
-    focusedEraActive?: boolean;
     onCompare?: () => void;
     compareActive?: boolean;
     onShare?: () => void;
@@ -26,8 +24,6 @@
     selectedEra,
     onClose,
     onFitSelection,
-    onFocusEra,
-    focusedEraActive = false,
     onCompare,
     compareActive = false,
     onShare,
@@ -151,17 +147,6 @@
           <Icon role="fit" size={15} />Fit
         </Button>
       {/if}
-      {#if onFocusEra && selectedEra}
-        <IconButton
-          label={focusedEraActive ? 'Unfocus era' : 'Focus era'}
-          variant={focusedEraActive ? 'default' : 'ghost'}
-          pressed={focusedEraActive}
-          onclick={onFocusEra}
-          size="sm"
-        >
-          <Icon role="focus" size={16} />
-        </IconButton>
-      {/if}
       {#if onCompare && (selectedPoint || selectedEra)}
         <Button
           size="sm"
@@ -188,9 +173,10 @@
     }
     .timeline-details {
       position: absolute;
-      inset-inline-start: 16px;
+      inset-inline-start: 50%;
       inset-block-end: 16px;
-      width: min(440px, calc(100% - 32px));
+      transform: translateX(-50%);
+      width: min(480px, calc(100% - 32px));
       height: min(420px, calc(100% - 96px));
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -339,10 +325,11 @@
         z-index: 19;
       }
       .timeline-details {
-        inset-inline: 12px;
+        inset-inline-start: 50%;
         inset-block-end: 12px;
-        width: auto;
-        height: min(52dvh, 420px);
+        transform: translateX(-50%);
+        width: min(480px, calc(100% - 24px));
+        height: min(56dvh, 440px);
         max-inline-size: none;
         z-index: 20;
       }

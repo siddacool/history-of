@@ -156,7 +156,11 @@
   });
 </script>
 
-<section class="compare-panel" aria-label="Compare items">
+<section
+  class="compare-panel"
+  aria-label="Compare items"
+  style={`--compare-max:${rows.length <= 1 ? '560px' : rows.length === 2 ? '760px' : rows.length === 3 ? '1040px' : '1280px'}`}
+>
   <header class="compare-panel__header">
     <div class="compare-panel__heading">
       <p class="compare-panel__eyebrow">Compare</p>
@@ -340,9 +344,10 @@
   @layer components {
     .compare-panel {
       position: absolute;
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      width: min(calc(100% - 24px), var(--compare-max, 1280px));
       height: min(44dvh, 420px);
       z-index: 25;
       display: flex;
@@ -545,10 +550,8 @@
     }
     @media (max-width: 700px) {
       .compare-panel {
-        left: 8px;
-        right: 8px;
-        bottom: 8px;
-        height: min(52dvh, 440px);
+        width: min(calc(100% - 16px), var(--compare-max, 1280px));
+        height: min(60dvh, 480px);
       }
       .compare-panel__header {
         flex-direction: column;
