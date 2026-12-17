@@ -237,15 +237,15 @@
     .timeline-details {
       position: absolute;
       inset-inline-start: 50%;
-      inset-block-end: 16px;
+      inset-block-end: var(--space-2);
       transform: translateX(-50%);
-      width: min(750px, calc(100% - 32px));
+      width: min(750px, calc(100% - var(--space-4)));
       height: min(420px, calc(100% - 96px));
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius-lg);
       background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
-      box-shadow: 0 10px 32px var(--shadow-color);
-      z-index: 20;
+      box-shadow: var(--shadow-3);
+      z-index: var(--z-sticky);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -256,9 +256,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border-subtle);
+      gap: var(--space-1);
+      padding: 14px var(--space-2);
+      border-bottom: var(--border-w) solid var(--border-subtle);
       background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
       min-height: 56px;
     }
@@ -272,7 +272,7 @@
     .timeline-details__dot {
       width: 10px;
       height: 10px;
-      border-radius: 999px;
+      border-radius: var(--radius-full);
       flex: none;
       background: var(--timeline-event-color);
     }
@@ -282,7 +282,7 @@
     }
     .timeline-details__header-title {
       margin: 0;
-      font-size: 13px;
+      font-size: var(--text-sm);
       font-weight: 600;
       color: var(--text);
       white-space: nowrap;
@@ -313,14 +313,14 @@
 
     .timeline-details__title {
       margin: 0;
-      font-size: 24px;
+      font-size: var(--text-2xl);
       line-height: 1.15;
       color: var(--text);
       text-wrap: pretty;
     }
     .timeline-details__meta {
       margin: 0;
-      font-size: 14px;
+      font-size: var(--text-md);
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
     }
@@ -336,11 +336,11 @@
     }
     .timeline-details__empty {
       margin: 0;
-      font-size: 14px;
+      font-size: var(--text-md);
       color: var(--text-faint);
     }
     .timeline-details__link {
-      font-size: 13px;
+      font-size: var(--text-sm);
       color: var(--focus);
       text-decoration: underline;
       text-underline-offset: 2px;
@@ -384,7 +384,7 @@
       width: 18px;
       flex: none;
       color: var(--text-muted);
-      font-size: 14px;
+      font-size: var(--text-md);
       line-height: 1.4;
     }
     .timeline-details__conn-arrow.is-before {
@@ -399,12 +399,12 @@
       min-width: 0;
     }
     .timeline-details__conn-title {
-      font-size: 14px;
+      font-size: var(--text-md);
       font-weight: 600;
       color: var(--text);
     }
     .timeline-details__conn-date {
-      font-size: 12px;
+      font-size: var(--text-xs);
       color: var(--text-muted);
     }
     .timeline-details__footer {
