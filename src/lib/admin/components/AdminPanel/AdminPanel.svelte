@@ -42,6 +42,7 @@
   import AdminPanelSidebar from '#lib/admin/components/AdminPanelSidebar/AdminPanelSidebar.svelte';
   import AdminPanelHeader from '#lib/admin/components/AdminPanelHeader/AdminPanelHeader.svelte';
   import AdminEditorPage from '#lib/admin/components/AdminEditorPage/AdminEditorPage.svelte';
+  import AdminIssuesList from '#lib/admin/components/AdminIssuesList/AdminIssuesList.svelte';
   import { pushToast } from '#lib/common/logic/toast/toast.ts';
 
   import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
@@ -938,24 +939,7 @@
                 onImportFile={importJsonFile}
               />
             </div>
-            {#if validationIssues.length > 0}
-              <div class="admin-page__issues" role="alert">
-                <strong>Validation issues:</strong>
-                <ul>
-                  {#each validationIssues as issue, i (i)}
-                    <li>
-                      <button
-                        type="button"
-                        class="admin-page__issue-btn"
-                        onclick={() => focusValidationIssue(issue)}
-                      >
-                        {issue}
-                      </button>
-                    </li>
-                  {/each}
-                </ul>
-              </div>
-            {/if}
+            <AdminIssuesList issues={validationIssues} onFocusIssue={focusValidationIssue} />
           </div>
 
           <AdminTabs
