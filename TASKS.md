@@ -176,7 +176,8 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
 
 - [~] **UI-4. Overlay/selection primitives**
   - [x] Reconciled existing `Modal`/`Select`/`Tooltip`/`Segmented`/`Separator`/`SidePanel`/`Slider` to semantic tokens + z-index/focus.
-  - [ ] Consolidate `Dialog` naming/wrapper over Modal; add `Popover`, `DropdownMenu`, `Tabs` wrapper, `Command` palette wrapper.
+  - [x] Added `Dialog` wrapper, `Popover`, `DropdownMenu`, `Tabs` wrapper (tokenized, Bits UI).
+  - [ ] Remaining: consolidate Modal usages to Dialog over time; add `Command` palette wrapper.
 
 - [~] **UI-5. Feedback/display primitives**
   - [x] Added: `Badge`, `Alert`, `Spinner`, `Kbd`, `Card`, `EmptyState`, `Progress`, `Meter` (tokenized, intent/size variants).
