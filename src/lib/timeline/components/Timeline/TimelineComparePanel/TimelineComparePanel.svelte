@@ -413,7 +413,7 @@
     }
     .compare-panel__eyebrow {
       margin: 0 0 2px;
-      font-size: 12px;
+      font-size: var(--text-xs);
       font-weight: 600;
       color: var(--text-muted);
     }
@@ -450,7 +450,7 @@
       align-items: center;
       padding: 9px 10px;
       border: 0;
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       background: transparent;
       color: var(--text);
       font: inherit;
@@ -472,11 +472,11 @@
       background: transparent;
       color: var(--text-muted);
       font: inherit;
-      font-size: 13px;
+      font-size: var(--text-sm);
       font-weight: 600;
       line-height: 1;
       padding: 8px 12px;
-      border-radius: 999px;
+      border-radius: var(--radius-full);
       cursor: pointer;
     }
     .compare-panel__col-toggle:hover {
@@ -502,7 +502,7 @@
       margin: 0;
       padding: 18px;
       color: var(--text-muted);
-      font-size: 14px;
+      font-size: var(--text-md);
     }
 
     .compare-table {
@@ -525,7 +525,7 @@
       top: 0;
       z-index: 1;
       background: color-mix(in srgb, var(--bg-elevated) 97%, transparent);
-      font-size: 12px;
+      font-size: var(--text-xs);
       font-weight: 700;
       color: var(--text-muted);
       white-space: nowrap;
@@ -584,10 +584,10 @@
     .compare-table__chip {
       display: inline-flex;
       width: fit-content;
-      font-size: 12px;
+      font-size: var(--text-xs);
       font-weight: 600;
       padding: 5px 10px;
-      border-radius: 999px;
+      border-radius: var(--radius-full);
       flex: none;
     }
     .compare-table__chip--event {
@@ -636,14 +636,14 @@
       display: block;
       width: 112px;
       height: 4px;
-      border-radius: 999px;
+      border-radius: var(--radius-full);
       background: color-mix(in srgb, var(--border) 85%, transparent);
       overflow: hidden;
     }
     .compare-table__bar-fill {
       display: block;
       height: 100%;
-      border-radius: 999px;
+      border-radius: var(--radius-full);
       background: var(--accent-solid);
     }
     .compare-table__bar-fill.is-muted {
@@ -657,10 +657,10 @@
       min-width: 140px;
     }
     .compare-table__tag {
-      font-size: 12px;
+      font-size: var(--text-xs);
       font-weight: 600;
       padding: 3px 10px;
-      border-radius: 999px;
+      border-radius: var(--radius-full);
       border: 1px solid var(--border);
       color: var(--text-muted);
       background: transparent;
