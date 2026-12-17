@@ -22,7 +22,8 @@ export function compareValues(
   const av = a ?? '';
   const bv = b ?? '';
   if (av === bv) return 0;
-  const base = av < bv ? -1 : 1;
+  const base =
+    typeof av === 'string' && typeof bv === 'string' ? av.localeCompare(bv) : av < bv ? -1 : 1;
   return dir === 'asc' ? base : -base;
 }
 
