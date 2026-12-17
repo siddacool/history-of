@@ -3,7 +3,6 @@
   import { asset } from '$app/paths';
   import '#lib/common/styles/app.scss';
   import ToastHost from '#lib/common/components/Toast/ToastHost.svelte';
-  import { initDensity } from '#lib/common/logic/density/density.ts';
   import { initTheme } from '#lib/common/logic/theme/theme.ts';
   import { initMotion } from '#lib/common/logic/motion/motion.ts';
   import { initGrid } from '#lib/common/logic/grid/grid.ts';
@@ -12,7 +11,6 @@
   let { children }: LayoutProps = $props();
 
   onMount(() => {
-    initDensity();
     initTheme();
     initMotion();
     initGrid();

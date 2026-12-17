@@ -23,7 +23,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
 - Data load/save API: `src/lib/events/api/timeline-api.ts`
 - Data source config/env: `src/lib/events/config/timeline-source.ts` (GitHub/public JSON source; local `.env` is gitignored)
 - Local fallback data: `src/lib/events/data/timeline.json`
-- Global settings/toasts: `src/lib/ui/density/density.svelte.ts`, `src/lib/ui/toast/toast.svelte.ts`, `src/lib/ui/components/ToastHost/ToastHost.svelte`
+- Global settings/toasts: `src/lib/ui/toast/toast.svelte.ts`, `src/lib/ui/components/ToastHost/ToastHost.svelte`
 - Reference for label-lane packing: `docs/references/World History Timeline.html` (untracked local reference; use the stacking idea, not the code style)
 
 ## Locked decisions
@@ -59,7 +59,7 @@ See [PLAN.md](./PLAN.md) for full roadmap.
   - [x] Move/refactor `src/lib/ui/` into `common/` (app-level cross-feature): components -> `common/components/`; stores/state -> `common/store/` with logic in `common/logic/`.
   - [x] Follow Hashira feature folder structure (only needed folders): no ad-hoc `core/`/`canvas/` top-level in `timeline/`; reconciled to `types/`, `utils/` (pure), `logic/canvas/` (DOM renderer), `components/`.
   - [x] Audit feature internals (`events/`, `admin/`, `timeline/`) for Hashira folder responsibilities and move misplaced code. (`events/data` -> `events/resources`.)
-  - [x] Store boundary fix (Phase 1, common): stores hold reactive state only; manipulation/side effects moved to `common/logic/` (theme/motion/grid/density/toast). Components call logic functions.
+  - [x] Store boundary fix (Phase 1, common): stores hold reactive state only; manipulation/side effects moved to `common/logic/` (theme/motion/grid/toast). Components call logic functions.
   - [x] Ensure `common/` does not import from features; features may import from `common/`; no cross-feature deep imports.
   - [x] Check naming conventions (kebab-case folders/files where required, PascalCase components, tests/stories placement) and folder-per-unit where useful. (No blocking issues found in this pass.)
   - [x] Produce a short migration plan before moving files (to avoid broken imports/routes). (See `docs/hashira-structure-audit.md`)

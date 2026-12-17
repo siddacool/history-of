@@ -40,7 +40,7 @@ Components/features reference **semantic tokens only** (never a hue name, never 
 --space-6: calc(var(--space-base) * 6); /* 48 */
 ```
 
-- Components use `--space-*` only (no raw px spacing). Changing density/rhythm = adjust `--space-base` (or the scale) in one place.
+- Components use `--space-*` only (no raw px spacing). Changing rhythm = adjust `--space-base` (or the scale) in one place.
 
 ### 1.3 Z-index (semantic layers, tokenized) — locked
 

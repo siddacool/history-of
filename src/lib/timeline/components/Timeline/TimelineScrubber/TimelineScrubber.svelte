@@ -32,6 +32,5 @@
       color: var(--text-muted);
       white-space: nowrap;
     }
-
   }
 </style>

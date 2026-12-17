@@ -30,7 +30,7 @@
     type ZoomBehavior,
     type ZoomTransform,
   } from 'd3-zoom';
-  import { densityStore } from '#lib/common/store/density/density.store.svelte.ts';
+
   import {
     DEFAULT_TIMELINE_THEME,
     readTimelineThemeFromCss,
@@ -108,7 +108,7 @@
   function draw(): void {
     if (!canvas) return;
     const dpr = window.devicePixelRatio || 1;
-    const ui = densityStore.scale;
+    const ui = 1;
     const layout = getLayout(width, height);
     const vertical = layout.vertical;
     canvas.width = Math.floor(width * dpr);

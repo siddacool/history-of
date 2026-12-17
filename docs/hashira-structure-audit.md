@@ -12,7 +12,7 @@ Current code works, but the folder structure does not fully follow Hashira Svelt
 ### 1) Top-level `src/lib/` violations
 - **Violation:** `src/lib/ui/` exists as a top-level folder.
 - **Rule:** only feature folders + reserved `common/` and `server/` may live at `src/lib/`.
-- **Current contents:** app-level stores/state (`theme`, `motion`, `grid`, `density`, `toast`) and app-level components (`ThemeControl`, `MotionControl`, `SettingsModal`, `ToastHost`, `Combobox`, etc.).
+- **Current contents:** app-level stores/state (`theme`, `motion`, `grid`, `toast`) and app-level components (`ThemeControl`, `MotionControl`, `SettingsModal`, `ToastHost`, `Combobox`, etc.).
 - **Direction:** move cross-feature/app-level code into `common/`.
 
 ### 2) Feature folder structure violations
@@ -28,7 +28,7 @@ Current code works, but the folder structure does not fully follow Hashira Svelt
 - Examples:
   - `src/lib/ui/grid/grid.svelte.ts`: reads/writes localStorage and toggles value inside store.
   - `src/lib/ui/theme/theme.svelte.ts`: localStorage, media query subscription, DOM updates, apply logic.
-  - similar pattern likely in `motion/density/toast` stores.
+  - similar pattern likely in `motion/toast` stores.
 - **Rule:** `store/` = reactive state only. `logic/` = workflows/side-effect orchestration. `db/` = persistence. `utils/` = pure helpers.
 - **Direction:** store exposes state + minimal state-set/update functions; logic (or dedicated logic modules) performs manipulation and calls store update functions.
 
@@ -93,7 +93,7 @@ Notes:
 
 ### Phase 1 — Move `ui/` into `common/` (lowest risk)
 1. Move `src/lib/ui/components/*` to `src/lib/common/components/*` (or keep `common/ui/components` but make it consistent; prefer one convention).
-2. Move `src/lib/ui/{theme,motion,toast,density,grid}/*.svelte.ts` to `src/lib/common/store/` (state-only files).
+2. Move `src/lib/ui/{theme,motion,toast,grid}/*.svelte.ts` to `src/lib/common/store/` (state-only files).
 3. Extract side effects/manipulation into `src/lib/common/logic/` (e.g. `theme`, `motion`, `grid-persistence`, `toast` logic) and leave stores as state + simple setters.
 4. Update imports (`#lib/ui/...` -> `#lib/common/...`).
 5. Run `pnpm run check`.
