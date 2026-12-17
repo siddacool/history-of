@@ -14,24 +14,40 @@
   import Progress from '#lib/common/ui/components/Progress/Progress.svelte';
   import Meter from '#lib/common/ui/components/Meter/Meter.svelte';
   import EmptyState from '#lib/common/ui/components/EmptyState/EmptyState.svelte';
+  import Table from '#lib/common/ui/components/Table/Table.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
 
   const intents = ['neutral', 'primary', 'danger', 'warning', 'success', 'info'] as const;
   const variants = ['solid', 'soft', 'surface', 'outline', 'ghost'] as const;
   const sizes = ['sm', 'md', 'lg', 'xl'] as const;
-  const spaces = ['--space-05','--space-1','--space-1-5','--space-2','--space-3','--space-4','--space-5','--space-6'];
+  const spaces = [
+    '--space-05',
+    '--space-1',
+    '--space-1-5',
+    '--space-2',
+    '--space-3',
+    '--space-4',
+    '--space-5',
+    '--space-6',
+  ];
   let swOn = $state(true);
   let checked = $state(true);
 </script>
 
-<svelte:head><title>UI Showcase</title></svelte:head>
+<svelte:head>
+  <title>UI Showcase</title>
+  <meta name="robots" content="noindex, nofollow" />
+</svelte:head>
 
 <main class="showcase">
   <header class="showcase__header">
     <div>
       <p class="showcase__eyebrow">Internal</p>
       <h1>UI Showcase</h1>
-      <p class="showcase__muted">Token-driven primitives (Radix-inspired axes, Bits UI wrappers). Light/dark follows app theme.</p>
+      <p class="showcase__muted">
+        Token-driven primitives (Radix-inspired axes, Bits UI wrappers). Light/dark follows app
+        theme.
+      </p>
     </div>
   </header>
 
@@ -40,9 +56,24 @@
     <div class="swatches">
       {#each intents as intent (intent)}
         <div class="swatch">
-          <div class="swatch__chip" style={`background: var(--color-${intent}-solid); color: var(--color-${intent}-solid-fg);`}>solid</div>
-          <div class="swatch__chip" style={`background: var(--color-${intent}-soft-bg); color: var(--color-${intent}-soft-fg);`}>soft</div>
-          <div class="swatch__chip" style={`background: var(--color-${intent}-surface-bg); color: var(--color-${intent}-text); border: 1px solid var(--color-${intent}-surface-border);`}>surface</div>
+          <div
+            class="swatch__chip"
+            style={`background: var(--color-${intent}-solid); color: var(--color-${intent}-solid-fg);`}
+          >
+            solid
+          </div>
+          <div
+            class="swatch__chip"
+            style={`background: var(--color-${intent}-soft-bg); color: var(--color-${intent}-soft-fg);`}
+          >
+            soft
+          </div>
+          <div
+            class="swatch__chip"
+            style={`background: var(--color-${intent}-surface-bg); color: var(--color-${intent}-text); border: 1px solid var(--color-${intent}-surface-border);`}
+          >
+            surface
+          </div>
           <div class="swatch__name">{intent}</div>
         </div>
       {/each}
@@ -53,7 +84,10 @@
     <h2>Spacing</h2>
     <div class="spacing">
       {#each spaces as s (s)}
-        <div class="spacing__row"><code>{s}</code><div class="spacing__bar" style={`width: var(${s});`}></div></div>
+        <div class="spacing__row">
+          <code>{s}</code>
+          <div class="spacing__bar" style={`width: var(${s});`}></div>
+        </div>
       {/each}
     </div>
   </section>
@@ -82,7 +116,9 @@
       {#each sizes as size (size)}
         <Button intent="primary" variant="solid" {size}>Size {size}</Button>
       {/each}
-      <IconButton label="Settings" intent="neutral" variant="surface"><Icon name="settings" size={18} /></IconButton>
+      <IconButton label="Settings" intent="neutral" variant="surface">
+        <Icon name="settings" size={18} />
+      </IconButton>
     </div>
   </section>
 
@@ -102,13 +138,45 @@
   <section class="showcase__section">
     <h2>Form controls</h2>
     <div class="form-grid">
-      <Field label="Title" for="demo-title" required><Input id="demo-title" placeholder="Event title" /></Field>
-      <Field label="Notes" for="demo-notes" description="Tokenized textarea"><Textarea id="demo-notes" rows={3} placeholder="Description" /></Field>
+      <Field label="Title" for="demo-title" required>
+        <Input id="demo-title" placeholder="Event title" />
+      </Field>
+      <Field label="Notes" for="demo-notes" description="Tokenized textarea">
+        <Textarea id="demo-notes" rows={3} placeholder="Description" />
+      </Field>
       <div class="row">
         <Checkbox bind:checked label="Checked" />
-        <label class="row"><Switch bind:checked={swOn} label="Switch" /> <span class="showcase__muted">Switch {swOn ? 'on' : 'off'}</span></label>
+        <label class="row">
+          <Switch bind:checked={swOn} label="Switch" />
+          <span class="showcase__muted">Switch {swOn ? 'on' : 'off'}</span>
+        </label>
       </div>
     </div>
+  </section>
+
+  <section class="showcase__section">
+    <h2>Table (basic)</h2>
+    <Table>
+      <thead>
+        <tr><th>Title</th><th>Date</th><th>Status</th><th>Years ago</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Apollo 11</td><td>1969-07-20</td><td>
+            <Badge intent="success" variant="soft">verified</Badge>
+          </td><td style="min-width:160px;">
+            <Meter value={57} min={0} max={100} label="Years ago" intent="primary" />
+          </td>
+        </tr>
+        <tr>
+          <td>Printing press</td><td>1440</td><td>
+            <Badge intent="neutral" variant="surface">draft</Badge>
+          </td><td style="min-width:160px;">
+            <Meter value={90} min={0} max={100} label="Years ago" intent="primary" />
+          </td>
+        </tr>
+      </tbody>
+    </Table>
   </section>
 
   <section class="showcase__section">
@@ -123,32 +191,126 @@
       <Meter value={62} max={100} label="Meter" intent="primary" />
     </div>
     <div style="margin-top:12px; max-width:420px;">
-      <Card><EmptyState title="No items yet" description="Create your first item to get started." /></Card>
+      <Card>
+        <EmptyState title="No items yet" description="Create your first item to get started." />
+      </Card>
     </div>
   </section>
 </main>
 
 <style lang="scss">
-  .showcase { padding: var(--space-4); max-width: 1400px; margin: 0 auto; color: var(--text); background: var(--bg); min-height: 100vh; }
-  .showcase__header { margin-bottom: var(--space-4); }
-  .showcase__eyebrow { margin: 0; font-size: var(--text-xs); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: var(--weight-semibold); }
-  h1 { margin: 4px 0; font-size: 32px; line-height: 1.1; }
-  h2 { margin: 0 0 var(--space-2); font-size: var(--text-lg); }
-  .showcase__muted { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
-  .showcase__section { padding: var(--space-3) 0; border-top: var(--border-w) solid var(--border); }
-  .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-2); }
-  .swatch { display: grid; gap: 6px; }
-  .swatch__chip { padding: 8px 10px; border-radius: var(--radius-sm); font-size: var(--text-xs); font-weight: var(--weight-medium); }
-  .swatch__name { font-size: var(--text-xs); color: var(--text-muted); text-transform: capitalize; }
-  .spacing { display: grid; gap: 8px; }
-  .spacing__row { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: center; }
-  .spacing__row code { font-size: 11px; color: var(--text-muted); }
-  .spacing__bar { height: 14px; background: var(--color-primary-soft-bg); border: 1px solid var(--color-primary-surface-border); border-radius: 3px; }
-  .matrix { display: grid; gap: 10px; }
-  .matrix__row { display: grid; grid-template-columns: 80px 1fr; gap: 10px; align-items: start; }
-  .matrix__label { font-size: var(--text-xs); color: var(--text-muted); text-transform: capitalize; padding-top: 8px; }
-  .matrix__cells { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .stack { display: grid; gap: 10px; }
-  .form-grid { display: grid; gap: 12px; max-width: 420px; }
+  .showcase {
+    padding: var(--space-4);
+    max-width: 1400px;
+    margin: 0 auto;
+    color: var(--text);
+    background: var(--bg);
+    min-height: 100vh;
+  }
+  .showcase__header {
+    margin-bottom: var(--space-4);
+  }
+  .showcase__eyebrow {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: var(--weight-semibold);
+  }
+  h1 {
+    margin: 4px 0;
+    font-size: 32px;
+    line-height: 1.1;
+  }
+  h2 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-lg);
+  }
+  .showcase__muted {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+  .showcase__section {
+    padding: var(--space-3) 0;
+    border-top: var(--border-w) solid var(--border);
+  }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--space-2);
+  }
+  .swatch {
+    display: grid;
+    gap: 6px;
+  }
+  .swatch__chip {
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+  }
+  .swatch__name {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    text-transform: capitalize;
+  }
+  .spacing {
+    display: grid;
+    gap: 8px;
+  }
+  .spacing__row {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+  .spacing__row code {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .spacing__bar {
+    height: 14px;
+    background: var(--color-primary-soft-bg);
+    border: 1px solid var(--color-primary-surface-border);
+    border-radius: 3px;
+  }
+  .matrix {
+    display: grid;
+    gap: 10px;
+  }
+  .matrix__row {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 10px;
+    align-items: start;
+  }
+  .matrix__label {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    text-transform: capitalize;
+    padding-top: 8px;
+  }
+  .matrix__cells {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .stack {
+    display: grid;
+    gap: 10px;
+  }
+  .form-grid {
+    display: grid;
+    gap: 12px;
+    max-width: 420px;
+  }
 </style>
