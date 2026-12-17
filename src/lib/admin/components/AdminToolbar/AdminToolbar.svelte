@@ -84,8 +84,21 @@
     <div class="admin-toolbar__filters" aria-label="Filters">
       <div class="admin-toolbar__sort">
         <span class="admin-toolbar__sort-label">Sort</span>
-        <Select value={sortKey} options={activeTab === 'points' ? pointSortOptions : eraSortOptions} ariaLabel="Sort by" onValueChange={(v) => onSortKeyChange?.(v)} />
-        <Select value={sortDir} options={[{ value: 'desc', label: 'Desc' }, { value: 'asc', label: 'Asc' }]} ariaLabel="Sort direction" onValueChange={(v) => onSortDirChange?.(v as 'asc'|'desc')} />
+        <Select
+          value={sortKey}
+          options={activeTab === 'points' ? pointSortOptions : eraSortOptions}
+          ariaLabel="Sort by"
+          onValueChange={(v) => onSortKeyChange?.(v)}
+        />
+        <Select
+          value={sortDir}
+          options={[
+            { value: 'desc', label: 'Desc' },
+            { value: 'asc', label: 'Asc' },
+          ]}
+          ariaLabel="Sort direction"
+          onValueChange={(v) => onSortDirChange?.(v as 'asc' | 'desc')}
+        />
       </div>
       <label class="admin-filter">
         <input type="checkbox" bind:checked={filterImportant} /> Important

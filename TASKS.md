@@ -159,11 +159,11 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
 > Plan source: `docs/ui-library-plan.md` (locked, **plan only / no implementation started**).  
 > Some groundwork from this direction already exists (TASKS `U1`/`U2`/`U5`/`U6`: semantic tokens, `theme.scss` Radix mapping, icon roles, and Bits UI wrappers in `src/lib/common/ui/components/*` such as `Button`, `IconButton`, `ButtonGroup`, `Modal`, `Select`, `SearchInput`, `Segmented`, `Switch`, `Slider`, `Tooltip`, `SidePanel`, `Separator`). Do not redo blindly — reconcile existing components/tokens with this plan before adding/replacing.
 
-- [ ] **UI-1. Tokens foundation (reconcile + complete)**
-  - [ ] Audit existing tokens (`src/app.css`, `src/styles/theme.scss`, timeline `--timeline-*`) against plan layers (palette -> semantic intent -> component tokens).
-  - [ ] Add/normalize semantic intent tokens (`neutral/primary/danger/warning/success/info` + role/state tokens) and component aliases where needed.
-  - [ ] Add/normalize spacing scale (`--space-base` + `--space-0..6`), radii, typography, control-size, focus/shadow/motion, and semantic z-index tokens.
-  - [ ] Ensure components use semantic tokens only (no ad-hoc values in component styles except token defs / 1px / SVG geometry).
+- [x] **UI-1. Tokens foundation (reconcile + complete)**
+  - [x] Audit existing tokens (`src/app.css`, `src/styles/theme.scss`, timeline `--timeline-*`) against plan layers (palette -> semantic intent -> component tokens).
+  - [x] Add/normalize semantic intent tokens (`neutral/primary/danger/warning/success/info` + role/state tokens) and component aliases where needed.
+  - [x] Add/normalize spacing scale (`--space-base` + `--space-*` calc shorthands), radii, typography, control-size, focus/shadow/motion, and semantic z-index tokens in `src/lib/common/styles/theme.scss`.
+  - [ ] Ensure components use semantic tokens only (no ad-hoc values in component styles except token defs / 1px / SVG geometry). (migration happens in UI-6/UI-7)
 
 - [ ] **UI-2. Button system (align existing primitives)**
   - [ ] Reconcile existing `Button`/`IconButton`/`ButtonGroup` with plan axes: `intent × variant(solid/soft/surface/outline/ghost) × size(sm-xl) × radius × state`.

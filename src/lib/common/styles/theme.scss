@@ -15,8 +15,106 @@
 
 @layer base {
   :root {
-    /* Radix Sand/Tomato/Amber aliases (sRGB + P3 via Radix v3 CSS) */
-    /* Backgrounds (steps 1-2) */
+    /* --------------------------------------------
+     * Spacing (base + calc shorthands) — locked
+     * -------------------------------------------- */
+    --space-base: 8px;
+    --space-0: 0px;
+    --space-05: calc(var(--space-base) * 0.5); /* 4 */
+    --space-1: var(--space-base); /* 8 */
+    --space-1-5: calc(var(--space-base) * 1.5); /* 12 */
+    --space-2: calc(var(--space-base) * 2); /* 16 */
+    --space-3: calc(var(--space-base) * 3); /* 24 */
+    --space-4: calc(var(--space-base) * 4); /* 32 */
+    --space-5: calc(var(--space-base) * 5); /* 40 */
+    --space-6: calc(var(--space-base) * 6); /* 48 */
+    --space-8: calc(var(--space-base) * 8); /* 64 */
+
+    /* --------------------------------------------
+     * Z-index (semantic layers) — locked
+     * -------------------------------------------- */
+    --z-base: 0;
+    --z-raised: 1; /* cards */
+    --z-sticky: 10; /* sticky headers/toolbars */
+    --z-dropdown: 20; /* menus/select/popover */
+    --z-overlay: 30; /* backdrops */
+    --z-modal: 40; /* dialogs/modals/sidepanels */
+    --z-toast: 50; /* toasts */
+    --z-tooltip: 60; /* tooltips */
+
+    /* --------------------------------------------
+     * Radii
+     * -------------------------------------------- */
+    --radius-none: 0px;
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-full: 999px;
+
+    /* --------------------------------------------
+     * Typography
+     * -------------------------------------------- */
+    --font-sans: 'Raleway', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-md: 14px;
+    --text-lg: 16px;
+    --text-xl: 20px;
+    --text-2xl: 24px;
+    --leading-tight: 1.2;
+    --leading-normal: 1.45;
+    --leading-relaxed: 1.6;
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+
+    /* --------------------------------------------
+     * Borders / focus / elevation / motion
+     * -------------------------------------------- */
+    --border-w: 1px;
+    --focus-ring-color: var(--amber-8);
+    --focus-ring-width: 2px;
+    --focus-ring-offset: 2px;
+    --focus-ring: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+    --shadow-0: none;
+    --shadow-1: 0 1px 2px var(--shadow-color);
+    --shadow-2: 0 8px 24px var(--shadow-color);
+    --shadow-3: 0 16px 40px var(--shadow-color);
+    --duration-fast: 120ms;
+    --duration-normal: 180ms;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+    /* --------------------------------------------
+     * Control sizes (sm/md/lg/xl) — shared
+     * -------------------------------------------- */
+    --control-h-sm: 28px;
+    --control-h-md: 36px;
+    --control-h-lg: 44px;
+    --control-h-xl: 52px;
+    --control-px-sm: 10px;
+    --control-px-md: 14px;
+    --control-px-lg: 18px;
+    --control-px-xl: 22px;
+    --control-gap-sm: 6px;
+    --control-gap-md: 8px;
+    --control-gap-lg: 10px;
+    --control-gap-xl: 12px;
+    --control-text-sm: var(--text-xs);
+    --control-text-md: var(--text-sm);
+    --control-text-lg: var(--text-md);
+    --control-text-xl: var(--text-lg);
+    --control-radius-sm: var(--radius-sm);
+    --control-radius-md: var(--radius-md);
+    --control-radius-lg: var(--radius-lg);
+    --control-radius-xl: var(--radius-lg);
+
+    /* --------------------------------------------
+     * Radix Sand/Tomato/Amber aliases (sRGB + P3 via Radix v3 CSS)
+     * Backgrounds (steps 1-2)
+     * -------------------------------------------- */
     --bg: var(--sand-1);
     --bg-subtle: var(--sand-2);
     --bg-elevated: var(--sand-2);
@@ -34,34 +132,194 @@
     --border-hover: var(--sand-8);
     --focus: var(--amber-8);
 
-    /* Solid / accent (steps 9-10) */
-    --accent: var(--tomato-9);
-    --accent-hover: var(--tomato-10);
-
-    /* Semantic status colors */
-    --success: var(--green-9);
-    --success-bg: var(--green-3);
-    --success-border: var(--green-7);
-    --success-text: var(--green-11);
-    --warning: var(--amber-9);
-    --warning-bg: var(--amber-3);
-    --warning-border: var(--amber-7);
-    --warning-text: var(--amber-11);
-    --danger: var(--red-9);
-    --danger-bg: var(--red-3);
-    --danger-border: var(--red-7);
-    --danger-text: var(--red-11);
-
     /* Text (steps 11-12) */
     --text-muted: var(--sand-11);
     --text-faint: var(--sand-11);
     --text: var(--sand-12);
+    --text-inverse: #ffffff;
 
     /* Overlays / shadows (alpha) */
     --overlay: rgb(0 0 0 / 0.28);
     --shadow-color: var(--black-a3);
 
-    /* Timeline semantic tokens */
+    /* --------------------------------------------
+     * Intent / color tokens (semantic) — locked
+     * Change primary by remapping --color-primary-* to another Radix hue.
+     * -------------------------------------------- */
+    /* Neutral (sand/gray) */
+    --color-neutral-1: var(--sand-1);
+    --color-neutral-2: var(--sand-2);
+    --color-neutral-3: var(--sand-3);
+    --color-neutral-4: var(--sand-4);
+    --color-neutral-5: var(--sand-5);
+    --color-neutral-6: var(--sand-6);
+    --color-neutral-7: var(--sand-7);
+    --color-neutral-8: var(--sand-8);
+    --color-neutral-9: var(--sand-9);
+    --color-neutral-10: var(--sand-10);
+    --color-neutral-11: var(--sand-11);
+    --color-neutral-12: var(--sand-12);
+    --color-neutral-solid: var(--sand-9);
+    --color-neutral-solid-hover: var(--sand-10);
+    --color-neutral-solid-fg: #ffffff;
+    --color-neutral-soft-bg: var(--sand-3);
+    --color-neutral-soft-bg-hover: var(--sand-4);
+    --color-neutral-soft-fg: var(--sand-11);
+    --color-neutral-surface-bg: var(--sand-2);
+    --color-neutral-surface-border: var(--sand-7);
+    --color-neutral-outline: var(--sand-7);
+    --color-neutral-ghost-hover: var(--sand-3);
+    --color-neutral-text: var(--sand-11);
+
+    /* Primary (accent) — SWAP THIS MAPPING to change primary hue */
+    --color-primary-1: var(--tomato-1);
+    --color-primary-2: var(--tomato-2);
+    --color-primary-3: var(--tomato-3);
+    --color-primary-4: var(--tomato-4);
+    --color-primary-5: var(--tomato-5);
+    --color-primary-6: var(--tomato-6);
+    --color-primary-7: var(--tomato-7);
+    --color-primary-8: var(--tomato-8);
+    --color-primary-9: var(--tomato-9);
+    --color-primary-10: var(--tomato-10);
+    --color-primary-11: var(--tomato-11);
+    --color-primary-12: var(--tomato-12);
+    --color-primary-solid: var(--tomato-9);
+    --color-primary-solid-hover: var(--tomato-10);
+    --color-primary-solid-fg: #ffffff;
+    --color-primary-soft-bg: var(--tomato-3);
+    --color-primary-soft-bg-hover: var(--tomato-4);
+    --color-primary-soft-fg: var(--tomato-11);
+    --color-primary-surface-bg: var(--tomato-2);
+    --color-primary-surface-border: var(--tomato-7);
+    --color-primary-outline: var(--tomato-8);
+    --color-primary-ghost-hover: var(--tomato-3);
+    --color-primary-text: var(--tomato-11);
+
+    /* Backward-compat accent aliases -> primary */
+    --accent: var(--color-primary-solid);
+    --accent-hover: var(--color-primary-solid-hover);
+    --accent-bg: var(--color-primary-soft-bg);
+    --accent-border: var(--color-primary-surface-border);
+    --accent-text: var(--color-primary-text);
+
+    /* Danger */
+    --color-danger-1: var(--red-1);
+    --color-danger-2: var(--red-2);
+    --color-danger-3: var(--red-3);
+    --color-danger-4: var(--red-4);
+    --color-danger-5: var(--red-5);
+    --color-danger-6: var(--red-6);
+    --color-danger-7: var(--red-7);
+    --color-danger-8: var(--red-8);
+    --color-danger-9: var(--red-9);
+    --color-danger-10: var(--red-10);
+    --color-danger-11: var(--red-11);
+    --color-danger-12: var(--red-12);
+    --color-danger-solid: var(--red-9);
+    --color-danger-solid-hover: var(--red-10);
+    --color-danger-solid-fg: #ffffff;
+    --color-danger-soft-bg: var(--red-3);
+    --color-danger-soft-bg-hover: var(--red-4);
+    --color-danger-soft-fg: var(--red-11);
+    --color-danger-surface-bg: var(--red-2);
+    --color-danger-surface-border: var(--red-7);
+    --color-danger-outline: var(--red-8);
+    --color-danger-ghost-hover: var(--red-3);
+    --color-danger-text: var(--red-11);
+
+    /* Warning */
+    --color-warning-1: var(--amber-1);
+    --color-warning-2: var(--amber-2);
+    --color-warning-3: var(--amber-3);
+    --color-warning-4: var(--amber-4);
+    --color-warning-5: var(--amber-5);
+    --color-warning-6: var(--amber-6);
+    --color-warning-7: var(--amber-7);
+    --color-warning-8: var(--amber-8);
+    --color-warning-9: var(--amber-9);
+    --color-warning-10: var(--amber-10);
+    --color-warning-11: var(--amber-11);
+    --color-warning-12: var(--amber-12);
+    --color-warning-solid: var(--amber-9);
+    --color-warning-solid-hover: var(--amber-10);
+    --color-warning-solid-fg: #1b1b18;
+    --color-warning-soft-bg: var(--amber-3);
+    --color-warning-soft-bg-hover: var(--amber-4);
+    --color-warning-soft-fg: var(--amber-11);
+    --color-warning-surface-bg: var(--amber-2);
+    --color-warning-surface-border: var(--amber-7);
+    --color-warning-outline: var(--amber-8);
+    --color-warning-ghost-hover: var(--amber-3);
+    --color-warning-text: var(--amber-11);
+
+    /* Success */
+    --color-success-1: var(--green-1);
+    --color-success-2: var(--green-2);
+    --color-success-3: var(--green-3);
+    --color-success-4: var(--green-4);
+    --color-success-5: var(--green-5);
+    --color-success-6: var(--green-6);
+    --color-success-7: var(--green-7);
+    --color-success-8: var(--green-8);
+    --color-success-9: var(--green-9);
+    --color-success-10: var(--green-10);
+    --color-success-11: var(--green-11);
+    --color-success-12: var(--green-12);
+    --color-success-solid: var(--green-9);
+    --color-success-solid-hover: var(--green-10);
+    --color-success-solid-fg: #ffffff;
+    --color-success-soft-bg: var(--green-3);
+    --color-success-soft-bg-hover: var(--green-4);
+    --color-success-soft-fg: var(--green-11);
+    --color-success-surface-bg: var(--green-2);
+    --color-success-surface-border: var(--green-7);
+    --color-success-outline: var(--green-8);
+    --color-success-ghost-hover: var(--green-3);
+    --color-success-text: var(--green-11);
+
+    /* Info (mapped to sand/neutral for now; swap to blue/cyan when palette added) */
+    --color-info-1: var(--sand-1);
+    --color-info-2: var(--sand-2);
+    --color-info-3: var(--sand-3);
+    --color-info-4: var(--sand-4);
+    --color-info-5: var(--sand-5);
+    --color-info-6: var(--sand-6);
+    --color-info-7: var(--sand-7);
+    --color-info-8: var(--sand-8);
+    --color-info-9: var(--sand-9);
+    --color-info-10: var(--sand-10);
+    --color-info-11: var(--sand-11);
+    --color-info-12: var(--sand-12);
+    --color-info-solid: var(--sand-9);
+    --color-info-solid-hover: var(--sand-10);
+    --color-info-solid-fg: #ffffff;
+    --color-info-soft-bg: var(--sand-3);
+    --color-info-soft-bg-hover: var(--sand-4);
+    --color-info-soft-fg: var(--sand-12);
+    --color-info-surface-bg: var(--sand-2);
+    --color-info-surface-border: var(--sand-7);
+    --color-info-outline: var(--sand-8);
+    --color-info-ghost-hover: var(--sand-3);
+    --color-info-text: var(--sand-12);
+
+    /* Semantic status aliases (backward compat) */
+    --success: var(--color-success-solid);
+    --success-bg: var(--color-success-soft-bg);
+    --success-border: var(--color-success-surface-border);
+    --success-text: var(--color-success-text);
+    --warning: var(--color-warning-solid);
+    --warning-bg: var(--color-warning-soft-bg);
+    --warning-border: var(--color-warning-surface-border);
+    --warning-text: var(--color-warning-text);
+    --danger: var(--color-danger-solid);
+    --danger-bg: var(--color-danger-soft-bg);
+    --danger-border: var(--color-danger-surface-border);
+    --danger-text: var(--color-danger-text);
+
+    /* --------------------------------------------
+     * Timeline semantic tokens
+     * -------------------------------------------- */
     --timeline-bg: var(--sand-1);
     --timeline-axis: var(--sand-11);
     --timeline-grid: var(--sand-a3);
@@ -71,14 +329,14 @@
     --timeline-era-fill: var(--sand-4);
     --timeline-era-fill-selected: var(--sand-5);
     --timeline-era-stroke: var(--sand-7);
-    --timeline-era-stroke-selected: var(--tomato-9);
+    --timeline-era-stroke-selected: var(--color-primary-solid);
     --timeline-era-label: var(--sand-12);
     --timeline-point: #f4a261; /* lighter orange (unselected) */
-    --timeline-event-color: var(--tomato-9);
+    --timeline-event-color: var(--color-primary-solid);
     --timeline-event-bg: #ccfbf1;
     --timeline-era-color: #2ea043;
     --timeline-era-bg: #dcfce7;
-    --timeline-point-selected: var(--tomato-10);
+    --timeline-point-selected: var(--color-primary-solid-hover);
     --timeline-point-connector: var(--sand-8);
     --timeline-label: var(--sand-12);
     --timeline-empty: var(--sand-11);
@@ -98,5 +356,6 @@
   body {
     background: var(--bg);
     color: var(--text);
+    font-family: var(--font-sans);
   }
 }

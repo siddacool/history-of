@@ -20,7 +20,15 @@
   import { Dialog } from 'bits-ui';
   import DateTimeField from '#lib/admin/components/DateTimeField/DateTimeField.svelte';
 
-  let { open, kind, editing, onClose, onSave, inline = false, focusField = null }: EventDialogProps = $props();
+  let {
+    open,
+    kind,
+    editing,
+    onClose,
+    onSave,
+    inline = false,
+    focusField = null,
+  }: EventDialogProps = $props();
 
   type FormState = {
     title: string;
@@ -93,7 +101,15 @@
   $effect(() => {
     if (!open || !focusField || !formEl) return;
     const key = focusField.toLowerCase();
-    const map: Record<string, string> = { title: 'input[type="text"]', description: 'textarea', url: 'input[type="url"]', tags: 'input[placeholder="science, war, europe"]', date: 'input', start: 'input', end: 'input' };
+    const map: Record<string, string> = {
+      title: 'input[type="text"]',
+      description: 'textarea',
+      url: 'input[type="url"]',
+      tags: 'input[placeholder="science, war, europe"]',
+      date: 'input',
+      start: 'input',
+      end: 'input',
+    };
     // try to focus by label text
     const labels = Array.from(formEl.querySelectorAll('label'));
     for (const label of labels) {
