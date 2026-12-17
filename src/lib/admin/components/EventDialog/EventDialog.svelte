@@ -20,9 +20,9 @@
   import Input from '#lib/common/ui/components/Input/Input.svelte';
   import Textarea from '#lib/common/ui/components/Textarea/Textarea.svelte';
   import Checkbox from '#lib/common/ui/components/Checkbox/Checkbox.svelte';
-  import Badge from '#lib/common/ui/components/Badge/Badge.svelte';
   import { Dialog } from 'bits-ui';
   import DateTimeField from '#lib/admin/components/DateTimeField/DateTimeField.svelte';
+  import EventDialogPreview from '#lib/admin/components/EventDialogPreview/EventDialogPreview.svelte';
 
   let {
     open,
@@ -299,43 +299,18 @@
 {/snippet}
 
 {#snippet livePreview()}
-  <div class="event-preview">
-    <p class="event-preview__eyebrow">Live preview</p>
-    <div class="event-preview__card">
-      <div class="event-preview__badges">
-        <Badge intent="neutral" variant="surface" size="sm">
-          {kind === 'point' ? 'Event' : 'Era'}
-        </Badge>
-        {#if form.important}<Badge intent="primary" variant="soft" size="sm">Important</Badge>{/if}
-        {#if form.bookmarked}<Badge intent="neutral" variant="soft" size="sm">
-            Bookmarked
-          </Badge>{/if}
-      </div>
-      <h3 class="event-preview__title">
-        {form.title.trim() || (kind === 'point' ? 'Untitled event' : 'Untitled era')}
-      </h3>
-      <p class="event-preview__meta">
-        {#if kind === 'point'}{form.date || 'No date'}{:else}{form.start || 'No start'} → {form.end ||
-            'No end'}{/if}
-      </p>
-      {#if form.description.trim()}
-        <p class="event-preview__desc">{form.description.trim()}</p>
-      {:else}
-        <p class="event-preview__desc is-empty">Description will appear here.</p>
-      {/if}
-      {#if form.tags.trim()}
-        <div class="event-preview__tags">
-          {#each form.tags
-            .split(',')
-            .map((t) => t.trim())
-            .filter(Boolean) as tag (tag)}
-            <span class="event-preview__tag">{tag}</span>
-          {/each}
-        </div>
-      {/if}
-      {#if form.url.trim()}<p class="event-preview__link">{form.url.trim()}</p>{/if}
-    </div>
-  </div>
+  <EventDialogPreview
+    {kind}
+    title={form.title}
+    date={form.date}
+    start={form.start}
+    end={form.end}
+    description={form.description}
+    tags={form.tags}
+    url={form.url}
+    important={form.important}
+    bookmarked={form.bookmarked}
+  />
 {/snippet}
 
 {#snippet editorBody()}
@@ -476,76 +451,6 @@
     min-width: 0;
     position: sticky;
     top: 12px;
-  }
-  .event-preview {
-    display: grid;
-    gap: var(--space-1);
-  }
-  .event-preview__eyebrow {
-    margin: 0;
-    font-size: var(--text-2xs);
-    font-weight: 700;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-  .event-preview__card {
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: var(--bg-subtle);
-    padding: 18px;
-    display: grid;
-    gap: var(--space-1);
-  }
-  .event-preview__badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .event-preview__tag {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 8px;
-    border-radius: var(--radius-full);
-    font-size: var(--text-2xs);
-    font-weight: 600;
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    background: var(--bg-ui);
-  }
-  .event-preview__title {
-    margin: 0;
-    font-size: var(--text-xl);
-    line-height: 1.2;
-    color: var(--text);
-    word-break: break-word;
-  }
-  .event-preview__meta {
-    margin: 0;
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .event-preview__desc {
-    margin: 0;
-    font-size: var(--text-md);
-    line-height: 1.65;
-    color: var(--text);
-    white-space: pre-wrap;
-  }
-  .event-preview__desc.is-empty {
-    color: var(--text-muted);
-  }
-  .event-preview__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .event-preview__link {
-    margin: 0;
-    font-size: var(--text-xs);
-    color: var(--text-muted);
-    word-break: break-all;
   }
   @media (max-width: 900px) {
     .event-dialog__split {
