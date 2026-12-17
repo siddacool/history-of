@@ -1,6 +1,7 @@
 ﻿<script lang="ts">
   /* eslint-disable @typescript-eslint/no-explicit-any */
   import Button from '#lib/common/ui/components/Button/Button.svelte';
+  import Badge from '#lib/common/ui/components/Badge/Badge.svelte';
   import type { EraEvent } from '#lib/events';
   interface Props {
     eras: EraEvent[];
@@ -107,11 +108,19 @@
               />
             </label>
             <div class="admin-table__cell admin-table__cell--title" title={era.title}>
-              {#if change}<span class="admin-table__badge" data-kind={change}>
+              {#if change}<Badge
+                  intent={change === 'new' ? 'success' : 'warning'}
+                  variant="soft"
+                  size="sm"
+                >
                   {change === 'new' ? 'New' : 'Edited'}
-                </span>{/if}
-              {#if era.important}<span class="admin-table__badge">Important</span>{/if}
-              {#if era.bookmarked}<span class="admin-table__badge">Bookmark</span>{/if}
+                </Badge>{/if}
+              {#if era.important}<Badge intent="primary" variant="soft" size="sm">
+                  Important
+                </Badge>{/if}
+              {#if era.bookmarked}<Badge intent="neutral" variant="surface" size="sm">
+                  Bookmark
+                </Badge>{/if}
               {#if editingId === era.id}
                 <input
                   class="admin-table__inline-input"
