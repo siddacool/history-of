@@ -440,15 +440,9 @@
       color: var(--text-muted);
     }
 
-    .event-dialog__field input,
-    .event-dialog__field textarea {
+    .event-dialog__field :global(.ui-input),
+    .event-dialog__field :global(.ui-textarea) {
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      background: var(--bg-elevated);
-      color: var(--text);
-      font: inherit;
     }
 
     .event-dialog__error {
@@ -517,8 +511,6 @@
     flex-wrap: wrap;
     gap: 6px;
   }
-  .event-preview__kind,
-  .event-preview__badge,
   .event-preview__tag {
     display: inline-flex;
     align-items: center;
@@ -529,11 +521,6 @@
     border: 1px solid var(--border);
     color: var(--text-muted);
     background: var(--bg-ui);
-  }
-  .event-preview__badge.is-important {
-    color: var(--amber-11, #ad5700);
-    border-color: rgba(245, 158, 11, 0.35);
-    background: rgba(245, 158, 11, 0.1);
   }
   .event-preview__title {
     margin: 0;

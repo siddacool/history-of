@@ -310,15 +310,7 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .admin-table__badge {
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: var(--bg-muted);
-      border: 1px solid var(--border-strong);
-      color: var(--text-muted);
-      flex: 0 0 auto;
-    }
+
     .admin-table__body {
       max-height: 60vh;
       overflow: auto;

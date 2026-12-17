@@ -3,6 +3,7 @@
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
   import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
   import ButtonGroup from '#lib/common/ui/components/ButtonGroup/ButtonGroup.svelte';
+  import Kbd from '#lib/common/ui/components/Kbd/Kbd.svelte';
   import ThemeToggleButton from '#lib/common/components/ThemeControl/ThemeToggleButton.svelte';
   const appBase = import.meta.env.BASE_URL.replace(/\/$/, '');
   interface Props {
@@ -39,7 +40,7 @@
     >
       <span class="hv-timeline-controls__search-icon"><Icon role="search" size={16} /></span>
       <span class="hv-timeline-controls__search-placeholder">Search events and eras...</span>
-      <kbd class="hv-timeline-controls__kbd">Ctrl K</kbd>
+      <Kbd>Ctrl K</Kbd>
     </button>
     <span class="hv-timeline-controls__mobile-only">
       <IconButton
@@ -179,17 +180,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .hv-timeline-controls__kbd {
-      font: inherit;
-      font-size: 11px;
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      border-bottom-color: var(--border-strong);
-      border-radius: 5px;
-      padding: 1px 6px;
-      background: var(--bg-ui);
-      flex: none;
-    }
+
     .hv-timeline-controls__right {
       display: flex;
       gap: 8px;

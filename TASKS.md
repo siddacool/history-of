@@ -194,9 +194,9 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
   - [x] Started migration: `AdminToolbar` now uses shared `SearchInput`/`Checkbox`/`Select` primitives; `AdminTabs` tokenized.
   - [ ] Inventory/migrate remaining raw controls/ad-hoc styles in `src/lib/admin/components/*` (tables, dialogs, data actions, editor fields) behavior-preservingly.
 
-- [ ] **UI-7. Audit + migrate Timeline**
-  - [ ] Inventory raw controls/ad-hoc styles in `src/lib/timeline/components/*` and timeline route UI; replace with shared primitives.
-  - [ ] Includes compare/details/controls/settings/palette surfaces where practical.
+- [~] **UI-7. Audit + migrate Timeline**
+  - [x] Started: `TimelineControls` uses shared `Kbd`; cleaned unused admin migration CSS selectors.
+  - [ ] Inventory/migrate remaining raw controls/ad-hoc styles in `src/lib/timeline/components/*` and route UI (compare/details/settings/palette/scrubber/status) where practical.
 
 - [~] **UI-8. `/ui-showcase` page (dev-only)**
   - [x] Added `src/routes/ui-showcase/+page.svelte` with token reference (intent colors, spacing) + component matrices/compositions (buttons, badges/alerts, forms, feedback).
