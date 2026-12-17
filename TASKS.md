@@ -198,9 +198,9 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
   - [ ] Inventory raw controls/ad-hoc styles in `src/lib/timeline/components/*` and timeline route UI; replace with shared primitives.
   - [ ] Includes compare/details/controls/settings/palette surfaces where practical.
 
-- [ ] **UI-8. `/ui-showcase` page (dev-only)**
-  - [ ] Add `src/routes/ui-showcase/+page.svelte` (dev-only/noindex) with token reference + component matrices + real compositions.
-  - [ ] Mock/local state only; no business data.
+- [~] **UI-8. `/ui-showcase` page (dev-only)**
+  - [x] Added `src/routes/ui-showcase/+page.svelte` with token reference (intent colors, spacing) + component matrices/compositions (buttons, badges/alerts, forms, feedback).
+  - [ ] Expand with overlays/table/icon matrices and full state coverage as remaining primitives land. Mock/local state only.
 
 - [ ] **UI-9. QA pass**
   - [ ] Run `pnpm run format && pnpm run lint && pnpm run check && pnpm run test`.
