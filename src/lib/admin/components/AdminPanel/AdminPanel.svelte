@@ -41,6 +41,7 @@
   import AdminImportModal from '#lib/admin/components/AdminImportModal/AdminImportModal.svelte';
   import AdminPanelStats from '#lib/admin/components/AdminPanelStats/AdminPanelStats.svelte';
   import AdminPanelSidebar from '#lib/admin/components/AdminPanelSidebar/AdminPanelSidebar.svelte';
+  import AdminPanelHeader from '#lib/admin/components/AdminPanelHeader/AdminPanelHeader.svelte';
   import { pushToast } from '#lib/common/logic/toast/toast.ts';
 
   import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
@@ -908,39 +909,15 @@
   </main>
 {:else}
   <div class="admin-shell">
-    <header class="admin-topbar">
-      <div class="admin-topbar__inner">
-        <div class="admin-topbar__left">
-          <span class="admin-topbar__brand">Admin</span>
-          <span class="admin-topbar__sep">/</span>
-          <span class="admin-topbar__section">{activeTab === 'points' ? 'Events' : 'Eras'}</span>
-          {#if totalChanges > 0}
-            <span class="admin-topbar__pending">{totalChanges} unsaved</span>
-          {:else if lastSavedAt}
-            <span class="admin-topbar__saved">Saved {fmtDateTime(lastSavedAt)}</span>
-          {/if}
-        </div>
-        <div class="admin-topbar__right">
-          {#if sourceMode === 'github'}
-            <button
-              type="button"
-              class="admin-page__button admin-page__button--secondary"
-              onclick={() => (tokenModalOpen = true)}
-            >
-              Connection
-            </button>
-          {/if}
-          <button
-            type="button"
-            class="admin-page__button"
-            onclick={save}
-            disabled={statusKind === 'saving' || statusKind === 'loading'}
-          >
-            {totalChanges > 0 ? `Save timeline (${totalChanges})` : 'Save timeline'}
-          </button>
-        </div>
-      </div>
-    </header>
+    <AdminPanelHeader
+      {activeTab}
+      {totalChanges}
+      {lastSavedAt}
+      {sourceMode}
+      {statusKind}
+      onOpenConnection={() => (tokenModalOpen = true)}
+      onSave={save}
+    />
 
     <div class="admin-shell__body">
       <AdminPanelSidebar
@@ -1194,70 +1171,6 @@
     .admin-shell {
       min-height: 100dvh;
       background: var(--bg-subtle);
-    }
-
-    .admin-topbar {
-      position: sticky;
-      top: 0;
-      z-index: var(--z-sticky);
-      background: color-mix(in srgb, var(--bg-subtle) 94%, transparent);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .admin-topbar__inner {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 12px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-2);
-      flex-wrap: wrap;
-    }
-
-    .admin-topbar__left {
-      display: flex;
-      align-items: center;
-      gap: var(--space-1);
-      min-width: 0;
-    }
-
-    .admin-topbar__brand {
-      font-size: var(--text-lg);
-      font-weight: 700;
-      color: var(--text);
-      letter-spacing: 0.01em;
-    }
-
-    .admin-topbar__sep {
-      color: var(--text-faint);
-    }
-    .admin-topbar__section {
-      font-size: var(--text-md);
-      color: var(--text-muted);
-    }
-
-    .admin-topbar__saved {
-      font-size: var(--text-xs);
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-    .admin-topbar__pending {
-      font-size: var(--text-xs);
-      font-weight: 600;
-      color: var(--accent-text);
-      background: var(--accent-bg);
-      border: 1px solid var(--accent-border);
-      border-radius: var(--radius-full);
-      padding: 2px 10px;
-    }
-
-    .admin-topbar__right {
-      display: flex;
-      align-items: center;
-      gap: var(--space-1);
-      flex-wrap: wrap;
     }
 
     .admin-page {
