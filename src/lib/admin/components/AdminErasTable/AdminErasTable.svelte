@@ -1,4 +1,5 @@
 ﻿<script lang="ts">
+  import { startColumnResize } from '../../logic/table-resize';
   /* eslint-disable @typescript-eslint/no-explicit-any */
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import Badge from '#lib/common/ui/components/Badge/Badge.svelte';
@@ -60,21 +61,10 @@
     editingId = null;
   }
   function startResize(kind: 'title' | 'desc', e: PointerEvent) {
-    const startX = e.clientX;
-    const start = kind === 'title' ? titleW : descW;
-    const target = e.currentTarget as HTMLElement;
-    target.setPointerCapture(e.pointerId);
-    const onMove = (ev: PointerEvent) => {
-      const next = Math.max(120, start + (ev.clientX - startX));
+    startColumnResize(e, kind === 'title' ? titleW : descW, (next) => {
       if (kind === 'title') titleW = next;
       else descW = next;
-    };
-    const onUp = () => {
-      target.removeEventListener('pointermove', onMove);
-      target.removeEventListener('pointerup', onUp);
-    };
-    target.addEventListener('pointermove', onMove);
-    target.addEventListener('pointerup', onUp);
+    });
   }
 </script>
 
