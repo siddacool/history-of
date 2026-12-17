@@ -17,6 +17,10 @@
 
 <script lang="ts">
   import Button from '#lib/common/ui/components/Button/Button.svelte';
+  import Input from '#lib/common/ui/components/Input/Input.svelte';
+  import Textarea from '#lib/common/ui/components/Textarea/Textarea.svelte';
+  import Checkbox from '#lib/common/ui/components/Checkbox/Checkbox.svelte';
+  import Badge from '#lib/common/ui/components/Badge/Badge.svelte';
   import { Dialog } from 'bits-ui';
   import DateTimeField from '#lib/admin/components/DateTimeField/DateTimeField.svelte';
 
@@ -254,7 +258,7 @@
   <form class="event-dialog__form" onsubmit={submit} bind:this={formEl}>
     <label class="event-dialog__field">
       <span>Title</span>
-      <input type="text" bind:value={form.title} required />
+      <Input type="text" bind:value={form.title} required />
     </label>
 
     {#if kind === 'point'}
@@ -264,36 +268,32 @@
       <DateTimeField label="End" bind:value={form.end} />
       <label class="event-dialog__field">
         <span>Color (optional)</span>
-        <input type="text" bind:value={form.color} placeholder="#22d3ee" />
+        <Input type="text" bind:value={form.color} placeholder="#22d3ee" />
       </label>
     {/if}
 
     <label class="event-dialog__field event-dialog__field--full">
       <span>Description</span>
-      <textarea rows="4" bind:value={form.description}></textarea>
+      <Textarea rows={4} bind:value={form.description} />
     </label>
 
     <label class="event-dialog__field">
       <span>Link (optional)</span>
-      <input type="url" bind:value={form.url} placeholder="https://..." />
+      <Input type="url" bind:value={form.url} placeholder="https://..." />
     </label>
 
     <label class="event-dialog__field">
       <span>Tags (comma separated)</span>
-      <input type="text" bind:value={form.tags} placeholder="science, war, europe" />
+      <Input type="text" bind:value={form.tags} placeholder="science, war, europe" />
     </label>
     <label class="event-dialog__field event-dialog__field--full">
       <span>Connections (one per line: before:id / after:id / related:id)</span>
-      <textarea rows="3" bind:value={form.connections} placeholder="before:point-123"></textarea>
+      <Textarea rows={3} bind:value={form.connections} placeholder="before:point-123" />
     </label>
 
     <div class="event-dialog__flags">
-      <label class="event-dialog__flag">
-        <input type="checkbox" bind:checked={form.important} /> Important
-      </label>
-      <label class="event-dialog__flag">
-        <input type="checkbox" bind:checked={form.bookmarked} /> Bookmark
-      </label>
+      <Checkbox bind:checked={form.important} label="Important" />
+      <Checkbox bind:checked={form.bookmarked} label="Bookmark" />
     </div>
 
     {#if error}
@@ -312,9 +312,13 @@
     <p class="event-preview__eyebrow">Live preview</p>
     <div class="event-preview__card">
       <div class="event-preview__badges">
-        <span class="event-preview__kind">{kind === 'point' ? 'Event' : 'Era'}</span>
-        {#if form.important}<span class="event-preview__badge is-important">Important</span>{/if}
-        {#if form.bookmarked}<span class="event-preview__badge">Bookmarked</span>{/if}
+        <Badge intent="neutral" variant="surface" size="sm">
+          {kind === 'point' ? 'Event' : 'Era'}
+        </Badge>
+        {#if form.important}<Badge intent="primary" variant="soft" size="sm">Important</Badge>{/if}
+        {#if form.bookmarked}<Badge intent="neutral" variant="soft" size="sm">
+            Bookmarked
+          </Badge>{/if}
       </div>
       <h3 class="event-preview__title">
         {form.title.trim() || (kind === 'point' ? 'Untitled event' : 'Untitled era')}
