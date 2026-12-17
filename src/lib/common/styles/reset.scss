@@ -6,7 +6,7 @@
   }
 
   :root {
-    --app-font-size: 15px;
+    --app-font-size: clamp(15px, 0.35vw + 14px, 18px);
     --control-size: 38px;
   }
 
