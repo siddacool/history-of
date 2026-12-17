@@ -38,14 +38,24 @@
   import AdminPointsTable from '#lib/admin/components/AdminPointsTable/AdminPointsTable.svelte';
   import AdminErasTable from '#lib/admin/components/AdminErasTable/AdminErasTable.svelte';
   import AdminDataActions from '#lib/admin/components/AdminDataActions/AdminDataActions.svelte';
+  import AdminImportModal from '#lib/admin/components/AdminImportModal/AdminImportModal.svelte';
   import { pushToast } from '#lib/common/logic/toast/toast.ts';
 
   import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
   import ThemeControl from '#lib/common/components/ThemeControl/ThemeControl.svelte';
   import MotionControl from '#lib/common/components/MotionControl/MotionControl.svelte';
   import { SvelteSet } from 'svelte/reactivity';
-
-  type EventKind = 'point' | 'era';
+  import {
+    editPath as buildEditPath,
+    eraChangeState as getEraChangeState,
+    listPath as buildListPath,
+    makeEraMap,
+    makeId,
+    makePointMap,
+    newPath as buildNewPath,
+    pointChangeState as getPointChangeState,
+    type EventKind,
+  } from '#lib/admin/logic/admin-utils.ts';
 
   let {
     initialTimeline,
@@ -147,31 +157,15 @@
   let pointsScrollEl = $state<HTMLDivElement | null>(null);
   let erasScrollEl = $state<HTMLDivElement | null>(null);
 
-  function snapshot(items: unknown): string {
-    return JSON.stringify(items);
-  }
-
-  function makePointMap(items: PointEvent[]): Map<string, string> {
-    return new Map(items.map((p) => [p.id, snapshot(p)]));
-  }
-
-  function makeEraMap(items: EraEvent[]): Map<string, string> {
-    return new Map(items.map((e) => [e.id, snapshot(e)]));
-  }
-
   const savedPointMap = $derived(makePointMap(savedPointEvents));
   const savedEraMap = $derived(makeEraMap(savedEras));
 
   function pointChangeState(point: PointEvent): 'new' | 'edited' | null {
-    const prev = savedPointMap.get(point.id);
-    if (!prev) return 'new';
-    return prev !== snapshot(point) ? 'edited' : null;
+    return getPointChangeState(point, savedPointMap);
   }
 
   function eraChangeState(era: EraEvent): 'new' | 'edited' | null {
-    const prev = savedEraMap.get(era.id);
-    if (!prev) return 'new';
-    return prev !== snapshot(era) ? 'edited' : null;
+    return getEraChangeState(era, savedEraMap);
   }
 
   const pointChanges = $derived.by(() => {
@@ -476,21 +470,14 @@
     return sortDir === 'asc' ? ' â†‘' : ' â†“';
   }
 
-  function makeId(prefix: 'point' | 'era'): string {
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-      return `${prefix}-${crypto.randomUUID()}`;
-    }
-    return `${prefix}-${Date.now()}`;
-  }
-
   function listPath(kind: EventKind): string {
-    return `${appBase}/admin/${kind === 'point' ? 'events' : 'eras'}`;
+    return buildListPath(appBase, kind);
   }
   function newPath(kind: EventKind): string {
-    return `${listPath(kind)}/new`;
+    return buildNewPath(appBase, kind);
   }
   function editPath(kind: EventKind, id: string): string {
-    return `${listPath(kind)}/${encodeURIComponent(id)}`;
+    return buildEditPath(appBase, kind, id);
   }
 
   let skipUnsavedGuard = false;
@@ -1243,84 +1230,15 @@
       </Dialog.Content>
     </Dialog.Portal>
   </Dialog.Root>
-  <Dialog.Root
+  <AdminImportModal
     open={!!importPreview}
-    onOpenChange={(o) => {
-      if (!o) importPreview = null;
-    }}
-  >
-    <Dialog.Portal>
-      <Dialog.Overlay class="admin-modal__overlay" />
-      <Dialog.Content class="admin-modal">
-        <div class="admin-modal__header">
-          <Dialog.Title class="admin-modal__title">Import preview</Dialog.Title>
-          <Dialog.Description class="admin-modal__desc">
-            Validated JSON{importFileName ? ` (${importFileName})` : ''}. Choose how to apply it.
-          </Dialog.Description>
-        </div>
-        {#if importPreview}
-          <div class="admin-import-preview">
-            <div class="admin-import-preview__stats">
-              <div><strong>{importPreview.pointEvents.length}</strong> events</div>
-              <div><strong>{importPreview.eras.length}</strong> eras</div>
-            </div>
-            <div class="admin-import-preview__names">
-              <p>
-                <strong>Events:</strong>
-                {importPreview.pointEvents.length
-                  ? importPreview.pointEvents
-                      .slice(0, 5)
-                      .map((p) => p.title)
-                      .join(', ') + (importPreview.pointEvents.length > 5 ? ', …' : '')
-                  : '—'}
-              </p>
-              <p>
-                <strong>Eras:</strong>
-                {importPreview.eras.length
-                  ? importPreview.eras
-                      .slice(0, 5)
-                      .map((e) => e.title)
-                      .join(', ') + (importPreview.eras.length > 5 ? ', …' : '')
-                  : '—'}
-              </p>
-            </div>
-            <div class="admin-import-preview__modes">
-              <label class="admin-import-preview__mode">
-                <input
-                  type="radio"
-                  name="importMode"
-                  value="replace"
-                  checked={importMode === 'replace'}
-                  onchange={() => (importMode = 'replace')}
-                /> Replace current data
-              </label>
-              <label class="admin-import-preview__mode">
-                <input
-                  type="radio"
-                  name="importMode"
-                  value="merge"
-                  checked={importMode === 'merge'}
-                  onchange={() => (importMode = 'merge')}
-                /> Merge (add new IDs only)
-              </label>
-            </div>
-          </div>
-        {/if}
-        <div class="admin-modal__actions">
-          <button
-            type="button"
-            class="admin-page__button admin-page__button--secondary"
-            onclick={() => (importPreview = null)}
-          >
-            Cancel
-          </button>
-          <button type="button" class="admin-page__button" onclick={applyImport}>
-            {importMode === 'merge' ? 'Merge import' : 'Replace & import'}
-          </button>
-        </div>
-      </Dialog.Content>
-    </Dialog.Portal>
-  </Dialog.Root>
+    {importFileName}
+    {importPreview}
+    {importMode}
+    onClose={() => (importPreview = null)}
+    onModeChange={(mode) => (importMode = mode)}
+    onApply={applyImport}
+  />
 {/if}
 
 <style lang="scss">
@@ -1623,37 +1541,6 @@
   }
   .admin-sidebar__link--file input {
     display: none;
-  }
-
-  .admin-import-preview {
-    display: grid;
-    gap: var(--space-1-5);
-  }
-  .admin-import-preview__stats {
-    display: flex;
-    gap: var(--space-2);
-    font-size: var(--text-md);
-    color: var(--text);
-  }
-  .admin-import-preview__names {
-    display: grid;
-    gap: 6px;
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-  }
-  .admin-import-preview__names p {
-    margin: 0;
-  }
-  .admin-import-preview__modes {
-    display: grid;
-    gap: var(--space-1);
-  }
-  .admin-import-preview__mode {
-    display: flex;
-    gap: var(--space-1);
-    align-items: center;
-    font-size: var(--text-sm);
-    color: var(--text);
   }
 
   .admin-shell__body {
