@@ -3,6 +3,7 @@
   import ThemeControl from '#lib/common/components/ThemeControl/ThemeControl.svelte';
   import Switch from '#lib/common/ui/components/Switch/Switch.svelte';
   import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
+  import Kbd from '#lib/common/ui/components/Kbd/Kbd.svelte';
   import { gridStore } from '#lib/common/store/grid/grid.store.svelte.ts';
   import { setGridVisible } from '#lib/common/logic/grid/grid.ts';
 
@@ -67,7 +68,7 @@
       <dl class="settings-modal__shortcuts">
         <div class="settings-modal__shortcut">
           <dt>Zoom</dt>
-          <dd><kbd>+</kbd> <kbd>-</kbd> or scroll / pinch</dd>
+          <dd><Kbd>+</Kbd> <Kbd>-</Kbd> or scroll / pinch</dd>
         </div>
         <div class="settings-modal__shortcut">
           <dt>Pan</dt>
@@ -75,15 +76,15 @@
         </div>
         <div class="settings-modal__shortcut">
           <dt>Fit</dt>
-          <dd><kbd>F</kbd> or <kbd>0</kbd></dd>
+          <dd><Kbd>F</Kbd> or <Kbd>0</Kbd></dd>
         </div>
         <div class="settings-modal__shortcut">
           <dt>Search</dt>
-          <dd><kbd>/</kbd></dd>
+          <dd><Kbd>/</Kbd></dd>
         </div>
         <div class="settings-modal__shortcut">
           <dt>Close</dt>
-          <dd><kbd>Esc</kbd></dd>
+          <dd><Kbd>Esc</Kbd></dd>
         </div>
       </dl>
     </section>
@@ -128,10 +129,10 @@
       display: grid;
     }
     .settings-modal__section {
-      padding: 18px 0;
+      padding: var(--space-2) 0;
       border-top: 1px solid var(--border);
       display: grid;
-      gap: 14px;
+      gap: var(--space-1-5);
     }
     .settings-modal__section:first-child {
       padding-top: 0;
@@ -139,7 +140,7 @@
     }
     .settings-modal__heading {
       margin: 0;
-      font-size: 13px;
+      font-size: var(--text-sm);
       font-weight: 700;
       color: var(--text-muted);
     }
@@ -147,16 +148,16 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 16px;
+      gap: var(--space-2);
     }
     .settings-modal__label {
       font-weight: 600;
       color: var(--text);
-      font-size: 14px;
+      font-size: var(--text-md);
     }
     .settings-modal__desc {
       margin: 4px 0 0;
-      font-size: 13px;
+      font-size: var(--text-sm);
       color: var(--text-muted);
       line-height: 1.5;
     }
@@ -166,70 +167,58 @@
     .settings-modal__shortcuts {
       margin: 0;
       display: grid;
-      gap: 8px;
+      gap: var(--space-1);
     }
     .settings-modal__shortcut {
       display: grid;
       grid-template-columns: 72px 1fr;
-      gap: 12px;
+      gap: var(--space-1-5);
       align-items: baseline;
     }
     .settings-modal__shortcut dt {
-      font-size: 13px;
+      font-size: var(--text-sm);
       color: var(--text-muted);
     }
     .settings-modal__shortcut dd {
       margin: 0;
-      font-size: 13px;
+      font-size: var(--text-sm);
       color: var(--text);
       display: flex;
       gap: 6px;
       align-items: center;
       flex-wrap: wrap;
     }
-    .settings-modal__shortcut kbd {
-      font: inherit;
-      font-size: 11px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      padding: 1px 6px;
-      border: 1px solid var(--border);
-      border-bottom-width: 2px;
-      border-radius: 5px;
-      background: var(--bg-muted);
-      color: var(--text);
-      min-width: 20px;
-      text-align: center;
-    }
+
     .settings-modal__meta {
       margin: 0;
       display: grid;
-      gap: 10px;
+      gap: var(--space-1);
     }
     .settings-modal__meta div {
       display: grid;
       gap: 2px;
     }
     .settings-modal__meta dt {
-      font-size: 11px;
+      font-size: var(--text-2xs);
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--text-muted);
     }
     .settings-modal__meta dd {
       margin: 0;
-      font-size: 14px;
+      font-size: var(--text-md);
       color: var(--text);
       overflow-wrap: anywhere;
     }
     .settings-modal__links {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: var(--space-1-5);
       flex-wrap: wrap;
     }
     .settings-modal__link {
-      color: var(--accent-ink);
-      font-size: 13px;
+      color: var(--color-primary-text);
+      font-size: var(--text-sm);
       font-weight: 500;
       text-decoration: none;
     }
@@ -237,7 +226,7 @@
       text-decoration: underline;
     }
     .settings-modal__version {
-      font-size: 12px;
+      font-size: var(--text-xs);
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
     }
