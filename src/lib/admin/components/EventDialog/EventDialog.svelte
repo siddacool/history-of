@@ -1,6 +1,5 @@
 ﻿<script module lang="ts">
   import type { EraEvent, PointEvent } from '#lib/events';
-  import { isoToTimestampMs, isValidIsoDateTime } from '#lib/events';
 
   export type EventKind = 'point' | 'era';
 
@@ -23,6 +22,11 @@
   import { Dialog } from 'bits-ui';
   import DateTimeField from '#lib/admin/components/DateTimeField/DateTimeField.svelte';
   import EventDialogPreview from '#lib/admin/components/EventDialogPreview/EventDialogPreview.svelte';
+  import {
+    eventFormFromEditing,
+    parseEventForm,
+    type EventFormState,
+  } from '../../logic/event-form';
 
   let {
     open,
@@ -34,71 +38,9 @@
     focusField = null,
   }: EventDialogProps = $props();
 
-  type FormState = {
-    title: string;
-    description: string;
-    url: string;
-    tags: string;
-    important: boolean;
-    bookmarked: boolean;
-    date: string;
-    start: string;
-    end: string;
-    color: string;
-    connections: string;
-  };
+  type FormState = EventFormState;
 
-  function emptyForm(): FormState {
-    return {
-      title: '',
-      description: '',
-      url: '',
-      tags: '',
-      important: false,
-      bookmarked: false,
-      date: '',
-      start: '',
-      end: '',
-      color: '',
-      connections: '',
-    };
-  }
-
-  function formFromEditing(currentKind: EventKind, value: PointEvent | EraEvent | null): FormState {
-    if (!value) return emptyForm();
-    if (currentKind === 'point') {
-      const p = value as PointEvent;
-      return {
-        title: p.title,
-        description: p.description ?? '',
-        url: p.url ?? '',
-        tags: (p.tags ?? []).join(', '),
-        important: !!p.important,
-        bookmarked: !!p.bookmarked,
-        date: p.date,
-        start: '',
-        end: '',
-        color: '',
-        connections: (p.connections ?? []).map((c) => `${c.relation}:${c.targetId}`).join('\n'),
-      };
-    }
-    const e = value as EraEvent;
-    return {
-      title: e.title,
-      description: e.description ?? '',
-      url: e.url ?? '',
-      tags: (e.tags ?? []).join(', '),
-      important: !!e.important,
-      bookmarked: !!e.bookmarked,
-      color: e.color ?? '',
-      start: e.start,
-      end: e.end,
-      date: '',
-      connections: (e.connections ?? []).map((c) => `${c.relation}:${c.targetId}`).join('\n'),
-    };
-  }
-
-  let form = $state<FormState>(emptyForm());
+  let form = $state<FormState>(eventFormFromEditing(kind, null));
   let error = $state('');
   let formEl = $state<HTMLFormElement | null>(null);
 
@@ -119,7 +61,7 @@
 
   $effect(() => {
     if (open) {
-      form = formFromEditing(kind, editing);
+      form = eventFormFromEditing(kind, editing);
       error = '';
     }
   });
@@ -131,83 +73,12 @@
   function submit(event: SubmitEvent): void {
     event.preventDefault();
     error = '';
-
-    const title = form.title.trim();
-    if (!title) {
-      error = 'Title is required.';
+    const parsed = parseEventForm(kind, form, editing);
+    if (parsed.error || !parsed.value) {
+      error = parsed.error ?? 'Invalid form.';
       return;
     }
-
-    const now = new Date().toISOString();
-    const tags = form.tags
-      .split(',')
-      .map((t) => t.trim())
-      .filter(Boolean);
-    const connections = form.connections
-      .split(/\n+/)
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .map((line) => {
-        const [relRaw, ...rest] = line.split(':');
-        const relation = (relRaw || '').trim() as 'before' | 'after' | 'related';
-        const targetId = rest.join(':').trim();
-        return { relation, targetId };
-      })
-      .filter(
-        (c) =>
-          c.targetId &&
-          (c.relation === 'before' || c.relation === 'after' || c.relation === 'related'),
-      );
-
-    const base = {
-      id: editing?.id ?? '',
-      title,
-      description: form.description.trim() || undefined,
-      url: form.url.trim() || undefined,
-      tags: tags.length ? tags : undefined,
-      important: form.important || undefined,
-      connections: connections.length ? connections : undefined,
-      createdAt: editing?.createdAt ?? now,
-      updatedAt: now,
-    };
-
-    if (kind === 'point') {
-      if (!form.date) {
-        error = 'Date is required.';
-        return;
-      }
-      if (!isValidIsoDateTime(form.date)) {
-        error = 'Date must be valid.';
-        return;
-      }
-      onSave({
-        ...base,
-        bookmarked: form.bookmarked || undefined,
-        date: form.date,
-      } satisfies PointEvent);
-      return;
-    }
-
-    if (!form.start || !form.end) {
-      error = 'Start and end dates are required.';
-      return;
-    }
-    if (!isValidIsoDateTime(form.start) || !isValidIsoDateTime(form.end)) {
-      error = 'Start and end dates must be valid.';
-      return;
-    }
-    if (isoToTimestampMs(form.start) > isoToTimestampMs(form.end)) {
-      error = 'Start date must be before or equal to end date.';
-      return;
-    }
-
-    onSave({
-      ...base,
-      bookmarked: form.bookmarked || undefined,
-      color: form.color.trim() || undefined,
-      start: form.start,
-      end: form.end,
-    } satisfies EraEvent);
+    onSave(parsed.value);
   }
 </script>
 
