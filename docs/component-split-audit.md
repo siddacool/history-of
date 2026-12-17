@@ -1,4 +1,4 @@
-# Component split audit
+﻿# Component split audit
 
 Date: 2026-04-04 (branch: `refactor/component-split-audit`)
 
@@ -25,11 +25,11 @@ Goal: split large UI components into focused modules/components (behavior-preser
 **Problem:** one component owns data loading, draft/autosave, undo/redo history, filtering/sort, selection, import/export, navigation, modals, and full page markup.
 
 **Split plan:**
-- `AdminPanel.svelte` — orchestration only (state wiring + layout shell)
+- `AdminPanel.svelte` â€” orchestration only (state wiring + layout shell)
 - `admin/logic/` (new, feature-local): `admin-history.ts` (undo/redo stack), `admin-draft.ts` (local draft save/load), `admin-filters.ts` (filter/sort helpers), `admin-import.ts` (parse/merge helpers)
-- `AdminPanelHeader/AdminPanelHeader.svelte` — top bar (title, source, save state, actions)
-- `AdminPanelSidebar/AdminPanelSidebar.svelte` — workspace nav/links
-- `AdminImportDialog/AdminImportDialog.svelte` — import preview/confirm modal
+- `AdminPanelHeader/AdminPanelHeader.svelte` â€” top bar (title, source, save state, actions)
+- `AdminPanelSidebar/AdminPanelSidebar.svelte` â€” workspace nav/links
+- `AdminImportDialog/AdminImportDialog.svelte` â€” import preview/confirm modal
 - Keep existing: `AdminToolbar`, `AdminTabs`, `AdminPointsTable`, `AdminErasTable`, `AdminDataActions`, `EventDialog`
 
 **Risk:** medium (lots of state). Do by extracting pure logic first, then markup blocks.
@@ -38,25 +38,25 @@ Goal: split large UI components into focused modules/components (behavior-preser
 **Problem:** owns viewport math state, draw loop, hit testing, selection, compare state, command palette wiring, URL sync hooks, and rendering container.
 
 **Split plan:**
-- `Timeline.svelte` — container/orchestration
+- `Timeline.svelte` â€” container/orchestration
 - `timeline/logic/` helpers (already exists): extract remaining local logic into `timeline-viewport-controller.ts` / `timeline-selection.ts` / `timeline-compare.ts` as pure helpers
-- `TimelineCanvas/TimelineCanvas.svelte` — canvas element + draw/resize wiring
-- `TimelineOverlay/TimelineOverlay.svelte` — HUD layering (controls/details/compare/palette/status)
+- `TimelineCanvas/TimelineCanvas.svelte` â€” canvas element + draw/resize wiring
+- `TimelineOverlay/TimelineOverlay.svelte` â€” HUD layering (controls/details/compare/palette/status)
 - Keep existing subcomponents: Controls/Details/ComparePanel/CommandPalette/StatusBar/Scrubber/Overview/Minimap
 
 **Risk:** medium-high (canvas/interaction). Extract logic first; keep draw loop stable.
 
 ### P1-1: TimelineComparePanel (680 lines)
 **Split plan:**
-- `TimelineComparePanel.svelte` — shell/state
-- `CompareTable/CompareTable.svelte` — table rendering
-- `CompareToolbar/CompareToolbar.svelte` — sort/filter/actions
+- `TimelineComparePanel.svelte` â€” shell/state
+- `CompareTable/CompareTable.svelte` â€” table rendering
+- `CompareToolbar/CompareToolbar.svelte` â€” sort/filter/actions
 - `compare/` logic: formatting + row derivation helpers (pure TS)
 
 ### P1-2: EventDialog (516 lines)
 **Split plan:**
-- `EventDialog.svelte` — shell/open state
-- `EventForm/EventForm.svelte` — form fields/validation UI
+- `EventDialog.svelte` â€” shell/open state
+- `EventForm/EventForm.svelte` â€” form fields/validation UI
 - `EventDialogFooter` or inline section
 - move form-state/validation helpers to `admin/logic/event-form.ts`
 
@@ -66,6 +66,7 @@ Goal: split large UI components into focused modules/components (behavior-preser
 
 ## Rules for splitting
 - Behavior-preserving only; no UX changes during split.
+- **Loose trigger rule:** if a block needs its own local wiring/styling (e.g. tab/list/header/sidebar sections like dmin-tabs__list), split it into a component instead of patching the parent.
 - Move pure logic to `logic/`/`utils/` (Hashira rule: stores = state only).
 - Keep imports `#lib/*`.
 - Add/update stories only if component API/structure requires.
@@ -73,3 +74,4 @@ Goal: split large UI components into focused modules/components (behavior-preser
 
 ## First execution step
 Start with **P0-1 AdminPanel logic extraction** (no markup move yet): extract history/draft/filter/import helpers into `src/lib/admin/logic/`. Then split markup.
+
