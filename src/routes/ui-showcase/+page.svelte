@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
   import Badge from '#lib/common/ui/components/Badge/Badge.svelte';
@@ -123,7 +123,7 @@
   </section>
 
   <section class="showcase__section">
-    <h2>Buttons (intent × variant)</h2>
+    <h2>Buttons (intent Ã— variant)</h2>
     <div class="matrix">
       {#each intents as intent (intent)}
         <div class="matrix__row">

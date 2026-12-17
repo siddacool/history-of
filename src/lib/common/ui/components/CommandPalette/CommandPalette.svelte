@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
   import { Command, Dialog } from 'bits-ui';
   import { SvelteMap } from 'svelte/reactivity';
   import Icon from '../icons/Icon.svelte';
@@ -129,7 +129,7 @@
       display: flex;
       align-items: center;
       gap: var(--space-1);
-      padding: 12px 14px;
+      padding: var(--space-1-5) 14px;
       border-bottom: var(--border-w) solid var(--border-subtle);
     }
     .ui-command__search-icon {
