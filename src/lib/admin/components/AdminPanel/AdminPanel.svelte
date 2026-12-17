@@ -44,9 +44,7 @@
   import AdminTablesSection from '#lib/admin/components/AdminTablesSection/AdminTablesSection.svelte';
   import { pushToast } from '#lib/common/logic/toast/toast.ts';
 
-  import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
-  import ThemeControl from '#lib/common/components/ThemeControl/ThemeControl.svelte';
-  import MotionControl from '#lib/common/components/MotionControl/MotionControl.svelte';
+  import AdminSettingsModal from '#lib/admin/components/AdminSettingsModal/AdminSettingsModal.svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import {
     editPath as buildEditPath,
@@ -68,6 +66,7 @@
     fmtDate,
     fmtDateTime,
   } from '#lib/admin/logic/admin-io.ts';
+  import { toggleAllIds, toggleSelectedId } from '#lib/admin/logic/admin-selection.ts';
 
   let {
     initialTimeline,
@@ -624,20 +623,22 @@
   }
 
   function togglePointSelected(id: string, checked: boolean): void {
-    selectedPointIds = checked
-      ? [...new Set([...selectedPointIds, id])]
-      : selectedPointIds.filter((x) => x !== id);
+    selectedPointIds = toggleSelectedId(selectedPointIds, id, checked);
   }
   function toggleEraSelected(id: string, checked: boolean): void {
-    selectedEraIds = checked
-      ? [...new Set([...selectedEraIds, id])]
-      : selectedEraIds.filter((x) => x !== id);
+    selectedEraIds = toggleSelectedId(selectedEraIds, id, checked);
   }
   function toggleAllPoints(checked: boolean): void {
-    selectedPointIds = checked ? filteredPoints.map((p) => p.id) : [];
+    selectedPointIds = toggleAllIds(
+      filteredPoints.map((p) => p.id),
+      checked,
+    );
   }
   function toggleAllEras(checked: boolean): void {
-    selectedEraIds = checked ? filteredEras.map((e) => e.id) : [];
+    selectedEraIds = toggleAllIds(
+      filteredEras.map((e) => e.id),
+      checked,
+    );
   }
   function deleteSelectedPoints(): void {
     if (selectedPointIds.length === 0) return;
@@ -942,20 +943,7 @@
     </div>
   </div>
 
-  <Modal bind:open={settingsOpen} title="Settings">
-    <div class="admin-settings">
-      <div class="admin-settings__section">
-        <h3 class="admin-settings__title">Theme</h3>
-        <p class="admin-settings__text">Choose system, light, or dark appearance.</p>
-        <ThemeControl />
-      </div>
-      <div class="admin-settings__section">
-        <h3 class="admin-settings__title">Motion</h3>
-        <p class="admin-settings__text">Reduce motion if animations feel uncomfortable.</p>
-        <MotionControl />
-      </div>
-    </div>
-  </Modal>
+  <AdminSettingsModal bind:open={settingsOpen} />
 
   <AdminConnectionModal
     open={tokenModalOpen}
