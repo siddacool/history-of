@@ -32,7 +32,6 @@
     saveTimeline,
     storeAdminToken,
   } from '#lib/events';
-  import EventDialog from '#lib/admin/components/EventDialog/EventDialog.svelte';
   import AdminToolbar from '#lib/admin/components/AdminToolbar/AdminToolbar.svelte';
   import AdminTabs from '#lib/admin/components/AdminTabs/AdminTabs.svelte';
   import AdminPointsTable from '#lib/admin/components/AdminPointsTable/AdminPointsTable.svelte';
@@ -42,6 +41,7 @@
   import AdminPanelStats from '#lib/admin/components/AdminPanelStats/AdminPanelStats.svelte';
   import AdminPanelSidebar from '#lib/admin/components/AdminPanelSidebar/AdminPanelSidebar.svelte';
   import AdminPanelHeader from '#lib/admin/components/AdminPanelHeader/AdminPanelHeader.svelte';
+  import AdminEditorPage from '#lib/admin/components/AdminEditorPage/AdminEditorPage.svelte';
   import { pushToast } from '#lib/common/logic/toast/toast.ts';
 
   import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
@@ -910,38 +910,15 @@
 
       <main class="admin-page">
         {#if dialogOpen}
-          <div class="admin-editor-page">
-            <div class="admin-editor-page__crumb">
-              <button type="button" class="admin-editor-page__back" onclick={closeDialog}>
-                ← {dialogKind === 'point' ? 'Events' : 'Eras'}
-              </button>
-              <span class="admin-editor-page__sep">/</span>
-              <span class="admin-editor-page__current">
-                {editing
-                  ? dialogKind === 'point'
-                    ? 'Edit event'
-                    : 'Edit era'
-                  : dialogKind === 'point'
-                    ? 'New event'
-                    : 'New era'}
-              </span>
-              <code class="admin-editor-page__route">
-                {appBase}/admin/{dialogKind === 'point' ? 'events' : 'eras'}/{editing
-                  ? `${editing.id}/edit`
-                  : 'new'}
-              </code>
-            </div>
-
-            <EventDialog
-              open={dialogOpen}
-              kind={dialogKind}
-              {editing}
-              inline={true}
-              focusField={editorFocusField}
-              onClose={closeDialog}
-              onSave={handleSave}
-            />
-          </div>
+          <AdminEditorPage
+            {appBase}
+            open={dialogOpen}
+            kind={dialogKind}
+            {editing}
+            focusField={editorFocusField}
+            onClose={closeDialog}
+            onSave={handleSave}
+          />
         {:else}
           <div class="admin-page__meta">
             <AdminPanelStats
@@ -1260,54 +1237,7 @@
   .admin-workspace__list {
     min-width: 0;
   }
-
-  .admin-editor-page {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    min-width: 0;
-  }
-  .admin-editor-page__crumb {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    flex-wrap: wrap;
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-  }
-  .admin-editor-page__back {
-    border: 0;
-    background: none;
-    padding: 0;
-    color: var(--color-accent, var(--color-primary));
-    font: inherit;
-    cursor: pointer;
-    text-decoration: none;
-  }
-  .admin-editor-page__back:hover {
-    text-decoration: underline;
-  }
-  .admin-editor-page__sep {
-    opacity: 0.6;
-  }
-  .admin-editor-page__current {
-    color: var(--color-text);
-    font-weight: 600;
-  }
-  .admin-editor-page__route {
-    margin-left: auto;
-    font-size: var(--text-xs);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    background: var(--color-surface-2);
-    padding: 2px 8px;
-    border-radius: var(--radius-sm);
-    color: var(--color-text-muted);
-  }
   @media (max-width: 700px) {
-    .admin-editor-page__route {
-      margin-left: 0;
-      width: 100%;
-    }
   }
   @media (max-width: 800px) {
   }
