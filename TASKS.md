@@ -1,4 +1,4 @@
-# Tasks
+﻿# Tasks
 
 See [PLAN.md](./PLAN.md) for full roadmap.
 
@@ -93,9 +93,9 @@ See [PLAN.md](./PLAN.md) for full roadmap.
     - [x] Remove dead/duplicate CSS and unused components. (Removed unused TimelineListView/TimelineBreadcrumbs; cleaned tokenized admin styles.)
     - [x] Visual sanity via Storybook/browser; mention /ui-review after UI changes.
 
-## Planned (locked for design) — Compare panel (build when approved)
+## Planned (locked for design) â€” Compare panel (build when approved)
 
-Priority: **P2** (after C1–C3 info-card shell/actions; before C4 connected events). Replaces vague backlog “Compare two ranges/eras” with a concrete UI plan.
+Priority: **P2** (after C1â€“C3 info-card shell/actions; before C4 connected events). Replaces vague backlog â€œCompare two ranges/erasâ€ with a concrete UI plan.
 
 References: `docs/references/compare-table/` (v1/v2/v3). **v3 is the main layout reference** (Rows / Columns toggle). Do not copy blindly; follow project standards (Svelte 5, TypeScript, SCSS, Hashira boundaries, `#lib/*` imports, shared `#lib/common/ui/components/*`, semantic tokens only).
 
@@ -105,7 +105,7 @@ References: `docs/references/compare-table/` (v1/v2/v3). **v3 is the main layout
 - Horizontally scrollable content (especially Columns mode).
 - Default layout: **Columns / side-by-side** (events/eras as columns, attributes as rows). Also support **Rows** toggle. No attribute-column toggles.
 - Chronological order only (date/time; era start for eras). No sort UI.
-- No “Fit all” action.
+- No â€œFit allâ€ action.
 - Add items two ways: (1) internal search/add inside compare panel, (2) main command menu remains normal select/open (**Option B**; add-to-compare is explicit).
 - Light description shown (clipped).
 
@@ -115,7 +115,7 @@ References: `docs/references/compare-table/` (v1/v2/v3). **v3 is the main layout
   - [x] Define add-vs-select rule (Option B): main command palette selects normally; compare panel has explicit add.
 - [x] **CMP2. Compare panel shell (full-width overlay)**
   - [x] Full-width panel above footer/status bar (overlay), fixed/max height, internal vertical/horizontal scroll as needed.
-  - [x] Header: title/count/span (“X selected · Y years from earliest to latest”), layout toggle (Rows/Columns), close.
+  - [x] Header: title/count/span (â€œX selected Â· Y years from earliest to latestâ€), layout toggle (Rows/Columns), close.
   - [x] Uses shared UI components + semantic tokens; no ad-hoc colors/shadows outside tokens.
 - [x] **CMP3. Compare table/content**
   - [x] Fixed attribute set (no toggles): Title/Type, Date/Range, Years ago, Gap from previous, Tags, Light description (clipped).
@@ -131,7 +131,7 @@ References: `docs/references/compare-table/` (v1/v2/v3). **v3 is the main layout
   - [x] Empty/loading/single-item states; mobile layout (stack/scroll friendly).
   - [x] `pnpm run check` + `pnpm run lint`; /ui-review after UI changes.
 
-## Planned (locked for design) — info card redesign (build when approved)
+## Planned (locked for design) â€” info card redesign (build when approved)
 
 Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ignore v3 except before/after arrows on connected-event rows). Do not copy blindly; keep shared UI components + semantic tokens.
 
@@ -151,13 +151,13 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
   - [x] Add schema/types/validation for connections (`connections?: { targetId: string; relation: 'before' | 'after' | 'related' }[]`).
   - [x] Render connected-events list rows (date/title + before/after/related arrow).
   - [x] Clicking connected event opens its card + pans/zooms to it.
-  - [ ] “Back to …” card history when navigated via connection (follow-up).
+  - [ ] â€œBack to â€¦â€ card history when navigated via connection (follow-up).
   - [ ] Admin connection picker/editor (follow-up; basic text field exists in admin form).
 
-## Planned (locked for design) — Internal UI library (tokens + primitives)
+## Planned (locked for design) â€” Internal UI library (tokens + primitives)
 
 > Plan source: `docs/ui-library-plan.md` (locked, **plan only / no implementation started**).  
-> Some groundwork from this direction already exists (TASKS `U1`/`U2`/`U5`/`U6`: semantic tokens, `theme.scss` Radix mapping, icon roles, and Bits UI wrappers in `src/lib/common/ui/components/*` such as `Button`, `IconButton`, `ButtonGroup`, `Modal`, `Select`, `SearchInput`, `Segmented`, `Switch`, `Slider`, `Tooltip`, `SidePanel`, `Separator`). Do not redo blindly — reconcile existing components/tokens with this plan before adding/replacing.
+> Some groundwork from this direction already exists (TASKS `U1`/`U2`/`U5`/`U6`: semantic tokens, `theme.scss` Radix mapping, icon roles, and Bits UI wrappers in `src/lib/common/ui/components/*` such as `Button`, `IconButton`, `ButtonGroup`, `Modal`, `Select`, `SearchInput`, `Segmented`, `Switch`, `Slider`, `Tooltip`, `SidePanel`, `Separator`). Do not redo blindly â€” reconcile existing components/tokens with this plan before adding/replacing.
 
 - [x] **UI-1. Tokens foundation (reconcile + complete)**
   - [x] Audit existing tokens (`src/app.css`, `src/styles/theme.scss`, timeline `--timeline-*`) against plan layers (palette -> semantic intent -> component tokens).
@@ -207,41 +207,41 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
   - [ ] Run `pnpm run format && pnpm run lint && pnpm run check && pnpm run test`.
   - [ ] Manual dark/light + keyboard/focus/a11y sanity; `/ui-review` after UI changes.
 
-## Approved plan (locked) — do only after explicit "start/build" approval
+## Approved plan (locked) â€” do only after explicit "start/build" approval
 
 ### Admin panel (full-fledged, page-based editor)
 
 Goal: make /admin a real admin workspace. Default editor is a **separate page** (future-proof for long descriptions/images). Side panel is not the default.
 
-- [x] **A1. Admin shell layout** — sidebar nav (Events, Eras, Data, Settings) + top bar (title, source badge `Local: timeline.json`, save state, Undo/Redo/Save/Settings).
+- [x] **A1. Admin shell layout** â€” sidebar nav (Events, Eras, Data, Settings) + top bar (title, source badge `Local: timeline.json`, save state, Undo/Redo/Save/Settings).
   - [x] Sidebar nav (Events/Eras/Data/Connection) + top bar with save/unsaved state.
-- [x] **A2. Stats strip** — counts for events/eras/important/bookmarked/unsaved.
-- [x] **A3. Filters & sort** — search + filters (Important, Bookmarked, Has link, Has tags, Unsaved only) + sort (Date/Title/Updated) using shared `Select`/UI components.
+- [x] **A2. Stats strip** â€” counts for events/eras/important/bookmarked/unsaved.
+- [x] **A3. Filters & sort** â€” search + filters (Important, Bookmarked, Has link, Has tags, Unsaved only) + sort (Date/Title/Updated) using shared `Select`/UI components.
   - [x] Search + filters + shared Select sort controls.
-- [x] **A4. List UX polish** — sticky header, row actions (Edit, Duplicate, Open URL, Delete), compact secondary columns.
+- [x] **A4. List UX polish** â€” sticky header, row actions (Edit, Duplicate, Open URL, Delete), compact secondary columns.
   - [x] Sticky table header, compact rows/secondary columns.
   - [x] Row actions: Edit, Copy/Duplicate, Open URL, Delete.
-- [x] **A5. Inline quick flags** — toggle Important/Bookmarked directly in rows (small edits without opening editor page).
-- [x] **A6. Full editor pages (default)** — routes for create/edit (e.g. `/admin/events/new`, `/admin/events/[id]`, same for eras); shared form component; future-proof space for long description/images/preview/validation.
+- [x] **A5. Inline quick flags** â€” toggle Important/Bookmarked directly in rows (small edits without opening editor page).
+- [x] **A6. Full editor pages (default)** â€” routes for create/edit (e.g. `/admin/events/new`, `/admin/events/[id]`, same for eras); shared form component; future-proof space for long description/images/preview/validation.
   - [x] Interim: inline split editor workspace on admin page (list + editor + live preview), not modal.
   - [x] Live preview updates as user types (title/date/description/tags/important/bookmarked/url).
   - [x] Connections field supported in admin form.
   - [x] Separate editor routes + unsaved-changes guard (follow-up). Admin layout keeps editor state mounted across admin routes; editor open/close is route-driven; beforeNavigate guards leaving admin with unsaved changes.
-- [x] **A7. Validation panel** — clickable issues that focus affected row/field.
+- [x] **A7. Validation panel** â€” clickable issues that focus affected row/field.
   - [x] Click issue to select/open affected row and focus matching field (same tab); prompts when issue is in the other tab.
-- [x] **A8. Import preview/confirm** — validate + summary + replace/merge confirm before apply.
+- [x] **A8. Import preview/confirm** â€” validate + summary + replace/merge confirm before apply.
   - [x] Validates JSON, shows preview modal (counts/sample titles), supports Replace or Merge (new IDs only), undo available.
-- [x] **A9. Save/draft status UX** — last saved timestamp, autosave indicator, clearer unsaved state.
+- [x] **A9. Save/draft status UX** â€” last saved timestamp, autosave indicator, clearer unsaved state.
   - [x] Shows unsaved count and last-saved timestamp in top bar.
   - [x] Local draft autosave/restore already wired.
-- [x] **A10. Responsive + shortcuts + empty states** — mobile-friendly layout, keyboard shortcuts, polished empty states.
+- [x] **A10. Responsive + shortcuts + empty states** â€” mobile-friendly layout, keyboard shortcuts, polished empty states.
   - [x] Ctrl/Cmd+S save, Esc close editor; responsive split/sidebar layout.
   - [x] Empty states distinguish "no data" vs "no filter matches".
 
 ### Parked (suggestion, not approved to build now)
 
-- [ ] **B1. Timeline-page quick add/edit (local-dev only)** — small HUD action; opens editor; same save/validation flow.
-- [ ] **B2. Add-at-time prefill** — prefill date from cursor/selected timeline position.
+- [ ] **B1. Timeline-page quick add/edit (local-dev only)** â€” small HUD action; opens editor; same save/validation flow.
+- [ ] **B2. Add-at-time prefill** â€” prefill date from cursor/selected timeline position.
 - [ ] **B3. Edit selected event from timeline details panel**.
 - [ ] **B4. Minimal timeline save/status feedback** (non-intrusive).
 
@@ -274,10 +274,10 @@ Goal: make /admin a real admin workspace. Default editor is a **separate page** 
 
 - [x] **Fix visible UI text/encoding bugs**
   - Files: `src/routes/+page.svelte`, `src/lib/timeline/components/Timeline/TimelineDetails/TimelineDetails.svelte`
-  - Settings close button currently renders `A-`; replace with a proper close glyph/icon (`×` or icon) and keep `aria-label="Close"`.
+  - Settings close button currently renders `A-`; replace with a proper close glyph/icon (`Ã—` or icon) and keep `aria-label="Close"`.
   - Timeline details close button also renders `A-`; fix it.
-  - Era date range separator in details is garbled (`�+'`); use a clean separator like `–` or `to`.
-  - Verified in source: close buttons already use `×` (U+00D7) and era separator uses `→` (U+2192). No source change needed.
+  - Era date range separator in details is garbled (`ï¿½+'`); use a clean separator like `â€“` or `to`.
+  - Verified in source: close buttons already use `Ã—` (U+00D7) and era separator uses `â†’` (U+2192). No source change needed.
 
 - [x] **Fix test/lint hygiene**
   - Files: `package.json`, formatting across repo (only touched files unless doing a dedicated format pass)
@@ -329,7 +329,7 @@ Goal: make /admin a real admin workspace. Default editor is a **separate page** 
   - Files: `src/lib/timeline/components/Timeline/Timeline.svelte`, `src/routes/+page.svelte`
   - Remove the "History of" title from the bottom status bar (and remove unused `title` prop/markup/styles if no longer needed).
   - Left side: dynamic info only (visible range + selected item label). Keep it truncatable.
-  - Right side: stable info only (counts like `X events · Y eras`; optionally small static hints later). Right side must not move when left content changes.
+  - Right side: stable info only (counts like `X events Â· Y eras`; optionally small static hints later). Right side must not move when left content changes.
   - Use fixed layout (`display:flex; justify-content:space-between; gap`) with left `min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap`.
 
 - [x] **Stack event labels into collision-free lanes (pure layout module)**
@@ -537,10 +537,10 @@ Goal: make /admin a real admin workspace. Default editor is a **separate page** 
 
 ## Later / optional (defer)
 
-- [ ] Distance tool (time between two selected items) — can reuse compare distance logic
+- [ ] Distance tool (time between two selected items) â€” can reuse compare distance logic
 - [x] **Important/start event flags** (admin + schema + details/table indicators; replaced bookmarks)
 - [ ] Custom markers/icons per event/tag
-- [ ] Compare two ranges/eras (superseded by planned Compare panel CMP1–CMP5; keep for extra range-specific cases if needed)
+- [ ] Compare two ranges/eras (superseded by planned Compare panel CMP1â€“CMP5; keep for extra range-specific cases if needed)
 - [ ] "Today in history" / random jump
 
 ## Completed
@@ -570,7 +570,7 @@ Goal: make /admin a real admin workspace. Default editor is a **separate page** 
   - Start after core timeline UX stabilizes (label stacking, keyboard nav, theme tokens, date refactor).
   - Keep this app as the reference/demo consumer.
   - Possible fit: dodo-ui series addon (flightlesslabs/dodo-ui), one tree-shakable package.
-  - Open question: dodo-ui core dependency/import model (how it fits dodo-ui package conventions) — decide later.
+  - Open question: dodo-ui core dependency/import model (how it fits dodo-ui package conventions) â€” decide later.
 
 - [x] **Define package boundaries (single tree-shakable package)** (drafted: core/canvas/svelte subpaths)
   - One package with subpath exports (example): `@scope/timeline` (core/vanilla canvas), `@scope/timeline/svelte` (Svelte components), optional `@scope/timeline/adapters`.
@@ -611,3 +611,4 @@ Goal: make /admin a real admin workspace. Default editor is a **separate page** 
   - Storybook/demo site, docs, migration guide.
   - Unit tests (layout/scale/date adapters) + visual/e2e smoke tests.
   - Semver/changelogs, license, npm publish workflow.
+
