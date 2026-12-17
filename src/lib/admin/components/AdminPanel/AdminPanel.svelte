@@ -40,6 +40,7 @@
   import AdminDataActions from '#lib/admin/components/AdminDataActions/AdminDataActions.svelte';
   import AdminImportModal from '#lib/admin/components/AdminImportModal/AdminImportModal.svelte';
   import AdminPanelStats from '#lib/admin/components/AdminPanelStats/AdminPanelStats.svelte';
+  import AdminPanelSidebar from '#lib/admin/components/AdminPanelSidebar/AdminPanelSidebar.svelte';
   import { pushToast } from '#lib/common/logic/toast/toast.ts';
 
   import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
@@ -942,45 +943,15 @@
     </header>
 
     <div class="admin-shell__body">
-      <aside class="admin-sidebar" aria-label="Admin sections">
-        <p class="admin-sidebar__label">Workspace</p>
-        <!-- eslint-disable svelte/no-navigation-without-resolve -->
-        <a
-          class="admin-sidebar__link"
-          class:is-active={activeTab === 'points'}
-          href="{appBase}/admin/events"
-        >
-          Events
-        </a>
-        <a
-          class="admin-sidebar__link"
-          class:is-active={activeTab === 'eras'}
-          href="{appBase}/admin/eras"
-        >
-          Eras
-        </a>
-        <!-- eslint-enable svelte/no-navigation-without-resolve -->
-        <p class="admin-sidebar__label">Data</p>
-        <button type="button" class="admin-sidebar__link" onclick={exportJson}>Export JSON</button>
-        <button type="button" class="admin-sidebar__link" onclick={exportCsv}>Export CSV</button>
-        <label class="admin-sidebar__link admin-sidebar__link--file">
-          Import JSON<input
-            type="file"
-            accept="application/json,.json"
-            onchange={(e) => {
-              const f = e.currentTarget.files?.[0];
-              if (f) void importJsonFile(f);
-              e.currentTarget.value = '';
-            }}
-          />
-        </label>
-        {#if sourceMode === 'github'}
-          <button type="button" class="admin-sidebar__link" onclick={() => (tokenModalOpen = true)}>
-            Connection
-          </button>
-        {/if}
-        {#if sourceMode !== 'github'}{/if}
-      </aside>
+      <AdminPanelSidebar
+        {appBase}
+        {activeTab}
+        {sourceMode}
+        onExportJson={exportJson}
+        onExportCsv={exportCsv}
+        onImportFile={importJsonFile}
+        onOpenConnection={() => (tokenModalOpen = true)}
+      />
 
       <main class="admin-page">
         {#if dialogOpen}
@@ -1450,49 +1421,6 @@
   @media (max-width: 800px) {
   }
 
-  .admin-subnav {
-    display: flex;
-    gap: 4px;
-    align-items: center;
-    padding: 8px 24px;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg-subtle);
-    overflow-x: auto;
-  }
-  .admin-sidebar__link {
-    display: inline-flex;
-    align-items: center;
-    padding: 8px 10px;
-    border: 0;
-    border-radius: var(--radius-md);
-    background: transparent;
-    color: var(--text-muted);
-    font: inherit;
-    font-size: var(--text-sm);
-    text-decoration: none;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .admin-sidebar__link:hover {
-    background: var(--bg-ui-hover);
-    color: var(--text);
-  }
-  .admin-sidebar__link.is-active {
-    background: var(--bg-ui);
-    color: var(--text);
-    font-weight: 600;
-  }
-  .admin-subnav__sep {
-    width: 1px;
-    height: 18px;
-    background: var(--border);
-    margin: 0 4px;
-    flex: none;
-  }
-  .admin-sidebar__link--file input {
-    display: none;
-  }
-
   .admin-shell__body {
     display: grid;
     grid-template-columns: 180px minmax(0, 1fr);
@@ -1504,62 +1432,10 @@
     padding: 0;
     max-width: none;
   }
-  .admin-sidebar {
-    position: sticky;
-    top: 16px;
-    display: grid;
-    gap: 4px;
-    padding: var(--space-1-5);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--bg-elevated);
-  }
-  .admin-sidebar__label {
-    margin: 8px 8px 4px;
-    font-size: var(--text-2xs);
-    font-weight: 700;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-  .admin-sidebar__label:first-child {
-    margin-top: 4px;
-  }
-  .admin-sidebar__link {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    padding: 8px 10px;
-    border: 0;
-    border-radius: var(--radius-md);
-    background: transparent;
-    color: var(--text-muted);
-    font: inherit;
-    font-size: var(--text-sm);
-    text-decoration: none;
-    cursor: pointer;
-    text-align: left;
-  }
-  .admin-sidebar__link:hover {
-    background: var(--bg-ui-hover);
-    color: var(--text);
-  }
-  .admin-sidebar__link.is-active {
-    background: var(--bg-ui);
-    color: var(--text);
-    font-weight: 600;
-  }
-  .admin-sidebar__link--file input {
-    display: none;
-  }
   @media (max-width: 900px) {
     .admin-shell__body {
       grid-template-columns: 1fr;
       padding: 12px 16px 20px;
-    }
-    .admin-sidebar {
-      position: static;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
     }
   }
 </style>
