@@ -23,7 +23,7 @@
       background: var(--bg-subtle);
       color: var(--text-muted);
       font-family: var(--font-sans);
-      font-size: 11px;
+      font-size: var(--text-2xs);
       font-weight: var(--weight-medium);
       line-height: 1.2;
       box-shadow: 0 1px 0 var(--border);

@@ -51,7 +51,7 @@
     .ui-badge--sm {
       min-height: 18px;
       padding: 0 6px;
-      font-size: 11px;
+      font-size: var(--text-2xs);
     }
     .ui-badge--md {
       min-height: 22px;

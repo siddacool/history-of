@@ -267,7 +267,7 @@
     align-items: center;
   }
   .spacing__row code {
-    font-size: 11px;
+    font-size: var(--text-2xs);
     color: var(--text-muted);
   }
   .spacing__bar {
