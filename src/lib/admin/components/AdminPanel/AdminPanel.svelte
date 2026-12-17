@@ -65,6 +65,7 @@
     downloadBlob,
     fmtDate,
     fmtDateTime,
+    mergeImportedTimeline,
   } from '#lib/admin/logic/admin-io.ts';
   import { toggleAllIds, toggleSelectedId } from '#lib/admin/logic/admin-selection.ts';
   import { AdminHistory, type HistoryEntry } from '#lib/admin/logic/admin-history.ts';
@@ -779,13 +780,13 @@
       eras = structuredClone(importPreview.eras);
       pushToast('Imported timeline JSON (replaced).', 'success');
     } else {
-      const existingPointIds = new Set(pointEvents.map((p) => p.id));
-      const existingEraIds = new Set(eras.map((e) => e.id));
-      const newPoints = importPreview.pointEvents.filter((p) => !existingPointIds.has(p.id));
-      const newEras = importPreview.eras.filter((e) => !existingEraIds.has(e.id));
-      pointEvents = [...pointEvents, ...newPoints];
-      eras = [...eras, ...newEras];
-      pushToast(`Merged ${newPoints.length} new events and ${newEras.length} new eras.`, 'success');
+      const merged = mergeImportedTimeline(pointEvents, eras, importPreview);
+      pointEvents = merged.pointEvents;
+      eras = merged.eras;
+      pushToast(
+        `Merged ${merged.addedPoints} new events and ${merged.addedEras} new eras.`,
+        'success',
+      );
     }
     importPreview = null;
   }

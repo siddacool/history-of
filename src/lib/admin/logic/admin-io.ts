@@ -75,3 +75,20 @@ export function buildTimelineCsv(pointEvents: PointEvent[], eras: EraEvent[]): s
 export function buildTimelineExport(payload: TimelineData): Blob {
   return new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' });
 }
+
+export function mergeImportedTimeline(
+  currentPoints: PointEvent[],
+  currentEras: EraEvent[],
+  imported: TimelineData,
+): { pointEvents: PointEvent[]; eras: EraEvent[]; addedPoints: number; addedEras: number } {
+  const existingPointIds = new Set(currentPoints.map((p) => p.id));
+  const existingEraIds = new Set(currentEras.map((e) => e.id));
+  const newPoints = imported.pointEvents.filter((p) => !existingPointIds.has(p.id));
+  const newEras = imported.eras.filter((e) => !existingEraIds.has(e.id));
+  return {
+    pointEvents: [...currentPoints, ...newPoints],
+    eras: [...currentEras, ...newEras],
+    addedPoints: newPoints.length,
+    addedEras: newEras.length,
+  };
+}
