@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Command, Dialog } from 'bits-ui';
+  import { SvelteMap } from 'svelte/reactivity';
   import Icon from '../icons/Icon.svelte';
   import Kbd from '../Kbd/Kbd.svelte';
 
@@ -37,7 +38,7 @@
   });
 
   const groups = $derived.by(() => {
-    const map = new Map<string, CommandPaletteItem[]>();
+    const map = new SvelteMap<string, CommandPaletteItem[]>();
     for (const item of items) {
       const g = item.group ?? 'Items';
       const arr = map.get(g) ?? [];
