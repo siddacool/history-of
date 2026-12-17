@@ -5,6 +5,15 @@
   import Meter from '#lib/common/ui/components/Meter/Meter.svelte';
   import { formatIsoToDisplayDateTime } from '#lib/events';
   import type { EraEvent, PointEvent } from '#lib/events';
+  import {
+    COMPARE_PREFS_KEY,
+    compareColDefs,
+    tsFromIso,
+    yearsAgoLabel,
+    yearsAgoValue,
+    yearsBetween,
+    type CompareColKey,
+  } from '../../../logic/compare-panel';
 
   type CompareRef = { kind: 'point' | 'era'; id: string };
   interface CompareRow {
@@ -33,15 +42,14 @@
     onRequestAdd?: () => void;
   }
 
-  const PREFS_KEY = 'history-of:compare:prefs';
   function loadPrefs(): {
     sortKey: 'date' | 'name';
     sortDir: 1 | -1;
-    visibleCols: Record<ColKey, boolean>;
+    visibleCols: Record<CompareColKey, boolean>;
   } | null {
     if (typeof localStorage === 'undefined') return null;
     try {
-      const raw = localStorage.getItem(PREFS_KEY);
+      const raw = localStorage.getItem(COMPARE_PREFS_KEY);
       if (!raw) return null;
       return JSON.parse(raw);
     } catch {
@@ -64,14 +72,8 @@
   let { pointEvents, eras, items, onClose, onRemove, onOpen, onFit, onRequestAdd }: Props =
     $props();
 
-  type ColKey = 'yearsAgo' | 'gap' | 'tags' | 'description';
-  const colDefs: { key: ColKey; label: string }[] = [
-    { key: 'yearsAgo', label: 'Years ago' },
-    { key: 'gap', label: 'Gap' },
-    { key: 'tags', label: 'Tags' },
-    { key: 'description', label: 'Description' },
-  ];
-  let visibleCols = $state<Record<ColKey, boolean>>({
+  const colDefs = compareColDefs;
+  let visibleCols = $state<Record<CompareColKey, boolean>>({
     yearsAgo: savedPrefs?.visibleCols?.yearsAgo ?? true,
     gap: savedPrefs?.visibleCols?.gap ?? true,
     tags: savedPrefs?.visibleCols?.tags ?? true,
@@ -81,50 +83,15 @@
   function savePrefs() {
     if (typeof localStorage === 'undefined') return;
     try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ sortKey, sortDir, visibleCols }));
+      localStorage.setItem(COMPARE_PREFS_KEY, JSON.stringify({ sortKey, sortDir, visibleCols }));
     } catch {
       // ignore storage errors
     }
   }
 
-  function toggleCol(key: ColKey) {
+  function toggleCol(key: CompareColKey) {
     visibleCols[key] = !visibleCols[key];
     savePrefs();
-  }
-
-  function yearsAgoLabel(iso: string): string {
-    const year = Number(iso.slice(0, 4));
-    if (!Number.isFinite(year)) return '';
-    const nowYear = new Date().getFullYear();
-    const diff = nowYear - year;
-    if (diff === 0) return 'this year';
-    if (diff > 0) return `${diff}y ago`;
-    const ahead = Math.abs(diff);
-    return `in ${ahead}y`;
-  }
-
-  function yearsAgoValue(iso: string): number {
-    const year = Number(iso.slice(0, 4));
-    if (!Number.isFinite(year)) return 0;
-    return Math.abs(new Date().getFullYear() - year);
-  }
-
-  function yearsBetween(a: number, b: number): { label: string; value: number } {
-    const years = Math.abs(b - a) / (1000 * 60 * 60 * 24 * 365.2425);
-    if (years < 1) {
-      const days = Math.round(Math.abs(b - a) / (1000 * 60 * 60 * 24));
-      return { label: `${days}d`, value: years };
-    }
-    return { label: `${years.toFixed(years < 10 ? 1 : 0)}y`, value: years };
-  }
-
-  function tsFromIso(iso: string): number {
-    const t = Date.parse(iso);
-    if (Number.isFinite(t)) return t;
-    const m = iso.match(/^(-?)(\d{4,})/);
-    if (!m) return 0;
-    const sign = m[1] === '-' ? -1 : 1;
-    return sign * Number(m[2]) * 365.2425 * 24 * 60 * 60 * 1000;
   }
 
   const rows = $derived.by(() => {
