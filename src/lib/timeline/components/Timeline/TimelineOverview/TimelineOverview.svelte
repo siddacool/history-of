@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
   import Slider from '#lib/common/ui/components/Slider/Slider.svelte';
 
   interface Props {
@@ -142,7 +142,7 @@
       display: flex;
       justify-content: space-between;
       gap: 10px;
-      font-size: 11px;
+      font-size: var(--text-2xs);
       color: var(--text-muted);
       min-width: 0;
     }
@@ -162,7 +162,7 @@
       height: 28px;
       display: block;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       background: var(--bg-muted);
       cursor: pointer;
       touch-action: none;

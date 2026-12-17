@@ -28,7 +28,7 @@
       background: var(--bg-muted);
     }
     .timeline-scrubber__label {
-      font-size: 12px;
+      font-size: var(--text-xs);
       color: var(--text-muted);
       white-space: nowrap;
     }

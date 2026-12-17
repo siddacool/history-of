@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
   interface Props {
     start: string;
     end: string;
@@ -16,12 +16,12 @@
       <strong>{start}</strong> to <strong>{end}</strong>
     </span>
     {#if selectedLabel}
-      <span class="hv-timeline-status__sep">·</span>
+      <span class="hv-timeline-status__sep">Â·</span>
       <span class="hv-timeline-status__selected">{selectedLabel}</span>
     {/if}
   </div>
   <div class="hv-timeline-status__right">
-    <span class="hv-timeline-status__counts">{pointCount} events · {eraCount} eras</span>
+    <span class="hv-timeline-status__counts">{pointCount} events Â· {eraCount} eras</span>
   </div>
 </div>
 
@@ -39,7 +39,7 @@
       background: transparent;
       box-shadow: none;
       backdrop-filter: none;
-      font-size: 13px;
+      font-size: var(--text-sm);
       color: var(--text-muted);
       min-height: 0;
       overflow: hidden;
