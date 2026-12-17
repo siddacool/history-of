@@ -1,5 +1,7 @@
 ﻿<script lang="ts">
   import Button from '#lib/common/ui/components/Button/Button.svelte';
+  import Input from '#lib/common/ui/components/Input/Input.svelte';
+  import Select from '#lib/common/ui/components/Select/Select.svelte';
   interface Props {
     label: string;
     value: string;
@@ -83,46 +85,51 @@
   <div class="date-time-field__grid">
     <label class="date-time-field__part">
       <span>Era</span>
-      <select value={parts.era} onchange={(e) => update('era', e.currentTarget.value)}>
-        <option value="CE">CE</option>
-        <option value="BCE">BCE</option>
-      </select>
+      <Select
+        value={parts.era}
+        options={[
+          { value: 'CE', label: 'CE' },
+          { value: 'BCE', label: 'BCE' },
+        ]}
+        ariaLabel="Era"
+        onValueChange={(v) => update('era', v)}
+      />
     </label>
 
     <label class="date-time-field__part date-time-field__part--year">
       <span>Year</span>
-      <input
+      <Input
         type="number"
         min="0"
         inputmode="numeric"
         value={parts.year}
-        oninput={(e) => update('year', e.currentTarget.value)}
+        oninput={(e) => update('year', (e.currentTarget as HTMLInputElement).value)}
         placeholder="1969"
       />
     </label>
 
     <label class="date-time-field__part">
       <span>Month</span>
-      <input
+      <Input
         type="number"
         min="1"
         max="12"
         inputmode="numeric"
         value={parts.month}
-        oninput={(e) => update('month', e.currentTarget.value)}
+        oninput={(e) => update('month', (e.currentTarget as HTMLInputElement).value)}
         placeholder="07"
       />
     </label>
 
     <label class="date-time-field__part">
       <span>Day</span>
-      <input
+      <Input
         type="number"
         min="1"
         max="31"
         inputmode="numeric"
         value={parts.day}
-        oninput={(e) => update('day', e.currentTarget.value)}
+        oninput={(e) => update('day', (e.currentTarget as HTMLInputElement).value)}
         placeholder="20"
       />
     </label>
@@ -168,16 +175,9 @@
       color: var(--text-muted);
     }
 
-    .date-time-field__part input,
-    .date-time-field__part select {
+    .date-time-field__part :global(.ui-input),
+    .date-time-field__part :global(.ui-select__trigger) {
       width: 100%;
-      padding: 10px 8px;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      background: var(--bg-elevated);
-      color: var(--text);
-      font: inherit;
-      font-size: 14px;
     }
 
     .date-time-field__preview {
