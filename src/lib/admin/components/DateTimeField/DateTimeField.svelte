@@ -157,7 +157,7 @@
     }
 
     .date-time-field__label {
-      font-size: 14px;
+      font-size: var(--text-md);
       color: var(--text-muted);
     }
 
@@ -171,7 +171,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      font-size: 12px;
+      font-size: var(--text-xs);
       color: var(--text-muted);
     }
 
@@ -182,7 +182,7 @@
 
     .date-time-field__preview {
       margin: 0;
-      font-size: 12px;
+      font-size: var(--text-xs);
       color: var(--text-muted);
     }
 

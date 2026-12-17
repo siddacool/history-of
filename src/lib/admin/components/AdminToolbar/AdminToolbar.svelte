@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
   import Select from '#lib/common/ui/components/Select/Select.svelte';
@@ -170,7 +170,7 @@
       flex-wrap: wrap;
     }
     .admin-toolbar__selected {
-      font-size: 12px;
+      font-size: var(--text-xs);
       color: var(--text-muted);
     }
   }

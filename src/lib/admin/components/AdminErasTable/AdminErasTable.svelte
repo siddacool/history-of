@@ -216,7 +216,7 @@
   @layer components {
     .admin-table-wrap {
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       overflow: hidden;
       background: var(--bg-elevated);
     }
@@ -253,7 +253,7 @@
     }
     .admin-table__label,
     .admin-table__sort {
-      font-size: 12px;
+      font-size: var(--text-xs);
       font-weight: 700;
       color: var(--text-muted);
       text-align: left;
@@ -266,7 +266,7 @@
       font: inherit;
     }
     .admin-table__cell {
-      font-size: 13px;
+      font-size: var(--text-sm);
       color: var(--text);
       min-width: 0;
     }
@@ -279,7 +279,7 @@
     .admin-table__title-text,
     .admin-table__cell--secondary {
       color: var(--text-muted);
-      font-size: 12px;
+      font-size: var(--text-xs);
     }
     .admin-table__cell--desc {
       overflow: hidden;
@@ -300,10 +300,10 @@
       width: 100%;
       min-width: 0;
       border: 1px solid var(--border-strong);
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       padding: 4px 6px;
       font: inherit;
-      font-size: 13px;
+      font-size: var(--text-sm);
       color: var(--text);
       background: var(--bg);
     }
@@ -321,7 +321,7 @@
       padding: 16px 12px;
       margin: 0;
       color: var(--text-muted);
-      font-size: 13px;
+      font-size: var(--text-sm);
     }
   }
 </style>

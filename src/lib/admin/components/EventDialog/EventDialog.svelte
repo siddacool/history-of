@@ -412,7 +412,7 @@
       color: var(--text);
       width: 32px;
       height: 32px;
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       cursor: pointer;
       font: inherit;
       line-height: 1;
@@ -427,7 +427,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: 14px;
+      font-size: var(--text-md);
       color: var(--text-muted);
     }
 
@@ -439,7 +439,7 @@
     .event-dialog__error {
       margin: 0;
       color: var(--danger-text);
-      font-size: 14px;
+      font-size: var(--text-md);
     }
 
     .event-dialog__actions {
@@ -483,7 +483,7 @@
   }
   .event-preview__eyebrow {
     margin: 0;
-    font-size: 11px;
+    font-size: var(--text-2xs);
     font-weight: 700;
     color: var(--text-muted);
     text-transform: uppercase;
@@ -506,8 +506,8 @@
     display: inline-flex;
     align-items: center;
     padding: 3px 8px;
-    border-radius: 999px;
-    font-size: 11px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-2xs);
     font-weight: 600;
     border: 1px solid var(--border);
     color: var(--text-muted);
@@ -515,20 +515,20 @@
   }
   .event-preview__title {
     margin: 0;
-    font-size: 22px;
+    font-size: var(--text-xl);
     line-height: 1.2;
     color: var(--text);
     word-break: break-word;
   }
   .event-preview__meta {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--text-sm);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
   }
   .event-preview__desc {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--text-md);
     line-height: 1.65;
     color: var(--text);
     white-space: pre-wrap;
@@ -543,7 +543,7 @@
   }
   .event-preview__link {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--text-xs);
     color: var(--text-muted);
     word-break: break-all;
   }
