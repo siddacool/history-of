@@ -110,7 +110,7 @@
       position: fixed;
       inset: 0;
       background: color-mix(in srgb, var(--bg) 35%, black 25%);
-      z-index: 80;
+      z-index: var(--z-overlay);
     }
     :global(.hv-command__content) {
       position: fixed;
@@ -118,9 +118,9 @@
       top: min(12vh, 96px);
       transform: translateX(-50%);
       width: min(640px, calc(100vw - 24px));
-      z-index: 81;
+      z-index: var(--z-modal);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius-lg);
       background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
       box-shadow: 0 16px 48px var(--shadow-color-strong);
       overflow: hidden;
@@ -147,7 +147,7 @@
       background: transparent;
       color: var(--text);
       font: inherit;
-      font-size: 14px;
+      font-size: var(--text-md);
       min-width: 0;
     }
     :global(.hv-command__input::placeholder) {
@@ -162,12 +162,12 @@
     :global(.hv-command__empty) {
       padding: 18px 12px;
       color: var(--text-muted);
-      font-size: 13px;
+      font-size: var(--text-sm);
       text-align: center;
     }
     :global(.hv-command__heading) {
       padding: 8px 10px 6px;
-      font-size: 11px;
+      font-size: var(--text-2xs);
       font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
@@ -180,7 +180,7 @@
       width: 100%;
       padding: 9px 10px;
       border: 0;
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       background: transparent;
       color: inherit;
       text-align: left;
@@ -211,7 +211,7 @@
       flex: 1;
     }
     .hv-command__label {
-      font-size: 13px;
+      font-size: var(--text-sm);
       font-weight: 500;
       color: var(--text);
       white-space: nowrap;
@@ -219,14 +219,14 @@
       text-overflow: ellipsis;
     }
     .hv-command__meta {
-      font-size: 11px;
+      font-size: var(--text-2xs);
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .hv-command__kind {
-      font-size: 11px;
+      font-size: var(--text-2xs);
       color: var(--text-subtle);
       flex: none;
     }
