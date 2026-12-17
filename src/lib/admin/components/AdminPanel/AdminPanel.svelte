@@ -15,7 +15,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { get } from 'svelte/store';
-  import { Dialog } from 'bits-ui';
+  import AdminConnectionModal from '#lib/admin/components/AdminConnectionModal/AdminConnectionModal.svelte';
   import { createVirtualizer } from '@tanstack/svelte-virtual';
   import { beforeNavigate, goto } from '$app/navigation';
 
@@ -56,10 +56,18 @@
     makeId,
     makePointMap,
     newPath as buildNewPath,
+    normalize,
     pointChangeState as getPointChangeState,
     type EventKind,
   } from '#lib/admin/logic/admin-utils.ts';
   import { clearAdminDraft, loadAdminDraft, saveAdminDraft } from '#lib/admin/logic/admin-draft.ts';
+  import {
+    buildTimelineCsv,
+    buildTimelineExport,
+    downloadBlob,
+    fmtDate,
+    fmtDateTime,
+  } from '#lib/admin/logic/admin-io.ts';
 
   let {
     initialTimeline,
@@ -209,16 +217,6 @@
     return issues.slice(0, 8);
   });
 
-  function saveDraft(): void {
-    saveAdminDraft(pointEvents, eras);
-  }
-  function loadDraft(): TimelineData | null {
-    return loadAdminDraft();
-  }
-  function clearDraft(): void {
-    clearAdminDraft();
-  }
-
   function handleGlobalKeydown(e: KeyboardEvent): void {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
       e.preventDefault();
@@ -264,7 +262,7 @@
         }
       }
 
-      const draft = loadDraft();
+      const draft = loadAdminDraft();
       if (draft) {
         const same =
           JSON.stringify(draft.pointEvents) === JSON.stringify(pointEvents) &&
@@ -274,7 +272,7 @@
           eras = structuredClone(draft.eras);
           pushToast('Restored local admin draft (unsaved changes).', 'success', 3500);
         } else {
-          clearDraft();
+          clearAdminDraft();
         }
       }
     })();
@@ -328,17 +326,13 @@
     const p = pointEvents;
     const e = eras;
     if (totalChanges > 0) {
-      saveDraft();
+      saveAdminDraft(pointEvents, eras);
     } else {
-      clearDraft();
+      clearAdminDraft();
     }
     void p;
     void e;
   });
-
-  function normalize(s: string): string {
-    return s.toLowerCase().trim();
-  }
 
   function compareValues(
     a: string | undefined,
@@ -718,15 +712,7 @@
     }
   }
 
-  function fmtDate(iso: string | undefined): string {
-    if (!iso) return '';
-    return iso.slice(0, 10);
-  }
-
-  function fmtDateTime(iso: string | undefined): string {
-    if (!iso) return '';
-    return iso.replace('T', ' ').slice(0, 19);
-  }
+  // fmtDate/fmtDateTime imported from admin-io.ts
 
   function focusValidationIssue(issue: string): void {
     const pointMatch = issue.match(/^pointEvents\[(\d+)\]/);
@@ -762,79 +748,18 @@
     }
   }
 
-  function downloadBlob(name: string, blob: Blob): void {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
   function exportJson(): void {
     const payload: TimelineData = {
       schemaVersion: TIMELINE_SCHEMA_VERSION,
       pointEvents: $state.snapshot(pointEvents),
       eras: $state.snapshot(eras),
     };
-    downloadBlob(
-      'timeline.json',
-      new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' }),
-    );
+    downloadBlob('timeline.json', buildTimelineExport(payload));
     pushToast('Exported timeline JSON.', 'success');
   }
 
-  function csvEscape(value: string): string {
-    const v = value ?? '';
-    return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
-  }
-
   function exportCsv(): void {
-    const rows = [
-      [
-        'kind',
-        'id',
-        'title',
-        'date',
-        'start',
-        'end',
-        'description',
-        'color',
-        'url',
-        'tags',
-        'createdAt',
-        'updatedAt',
-      ],
-      ...pointEvents.map((p) => [
-        'point',
-        p.id,
-        p.title,
-        p.date,
-        '',
-        '',
-        p.description ?? '',
-        '',
-        p.url ?? '',
-        (p.tags ?? []).join('|'),
-        p.createdAt,
-        p.updatedAt,
-      ]),
-      ...eras.map((e) => [
-        'era',
-        e.id,
-        e.title,
-        '',
-        e.start,
-        e.end,
-        e.description ?? '',
-        e.color ?? '',
-        e.url ?? '',
-        (e.tags ?? []).join('|'),
-        e.createdAt,
-        e.updatedAt,
-      ]),
-    ];
-    const csv = rows.map((r) => r.map((c) => csvEscape(String(c ?? ''))).join(',')).join('\n');
+    const csv = buildTimelineCsv(pointEvents, eras);
     downloadBlob('timeline.csv', new Blob([csv + '\n'], { type: 'text/csv;charset=utf-8' }));
     pushToast('Exported timeline CSV.', 'success');
   }
@@ -1032,54 +957,16 @@
     </div>
   </Modal>
 
-  <Dialog.Root bind:open={tokenModalOpen}>
-    <Dialog.Portal>
-      <Dialog.Overlay class="event-dialog__overlay" />
-      <Dialog.Content class="event-dialog event-dialog--token">
-        <div class="event-dialog__header">
-          <Dialog.Title class="event-dialog__title">GitHub connection</Dialog.Title>
-          <Dialog.Close class="event-dialog__close" aria-label="Close">x</Dialog.Close>
-        </div>
-        <p class="admin-token__hint">
-          Token is stored only in this browser's localStorage. It needs Contents: Read and write
-          access to the configured data repo.
-        </p>
-        <label class="admin-field">
-          <span>Personal access token</span>
-          <input
-            bind:value={githubToken}
-            type="password"
-            autocomplete="off"
-            placeholder="github_pat_..."
-          />
-        </label>
-        <div class="admin-token__actions">
-          <button
-            type="button"
-            class="admin-page__button"
-            onclick={runTokenCheck}
-            disabled={tokenStatusKind === 'checking'}
-          >
-            Check token
-          </button>
-          <button
-            type="button"
-            class="admin-page__button admin-page__button--secondary"
-            onclick={saveToken}
-          >
-            Save token
-          </button>
-          <button
-            type="button"
-            class="admin-page__button admin-page__button--secondary"
-            onclick={removeToken}
-          >
-            Remove token
-          </button>
-        </div>
-      </Dialog.Content>
-    </Dialog.Portal>
-  </Dialog.Root>
+  <AdminConnectionModal
+    open={tokenModalOpen}
+    token={githubToken}
+    {tokenStatusKind}
+    onClose={() => (tokenModalOpen = false)}
+    onTokenChange={(value) => (githubToken = value)}
+    onCheck={runTokenCheck}
+    onSave={saveToken}
+    onRemove={removeToken}
+  />
   <AdminImportModal
     open={!!importPreview}
     {importFileName}
