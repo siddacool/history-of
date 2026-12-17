@@ -1,6 +1,7 @@
 ﻿<script lang="ts">
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
+  import Badge from '#lib/common/ui/components/Badge/Badge.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
   import { formatIsoToDisplayDateTime } from '#lib/events';
   import type { EraEvent, PointEvent } from '#lib/events';
@@ -105,11 +106,9 @@
             {selectedPoint?.title ?? selectedEra?.title ?? ''}
           </p>
         {:else}
-          <span
-            class={`timeline-details__chip ${selectedEra ? 'timeline-details__chip--era' : 'timeline-details__chip--event'}`}
-          >
+          <Badge intent={selectedEra ? 'success' : 'primary'} variant="soft" size="sm">
             {selectedEra ? 'Era' : 'Event'}
-          </span>
+          </Badge>
         {/if}
       </div>
       <div class="timeline-details__nav">
@@ -132,17 +131,18 @@
     <div class="timeline-details__body-scroll" bind:this={bodyEl}>
       <div class="timeline-details__heading">
         {#if onBack}
-          <button
-            type="button"
-            class="timeline-details__back"
+          <Button
+            variant="ghost"
+            size="sm"
             onclick={onBack}
             aria-label={backLabel ? `Back to ${backLabel}` : 'Back'}
+            class="timeline-details__back"
           >
             <Icon name="chevron-left" size={14} />
             <span class="timeline-details__back-text">
               Back{backLabel ? ` to ${backLabel}` : ''}
             </span>
-          </button>
+          </Button>
         {/if}
         {#if selectedPoint}
           <h2 class="timeline-details__title" bind:this={titleEl}>{selectedPoint.title}</h2>
@@ -310,28 +310,7 @@
       gap: 6px;
       min-width: 0;
     }
-    .timeline-details__chip {
-      display: inline-flex;
-      width: fit-content;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      flex: none;
-    }
-    .timeline-details__chip--event {
-      background: color-mix(in srgb, var(--tomato-9, #e54d2e) 14%, var(--bg-muted));
-      color: var(--tomato-11, #d13415);
-      border: 1px solid color-mix(in srgb, var(--tomato-9, #e54d2e) 24%, transparent);
-    }
-    .timeline-details__chip--era {
-      background: color-mix(in srgb, #2ea043 14%, var(--bg-muted));
-      color: #1f7a34;
-      border: 1px solid color-mix(in srgb, #2ea043 24%, transparent);
-    }
-    :global([data-theme='dark']) .timeline-details__chip--era {
-      color: #7ee787;
-    }
+
     .timeline-details__title {
       margin: 0;
       font-size: 24px;
