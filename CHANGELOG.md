@@ -1,5 +1,30 @@
 # history-of-v1
 
+## 0.3.3
+
+### Patch Changes
+
+- 18ca725: Remove density system and set base font size to 15px.
+- 60e88d8: Add UI token foundation (spacing/z-index/radii/typography/control-size/intent color tokens) and fix package.json BOM.
+- 3685f82: Refactor Button/IconButton/ButtonGroup to token-driven intent/variant/size API with Bits UI and add Storybook matrices.
+- d734085: Add form UI primitives (Field/Input/Textarea/Checkbox/RadioGroup) and token-reconcile SearchInput/Switch.
+- 62ba366: Token-reconcile overlay/selection primitives (Modal, Select, Tooltip, Segmented, Separator, SidePanel, Slider).
+- 3a37f83: Add Dialog/Popover/DropdownMenu/Tabs UI wrappers using Bits UI and semantic tokens.
+- 567285c: Add core UI feedback/display primitives (Badge, Alert, Spinner, Kbd, Card, EmptyState, Progress, Meter) and a basic Table wrapper.
+- 9dbdb28: Add Skeleton UI primitive.
+- 125bf4b: Clean unused admin CSS selectors and start timeline UI migration with shared Kbd.
+- 93f974e: Start admin UI migration by switching toolbar filters/search to shared primitives and tokenizing tabs.
+- 69cb6fc: Use shared Badge in admin points/eras tables for change and flag labels.
+- 7ec3fd6: Migrate DateTimeField to shared Input/Select primitives.
+- c4273bb: Migrate EventDialog form controls to shared Input/Textarea/Checkbox/Badge primitives.
+- 23bdc9b: Use shared Kbd in TimelineCommandPalette and clean unused style.
+- 750bacc: Use shared Meter in timeline compare panel for years-ago and gap bars.
+- 188ee07: Use shared Slider in TimelineScrubber.
+- 65672df: Tokenize ToastHost styles with semantic z-index and spacing tokens.
+- 4dbbefe: Expand /ui-showcase with table/meter example and noindex meta.
+- 8053394: Add initial /ui-showcase route with token and component reference sections.
+- bf098e0: Fix lint errors and wire admin toolbar filters/sort in AdminPanel.
+
 ## 0.3.2
 
 ### Patch Changes
