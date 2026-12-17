@@ -18,12 +18,12 @@
   @layer components {
     :global(.ui-separator--horizontal) {
       width: 100%;
-      height: 1px;
+      height: var(--border-w);
       background: var(--border);
       flex: none;
     }
     :global(.ui-separator--vertical) {
-      width: 1px;
+      width: var(--border-w);
       align-self: stretch;
       background: var(--border);
       flex: none;

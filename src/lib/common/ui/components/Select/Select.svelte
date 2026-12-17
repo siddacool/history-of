@@ -58,26 +58,26 @@
       display: inline-flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      min-height: 38px;
-      padding: 0 12px;
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
+      gap: var(--space-1);
+      min-height: var(--control-h-md);
+      padding: 0 var(--control-px-md);
+      border: var(--border-w) solid var(--border-strong);
+      border-radius: var(--radius-md);
       background: var(--bg-elevated);
       color: var(--text);
       font: inherit;
-      font-size: 14px;
+      font-size: var(--control-text-md);
       cursor: pointer;
       min-width: 140px;
-      box-shadow: 0 1px 2px var(--shadow-color);
+      box-shadow: var(--shadow-1);
     }
     :global(.ui-select__trigger:hover) {
-      background: var(--bg-muted);
-      border-color: var(--border-hover, var(--border-strong));
+      background: var(--bg-ui-hover);
+      border-color: var(--border-hover);
     }
     :global(.ui-select__trigger:focus-visible) {
-      outline: 2px solid var(--focus);
-      outline-offset: 2px;
+      outline: var(--focus-ring-width) solid var(--focus-ring-color);
+      outline-offset: var(--focus-ring-offset);
     }
     :global(.ui-select__label) {
       overflow: hidden;
@@ -85,33 +85,33 @@
       white-space: nowrap;
     }
     :global(.ui-select__content) {
-      z-index: 80;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      z-index: var(--z-dropdown);
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius-lg);
       background: var(--bg-elevated);
-      box-shadow: 0 10px 28px var(--shadow-color);
+      box-shadow: var(--shadow-2);
       overflow: hidden;
     }
     :global(.ui-select__viewport) {
-      padding: 6px;
+      padding: var(--space-05);
     }
     :global(.ui-select__item) {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: var(--space-1);
       padding: 9px 10px;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      font-size: 14px;
+      font-size: var(--text-md);
       color: var(--text);
       outline: none;
     }
     :global(.ui-select__item[data-highlighted]) {
-      background: var(--bg-muted);
+      background: var(--bg-ui-hover);
     }
     :global(.ui-select__item[data-state='checked']) {
-      font-weight: 600;
+      font-weight: var(--weight-semibold);
     }
   }
 </style>

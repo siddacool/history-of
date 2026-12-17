@@ -174,9 +174,9 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
   - [x] Build/reconcile: `Field`, `Input/TextField`, `Textarea`, `SearchInput`, `Checkbox` (Bits UI), `RadioGroup` (Bits UI), `Switch` (tokenized sizes/states/invalid/help).
   - [x] Reused existing `SearchInput`/`Switch` groundwork and tokenized them.
 
-- [ ] **UI-4. Overlay/selection primitives**
-  - [ ] Reconcile/wrap: `Dialog` (consolidate Modal), `Select`, `Tooltip`, `Popover`, `DropdownMenu`, `Tabs`/`Segmented`, `Command` palette wrapper.
-  - [ ] Reuse existing `Modal`/`Select`/`Tooltip`/`SidePanel`/`Segmented` groundwork; features should not import Bits directly for standard controls.
+- [~] **UI-4. Overlay/selection primitives**
+  - [x] Reconciled existing `Modal`/`Select`/`Tooltip`/`Segmented`/`Separator`/`SidePanel`/`Slider` to semantic tokens + z-index/focus.
+  - [ ] Consolidate `Dialog` naming/wrapper over Modal; add `Popover`, `DropdownMenu`, `Tabs` wrapper, `Command` palette wrapper.
 
 - [ ] **UI-5. Feedback/display primitives**
   - [ ] Add as needed: `Badge/Chip/Tag`, `Alert/InlineNotice`, `Toast/Toaster` API, `Card`, `EmptyState`, `Skeleton/Spinner`, `Kbd`, `Progress`, `Meter`.

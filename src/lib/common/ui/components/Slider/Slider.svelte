@@ -49,24 +49,28 @@
       position: relative;
       flex: 1;
       height: 6px;
-      border-radius: 999px;
+      border-radius: var(--radius-full);
       background: var(--border-strong);
       overflow: hidden;
     }
     :global(.ui-slider__range) {
       position: absolute;
       height: 100%;
-      background: var(--accent);
-      border-radius: 999px;
+      background: var(--color-primary-solid);
+      border-radius: var(--radius-full);
     }
     :global(.ui-slider__thumb) {
       display: block;
       width: 16px;
       height: 16px;
-      border-radius: 999px;
-      background: var(--accent);
+      border-radius: var(--radius-full);
+      background: var(--color-primary-solid);
       border: 2px solid var(--bg-elevated);
-      box-shadow: 0 1px 4px var(--shadow-color);
+      box-shadow: var(--shadow-1);
+    }
+    :global(.ui-slider__thumb:focus-visible) {
+      outline: var(--focus-ring-width) solid var(--focus-ring-color);
+      outline-offset: var(--focus-ring-offset);
     }
   }
 </style>

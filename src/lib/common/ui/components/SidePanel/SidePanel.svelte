@@ -20,23 +20,23 @@
     :global(.ui-side-panel) {
       min-block-size: 0;
       overflow: auto;
-      padding: 16px;
+      padding: var(--space-2);
       background: var(--bg-elevated);
       display: grid;
-      gap: 10px;
+      gap: var(--space-1);
       align-content: start;
     }
     :global(.ui-side-panel--right) {
-      border-inline-start: 1px solid var(--border);
+      border-inline-start: var(--border-w) solid var(--border);
     }
     :global(.ui-side-panel--left) {
-      border-inline-end: 1px solid var(--border);
+      border-inline-end: var(--border-w) solid var(--border);
     }
     @container (max-width: 900px) {
       :global(.ui-side-panel--right),
       :global(.ui-side-panel--left) {
         border-inline: 0;
-        border-top: 1px solid var(--border);
+        border-top: var(--border-w) solid var(--border);
         max-block-size: min(38vh, 280px);
       }
     }

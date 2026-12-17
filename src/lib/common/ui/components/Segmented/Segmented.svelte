@@ -52,24 +52,24 @@
       gap: 2px;
       padding: 3px;
       background: var(--bg-muted);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius-md);
       flex-wrap: nowrap;
     }
     :global(.ui-segmented__trigger) {
       white-space: nowrap;
       font: inherit;
-      font-size: 13px;
-      font-weight: 500;
+      font-size: var(--text-sm);
+      font-weight: var(--weight-medium);
       color: var(--text-muted);
       background: transparent;
-      border: 1px solid transparent;
-      border-radius: 7px;
+      border: var(--border-w) solid transparent;
+      border-radius: var(--radius-sm);
       min-height: 32px;
-      padding: 0 12px;
+      padding: 0 var(--control-px-sm);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: var(--space-05);
       cursor: pointer;
     }
     :global(.ui-segmented__trigger:hover) {
@@ -78,13 +78,13 @@
     :global(.ui-segmented__trigger[data-state='active']) {
       background: var(--bg-elevated);
       color: var(--text);
-      border-color: var(--focus);
-      box-shadow: 0 1px 2px var(--shadow-color);
-      font-weight: 600;
+      border-color: var(--focus-ring-color);
+      box-shadow: var(--shadow-1);
+      font-weight: var(--weight-semibold);
     }
     :global(.ui-segmented__trigger:focus-visible) {
-      outline: 2px solid var(--focus);
-      outline-offset: 2px;
+      outline: var(--focus-ring-width) solid var(--focus-ring-color);
+      outline-offset: var(--focus-ring-offset);
     }
   }
 </style>

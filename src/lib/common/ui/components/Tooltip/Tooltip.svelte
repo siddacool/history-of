@@ -32,14 +32,14 @@
       display: inline-flex;
     }
     :global(.ui-tooltip__content) {
-      z-index: 90;
+      z-index: var(--z-tooltip);
       background: var(--text);
       color: var(--bg);
-      font-size: 12px;
-      font-weight: 500;
+      font-size: var(--text-xs);
+      font-weight: var(--weight-medium);
       padding: 6px 9px;
-      border-radius: 6px;
-      box-shadow: 0 4px 12px var(--shadow-color);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-2);
       max-width: 260px;
     }
   }
