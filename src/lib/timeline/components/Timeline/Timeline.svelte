@@ -1242,11 +1242,11 @@
       max-height: min(42vh, 420px);
       overflow: auto;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius-lg);
       background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
       backdrop-filter: blur(8px);
       box-shadow: 0 8px 24px var(--shadow-color);
-      z-index: 30;
+      z-index: var(--z-overlay);
     }
     .hv-timeline__list-toggle-row {
       display: flex;

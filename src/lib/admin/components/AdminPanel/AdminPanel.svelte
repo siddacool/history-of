@@ -1333,7 +1333,7 @@
     .admin-topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: var(--z-sticky);
       background: color-mix(in srgb, var(--bg-subtle) 94%, transparent);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
@@ -1567,7 +1567,7 @@
     gap: 4px;
   }
   .admin-stat__value {
-    font-size: 20px;
+    font-size: var(--text-xl);
     font-weight: 700;
     color: var(--text);
     font-variant-numeric: tabular-nums;

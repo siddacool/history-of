@@ -102,7 +102,7 @@
       color: var(--text-muted);
     }
     :global(.ui-combobox__content) {
-      z-index: 50;
+      z-index: var(--z-dropdown);
       background: #fffdf9;
       border: 1px solid #d8cfbf;
       border-radius: var(--radius-md);

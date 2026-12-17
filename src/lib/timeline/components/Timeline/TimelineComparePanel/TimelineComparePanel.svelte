@@ -419,7 +419,7 @@
     }
     .compare-panel__title {
       margin: 0;
-      font-size: 20px;
+      font-size: var(--text-xl);
       line-height: 1.2;
       font-weight: 800;
       color: var(--text);

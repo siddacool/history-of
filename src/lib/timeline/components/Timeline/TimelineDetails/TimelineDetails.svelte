@@ -329,7 +329,7 @@
     }
     .timeline-details__body {
       margin: 0;
-      font-size: 15px;
+      font-size: var(--text-md);
       line-height: 1.6;
       color: var(--text);
       white-space: pre-wrap;
@@ -353,7 +353,7 @@
     }
     .timeline-details__section-label {
       margin: 0;
-      font-size: 11px;
+      font-size: var(--text-2xs);
       font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
@@ -370,7 +370,7 @@
       width: 100%;
       padding: 10px 10px;
       border: 1px solid var(--border-subtle);
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       background: transparent;
       color: inherit;
       font: inherit;
@@ -434,7 +434,7 @@
         width: min(750px, calc(100% - 24px));
         height: min(56dvh, 440px);
         max-inline-size: none;
-        z-index: 20;
+        z-index: var(--z-sticky);
       }
     }
   }

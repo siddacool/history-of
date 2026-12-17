@@ -150,7 +150,7 @@
       width: min(100%, 460px);
       padding: 0 12px;
       border: 1px solid var(--border-strong);
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       background: var(--bg-elevated);
       color: var(--text);
       font: inherit;
@@ -174,7 +174,7 @@
       flex: 1;
       min-width: 0;
       text-align: left;
-      font-size: 14px;
+      font-size: var(--text-md);
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;

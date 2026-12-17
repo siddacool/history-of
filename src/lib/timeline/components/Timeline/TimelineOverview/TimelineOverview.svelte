@@ -132,7 +132,7 @@
       gap: var(--space-1);
       padding: 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius-lg);
       background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
       box-shadow: 0 4px 14px var(--shadow-color);
       backdrop-filter: blur(8px);

@@ -372,7 +372,7 @@
       inset: 0;
       background: var(--overlay);
       backdrop-filter: blur(2px);
-      z-index: 40;
+      z-index: var(--z-modal);
     }
 
     :global(.event-dialog) {
@@ -401,7 +401,7 @@
 
     :global(.event-dialog__title) {
       margin: 0;
-      font-size: 24px;
+      font-size: var(--text-2xl);
       color: var(--text);
       font-weight: 600;
     }
@@ -458,7 +458,7 @@
     max-width: none;
     max-height: none;
     overflow: visible;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     box-shadow: none;
     z-index: 1;
   }
