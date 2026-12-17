@@ -25,11 +25,11 @@
   @layer components {
     .toast-host {
       position: fixed;
-      top: 16px;
-      right: 16px;
-      z-index: 1000;
+      top: var(--space-2);
+      right: var(--space-2);
+      z-index: var(--z-toast);
       display: grid;
-      gap: 10px;
+      gap: var(--space-1);
       width: min(360px, calc(100vw - 32px));
       pointer-events: none;
     }
@@ -38,13 +38,13 @@
       display: flex;
       align-items: start;
       justify-content: space-between;
-      gap: 10px;
+      gap: var(--space-1);
       padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      border: var(--border-w) solid var(--border);
       background: var(--bg-elevated);
       color: var(--text);
-      box-shadow: 0 8px 24px var(--shadow-color);
+      box-shadow: var(--shadow-2);
     }
     .toast-host__item[data-kind='success'] {
       border-color: var(--success-border);
@@ -58,8 +58,8 @@
     }
     .toast-host__message {
       margin: 0;
-      font-size: 13px;
-      line-height: 1.4;
+      font-size: var(--text-sm);
+      line-height: var(--leading-normal);
     }
     .toast-host__dismiss {
       border: 0;
