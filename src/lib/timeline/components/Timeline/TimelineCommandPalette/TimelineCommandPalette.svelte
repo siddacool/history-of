@@ -1,7 +1,7 @@
 ﻿<script lang="ts">
-  import { Command, Dialog } from 'bits-ui';
-  import Icon from '#lib/common/ui/components/icons/Icon.svelte';
-  import Kbd from '#lib/common/ui/components/Kbd/Kbd.svelte';
+  import CommandPalette, {
+    type CommandPaletteItem,
+  } from '#lib/common/ui/components/CommandPalette/CommandPalette.svelte';
 
   interface PaletteItem {
     kind: 'point' | 'era';
@@ -29,206 +29,23 @@
     ariaLabel = 'Search timeline',
     emptyText = 'No matching events or eras.',
   }: Props = $props();
-  let value = $state('');
 
-  $effect(() => {
-    if (open) value = '';
-  });
+  const paletteItems = $derived<CommandPaletteItem[]>(
+    items.map((i) => ({ ...i, group: i.kind === 'era' ? 'Eras' : 'Events' })),
+  );
 
-  const eras = $derived(items.filter((i) => i.kind === 'era'));
-  const points = $derived(items.filter((i) => i.kind === 'point'));
-
-  function pick(item: PaletteItem) {
-    onSelect(item);
-    onOpenChange(false);
+  function handleSelect(item: CommandPaletteItem) {
+    const original = items.find((i) => i.kind === item.kind && i.id === item.id);
+    if (original) onSelect(original);
   }
 </script>
 
-<Dialog.Root {open} {onOpenChange}>
-  <Dialog.Portal>
-    <Dialog.Overlay class="hv-command__overlay" />
-    <Dialog.Content class="hv-command__content" aria-label={ariaLabel}>
-      <Command.Root class="hv-command" shouldFilter={true}>
-        <div class="hv-command__input-wrap">
-          <span class="hv-command__search-icon"><Icon role="search" size={16} /></span>
-          <Command.Input class="hv-command__input" {placeholder} bind:value autofocus />
-          <Kbd>Esc</Kbd>
-        </div>
-        <Command.List class="hv-command__list">
-          <Command.Empty class="hv-command__empty">{emptyText}</Command.Empty>
-          {#if eras.length > 0}
-            <Command.Group>
-              <Command.GroupHeading class="hv-command__heading">Eras</Command.GroupHeading>
-              <Command.GroupItems>
-                {#each eras as item (item.kind + ':' + item.id)}
-                  <Command.Item
-                    class="hv-command__item"
-                    value={`${item.label} ${item.meta} ${item.id}`}
-                    onSelect={() => pick(item)}
-                  >
-                    <span class="hv-command__mark is-era" aria-hidden="true"></span>
-                    <span class="hv-command__main">
-                      <span class="hv-command__label">{item.label}</span>
-                      <span class="hv-command__meta">{item.meta}</span>
-                    </span>
-                    <span class="hv-command__kind">Era</span>
-                  </Command.Item>
-                {/each}
-              </Command.GroupItems>
-            </Command.Group>
-          {/if}
-          {#if points.length > 0}
-            <Command.Group>
-              <Command.GroupHeading class="hv-command__heading">Events</Command.GroupHeading>
-              <Command.GroupItems>
-                {#each points as item (item.kind + ':' + item.id)}
-                  <Command.Item
-                    class="hv-command__item"
-                    value={`${item.label} ${item.meta} ${item.id}`}
-                    onSelect={() => pick(item)}
-                  >
-                    <span class="hv-command__mark" aria-hidden="true"></span>
-                    <span class="hv-command__main">
-                      <span class="hv-command__label">{item.label}</span>
-                      <span class="hv-command__meta">{item.meta}</span>
-                    </span>
-                    <span class="hv-command__kind">Event</span>
-                  </Command.Item>
-                {/each}
-              </Command.GroupItems>
-            </Command.Group>
-          {/if}
-        </Command.List>
-      </Command.Root>
-    </Dialog.Content>
-  </Dialog.Portal>
-</Dialog.Root>
-
-<style lang="scss">
-  @layer components {
-    :global(.hv-command__overlay) {
-      position: fixed;
-      inset: 0;
-      background: color-mix(in srgb, var(--bg) 35%, black 25%);
-      z-index: var(--z-overlay);
-    }
-    :global(.hv-command__content) {
-      position: fixed;
-      left: 50%;
-      top: min(12vh, 96px);
-      transform: translateX(-50%);
-      width: min(640px, calc(100vw - 24px));
-      z-index: var(--z-modal);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
-      box-shadow: 0 16px 48px var(--shadow-color-strong);
-      overflow: hidden;
-    }
-    :global(.hv-command) {
-      display: grid;
-    }
-    .hv-command__input-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .hv-command__search-icon {
-      color: var(--text-muted);
-      display: inline-flex;
-      flex: none;
-    }
-    :global(.hv-command__input) {
-      width: 100%;
-      border: 0;
-      outline: none;
-      background: transparent;
-      color: var(--text);
-      font: inherit;
-      font-size: var(--text-md);
-      min-width: 0;
-    }
-    :global(.hv-command__input::placeholder) {
-      color: var(--text-muted);
-    }
-
-    :global(.hv-command__list) {
-      max-height: min(60vh, 420px);
-      overflow: auto;
-      padding: 8px;
-    }
-    :global(.hv-command__empty) {
-      padding: 18px 12px;
-      color: var(--text-muted);
-      font-size: var(--text-sm);
-      text-align: center;
-    }
-    :global(.hv-command__heading) {
-      padding: 8px 10px 6px;
-      font-size: var(--text-2xs);
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    :global(.hv-command__item) {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      padding: 9px 10px;
-      border: 0;
-      border-radius: var(--radius-md);
-      background: transparent;
-      color: inherit;
-      text-align: left;
-      cursor: pointer;
-      font: inherit;
-    }
-    :global(.hv-command__item[data-selected]) {
-      background: var(--bg-ui-hover);
-    }
-    :global(.hv-command__item:active) {
-      background: var(--bg-ui-active);
-    }
-    .hv-command__mark {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--timeline-event-color);
-      flex: none;
-    }
-    .hv-command__mark.is-era {
-      border-radius: 3px;
-      background: var(--timeline-era-color);
-    }
-    .hv-command__main {
-      min-width: 0;
-      display: grid;
-      gap: 2px;
-      flex: 1;
-    }
-    .hv-command__label {
-      font-size: var(--text-sm);
-      font-weight: 500;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .hv-command__meta {
-      font-size: var(--text-2xs);
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .hv-command__kind {
-      font-size: var(--text-2xs);
-      color: var(--text-subtle);
-      flex: none;
-    }
-  }
-</style>
+<CommandPalette
+  {open}
+  {onOpenChange}
+  items={paletteItems}
+  onSelect={handleSelect}
+  {placeholder}
+  {ariaLabel}
+  {emptyText}
+/>
