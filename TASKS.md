@@ -174,17 +174,17 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
   - [x] Build/reconcile: `Field`, `Input/TextField`, `Textarea`, `SearchInput`, `Checkbox` (Bits UI), `RadioGroup` (Bits UI), `Switch` (tokenized sizes/states/invalid/help).
   - [x] Reused existing `SearchInput`/`Switch` groundwork and tokenized them.
 
-- [~] **UI-4. Overlay/selection primitives**
+- [~] **UI-4. Overlay/selection primitives** (CommandPalette wrapper added)
   - [x] Reconciled existing `Modal`/`Select`/`Tooltip`/`Segmented`/`Separator`/`SidePanel`/`Slider` to semantic tokens + z-index/focus.
   - [x] Added `Dialog` wrapper, `Popover`, `DropdownMenu`, `Tabs` wrapper (tokenized, Bits UI).
   - [ ] Remaining: consolidate Modal usages to Dialog over time; add `Command` palette wrapper.
 
-- [~] **UI-5. Feedback/display primitives**
+- [~] **UI-5. Feedback/display primitives** (Toast UI component added)
   - [x] Added: `Badge`, `Alert`, `Spinner`, `Kbd`, `Card`, `EmptyState`, `Progress`, `Meter` (tokenized, intent/size variants).
   - [x] Wired `Meter` into compare panel years-ago/gap visualization.
   - [ ] Remaining: `Chip/Tag` interactions, `Toast/Toaster` UI component API (logic exists), `Skeleton`.
 
-- [~] **UI-5b. Table primitives (Radix-style + TanStack)**
+- [~] **UI-5b. Table primitives (Radix-style + TanStack)** (Table family + ResizableHeaderCell primitive added; admin wiring still pending)
   - [x] Added basic tokenized `Table` wrapper primitive (scroll container, sticky header styling, row hover) for simple tables.
   - [ ] Add full `Table` family (`Root/Header/Body/Row/Cell/ColumnHeaderCell/RowHeaderCell`) + `size`/`variant` props.
   - [ ] Add virtualized table pattern (TanStack Virtual, already used) and TanStack Table for headless sorting/selection/state when needed.
@@ -611,4 +611,5 @@ Goal: make /admin a real admin workspace. Default editor is a **separate page** 
   - Storybook/demo site, docs, migration guide.
   - Unit tests (layout/scale/date adapters) + visual/e2e smoke tests.
   - Semver/changelogs, license, npm publish workflow.
+
 
