@@ -36,6 +36,7 @@
     readTimelineThemeFromCss,
     renderTimeline,
   } from '../../logic/canvas';
+  import { prefersReducedMotionNow as prefersReducedMotionNowFn } from '../../logic/timeline-motion';
   import {
     PADDING_X,
     VERTICAL_BOTTOM,
@@ -470,13 +471,8 @@
     else zoomOut();
   }
 
-  function prefersReducedMotionNow(): boolean {
-    if (typeof window === 'undefined') return false;
-    const pref = document.documentElement.dataset.motion;
-    if (pref === 'reduce') return true;
-    if (pref === 'full') return false;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }
+  // motion preference delegated to timeline-motion logic
+  const prefersReducedMotionNow = prefersReducedMotionNowFn;
 
   function animateTransformTo(target: ZoomTransform): void {
     if (!canvas || !zoomBehavior) return;
