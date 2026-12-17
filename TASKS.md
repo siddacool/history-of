@@ -178,14 +178,15 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
   - [x] Reconciled existing `Modal`/`Select`/`Tooltip`/`Segmented`/`Separator`/`SidePanel`/`Slider` to semantic tokens + z-index/focus.
   - [ ] Consolidate `Dialog` naming/wrapper over Modal; add `Popover`, `DropdownMenu`, `Tabs` wrapper, `Command` palette wrapper.
 
-- [ ] **UI-5. Feedback/display primitives**
-  - [ ] Add as needed: `Badge/Chip/Tag`, `Alert/InlineNotice`, `Toast/Toaster` API, `Card`, `EmptyState`, `Skeleton/Spinner`, `Kbd`, `Progress`, `Meter`.
-  - [ ] Use `Meter` for compare-card year/age/gap visualization where appropriate.
+- [~] **UI-5. Feedback/display primitives**
+  - [x] Added: `Badge`, `Alert`, `Spinner`, `Kbd`, `Card`, `EmptyState`, `Progress`, `Meter` (tokenized, intent/size variants).
+  - [ ] Remaining: `Chip/Tag` interactions, `Toast/Toaster` UI component API (logic exists), `Skeleton`; wire `Meter` into compare-card year/age/gap visualization.
 
-- [ ] **UI-5b. Table primitives (Radix-style + TanStack)**
-  - [ ] Add `Table` family (`Root/Header/Body/Row/Cell/ColumnHeaderCell/RowHeaderCell`) with token-driven styling; Radix Themes reference for structure/props (`size`, `variant=ghost|surface`).
-  - [ ] Support simple non-virtual tables first; add virtualized table pattern using TanStack Virtual (`@tanstack/svelte-virtual`, already used) and TanStack Table (`@tanstack/svelte-table`) for headless sorting/selection/state when needed.
-  - [ ] **Resizable columns** (MUI Data Table/DataGrid-style UX reference): drag handle on header cells, min/max widths, sensible defaults; use TanStack Table column-sizing APIs when using TanStack Table.
+- [~] **UI-5b. Table primitives (Radix-style + TanStack)**
+  - [x] Added basic tokenized `Table` wrapper primitive (scroll container, sticky header styling, row hover) for simple tables.
+  - [ ] Add full `Table` family (`Root/Header/Body/Row/Cell/ColumnHeaderCell/RowHeaderCell`) + `size`/`variant` props.
+  - [ ] Add virtualized table pattern (TanStack Virtual, already used) and TanStack Table for headless sorting/selection/state when needed.
+  - [ ] **Resizable columns** (MUI Data Table/DataGrid-style UX reference): drag handle, min/max widths, TanStack Table column-sizing APIs.
   - [ ] Use for admin lists (events/eras) and compare-card tables during UI-6/UI-7 migration; keep semantics/a11y (table/th/scope/row headers).
 
 - [ ] **UI-6. Audit + migrate Admin**
