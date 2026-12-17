@@ -41,24 +41,25 @@
       flex-wrap: wrap;
     }
     .admin-tabs__trigger {
-      border: 1px solid var(--border-strong);
+      border: var(--border-w) solid var(--border-strong);
       background: var(--bg-elevated);
       color: var(--text);
-      border-radius: 999px;
+      border-radius: var(--radius-full);
       padding: 10px 14px;
       font: inherit;
-      font-size: 13px;
+      font-size: var(--text-sm);
       cursor: pointer;
       text-decoration: none;
     }
     .admin-tabs__trigger[data-active='true'] {
-      background: var(--bg-muted);
-      font-weight: 600;
+      background: var(--bg-ui-active);
+      font-weight: var(--weight-semibold);
+      border-color: var(--focus-ring-color);
     }
     .admin-tabs__count,
     .admin-tabs__dirty {
       margin-inline-start: 6px;
-      font-size: 11px;
+      font-size: var(--text-xs);
       color: var(--text-muted);
     }
   }

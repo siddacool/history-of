@@ -190,9 +190,9 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
   - [ ] **Resizable columns** (MUI Data Table/DataGrid-style UX reference): drag handle, min/max widths, TanStack Table column-sizing APIs.
   - [ ] Use for admin lists (events/eras) and compare-card tables during UI-6/UI-7 migration; keep semantics/a11y (table/th/scope/row headers).
 
-- [ ] **UI-6. Audit + migrate Admin**
-  - [ ] Inventory raw controls/ad-hoc styles in `src/lib/admin/components/*`; replace with shared primitives.
-  - [ ] Behavior-preserving migration (save/validation/keyboard flows unchanged).
+- [~] **UI-6. Audit + migrate Admin**
+  - [x] Started migration: `AdminToolbar` now uses shared `SearchInput`/`Checkbox`/`Select` primitives; `AdminTabs` tokenized.
+  - [ ] Inventory/migrate remaining raw controls/ad-hoc styles in `src/lib/admin/components/*` (tables, dialogs, data actions, editor fields) behavior-preservingly.
 
 - [ ] **UI-7. Audit + migrate Timeline**
   - [ ] Inventory raw controls/ad-hoc styles in `src/lib/timeline/components/*` and timeline route UI; replace with shared primitives.

@@ -1,8 +1,9 @@
 <script lang="ts">
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
-  import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
   import Select from '#lib/common/ui/components/Select/Select.svelte';
+  import SearchInput from '#lib/common/ui/components/SearchInput/SearchInput.svelte';
+  import Checkbox from '#lib/common/ui/components/Checkbox/Checkbox.svelte';
   interface Props {
     search?: string;
     activeTab: 'points' | 'eras';
@@ -65,22 +66,14 @@
 
 <div class="admin-toolbar">
   <div class="admin-toolbar__left">
-    <label class="admin-toolbar__search">
-      <span>Search</span>
-      <div class="admin-toolbar__search-wrap">
-        <input
-          type="search"
-          bind:value={search}
-          placeholder="Search title, description, date, tag..."
-          class="admin-toolbar__search-input"
-        />
-        {#if search}
-          <IconButton label="Clear search" size="sm" variant="ghost" onclick={() => (search = '')}>
-            <Icon name="close" size={14} />
-          </IconButton>
-        {/if}
-      </div>
-    </label>
+    <div class="admin-toolbar__search">
+      <span class="admin-toolbar__label">Search</span>
+      <SearchInput
+        bind:value={search}
+        placeholder="Search title, description, date, tag..."
+        label="Search admin items"
+      />
+    </div>
     <div class="admin-toolbar__filters" aria-label="Filters">
       <div class="admin-toolbar__sort">
         <span class="admin-toolbar__sort-label">Sort</span>
@@ -100,21 +93,11 @@
           onValueChange={(v) => onSortDirChange?.(v as 'asc' | 'desc')}
         />
       </div>
-      <label class="admin-filter">
-        <input type="checkbox" bind:checked={filterImportant} /> Important
-      </label>
-      <label class="admin-filter">
-        <input type="checkbox" bind:checked={filterBookmarked} /> Bookmarked
-      </label>
-      <label class="admin-filter">
-        <input type="checkbox" bind:checked={filterHasLink} /> Has link
-      </label>
-      <label class="admin-filter">
-        <input type="checkbox" bind:checked={filterHasTags} /> Has tags
-      </label>
-      <label class="admin-filter">
-        <input type="checkbox" bind:checked={filterUnsavedOnly} /> Unsaved only
-      </label>
+      <Checkbox bind:checked={filterImportant} label="Important" />
+      <Checkbox bind:checked={filterBookmarked} label="Bookmarked" />
+      <Checkbox bind:checked={filterHasLink} label="Has link" />
+      <Checkbox bind:checked={filterHasTags} label="Has tags" />
+      <Checkbox bind:checked={filterUnsavedOnly} label="Unsaved only" />
     </div>
   </div>
   <div class="admin-toolbar__actions">
@@ -161,34 +144,12 @@
     .admin-toolbar__search {
       display: grid;
       gap: 4px;
-      font-size: 13px;
-      color: var(--text-muted);
       min-inline-size: min(320px, 100%);
     }
-    .admin-toolbar__search-wrap {
-      display: flex;
-      align-items: center;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      background: var(--bg-elevated);
-      padding-right: 6px;
-    }
-    .admin-toolbar__search-input {
-      flex: 1;
-      min-width: 0;
-      border: 0;
-      padding: 10px 12px;
-      font: inherit;
-      font-size: 14px;
-      color: var(--text);
-      background: transparent;
-      outline: none;
-    }
-    .admin-toolbar__search-input::-webkit-search-cancel-button,
-    .admin-toolbar__search-input::-webkit-search-decoration {
-      -webkit-appearance: none;
-      appearance: none;
-      display: none;
+    .admin-toolbar__label,
+    .admin-toolbar__sort-label {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
     }
     .admin-toolbar__filters {
       display: flex;
@@ -196,16 +157,11 @@
       gap: 8px 12px;
       align-items: center;
     }
-    .admin-filter {
+    .admin-toolbar__sort {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--text-muted);
-      cursor: pointer;
-    }
-    .admin-filter input {
-      margin: 0;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .admin-toolbar__actions {
       display: flex;
