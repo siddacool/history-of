@@ -67,6 +67,7 @@
     fmtDateTime,
   } from '#lib/admin/logic/admin-io.ts';
   import { toggleAllIds, toggleSelectedId } from '#lib/admin/logic/admin-selection.ts';
+  import { AdminHistory, type HistoryEntry } from '#lib/admin/logic/admin-history.ts';
 
   let {
     initialTimeline,
@@ -117,43 +118,34 @@
   // draft restored flag omitted
   let selectedPointIds = $state<string[]>([]);
   let selectedEraIds = $state<string[]>([]);
-  type HistoryEntry = { pointEvents: PointEvent[]; eras: EraEvent[] };
-  let undoStack: HistoryEntry[] = [];
-  let redoStack: HistoryEntry[] = [];
+  const history = new AdminHistory();
   let canUndo = $state(false);
   let canRedo = $state(false);
 
   function syncHistoryFlags(): void {
-    canUndo = undoStack.length > 0;
-    canRedo = redoStack.length > 0;
+    canUndo = history.canUndo;
+    canRedo = history.canRedo;
   }
-  function pushHistory(): void {
-    undoStack.push({
+  function snapshotHistory(): HistoryEntry {
+    return {
       pointEvents: structuredClone($state.snapshot(pointEvents)),
       eras: structuredClone($state.snapshot(eras)),
-    });
-    if (undoStack.length > 50) undoStack.shift();
-    redoStack = [];
+    };
+  }
+  function pushHistory(): void {
+    history.push(snapshotHistory());
     syncHistoryFlags();
   }
   function undo(): void {
-    const prev = undoStack.pop();
+    const prev = history.undo(snapshotHistory());
     if (!prev) return;
-    redoStack.push({
-      pointEvents: structuredClone($state.snapshot(pointEvents)),
-      eras: structuredClone($state.snapshot(eras)),
-    });
     pointEvents = structuredClone(prev.pointEvents);
     eras = structuredClone(prev.eras);
     syncHistoryFlags();
   }
   function redo(): void {
-    const next = redoStack.pop();
+    const next = history.redo(snapshotHistory());
     if (!next) return;
-    undoStack.push({
-      pointEvents: structuredClone($state.snapshot(pointEvents)),
-      eras: structuredClone($state.snapshot(eras)),
-    });
     pointEvents = structuredClone(next.pointEvents);
     eras = structuredClone(next.eras);
     syncHistoryFlags();
