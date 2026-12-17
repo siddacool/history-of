@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
   import { Combobox } from 'bits-ui';
 
   export interface ComboboxItem {
@@ -51,7 +51,7 @@
       aria-label={ariaLabel}
       oninput={(e) => (searchValue = e.currentTarget.value)}
     />
-    <Combobox.Trigger class="ui-combobox__trigger" aria-label="Open options">▾</Combobox.Trigger>
+    <Combobox.Trigger class="ui-combobox__trigger" aria-label="Open options">â–¾</Combobox.Trigger>
   </div>
   <Combobox.Portal>
     <Combobox.Content class="ui-combobox__content" sideOffset={6}>
@@ -77,7 +77,7 @@
       display: flex;
       align-items: center;
       border: 1px solid #b9ac99;
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       background: rgba(255, 250, 242, 0.96);
       overflow: hidden;
     }
@@ -89,7 +89,7 @@
       background: transparent;
       padding: 10px 12px;
       font: inherit;
-      font-size: 13px;
+      font-size: var(--text-sm);
       color: var(--text);
     }
     :global(.ui-combobox__trigger) {
@@ -105,7 +105,7 @@
       z-index: 50;
       background: #fffdf9;
       border: 1px solid #d8cfbf;
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       padding: 4px;
       box-shadow: 0 10px 24px rgba(47, 42, 37, 0.12);
       max-height: 280px;
@@ -116,9 +116,9 @@
       display: grid;
       gap: 2px;
       padding: 8px 10px;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      font-size: 13px;
+      font-size: var(--text-sm);
     }
     :global(.ui-combobox__item[data-highlighted]) {
       background: var(--bg-muted);
@@ -128,11 +128,11 @@
     }
     .ui-combobox__item-desc {
       color: var(--text-faint);
-      font-size: 12px;
+      font-size: var(--text-xs);
     }
     .ui-combobox__empty {
       padding: 10px;
-      font-size: 13px;
+      font-size: var(--text-sm);
       color: var(--text-faint);
     }
   }
