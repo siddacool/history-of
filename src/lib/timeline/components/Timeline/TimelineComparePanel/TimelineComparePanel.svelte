@@ -5,6 +5,8 @@
   import Meter from '#lib/common/ui/components/Meter/Meter.svelte';
   import { formatIsoToDisplayDateTime } from '#lib/events';
   import type { EraEvent, PointEvent } from '#lib/events';
+  import ComparePanelHeader from '../ComparePanelHeader/ComparePanelHeader.svelte';
+  import ComparePanelToolbar from '../ComparePanelToolbar/ComparePanelToolbar.svelte';
   import {
     COMPARE_PREFS_KEY,
     compareColDefs,
@@ -155,40 +157,8 @@
 </script>
 
 <section class="compare-panel" aria-label="Compare items" style="--compare-max:1100px">
-  <header class="compare-panel__header">
-    <div class="compare-panel__heading">
-      <p class="compare-panel__eyebrow">Compare</p>
-      <h2 class="compare-panel__title">{rows.length} selected</h2>
-    </div>
-    <div class="compare-panel__header-actions">
-      {#if onRequestAdd}
-        <Button size="sm" variant="ghost" onclick={onRequestAdd}>
-          <Icon name="plus" size={15} />Add event
-        </Button>
-      {/if}
-      {#if onFit}
-        <Button size="sm" variant="ghost" onclick={onFit}><Icon role="fit" size={15} />Fit</Button>
-      {/if}
-      <IconButton label="Close compare" variant="ghost" onclick={onClose}>
-        <Icon role="close" />
-      </IconButton>
-    </div>
-  </header>
-
-  <div class="compare-panel__toolbar">
-    <div class="compare-panel__cols" aria-label="Show columns">
-      {#each colDefs as col (col.key)}
-        <button
-          type="button"
-          class="compare-panel__col-toggle"
-          aria-pressed={visibleCols[col.key]}
-          onclick={() => toggleCol(col.key)}
-        >
-          {col.label}
-        </button>
-      {/each}
-    </div>
-  </div>
+  <ComparePanelHeader count={rows.length} {onRequestAdd} {onFit} {onClose} />
+  <ComparePanelToolbar {colDefs} {visibleCols} onToggle={toggleCol} />
 
   <div class="compare-panel__body">
     {#if rows.length === 0}
@@ -367,44 +337,9 @@
       backdrop-filter: blur(8px);
       overflow: hidden;
     }
-    .compare-panel__header {
-      flex: none;
-      display: flex;
-      align-items: flex-start;
-      gap: var(--space-1);
-      padding: 16px 18px 10px;
-    }
     .compare-panel__heading {
       min-width: 0;
       flex: 1;
-    }
-    .compare-panel__eyebrow {
-      margin: 0 0 2px;
-      font-size: var(--text-xs);
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-    .compare-panel__title {
-      margin: 0;
-      font-size: var(--text-xl);
-      line-height: 1.2;
-      font-weight: 800;
-      color: var(--text);
-      letter-spacing: -0.01em;
-    }
-    .compare-panel__header-actions {
-      display: flex;
-      align-items: center;
-      gap: var(--space-1);
-      flex: none;
-    }
-
-    .compare-panel__toolbar {
-      flex: none;
-      display: grid;
-      gap: var(--space-1);
-      padding: 0 18px 12px;
-      border-bottom: 1px solid var(--border-subtle);
     }
     .compare-panel__add-search {
       width: 100%;
@@ -427,32 +362,8 @@
     .compare-panel__add-item:hover {
       background: var(--bg-ui-hover);
     }
-
-    .compare-panel__cols {
-      display: flex;
-      align-items: center;
-      gap: var(--space-1);
-      flex-wrap: wrap;
-    }
-    .compare-panel__col-toggle {
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text-muted);
-      font: inherit;
-      font-size: var(--text-sm);
-      font-weight: 600;
-      line-height: 1;
-      padding: 8px 12px;
-      border-radius: var(--radius-full);
-      cursor: pointer;
-    }
     .compare-panel__col-toggle:hover {
       background: var(--bg-ui-hover);
-      color: var(--text);
-    }
-    .compare-panel__col-toggle[aria-pressed='true'] {
-      background: color-mix(in srgb, var(--amber-4, #ffe7b3) 75%, var(--bg-elevated));
-      border-color: color-mix(in srgb, var(--amber-7, #e0a458) 35%, transparent);
       color: var(--text);
     }
 
@@ -660,12 +571,6 @@
     @media (max-width: 700px) {
       .compare-panel {
         height: min(78dvh, 720px);
-      }
-      .compare-panel__header {
-        padding: 14px 14px 10px;
-      }
-      .compare-panel__toolbar {
-        padding: 0 14px 12px;
       }
       .compare-table th,
       .compare-table td {
