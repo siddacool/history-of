@@ -1,10 +1,9 @@
 ﻿<script lang="ts">
   import Button from '#lib/common/ui/components/Button/Button.svelte';
-  import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
-  import Badge from '#lib/common/ui/components/Badge/Badge.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
   import { formatIsoToDisplayDateTime } from '#lib/events';
   import type { EraEvent, PointEvent } from '#lib/events';
+  import TimelineDetailsHeader from '../TimelineDetailsHeader/TimelineDetailsHeader.svelte';
 
   export interface TimelineDetailsProps {
     selectedPoint: PointEvent | null;
@@ -95,38 +94,16 @@
     onclick={onClose}
   ></button>
   <aside class="timeline-details" aria-label="Selected details">
-    <header class="timeline-details__header">
-      <div class="timeline-details__header-left">
-        {#if titleHidden}
-          <span
-            class={`timeline-details__dot ${selectedEra ? 'is-era' : 'is-event'}`}
-            aria-hidden="true"
-          ></span>
-          <p class="timeline-details__header-title">
-            {selectedPoint?.title ?? selectedEra?.title ?? ''}
-          </p>
-        {:else}
-          <Badge intent={selectedEra ? 'success' : 'primary'} variant="soft" size="sm">
-            {selectedEra ? 'Era' : 'Event'}
-          </Badge>
-        {/if}
-      </div>
-      <div class="timeline-details__nav">
-        {#if onPrev}
-          <IconButton label="Previous" variant="ghost" onclick={onPrev} disabled={!canPrev}>
-            <Icon name="chevron-left" />
-          </IconButton>
-        {/if}
-        {#if onNext}
-          <IconButton label="Next" variant="ghost" onclick={onNext} disabled={!canNext}>
-            <Icon name="chevron-right" />
-          </IconButton>
-        {/if}
-        <IconButton label="Close details" variant="ghost" onclick={onClose}>
-          <Icon role="close" />
-        </IconButton>
-      </div>
-    </header>
+    <TimelineDetailsHeader
+      title={selectedPoint?.title ?? selectedEra?.title ?? ''}
+      isEra={!!selectedEra}
+      {titleHidden}
+      {canPrev}
+      {canNext}
+      {onPrev}
+      {onNext}
+      {onClose}
+    />
 
     <div class="timeline-details__body-scroll" bind:this={bodyEl}>
       <div class="timeline-details__heading">
@@ -250,51 +227,6 @@
       flex-direction: column;
       overflow: hidden;
       backdrop-filter: blur(8px);
-    }
-    .timeline-details__header {
-      flex: 0 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: var(--space-1);
-      padding: 14px var(--space-2);
-      border-bottom: var(--border-w) solid var(--border-subtle);
-      background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
-      min-height: 56px;
-    }
-    .timeline-details__header-left {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-1);
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-    .timeline-details__dot {
-      width: 10px;
-      height: 10px;
-      border-radius: var(--radius-full);
-      flex: none;
-      background: var(--timeline-event-color);
-    }
-    .timeline-details__dot.is-era {
-      border-radius: 2px;
-      background: var(--timeline-era-color);
-    }
-    .timeline-details__header-title {
-      margin: 0;
-      font-size: var(--text-sm);
-      font-weight: 600;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
-    }
-    .timeline-details__nav {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      flex: none;
     }
     .timeline-details__body-scroll {
       flex: 1 1 auto;
