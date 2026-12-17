@@ -211,7 +211,7 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
 
 - [~] **CS-1. Component split audit + refactor** (branch: refactor/component-split-audit)
   - [x] Audit large components and define split plan (docs/component-split-audit.md)
-  - [ ] P0-1 AdminPanel split (logic extraction + markup split)
+  - [~] P0-1 AdminPanel split (logic extraction + markup split) — extracted admin-utils + AdminImportModal
   - [ ] P0-2 Timeline split
   - [ ] P1-1 TimelineComparePanel split
   - [ ] P1-2 EventDialog split
@@ -220,5 +220,6 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
 ## Dropped
 
 - [x] **B1–B4. Timeline quick add/edit** — dropped by product decision (not planned).
+
 
 
