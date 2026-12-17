@@ -265,7 +265,7 @@
     .timeline-details__header-left {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: var(--space-1);
       min-width: 0;
       flex: 1 1 auto;
     }
@@ -300,9 +300,9 @@
       flex: 1 1 auto;
       min-height: 0;
       overflow: auto;
-      padding: 16px;
+      padding: var(--space-2);
       display: grid;
-      gap: 10px;
+      gap: var(--space-1);
       align-content: start;
     }
     .timeline-details__heading {
@@ -348,7 +348,7 @@
     }
     .timeline-details__connections {
       display: grid;
-      gap: 8px;
+      gap: var(--space-1);
       margin-top: 6px;
     }
     .timeline-details__section-label {
@@ -366,7 +366,7 @@
     .timeline-details__connection {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
+      gap: var(--space-1);
       width: 100%;
       padding: 10px 10px;
       border: 1px solid var(--border-subtle);
@@ -410,7 +410,7 @@
     .timeline-details__footer {
       flex: 0 0 auto;
       display: flex;
-      gap: 8px;
+      gap: var(--space-1);
       flex-wrap: wrap;
       align-items: center;
       padding: 12px 16px;

@@ -129,7 +129,7 @@
   @layer components {
     .timeline-overview {
       display: grid;
-      gap: 8px;
+      gap: var(--space-1);
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -141,7 +141,7 @@
     .timeline-overview__labels {
       display: flex;
       justify-content: space-between;
-      gap: 10px;
+      gap: var(--space-1);
       font-size: var(--text-2xs);
       color: var(--text-muted);
       min-width: 0;

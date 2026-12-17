@@ -32,7 +32,7 @@
   @layer components {
     .admin-data-actions {
       display: flex;
-      gap: 8px;
+      gap: var(--space-1);
       flex-wrap: wrap;
       align-items: center;
     }

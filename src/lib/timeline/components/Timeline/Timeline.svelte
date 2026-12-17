@@ -1189,7 +1189,7 @@
       right: 16px;
       bottom: 20px;
       display: grid;
-      gap: 8px;
+      gap: var(--space-1);
       z-index: 6;
       pointer-events: none;
     }
@@ -1205,7 +1205,7 @@
     .hv-timeline__overlay-row {
       display: flex;
       justify-content: flex-end;
-      gap: 8px;
+      gap: var(--space-1);
       align-items: end;
       flex-wrap: wrap;
     }
@@ -1251,7 +1251,7 @@
     .hv-timeline__list-toggle-row {
       display: flex;
       justify-content: flex-end;
-      gap: 8px;
+      gap: var(--space-1);
       padding: 0;
     }
 

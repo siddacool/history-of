@@ -229,7 +229,7 @@
     }
     .admin-table__row {
       display: grid;
-      gap: 10px;
+      gap: var(--space-1);
       align-items: center;
       padding: 8px 12px;
       border-bottom: 1px solid var(--border);
@@ -270,7 +270,7 @@
     .admin-table__cell--title {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: var(--space-1);
       min-width: 0;
     }
     .admin-table__title-text,
@@ -306,7 +306,7 @@
     }
     .admin-table__cell--actions {
       display: flex;
-      gap: 8px;
+      gap: var(--space-1);
       flex-wrap: wrap;
     }
 

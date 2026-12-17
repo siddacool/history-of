@@ -21,7 +21,7 @@
     .timeline-scrubber {
       display: grid;
       grid-template-columns: auto 1fr auto;
-      gap: 10px;
+      gap: var(--space-1);
       align-items: center;
       padding: 8px 16px;
       border-top: 1px solid var(--border);

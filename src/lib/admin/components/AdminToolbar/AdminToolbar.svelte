@@ -130,7 +130,7 @@
   @layer components {
     .admin-toolbar {
       display: flex;
-      gap: 12px;
+      gap: var(--space-1-5);
       align-items: end;
       justify-content: space-between;
       flex-wrap: wrap;
@@ -138,7 +138,7 @@
     }
     .admin-toolbar__left {
       display: grid;
-      gap: 10px;
+      gap: var(--space-1);
       min-width: 0;
     }
     .admin-toolbar__search {
@@ -160,12 +160,12 @@
     .admin-toolbar__sort {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: var(--space-1);
       flex-wrap: wrap;
     }
     .admin-toolbar__actions {
       display: flex;
-      gap: 8px;
+      gap: var(--space-1);
       align-items: center;
       flex-wrap: wrap;
     }

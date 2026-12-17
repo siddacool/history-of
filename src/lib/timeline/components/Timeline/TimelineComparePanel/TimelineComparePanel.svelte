@@ -404,7 +404,7 @@
       flex: none;
       display: flex;
       align-items: flex-start;
-      gap: 10px;
+      gap: var(--space-1);
       padding: 16px 18px 10px;
     }
     .compare-panel__heading {
@@ -428,14 +428,14 @@
     .compare-panel__header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: var(--space-1);
       flex: none;
     }
 
     .compare-panel__toolbar {
       flex: none;
       display: grid;
-      gap: 10px;
+      gap: var(--space-1);
       padding: 0 18px 12px;
       border-bottom: 1px solid var(--border-subtle);
     }
@@ -446,7 +446,7 @@
       width: 100%;
       display: grid;
       grid-template-columns: auto 1fr auto;
-      gap: 12px;
+      gap: var(--space-1-5);
       align-items: center;
       padding: 9px 10px;
       border: 0;
@@ -464,7 +464,7 @@
     .compare-panel__cols {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: var(--space-1);
       flex-wrap: wrap;
     }
     .compare-panel__col-toggle {
@@ -560,7 +560,7 @@
 
     .compare-table__name-main {
       display: grid;
-      gap: 8px;
+      gap: var(--space-1);
       align-content: start;
     }
     .compare-table__open {
@@ -622,7 +622,7 @@
 
     .compare-table__metric {
       display: grid;
-      gap: 8px;
+      gap: var(--space-1);
       min-width: 120px;
     }
     .compare-table__metric-value {

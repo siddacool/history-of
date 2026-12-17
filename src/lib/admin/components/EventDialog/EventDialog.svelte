@@ -395,7 +395,7 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 16px;
+      gap: var(--space-2);
       margin-bottom: 16px;
     }
 
@@ -445,7 +445,7 @@
     .event-dialog__actions {
       display: flex;
       justify-content: flex-end;
-      gap: 10px;
+      gap: var(--space-1);
       margin-top: 4px;
     }
   }
@@ -479,7 +479,7 @@
   }
   .event-preview {
     display: grid;
-    gap: 10px;
+    gap: var(--space-1);
   }
   .event-preview__eyebrow {
     margin: 0;
@@ -495,7 +495,7 @@
     background: var(--bg-subtle);
     padding: 18px;
     display: grid;
-    gap: 10px;
+    gap: var(--space-1);
   }
   .event-preview__badges {
     display: flex;

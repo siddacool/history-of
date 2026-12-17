@@ -32,7 +32,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: var(--space-2);
       padding: 6px 4px;
       border: 0;
       border-radius: 0;
@@ -48,7 +48,7 @@
     .hv-timeline-status__left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: var(--space-1);
       min-width: 0;
       overflow: hidden;
       white-space: nowrap;

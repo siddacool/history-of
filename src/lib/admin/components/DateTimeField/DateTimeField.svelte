@@ -146,14 +146,14 @@
     .date-time-field {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: var(--space-1);
     }
 
     .date-time-field__label-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: var(--space-1-5);
     }
 
     .date-time-field__label {
@@ -164,7 +164,7 @@
     .date-time-field__grid {
       display: grid;
       grid-template-columns: 96px minmax(100px, 1.2fr) repeat(2, minmax(84px, 0.7fr));
-      gap: 8px;
+      gap: var(--space-1);
     }
 
     .date-time-field__part {

@@ -1346,14 +1346,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: var(--space-2);
       flex-wrap: wrap;
     }
 
     .admin-topbar__left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: var(--space-1);
       min-width: 0;
     }
 
@@ -1390,7 +1390,7 @@
     .admin-topbar__right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: var(--space-1);
       flex-wrap: wrap;
     }
 
@@ -1425,7 +1425,7 @@
 
     .admin-page__meta-row {
       display: flex;
-      gap: 12px;
+      gap: var(--space-1-5);
       align-items: flex-start;
       justify-content: space-between;
       flex-wrap: wrap;
@@ -1484,7 +1484,7 @@
 
     .admin-token__actions {
       display: flex;
-      gap: 10px;
+      gap: var(--space-1);
       flex-wrap: wrap;
       margin-top: 4px;
     }
@@ -1497,7 +1497,7 @@
   .admin-workspace {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: var(--space-2);
     align-items: start;
   }
   .admin-workspace__list {
@@ -1507,13 +1507,13 @@
   .admin-editor-page {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-2);
     min-width: 0;
   }
   .admin-editor-page__crumb {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-1);
     flex-wrap: wrap;
     color: var(--color-text-muted);
     font-size: var(--text-sm);
@@ -1556,13 +1556,13 @@
   .admin-stats {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 10px;
+    gap: var(--space-1);
   }
   .admin-stat {
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: var(--bg-elevated);
-    padding: 12px;
+    padding: var(--space-1-5);
     display: grid;
     gap: 4px;
   }
@@ -1627,11 +1627,11 @@
 
   .admin-import-preview {
     display: grid;
-    gap: 12px;
+    gap: var(--space-1-5);
   }
   .admin-import-preview__stats {
     display: flex;
-    gap: 16px;
+    gap: var(--space-2);
     font-size: var(--text-md);
     color: var(--text);
   }
@@ -1646,11 +1646,11 @@
   }
   .admin-import-preview__modes {
     display: grid;
-    gap: 8px;
+    gap: var(--space-1);
   }
   .admin-import-preview__mode {
     display: flex;
-    gap: 8px;
+    gap: var(--space-1);
     align-items: center;
     font-size: var(--text-sm);
     color: var(--text);
@@ -1659,7 +1659,7 @@
   .admin-shell__body {
     display: grid;
     grid-template-columns: 180px minmax(0, 1fr);
-    gap: 16px;
+    gap: var(--space-2);
     align-items: start;
     padding: 16px 24px 24px;
   }
@@ -1672,7 +1672,7 @@
     top: 16px;
     display: grid;
     gap: 4px;
-    padding: 12px;
+    padding: var(--space-1-5);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     background: var(--bg-elevated);

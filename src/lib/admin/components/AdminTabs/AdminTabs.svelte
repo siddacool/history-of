@@ -37,7 +37,7 @@
   @layer components {
     .admin-tabs__list {
       display: inline-flex;
-      gap: 8px;
+      gap: var(--space-1);
       flex-wrap: wrap;
     }
     .admin-tabs__trigger {
