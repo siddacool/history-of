@@ -170,9 +170,9 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
   - [x] Confirmed Bits UI `Button` usage; kept icon-only a11y (`aria-label`) and pressed/loading/disabled states.
   - [x] Added Svelte CSF stories with intent/variant/size/state matrices.
 
-- [ ] **UI-3. Form primitives**
-  - [ ] Build/reconcile: `Field`, `Input/TextField`, `Textarea`, `SearchInput`, `Checkbox`, `RadioGroup`, `Switch` (tokenized sizes/states/invalid/help).
-  - [ ] Reuse existing `SearchInput`/`Switch` groundwork; avoid duplicate patterns.
+- [x] **UI-3. Form primitives**
+  - [x] Build/reconcile: `Field`, `Input/TextField`, `Textarea`, `SearchInput`, `Checkbox` (Bits UI), `RadioGroup` (Bits UI), `Switch` (tokenized sizes/states/invalid/help).
+  - [x] Reused existing `SearchInput`/`Switch` groundwork and tokenized them.
 
 - [ ] **UI-4. Overlay/selection primitives**
   - [ ] Reconcile/wrap: `Dialog` (consolidate Modal), `Select`, `Tooltip`, `Popover`, `DropdownMenu`, `Tabs`/`Segmented`, `Command` palette wrapper.

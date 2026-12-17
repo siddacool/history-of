@@ -50,18 +50,19 @@
     .ui-search {
       display: flex;
       align-items: center;
-      gap: 8px;
-      min-height: 42px;
-      padding: 0 8px 0 12px;
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
+      gap: var(--space-1);
+      min-height: var(--control-h-md);
+      padding: 0 var(--space-1) 0 var(--control-px-md);
+      border: var(--border-w) solid var(--border-strong);
+      border-radius: var(--radius-md);
       background: var(--bg-elevated);
       color: var(--text);
-      box-shadow: 0 1px 2px var(--shadow-color);
+      box-shadow: var(--shadow-1);
     }
     .ui-search:focus-within {
-      border-color: var(--focus);
-      outline: 2px solid color-mix(in srgb, var(--focus) 25%, transparent);
+      border-color: var(--focus-ring-color);
+      outline: var(--focus-ring-width) solid
+        color-mix(in srgb, var(--focus-ring-color) 25%, transparent);
       outline-offset: 0;
     }
     .ui-search__icon {
@@ -75,8 +76,8 @@
       background: transparent;
       color: var(--text);
       font: inherit;
-      font-size: 14px;
-      padding: 10px 0;
+      font-size: var(--control-text-md);
+      padding: var(--space-1) 0;
       outline: none;
     }
     /* hide native browser clear/cancel button */
