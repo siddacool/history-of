@@ -3,12 +3,14 @@
   interface Props {
     class?: string;
     children?: Snippet;
+    size?: 'sm' | 'md';
+    variant?: 'surface' | 'ghost';
   }
-  let { class: className = '', children }: Props = $props();
+  let { class: className = '', children, size = 'md', variant = 'surface' }: Props = $props();
 </script>
 
-<div class={`ui-table-wrap ${className}`.trim()}>
-  <table class="ui-table">{@render children?.()}</table>
+<div class={`ui-table-wrap ui-table-wrap--${variant} ${className}`.trim()}>
+  <table class={`ui-table ui-table--${size}`}>{@render children?.()}</table>
 </div>
 
 <style lang="scss">
@@ -16,9 +18,15 @@
     .ui-table-wrap {
       width: 100%;
       overflow: auto;
-      border: var(--border-w) solid var(--border);
       border-radius: var(--radius-lg);
       background: var(--bg-elevated);
+    }
+    .ui-table-wrap--surface {
+      border: var(--border-w) solid var(--border);
+    }
+    .ui-table-wrap--ghost {
+      border: 0;
+      background: transparent;
     }
     .ui-table {
       width: 100%;
@@ -32,6 +40,11 @@
       text-align: left;
       border-bottom: var(--border-w) solid var(--border-subtle);
       vertical-align: middle;
+    }
+    .ui-table--sm :global(th),
+    .ui-table--sm :global(td) {
+      padding: 6px 8px;
+      font-size: var(--text-xs);
     }
     .ui-table :global(th) {
       font-size: var(--text-xs);
