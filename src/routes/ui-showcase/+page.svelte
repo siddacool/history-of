@@ -15,6 +15,8 @@
   import Meter from '#lib/common/ui/components/Meter/Meter.svelte';
   import EmptyState from '#lib/common/ui/components/EmptyState/EmptyState.svelte';
   import Table from '#lib/common/ui/components/Table/Table.svelte';
+  import Select from '#lib/common/ui/components/Select/Select.svelte';
+  import Combobox from '#lib/common/components/Combobox/Combobox.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
 
   const intents = ['neutral', 'primary', 'danger', 'warning', 'success', 'info'] as const;
@@ -32,6 +34,18 @@
   ];
   let swOn = $state(true);
   let checked = $state(true);
+  let selectValue = $state('tomato');
+  let comboValue = $state('');
+  const selectOptions = [
+    { value: 'tomato', label: 'Tomato (primary)' },
+    { value: 'indigo', label: 'Indigo' },
+    { value: 'grass', label: 'Grass' },
+  ];
+  const comboItems = [
+    { value: 'apollo-11', label: 'Apollo 11', description: '1969-07-20' },
+    { value: 'printing-press', label: 'Printing Press', description: '1440' },
+    { value: 'moon-landing', label: 'Moon Landing', description: '1969-07-20' },
+  ];
 </script>
 
 <svelte:head>
@@ -177,6 +191,24 @@
         </tr>
       </tbody>
     </Table>
+  </section>
+
+  <section class="showcase__section">
+    <h2>Select / Combobox</h2>
+    <div class="form-grid">
+      <Field label="Select">
+        <Select bind:value={selectValue} options={selectOptions} ariaLabel="Choose color" />
+      </Field>
+      <Field label="Combobox" description="Searchable select">
+        <Combobox
+          bind:value={comboValue}
+          items={comboItems}
+          placeholder="Search events..."
+          ariaLabel="Search events"
+        />
+      </Field>
+      {#if comboValue}<p class="showcase__muted">Selected: {comboValue}</p>{/if}
+    </div>
   </section>
 
   <section class="showcase__section">
