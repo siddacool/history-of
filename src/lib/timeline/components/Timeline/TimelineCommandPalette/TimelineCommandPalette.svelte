@@ -1,6 +1,7 @@
 ﻿<script lang="ts">
   import { Command, Dialog } from 'bits-ui';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
+  import Kbd from '#lib/common/ui/components/Kbd/Kbd.svelte';
 
   interface PaletteItem {
     kind: 'point' | 'era';
@@ -51,7 +52,7 @@
         <div class="hv-command__input-wrap">
           <span class="hv-command__search-icon"><Icon role="search" size={16} /></span>
           <Command.Input class="hv-command__input" {placeholder} bind:value autofocus />
-          <kbd class="hv-command__kbd">Esc</kbd>
+          <Kbd>Esc</Kbd>
         </div>
         <Command.List class="hv-command__list">
           <Command.Empty class="hv-command__empty">{emptyText}</Command.Empty>
@@ -152,17 +153,7 @@
     :global(.hv-command__input::placeholder) {
       color: var(--text-muted);
     }
-    .hv-command__kbd {
-      font: inherit;
-      font-size: 11px;
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      border-bottom-color: var(--border-strong);
-      border-radius: 5px;
-      padding: 1px 6px;
-      background: var(--bg-ui);
-      flex: none;
-    }
+
     :global(.hv-command__list) {
       max-height: min(60vh, 420px);
       overflow: auto;
