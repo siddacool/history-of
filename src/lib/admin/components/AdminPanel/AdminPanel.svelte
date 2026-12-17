@@ -379,6 +379,11 @@
   const filteredPoints = $derived.by(() => {
     const q = normalize(search);
     const items = pointEvents.filter((p) => {
+      if (filterImportant && !p.important) return false;
+      if (filterBookmarked && !p.bookmarked) return false;
+      if (filterHasLink && !p.url) return false;
+      if (filterHasTags && !(p.tags ?? []).length) return false;
+      if (filterUnsavedOnly && !pointChangeState(p)) return false;
       if (!q) return true;
       return (
         normalize(p.title).includes(q) ||
@@ -398,6 +403,11 @@
   const filteredEras = $derived.by(() => {
     const q = normalize(search);
     const items = eras.filter((e) => {
+      if (filterImportant && !e.important) return false;
+      if (filterBookmarked && !e.bookmarked) return false;
+      if (filterHasLink && !e.url) return false;
+      if (filterHasTags && !(e.tags ?? []).length) return false;
+      if (filterUnsavedOnly && !eraChangeState(e)) return false;
       if (!q) return true;
       return (
         normalize(e.title).includes(q) ||
@@ -498,6 +508,7 @@
   async function navTo(path: string, options?: { skipGuard?: boolean }): Promise<void> {
     if (options?.skipGuard) skipUnsavedGuard = true;
     try {
+      // eslint-disable-next-line svelte/no-navigation-without-resolve -- internal admin path
       await goto(path);
     } finally {
       skipUnsavedGuard = false;
@@ -945,6 +956,7 @@
     <div class="admin-shell__body">
       <aside class="admin-sidebar" aria-label="Admin sections">
         <p class="admin-sidebar__label">Workspace</p>
+        <!-- eslint-disable svelte/no-navigation-without-resolve -->
         <a
           class="admin-sidebar__link"
           class:is-active={activeTab === 'points'}
@@ -959,6 +971,7 @@
         >
           Eras
         </a>
+        <!-- eslint-enable svelte/no-navigation-without-resolve -->
         <p class="admin-sidebar__label">Data</p>
         <button type="button" class="admin-sidebar__link" onclick={exportJson}>Export JSON</button>
         <button type="button" class="admin-sidebar__link" onclick={exportCsv}>Export CSV</button>
@@ -1093,6 +1106,15 @@
             selectedCount={activeTab === 'points' ? selectedPointIds.length : selectedEraIds.length}
             {canUndo}
             {canRedo}
+            bind:filterImportant
+            bind:filterBookmarked
+            bind:filterHasLink
+            bind:filterHasTags
+            bind:filterUnsavedOnly
+            {sortKey}
+            {sortDir}
+            onSortKeyChange={(v) => (sortKey = v)}
+            onSortDirChange={(v) => (sortDir = v as 'asc' | 'desc')}
             onCreatePoint={() => navigateToCreate('point')}
             onCreateEra={() => navigateToCreate('era')}
             onDeleteSelected={activeTab === 'points' ? deleteSelectedPoints : deleteSelectedEras}

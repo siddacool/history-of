@@ -1,6 +1,5 @@
 <script lang="ts">
   import { Tabs as BitsTabs } from 'bits-ui';
-  import type { Snippet } from 'svelte';
 
   export interface TabItem {
     value: string;

@@ -105,15 +105,6 @@
   $effect(() => {
     if (!open || !focusField || !formEl) return;
     const key = focusField.toLowerCase();
-    const map: Record<string, string> = {
-      title: 'input[type="text"]',
-      description: 'textarea',
-      url: 'input[type="url"]',
-      tags: 'input[placeholder="science, war, europe"]',
-      date: 'input',
-      start: 'input',
-      end: 'input',
-    };
     // try to focus by label text
     const labels = Array.from(formEl.querySelectorAll('label'));
     for (const label of labels) {

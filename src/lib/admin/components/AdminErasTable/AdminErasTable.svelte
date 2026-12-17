@@ -180,6 +180,7 @@
               </button>
             </div>
             <div class="admin-table__cell admin-table__cell--actions">
+              <!-- eslint-disable svelte/no-navigation-without-resolve -->
               {#if editHref}
                 <a class="admin-table__link admin-table__link--edit" href={editHref(era.id)}>
                   Edit
@@ -196,6 +197,7 @@
                 >
                   Link
                 </a>{/if}
+              <!-- eslint-enable svelte/no-navigation-without-resolve -->
               <Button size="sm" variant="danger" onclick={() => onDelete(era.id)}>Delete</Button>
             </div>
           </div>
