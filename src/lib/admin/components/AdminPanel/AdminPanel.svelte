@@ -34,8 +34,6 @@
   } from '#lib/events';
   import AdminToolbar from '#lib/admin/components/AdminToolbar/AdminToolbar.svelte';
   import AdminTabs from '#lib/admin/components/AdminTabs/AdminTabs.svelte';
-  import AdminPointsTable from '#lib/admin/components/AdminPointsTable/AdminPointsTable.svelte';
-  import AdminErasTable from '#lib/admin/components/AdminErasTable/AdminErasTable.svelte';
   import AdminDataActions from '#lib/admin/components/AdminDataActions/AdminDataActions.svelte';
   import AdminImportModal from '#lib/admin/components/AdminImportModal/AdminImportModal.svelte';
   import AdminPanelStats from '#lib/admin/components/AdminPanelStats/AdminPanelStats.svelte';
@@ -43,6 +41,7 @@
   import AdminPanelHeader from '#lib/admin/components/AdminPanelHeader/AdminPanelHeader.svelte';
   import AdminEditorPage from '#lib/admin/components/AdminEditorPage/AdminEditorPage.svelte';
   import AdminIssuesList from '#lib/admin/components/AdminIssuesList/AdminIssuesList.svelte';
+  import AdminTablesSection from '#lib/admin/components/AdminTablesSection/AdminTablesSection.svelte';
   import { pushToast } from '#lib/common/logic/toast/toast.ts';
 
   import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
@@ -977,55 +976,42 @@
             onRedo={redo}
           />
 
-          <div class="admin-workspace">
-            <div class="admin-workspace__list">
-              {#if activeTab === 'points'}
-                <AdminPointsTable
-                  points={filteredPoints}
-                  virtualizer={pointsVirtualizer}
-                  bind:scrollEl={pointsScrollEl}
-                  selectedIds={selectedPointIds}
-                  {sortMark}
-                  {toggleSort}
-                  changeState={pointChangeState}
-                  {fmtDate}
-                  {fmtDateTime}
-                  onEdit={(point) => navigateToEdit('point', point.id)}
-                  onDelete={removePoint}
-                  onToggle={togglePointSelected}
-                  onToggleAll={toggleAllPoints}
-                  onRename={renamePoint}
-                  onToggleImportant={togglePointImportant}
-                  onToggleBookmarked={togglePointBookmarked}
-                  onDuplicate={duplicatePoint}
-                  totalCount={pointEvents.length}
-                  editHref={(id) => appBase + '/admin/events/' + id}
-                />
-              {:else}
-                <AdminErasTable
-                  eras={filteredEras}
-                  virtualizer={erasVirtualizer}
-                  bind:scrollEl={erasScrollEl}
-                  selectedIds={selectedEraIds}
-                  {sortMark}
-                  {toggleSort}
-                  changeState={eraChangeState}
-                  {fmtDate}
-                  {fmtDateTime}
-                  onEdit={(era) => navigateToEdit('era', era.id)}
-                  onDelete={removeEra}
-                  onToggle={toggleEraSelected}
-                  onToggleAll={toggleAllEras}
-                  onRename={renameEra}
-                  onToggleImportant={toggleEraImportant}
-                  onToggleBookmarked={toggleEraBookmarked}
-                  onDuplicate={duplicateEra}
-                  totalCount={eras.length}
-                  editHref={(id) => appBase + '/admin/eras/' + id}
-                />
-              {/if}
-            </div>
-          </div>
+          <AdminTablesSection
+            {activeTab}
+            {filteredPoints}
+            {filteredEras}
+            {pointEvents}
+            {eras}
+            {pointsVirtualizer}
+            {erasVirtualizer}
+            bind:pointsScrollEl
+            bind:erasScrollEl
+            {selectedPointIds}
+            {selectedEraIds}
+            {sortMark}
+            {toggleSort}
+            changeStatePoint={pointChangeState}
+            changeStateEra={eraChangeState}
+            {fmtDate}
+            {fmtDateTime}
+            onEditPoint={(id) => navigateToEdit('point', id)}
+            onEditEra={(id) => navigateToEdit('era', id)}
+            onDeletePoint={removePoint}
+            onDeleteEra={removeEra}
+            onTogglePoint={togglePointSelected}
+            onToggleEra={toggleEraSelected}
+            onToggleAllPoints={toggleAllPoints}
+            onToggleAllEras={toggleAllEras}
+            onRenamePoint={renamePoint}
+            onRenameEra={renameEra}
+            onTogglePointImportant={togglePointImportant}
+            onToggleEraImportant={toggleEraImportant}
+            onTogglePointBookmarked={togglePointBookmarked}
+            onToggleEraBookmarked={toggleEraBookmarked}
+            onDuplicatePoint={duplicatePoint}
+            onDuplicateEra={duplicateEra}
+            {appBase}
+          />
         {/if}
       </main>
     </div>
@@ -1210,16 +1196,6 @@
     :global(.event-dialog--token) {
       max-width: 560px;
     }
-  }
-
-  .admin-workspace {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2);
-    align-items: start;
-  }
-  .admin-workspace__list {
-    min-width: 0;
   }
   @media (max-width: 700px) {
   }
