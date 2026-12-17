@@ -165,10 +165,10 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
   - [x] Add/normalize spacing scale (`--space-base` + `--space-*` calc shorthands), radii, typography, control-size, focus/shadow/motion, and semantic z-index tokens in `src/lib/common/styles/theme.scss`.
   - [ ] Ensure components use semantic tokens only (no ad-hoc values in component styles except token defs / 1px / SVG geometry). (migration happens in UI-6/UI-7)
 
-- [ ] **UI-2. Button system (align existing primitives)**
-  - [ ] Reconcile existing `Button`/`IconButton`/`ButtonGroup` with plan axes: `intent × variant(solid/soft/surface/outline/ghost) × size(sm-xl) × radius × state`.
-  - [ ] Confirm Bits UI `Button`/`Toggle` usage where appropriate; keep icon-only a11y (`aria-label`) and pressed/loading/disabled states.
-  - [ ] Add/update Svelte CSF stories with variant/size/state matrices.
+- [x] **UI-2. Button system (align existing primitives)**
+  - [x] Reconcile existing `Button`/`IconButton`/`ButtonGroup` with plan axes: intent x variant(solid/soft/surface/outline/ghost) x size(sm-xl) x state (token-driven). Legacy variant props mapped for backward compat.
+  - [x] Confirmed Bits UI `Button` usage; kept icon-only a11y (`aria-label`) and pressed/loading/disabled states.
+  - [x] Added Svelte CSF stories with intent/variant/size/state matrices.
 
 - [ ] **UI-3. Form primitives**
   - [ ] Build/reconcile: `Field`, `Input/TextField`, `Textarea`, `SearchInput`, `Checkbox`, `RadioGroup`, `Switch` (tokenized sizes/states/invalid/help).

@@ -2,13 +2,19 @@
   import Button from '../Button/Button.svelte';
   import type { Snippet } from 'svelte';
 
+  type Intent = 'neutral' | 'primary' | 'danger' | 'warning' | 'success' | 'info';
+  type Variant =
+    'solid' | 'soft' | 'surface' | 'outline' | 'ghost' | 'default' | 'primary' | 'danger';
+
   interface Props {
     label: string;
     href?: string;
-    variant?: 'default' | 'primary' | 'ghost' | 'danger';
-    size?: 'sm' | 'md';
+    intent?: Intent;
+    variant?: Variant;
+    size?: 'sm' | 'md' | 'lg';
     type?: 'button' | 'submit' | 'reset';
     disabled?: boolean;
+    loading?: boolean;
     pressed?: boolean;
     onclick?: (e: MouseEvent) => void;
     onpointerdown?: (e: PointerEvent) => void;
@@ -23,10 +29,12 @@
   let {
     label,
     href,
+    intent = 'neutral',
     variant = 'ghost',
     size = 'md',
     type = 'button',
     disabled = false,
+    loading = false,
     pressed,
     onclick,
     onpointerdown,
@@ -42,10 +50,12 @@
 
 <Button
   {href}
+  {intent}
   {variant}
   size="icon"
   {type}
   {disabled}
+  {loading}
   {pressed}
   {onclick}
   {onpointerdown}
@@ -54,7 +64,7 @@
   {onpointercancel}
   {target}
   {rel}
-  class={`${size === 'sm' ? 'ui-icon-btn--sm' : ''} ${className}`.trim()}
+  class={`ui-icon-btn ui-icon-btn--${size} ${className}`.trim()}
   aria-label={label}
   title={label}
 >
@@ -64,9 +74,19 @@
 <style lang="scss">
   @layer components {
     :global(.ui-icon-btn--sm) {
-      width: 34px;
-      height: 34px;
-      padding: 6px;
+      --_btn-h: var(--control-h-sm);
+      width: var(--control-h-sm);
+      height: var(--control-h-sm);
+    }
+    :global(.ui-icon-btn--md) {
+      --_btn-h: var(--control-h-md);
+      width: var(--control-h-md);
+      height: var(--control-h-md);
+    }
+    :global(.ui-icon-btn--lg) {
+      --_btn-h: var(--control-h-lg);
+      width: var(--control-h-lg);
+      height: var(--control-h-lg);
     }
   }
 </style>
