@@ -1,1 +1,0 @@
-import{bt as e,rt as t,vt as n}from"./TUa0JIVc.js";var r=new class{#e=e(!0);get visible(){return t(this.#e)}set visible(e){n(this.#e,e,!0)}setVisibleState(e){this.visible=e}};export{r as t};

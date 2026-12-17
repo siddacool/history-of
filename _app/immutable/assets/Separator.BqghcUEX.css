@@ -1,0 +1,1 @@
+@layer components{.ui-separator--horizontal{width:100%;height:var(--border-w);background:var(--border);flex:none}.ui-separator--vertical{width:var(--border-w);background:var(--border);flex:none;align-self:stretch}}
