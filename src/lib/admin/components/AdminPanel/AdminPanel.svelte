@@ -59,6 +59,7 @@
     pointChangeState as getPointChangeState,
     type EventKind,
   } from '#lib/admin/logic/admin-utils.ts';
+  import { clearAdminDraft, loadAdminDraft, saveAdminDraft } from '#lib/admin/logic/admin-draft.ts';
 
   let {
     initialTimeline,
@@ -106,7 +107,6 @@
   let filterUnsavedOnly = $state(false);
   let sortKey = $state<string>('createdAt');
   let sortDir = $state<'asc' | 'desc'>('desc');
-  const DRAFT_KEY = 'history-of.admin.draft.v1';
   // draft restored flag omitted
   let selectedPointIds = $state<string[]>([]);
   let selectedEraIds = $state<string[]>([]);
@@ -210,35 +210,13 @@
   });
 
   function saveDraft(): void {
-    if (!browser) return;
-    try {
-      localStorage.setItem(
-        DRAFT_KEY,
-        JSON.stringify({ pointEvents, eras, savedAt: new Date().toISOString() }),
-      );
-    } catch {
-      // ignore local draft persistence errors
-    }
+    saveAdminDraft(pointEvents, eras);
   }
   function loadDraft(): TimelineData | null {
-    if (!browser) return null;
-    try {
-      const raw = localStorage.getItem(DRAFT_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw) as unknown;
-      const data = parseTimelineData(parsed);
-      return data;
-    } catch {
-      return null;
-    }
+    return loadAdminDraft();
   }
   function clearDraft(): void {
-    if (!browser) return;
-    try {
-      localStorage.removeItem(DRAFT_KEY);
-    } catch {
-      /* ignore */
-    }
+    clearAdminDraft();
   }
 
   function handleGlobalKeydown(e: KeyboardEvent): void {
