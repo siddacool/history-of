@@ -17,6 +17,14 @@
   import Table from '#lib/common/ui/components/Table/Table.svelte';
   import Select from '#lib/common/ui/components/Select/Select.svelte';
   import Combobox from '#lib/common/components/Combobox/Combobox.svelte';
+  import Dialog from '#lib/common/ui/components/Dialog/Dialog.svelte';
+  import Tabs from '#lib/common/ui/components/Tabs/Tabs.svelte';
+  import DropdownMenu from '#lib/common/ui/components/DropdownMenu/DropdownMenu.svelte';
+  import Tooltip from '#lib/common/ui/components/Tooltip/Tooltip.svelte';
+  import Slider from '#lib/common/ui/components/Slider/Slider.svelte';
+  import Separator from '#lib/common/ui/components/Separator/Separator.svelte';
+  import Skeleton from '#lib/common/ui/components/Skeleton/Skeleton.svelte';
+  import { pushToast } from '#lib/common/logic/toast/toast.ts';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
 
   const intents = ['neutral', 'primary', 'danger', 'warning', 'success', 'info'] as const;
@@ -36,6 +44,9 @@
   let checked = $state(true);
   let selectValue = $state('tomato');
   let comboValue = $state('');
+  let dialogOpen = $state(false);
+  let tabValue = $state('one');
+  let sliderValue = $state(40);
   const selectOptions = [
     { value: 'tomato', label: 'Tomato (primary)' },
     { value: 'indigo', label: 'Indigo' },
@@ -45,6 +56,11 @@
     { value: 'apollo-11', label: 'Apollo 11', description: '1969-07-20' },
     { value: 'printing-press', label: 'Printing Press', description: '1440' },
     { value: 'moon-landing', label: 'Moon Landing', description: '1969-07-20' },
+  ];
+  const tabItems = [
+    { value: 'one', label: 'One' },
+    { value: 'two', label: 'Two' },
+    { value: 'three', label: 'Three' },
   ];
 </script>
 
@@ -209,6 +225,61 @@
       </Field>
       {#if comboValue}<p class="showcase__muted">Selected: {comboValue}</p>{/if}
     </div>
+  </section>
+
+  <section class="showcase__section">
+    <h2>Overlays / controls</h2>
+    <div class="row" style="margin-bottom:12px;">
+      <Button intent="primary" variant="solid" onclick={() => (dialogOpen = true)}>
+        Open dialog
+      </Button>
+      <DropdownMenu
+        items={[
+          { value: 'edit', label: 'Edit' },
+          { value: 'dup', label: 'Duplicate' },
+          { value: 'del', label: 'Delete', danger: true },
+        ]}
+        onSelect={(v) => pushToast(`Selected: ${v}`)}
+      >
+        {#snippet trigger()}<Button variant="surface">Dropdown</Button>{/snippet}
+      </DropdownMenu>
+      <Tooltip text="Tooltip example"><Button variant="outline">Hover me</Button></Tooltip>
+      <Button variant="soft" onclick={() => pushToast('Saved', 'success')}>Toast</Button>
+    </div>
+    <div style="max-width:320px; display:grid; gap:10px;">
+      <Tabs bind:value={tabValue} items={tabItems} ariaLabel="Demo tabs" />
+      <p class="showcase__muted">Tab: {tabValue}</p>
+      <Slider
+        value={sliderValue}
+        min={0}
+        max={100}
+        label="Demo slider"
+        onValueChange={(v) => (sliderValue = v)}
+      />
+      <p class="showcase__muted">Slider: {sliderValue}</p>
+    </div>
+    <Separator />
+    <div style="display:grid; gap:8px; max-width:320px; margin-top:12px;">
+      <Skeleton height="14px" width="70%" />
+      <Skeleton height="14px" width="100%" />
+      <Skeleton height="14px" width="85%" />
+    </div>
+    <Dialog bind:open={dialogOpen} title="Example dialog" description="Tokenized dialog wrapper.">
+      <p style="margin:0; color:var(--text-muted);">This is a shared Dialog primitive.</p>
+      {#snippet footer()}
+        <Button variant="ghost" onclick={() => (dialogOpen = false)}>Close</Button>
+        <Button
+          intent="primary"
+          variant="solid"
+          onclick={() => {
+            dialogOpen = false;
+            pushToast('Confirmed', 'success');
+          }}
+        >
+          Confirm
+        </Button>
+      {/snippet}
+    </Dialog>
   </section>
 
   <section class="showcase__section">
