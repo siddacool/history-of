@@ -50,6 +50,8 @@
   );
   let editingId = $state<string | null>(null);
   let editingTitle = $state('');
+  let titleW = $state(240);
+  let descW = $state(320);
   function startRename(point: PointEvent) {
     editingId = point.id;
     editingTitle = point.title;
@@ -59,9 +61,26 @@
     if (t && t !== point.title) onRename?.(point.id, t);
     editingId = null;
   }
+  function startResize(kind: 'title' | 'desc', e: PointerEvent) {
+    const startX = e.clientX;
+    const start = kind === 'title' ? titleW : descW;
+    const target = e.currentTarget as HTMLElement;
+    target.setPointerCapture(e.pointerId);
+    const onMove = (ev: PointerEvent) => {
+      const next = Math.max(120, start + (ev.clientX - startX));
+      if (kind === 'title') titleW = next;
+      else descW = next;
+    };
+    const onUp = () => {
+      target.removeEventListener('pointermove', onMove);
+      target.removeEventListener('pointerup', onUp);
+    };
+    target.addEventListener('pointermove', onMove);
+    target.addEventListener('pointerup', onUp);
+  }
 </script>
 
-<div class="admin-table-wrap">
+<div class="admin-table-wrap" style={`--col-title:${titleW}px; --col-desc:${descW}px;`}>
   <div class="admin-table__head admin-table__row admin-table__row--points">
     <label class="admin-table__check">
       <input
@@ -71,13 +90,31 @@
         aria-label="Select all events"
       />
     </label>
-    <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>
-      Title{sortMark('title')}
-    </button>
+    <div class="admin-table__head-cell">
+      <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>
+        Title{sortMark('title')}
+      </button>
+      <span
+        class="admin-table__resize"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize title column"
+        onpointerdown={(e) => startResize('title', e)}
+      ></span>
+    </div>
     <button type="button" class="admin-table__sort" onclick={() => toggleSort('date')}>
       Date{sortMark('date')}
     </button>
-    <span class="admin-table__label">Description</span>
+    <div class="admin-table__head-cell">
+      <span class="admin-table__label">Description</span>
+      <span
+        class="admin-table__resize"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize description column"
+        onpointerdown={(e) => startResize('desc', e)}
+      ></span>
+    </div>
     <button type="button" class="admin-table__sort" onclick={() => toggleSort('createdAt')}>
       Created{sortMark('createdAt')}
     </button>
@@ -240,8 +277,29 @@
     }
     .admin-table__row--points {
       grid-template-columns:
-        40px minmax(160px, 1.4fr) minmax(120px, 0.9fr) minmax(180px, 1.8fr)
+        40px minmax(160px, var(--col-title, 240px)) minmax(120px, 0.9fr) minmax(
+          180px,
+          var(--col-desc, 320px)
+        )
         minmax(110px, 0.8fr) minmax(110px, 0.8fr) minmax(84px, 0.5fr) minmax(190px, 1fr);
+    }
+    .admin-table__head-cell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+    .admin-table__resize {
+      width: 8px;
+      height: 20px;
+      cursor: col-resize;
+      border-right: 2px solid var(--border-subtle);
+      flex: none;
+      touch-action: none;
+    }
+    .admin-table__resize:hover {
+      border-right-color: var(--border-strong);
     }
     .admin-table__check {
       display: flex;
