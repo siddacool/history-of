@@ -2,6 +2,7 @@
   import Button from '#lib/common/ui/components/Button/Button.svelte';
   import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
   import Icon from '#lib/common/ui/components/icons/Icon.svelte';
+  import Meter from '#lib/common/ui/components/Meter/Meter.svelte';
   import { formatIsoToDisplayDateTime } from '#lib/events';
   import type { EraEvent, PointEvent } from '#lib/events';
 
@@ -310,12 +311,13 @@
                   <td>
                     <div class="compare-table__metric">
                       <span class="compare-table__metric-value">{row.yearsAgo}</span>
-                      <span class="compare-table__bar" aria-hidden="true">
-                        <span
-                          class="compare-table__bar-fill"
-                          style={`width:${(row.yearsAgoValue / maxYearsAgo) * 100}%`}
-                        ></span>
-                      </span>
+                      <Meter
+                        value={row.yearsAgoValue}
+                        min={0}
+                        max={maxYearsAgo || 1}
+                        label={`Years ago ${row.yearsAgo}`}
+                        intent="primary"
+                      />
                     </div>
                   </td>
                 {/if}
@@ -325,12 +327,13 @@
                       <span class="compare-table__metric-value">
                         {row.gap === '-' ? 'First' : `+${row.gap}`}
                       </span>
-                      <span class="compare-table__bar" aria-hidden="true">
-                        <span
-                          class="compare-table__bar-fill is-muted"
-                          style={`width:${row.gapValue <= 0 ? 0 : (row.gapValue / maxGap) * 100}%`}
-                        ></span>
-                      </span>
+                      <Meter
+                        value={row.gapValue}
+                        min={0}
+                        max={maxGap || 1}
+                        label={`Gap ${row.gap}`}
+                        intent="neutral"
+                      />
                     </div>
                   </td>
                 {/if}

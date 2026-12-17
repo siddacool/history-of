@@ -181,7 +181,8 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
 
 - [~] **UI-5. Feedback/display primitives**
   - [x] Added: `Badge`, `Alert`, `Spinner`, `Kbd`, `Card`, `EmptyState`, `Progress`, `Meter` (tokenized, intent/size variants).
-  - [ ] Remaining: `Chip/Tag` interactions, `Toast/Toaster` UI component API (logic exists), `Skeleton`; wire `Meter` into compare-card year/age/gap visualization.
+  - [x] Wired `Meter` into compare panel years-ago/gap visualization.
+  - [ ] Remaining: `Chip/Tag` interactions, `Toast/Toaster` UI component API (logic exists), `Skeleton`.
 
 - [~] **UI-5b. Table primitives (Radix-style + TanStack)**
   - [x] Added basic tokenized `Table` wrapper primitive (scroll container, sticky header styling, row hover) for simple tables.
