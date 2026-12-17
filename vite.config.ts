@@ -80,10 +80,13 @@ export default defineConfig({
         runes: ({ filename }) =>
           filename.split(/[/\\]/).includes('node_modules') ? undefined : true,
       },
-      adapter: adapter(),
+      adapter: adapter({ fallback: '404.html' }),
       paths: {
         // BASE_PATH='' can be set explicitly for custom domains/user pages.
         base: (process.env.BASE_PATH ?? (process.env.CI ? '/history-of' : '')) as '' | `/${string}`,
+      },
+      prerender: {
+        handleUnseenRoutes: 'ignore',
       },
     }),
   ],
