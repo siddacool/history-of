@@ -39,6 +39,7 @@
   import AdminErasTable from '#lib/admin/components/AdminErasTable/AdminErasTable.svelte';
   import AdminDataActions from '#lib/admin/components/AdminDataActions/AdminDataActions.svelte';
   import AdminImportModal from '#lib/admin/components/AdminImportModal/AdminImportModal.svelte';
+  import AdminPanelStats from '#lib/admin/components/AdminPanelStats/AdminPanelStats.svelte';
   import { pushToast } from '#lib/common/logic/toast/toast.ts';
 
   import Modal from '#lib/common/ui/components/Modal/Modal.svelte';
@@ -1017,39 +1018,15 @@
           </div>
         {:else}
           <div class="admin-page__meta">
-            <div class="admin-stats" aria-label="Stats">
-              <div class="admin-stat">
-                <span class="admin-stat__value">{pointEvents.length}</span><span
-                  class="admin-stat__label"
-                >
-                  Events
-                </span>
-              </div>
-              <div class="admin-stat">
-                <span class="admin-stat__value">{eras.length}</span><span class="admin-stat__label">
-                  Eras
-                </span>
-              </div>
-              <div class="admin-stat">
-                <span class="admin-stat__value">
-                  {pointEvents.filter((p) => p.important).length +
-                    eras.filter((e) => e.important).length}
-                </span><span class="admin-stat__label">Important</span>
-              </div>
-              <div class="admin-stat">
-                <span class="admin-stat__value">
-                  {pointEvents.filter((p) => p.bookmarked).length +
-                    eras.filter((e) => e.bookmarked).length}
-                </span><span class="admin-stat__label">Bookmarked</span>
-              </div>
-              <div class="admin-stat">
-                <span class="admin-stat__value">{totalChanges}</span><span
-                  class="admin-stat__label"
-                >
-                  Unsaved
-                </span>
-              </div>
-            </div>
+            <AdminPanelStats
+              eventsCount={pointEvents.length}
+              erasCount={eras.length}
+              importantCount={pointEvents.filter((p) => p.important).length +
+                eras.filter((e) => e.important).length}
+              bookmarkedCount={pointEvents.filter((p) => p.bookmarked).length +
+                eras.filter((e) => e.bookmarked).length}
+              unsavedCount={totalChanges}
+            />
             <div class="admin-page__meta-row">
               <p class="admin-page__source" title={sourceLabel}>Source: {sourceLabel}</p>
               <AdminDataActions
@@ -1470,34 +1447,7 @@
       width: 100%;
     }
   }
-
-  .admin-stats {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--space-1);
-  }
-  .admin-stat {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--bg-elevated);
-    padding: var(--space-1-5);
-    display: grid;
-    gap: 4px;
-  }
-  .admin-stat__value {
-    font-size: var(--text-xl);
-    font-weight: 700;
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-  }
-  .admin-stat__label {
-    font-size: var(--text-xs);
-    color: var(--text-muted);
-  }
   @media (max-width: 800px) {
-    .admin-stats {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 
   .admin-subnav {
