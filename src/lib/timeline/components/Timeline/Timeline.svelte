@@ -274,7 +274,7 @@
   let selectionPulse = 0;
 
   // compareOpen/compareItems owned by ui controller
-  let detailsHistory = $state<{ kind: 'point' | 'era'; id: string }[]>([]);
+  const detailsHistory = $derived(ui.detailsHistory);
 
   $effect(() => {
     if (typeof document === 'undefined') return;
@@ -721,27 +721,13 @@
     );
   }
 
-  function compareRefForSelection(): CompareRef | null {
-    return compareRefForSelectionFn(ui.selectedPointId, ui.selectedEraId);
-  }
-
-  function isCompared(ref: CompareRef): boolean {
-    return isComparedRef(ui.compareItems, ref);
-  }
-
   function toggleCompare(): void {
-    const ref = compareRefForSelection();
-    if (!ref) return;
-    ui.toggleCompare(ref);
+    const ref = compareRefForSelectionFn(ui.selectedPointId, ui.selectedEraId);
+    if (ref) ui.toggleCompare(ref);
   }
 
   function addToCompare(ref: CompareRef): void {
-    if (!ui.compareOpen) {
-      ui.compareOpen = true;
-      ui.compareItems = [ref];
-    } else if (!isCompared(ref)) {
-      ui.compareItems = [...ui.compareItems, ref];
-    }
+    ui.addToCompare(ref);
   }
 
   function removeFromCompare(ref: CompareRef): void {
@@ -749,49 +735,11 @@
   }
 
   function handlePaletteSelect(item: { kind: 'point' | 'era'; id: string }): void {
-    if (item.kind === 'point') {
-      closeCompare();
-      ui.selectedPointId = item.id;
-      ui.selectedEraId = null;
-      ui.focusedEraId = null;
-      const p = displayPointEvents.find((x) => x.id === item.id);
-      if (p && canvas && zoomBehavior) {
-        const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
-        const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
-        const range = computePointFitRange(isoToTimestampMs(p.date), domainSpan);
-        setViewportState(
-          createViewportState({
-            ...range,
-            selectedPointId: item.id,
-            selectedEraId: null,
-            search,
-          }),
-        );
-      }
-    } else {
-      closeCompare();
-      ui.selectedEraId = item.id;
-      ui.selectedPointId = null;
-      ui.focusedEraId = null;
-      const e = displayEras.find((x) => x.id === item.id);
-      if (e && canvas && zoomBehavior) {
-        const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
-        const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
-        const range = computeEraFitRange(
-          isoToTimestampMs(e.start),
-          isoToTimestampMs(e.end),
-          domainSpan,
-        );
-        setViewportState(
-          createViewportState({
-            ...range,
-            selectedPointId: null,
-            selectedEraId: item.id,
-            search,
-          }),
-        );
-      }
-    }
+    closeCompare();
+    ui.focusedEraId = null;
+    ui.selectedPointId = item.kind === 'point' ? item.id : null;
+    ui.selectedEraId = item.kind === 'era' ? item.id : null;
+    fitToItem(item);
   }
 
   function closeCompare(): void {
@@ -799,28 +747,12 @@
   }
 
   function openDetailsFor(ref: { kind: 'point' | 'era'; id: string }, pushHistory = false): void {
-    closeCompare();
-    const current = ui.selectedPointId
-      ? { kind: 'point' as const, id: ui.selectedPointId }
-      : ui.selectedEraId
-        ? { kind: 'era' as const, id: ui.selectedEraId }
-        : null;
-    if (pushHistory && current && (current.kind !== ref.kind || current.id !== ref.id)) {
-      detailsHistory = [...detailsHistory, current];
-    } else if (!pushHistory) {
-      detailsHistory = [];
-    }
-    ui.selectedPointId = ref.kind === 'point' ? ref.id : null;
-    ui.selectedEraId = ref.kind === 'era' ? ref.id : null;
+    ui.openDetailsFor(ref, pushHistory);
   }
 
   function goBackDetails(): void {
-    const prev = detailsHistory[detailsHistory.length - 1];
-    if (!prev) return;
-    detailsHistory = detailsHistory.slice(0, -1);
-    ui.selectedPointId = prev.kind === 'point' ? prev.id : null;
-    ui.selectedEraId = prev.kind === 'era' ? prev.id : null;
-    fitToItem(prev);
+    const prev = ui.goBackDetails();
+    if (prev) fitToItem(prev);
   }
 
   async function shareSelection(): Promise<void> {
@@ -883,7 +815,7 @@
   }
 
   function closeDetails(): void {
-    ui.clearSelection();
+    ui.closeDetails();
   }
 
   const scrubValue = $derived.by(() => {
