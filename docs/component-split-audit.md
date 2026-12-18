@@ -1,10 +1,17 @@
 ﻿# Component split audit
 
-Date: 2026-04-04 (branch: `refactor/component-split-audit`)
+Date: 2026-04-04 (updated on `refactor/timeline-controller-split`)
 
 Goal: split large UI components into focused modules/components (behavior-preserving), per AGENTS rule.
 
-## Size snapshot (Svelte components)
+## Progress (actual)
+
+- **Done (logic/components extracted):** `admin-utils`, `AdminImportModal`, `AdminPanelStats`, `AdminPanelSidebar`, `AdminPanelHeader`, `admin-draft`, `admin-history`, `AdminEditorPage`, `AdminIssuesList`, `AdminTablesSection`, `timeline-motion`, compare-panel pure helpers, `EventDialogPreview`, `ComparePanelHeader`/`ComparePanelToolbar`/`ComparePanelBody`, `TimelineDetailsHeader`/`TimelineDetailsConnections`, shared `table-resize`, `event-form` logic, admin IO/connection/selection/settings helpers, undo/redo/import-merge helpers, `admin-panel` controller module, compare-ref/scrub viewport helpers, `TimelinePanels` overlay composition, `TimelineCanvas` wrapper.
+- **Done (Timeline state wiring, this pass):** `TimelineUiState` (`timeline-ui.svelte.ts`) now owns `searchPaletteOpen`, `compareAddOpen`, `compareOpen`, `compareItems`, `selectedPointId`, `selectedEraId`, `focusedEraId` + compare selection/clear/toggle/remove methods. `Timeline.svelte` wired to `ui.*` (block-by-block) and delegates compare/close-details actions to controller.
+- **Done (small pure-math extraction, this pass):** `timeline-navigation.ts` (`buildNavigableItems`) and viewport fit-range helpers (`computePointFitRange`, `computeEraFitRange`, `computeBoundsFitRange`) used by `Timeline.svelte`.
+- **Still large / remaining:** `Timeline.svelte` still owns D3 zoom/canvas/draw/hit-test/viewport side effects; `AdminPanel.svelte` still an orchestrator; compare panel/details/dialog still sizable. Next safe step: move remaining pure action math from `Timeline.svelte` into `#lib/timeline/logic/*` and extract a canvas/viewport controller boundary (keep draw/zoom behavior identical).
+
+## Size snapshot (Svelte components, original audit)
 
 | Lines | File | Priority |
 |---:|---|---|

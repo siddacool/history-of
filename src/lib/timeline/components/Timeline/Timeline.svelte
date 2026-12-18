@@ -42,7 +42,14 @@
     isComparedRef,
     type CompareRef,
   } from '../../logic/timeline-compare';
-  import { computeScrubValue, scrubToRange } from '../../logic/timeline-viewport';
+  import { buildNavigableItems } from '../../logic/timeline-navigation';
+  import {
+    computeScrubValue,
+    scrubToRange,
+    computePointFitRange,
+    computeEraFitRange,
+    computeBoundsFitRange,
+  } from '../../logic/timeline-viewport';
   import { TimelineUiState } from '../../logic/timeline-ui.svelte';
   import {
     PADDING_X,
@@ -84,8 +91,7 @@
   let transform: ZoomTransform = $state(zoomIdentity);
   const ui = new TimelineUiState();
   let zoomBehavior: ZoomBehavior<HTMLCanvasElement, unknown> | undefined;
-  let selectedPointId = $state<string | null>(null);
-  let selectedEraId = $state<string | null>(null);
+  // ui.selectedPointId/ui.selectedEraId owned by ui controller
   let lastScaleDomainMin = 0;
   let lastScaleDomainMax = 1;
   let lastRangeMin = 0;
@@ -117,7 +123,6 @@
   function draw(): void {
     if (!canvas) return;
     const dpr = window.devicePixelRatio || 1;
-    const ui = 1;
     const layout = getLayout(width, height);
     const vertical = layout.vertical;
     canvas.width = Math.floor(width * dpr);
@@ -154,16 +159,16 @@
       domainMaxMs,
       rangeMin: lastRangeMin,
       rangeMax: lastRangeMax,
-      uiScale: ui,
+      uiScale: 1,
       theme,
-      selectedPointId,
-      selectedEraId,
+      selectedPointId: ui.selectedPointId,
+      selectedEraId: ui.selectedEraId,
       zoomK: transform.k,
-      focusedEraId,
-      comparePointId,
-      compareEraId,
-      comparePointIds: compareItems.filter((i) => i.kind === 'point').map((i) => i.id),
-      compareEraIds: compareItems.filter((i) => i.kind === 'era').map((i) => i.id),
+      focusedEraId: ui.focusedEraId,
+      comparePointId: ui.comparePointId,
+      compareEraId: ui.compareEraId,
+      comparePointIds: ui.compareItems.filter((i) => i.kind === 'point').map((i) => i.id),
+      compareEraIds: ui.compareItems.filter((i) => i.kind === 'era').map((i) => i.id),
       selectionPulse,
       showGrid: gridStore.visible,
       timeToPixel: (ms: number) => z(new Date(ms)),
@@ -224,7 +229,7 @@
 
   $effect(() => {
     // selection pulse animation
-    if (!selectedPointId && !selectedEraId) {
+    if (!ui.selectedPointId && !ui.selectedEraId) {
       selectionPulse = 0;
       return;
     }
@@ -264,13 +269,11 @@
   let suppressNextClick = false;
   let themeVersion = $state(0);
 
-  let focusedEraId = $state<string | null>(null);
-  let comparePointId = $state<string | null>(null);
-  let compareEraId = $state<string | null>(null);
+  // ui.focusedEraId owned by ui controller
+  // comparePointId/compareEraId derived from ui.compareItems
   let selectionPulse = 0;
 
-  let compareOpen = $state(false);
-  let compareItems = $state<CompareRef[]>([]);
+  // compareOpen/compareItems owned by ui controller
   let detailsHistory = $state<{ kind: 'point' | 'era'; id: string }[]>([]);
 
   $effect(() => {
@@ -283,12 +286,12 @@
   });
 
   function fitToCompare(): void {
-    if (!canvas || !zoomBehavior || compareItems.length === 0) return;
+    if (!canvas || !zoomBehavior || ui.compareItems.length === 0) return;
     const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
     const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
     let min = Infinity;
     let max = -Infinity;
-    for (const ref of compareItems) {
+    for (const ref of ui.compareItems) {
       if (ref.kind === 'point') {
         const p = displayPointEvents.find((x) => x.id === ref.id);
         if (!p) continue;
@@ -303,17 +306,14 @@
       }
     }
     if (!Number.isFinite(min) || !Number.isFinite(max)) return;
-    if (min === max) {
-      const pad = Math.max(domainSpan / 200, 1);
-      min -= pad;
-      max += pad;
-    } else {
-      const pad = Math.max((max - min) * 0.15, domainSpan / 200, 1);
-      min -= pad;
-      max += pad;
-    }
+    const range = computeBoundsFitRange(min, max, domainSpan);
     setViewportState(
-      createViewportState({ startMs: min, endMs: max, selectedPointId, selectedEraId, search }),
+      createViewportState({
+        ...range,
+        selectedPointId: ui.selectedPointId,
+        selectedEraId: ui.selectedEraId,
+        search,
+      }),
     );
   }
 
@@ -324,12 +324,10 @@
     if (item.kind === 'point') {
       const p = displayPointEvents.find((x) => x.id === item.id);
       if (!p) return;
-      const ms = isoToTimestampMs(p.date);
-      const pad = Math.max(domainSpan / 200, 1);
+      const range = computePointFitRange(isoToTimestampMs(p.date), domainSpan);
       setViewportState(
         createViewportState({
-          startMs: ms - pad,
-          endMs: ms + pad,
+          ...range,
           selectedPointId: item.id,
           selectedEraId: null,
           search,
@@ -339,13 +337,10 @@
     }
     const e = displayEras.find((x) => x.id === item.id);
     if (!e) return;
-    const sMs = isoToTimestampMs(e.start);
-    const eMs = isoToTimestampMs(e.end);
-    const pad = Math.max((eMs - sMs) * 0.15, domainSpan / 200, 1);
+    const range = computeEraFitRange(isoToTimestampMs(e.start), isoToTimestampMs(e.end), domainSpan);
     setViewportState(
       createViewportState({
-        startMs: sMs - pad,
-        endMs: eMs + pad,
+        ...range,
         selectedPointId: null,
         selectedEraId: item.id,
         search,
@@ -356,7 +351,7 @@
   function selectNavigable(offset: number): void {
     if (navigableItems.length === 0) return;
     const currentIndex = navigableItems.findIndex((item) =>
-      item.kind === 'point' ? item.id === selectedPointId : item.id === selectedEraId,
+      item.kind === 'point' ? item.id === ui.selectedPointId : item.id === ui.selectedEraId,
     );
     const nextIndex =
       currentIndex === -1
@@ -367,8 +362,8 @@
     const next = navigableItems[nextIndex];
     if (!next) return;
     closeCompare();
-    selectedPointId = next.kind === 'point' ? next.id : null;
-    selectedEraId = next.kind === 'era' ? next.id : null;
+    ui.selectedPointId = next.kind === 'point' ? next.id : null;
+    ui.selectedEraId = next.kind === 'era' ? next.id : null;
     fitToItem(next);
   }
 
@@ -390,16 +385,16 @@
     } else if (event.key === 'Home') {
       event.preventDefault();
       const first = navigableItems[0];
-      selectedPointId = first?.kind === 'point' ? first.id : null;
-      selectedEraId = first?.kind === 'era' ? first.id : null;
+      ui.selectedPointId = first?.kind === 'point' ? first.id : null;
+      ui.selectedEraId = first?.kind === 'era' ? first.id : null;
     } else if (event.key === 'End') {
       event.preventDefault();
       const last = navigableItems[navigableItems.length - 1];
-      selectedPointId = last?.kind === 'point' ? last.id : null;
-      selectedEraId = last?.kind === 'era' ? last.id : null;
+      ui.selectedPointId = last?.kind === 'point' ? last.id : null;
+      ui.selectedEraId = last?.kind === 'era' ? last.id : null;
     } else if (event.key === 'Escape') {
-      selectedPointId = null;
-      selectedEraId = null;
+      ui.selectedPointId = null;
+      ui.selectedEraId = null;
     }
   }
 
@@ -441,7 +436,7 @@
       event.preventDefault();
       ui.searchPaletteOpen = true;
     } else if (event.key === 'Escape') {
-      if (selectedPointId || selectedEraId) {
+      if (ui.selectedPointId || ui.selectedEraId) {
         event.preventDefault();
         closeDetails();
       }
@@ -514,8 +509,8 @@
     return createViewportState({
       startMs: d0.getTime(),
       endMs: d1.getTime(),
-      selectedPointId,
-      selectedEraId,
+      selectedPointId: ui.selectedPointId,
+      selectedEraId: ui.selectedEraId,
       search,
     });
   }
@@ -542,8 +537,8 @@
       animateTransformTo(zoomIdentity.translate(tx, 0).scale(k));
     }
 
-    selectedPointId = next.selectedPointId;
-    selectedEraId = next.selectedEraId;
+    ui.selectedPointId = next.selectedPointId;
+    ui.selectedEraId = next.selectedEraId;
     search = next.search;
   }
 
@@ -560,15 +555,16 @@
     // auto-select first search match
     const q = search.trim();
     if (!q) return;
-    const pointMatch = selectedPointId && displayPointEvents.some((p) => p.id === selectedPointId);
-    const eraMatch = selectedEraId && displayEras.some((e) => e.id === selectedEraId);
+    const pointMatch =
+      ui.selectedPointId && displayPointEvents.some((p) => p.id === ui.selectedPointId);
+    const eraMatch = ui.selectedEraId && displayEras.some((e) => e.id === ui.selectedEraId);
     if (pointMatch || eraMatch) return;
     if (displayPointEvents[0]) {
-      selectedPointId = displayPointEvents[0].id;
-      selectedEraId = null;
+      ui.selectedPointId = displayPointEvents[0].id;
+      ui.selectedEraId = null;
     } else if (displayEras[0]) {
-      selectedEraId = displayEras[0].id;
-      selectedPointId = null;
+      ui.selectedEraId = displayEras[0].id;
+      ui.selectedPointId = null;
     }
   });
 
@@ -617,45 +613,30 @@
 
     if (hit?.kind === 'point') {
       closeCompare();
-      selectedPointId = hit.id;
-      selectedEraId = null;
+      ui.selectedPointId = hit.id;
+      ui.selectedEraId = null;
       return;
     }
     if (hit?.kind === 'era') {
       closeCompare();
-      selectedEraId = hit.id;
-      selectedPointId = null;
+      ui.selectedEraId = hit.id;
+      ui.selectedPointId = null;
       return;
     }
 
-    selectedPointId = null;
-    selectedEraId = null;
+    ui.selectedPointId = null;
+    ui.selectedEraId = null;
   }
 
   const displayPointEvents = $derived(pointEvents);
   const displayEras = $derived(eras);
   const selectedPoint = $derived(
-    displayPointEvents.find((point) => point.id === selectedPointId) ?? null,
+    displayPointEvents.find((point) => point.id === ui.selectedPointId) ?? null,
   );
-  const selectedEra = $derived(displayEras.find((era) => era.id === selectedEraId) ?? null);
-  const navigableItems = $derived(
-    [
-      ...displayPointEvents.map((p) => ({
-        kind: 'point' as const,
-        id: p.id,
-        ms: isoToTimestampMs(p.date),
-        label: p.title,
-      })),
-      ...displayEras.map((e) => ({
-        kind: 'era' as const,
-        id: e.id,
-        ms: isoToTimestampMs(e.start),
-        label: e.title,
-      })),
-    ].sort((a, b) => a.ms - b.ms),
-  );
+  const selectedEra = $derived(displayEras.find((era) => era.id === ui.selectedEraId) ?? null);
+  const navigableItems = $derived(buildNavigableItems(displayPointEvents, displayEras));
   const compareAddItems = $derived.by(() => {
-    const selected = new Set(compareItems.map((i) => i.kind + ':' + i.id));
+    const selected = new Set(ui.compareItems.map((i) => i.kind + ':' + i.id));
     return [
       ...displayEras.map((e) => ({
         kind: 'era' as const,
@@ -729,92 +710,54 @@
       createViewportState({
         startMs: ms - half,
         endMs: ms + half,
-        selectedPointId,
-        selectedEraId,
+        selectedPointId: ui.selectedPointId,
+        selectedEraId: ui.selectedEraId,
         search,
       }),
     );
   }
 
   function compareRefForSelection(): CompareRef | null {
-    return compareRefForSelectionFn(selectedPointId, selectedEraId);
+    return compareRefForSelectionFn(ui.selectedPointId, ui.selectedEraId);
   }
 
   function isCompared(ref: CompareRef): boolean {
-    return isComparedRef(compareItems, ref);
+    return isComparedRef(ui.compareItems, ref);
   }
 
   function toggleCompare(): void {
     const ref = compareRefForSelection();
     if (!ref) return;
-    if (!compareOpen) {
-      compareOpen = true;
-      compareItems = [ref];
-      comparePointId = ref.kind === 'point' ? ref.id : null;
-      compareEraId = ref.kind === 'era' ? ref.id : null;
-      selectedPointId = null;
-      selectedEraId = null;
-      return;
-    }
-    if (isCompared(ref)) {
-      compareItems = compareItems.filter((i) => !(i.kind === ref.kind && i.id === ref.id));
-      if (compareItems.length === 0) {
-        compareOpen = false;
-        comparePointId = null;
-        compareEraId = null;
-      } else {
-        const first = compareItems[0];
-        comparePointId = first.kind === 'point' ? first.id : null;
-        compareEraId = first.kind === 'era' ? first.id : null;
-      }
-      return;
-    }
-    compareItems = [...compareItems, ref];
-    comparePointId = compareItems[0]?.kind === 'point' ? compareItems[0].id : null;
-    compareEraId = compareItems[0]?.kind === 'era' ? compareItems[0].id : null;
+    ui.toggleCompare(ref);
   }
 
   function addToCompare(ref: CompareRef): void {
-    if (!compareOpen) {
-      compareOpen = true;
-      compareItems = [ref];
+    if (!ui.compareOpen) {
+      ui.compareOpen = true;
+      ui.compareItems = [ref];
     } else if (!isCompared(ref)) {
-      compareItems = [...compareItems, ref];
+      ui.compareItems = [...ui.compareItems, ref];
     }
-    comparePointId = compareItems[0]?.kind === 'point' ? compareItems[0].id : null;
-    compareEraId = compareItems[0]?.kind === 'era' ? compareItems[0].id : null;
   }
 
   function removeFromCompare(ref: CompareRef): void {
-    compareItems = compareItems.filter((i) => !(i.kind === ref.kind && i.id === ref.id));
-    if (compareItems.length === 0) {
-      compareOpen = false;
-      comparePointId = null;
-      compareEraId = null;
-      return;
-    }
-    comparePointId = compareItems[0]?.kind === 'point' ? compareItems[0].id : null;
-    compareEraId = compareItems[0]?.kind === 'era' ? compareItems[0].id : null;
+    ui.removeFromCompare(ref);
   }
 
   function handlePaletteSelect(item: { kind: 'point' | 'era'; id: string }): void {
     if (item.kind === 'point') {
       closeCompare();
-      selectedPointId = item.id;
-      selectedEraId = null;
-      comparePointId = null;
-      compareEraId = null;
-      focusedEraId = null;
+      ui.selectedPointId = item.id;
+      ui.selectedEraId = null;
+      ui.focusedEraId = null;
       const p = displayPointEvents.find((x) => x.id === item.id);
       if (p && canvas && zoomBehavior) {
         const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
         const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
-        const ms = isoToTimestampMs(p.date);
-        const pad = Math.max(domainSpan / 200, 1);
+        const range = computePointFitRange(isoToTimestampMs(p.date), domainSpan);
         setViewportState(
           createViewportState({
-            startMs: ms - pad,
-            endMs: ms + pad,
+            ...range,
             selectedPointId: item.id,
             selectedEraId: null,
             search,
@@ -823,22 +766,17 @@
       }
     } else {
       closeCompare();
-      selectedEraId = item.id;
-      selectedPointId = null;
-      comparePointId = null;
-      compareEraId = null;
-      focusedEraId = null;
+      ui.selectedEraId = item.id;
+      ui.selectedPointId = null;
+      ui.focusedEraId = null;
       const e = displayEras.find((x) => x.id === item.id);
       if (e && canvas && zoomBehavior) {
         const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
         const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
-        const sMs = isoToTimestampMs(e.start);
-        const eMs = isoToTimestampMs(e.end);
-        const pad = Math.max((eMs - sMs) * 0.15, domainSpan / 200, 1);
+        const range = computeEraFitRange(isoToTimestampMs(e.start), isoToTimestampMs(e.end), domainSpan);
         setViewportState(
           createViewportState({
-            startMs: sMs - pad,
-            endMs: eMs + pad,
+            ...range,
             selectedPointId: null,
             selectedEraId: item.id,
             search,
@@ -849,34 +787,31 @@
   }
 
   function closeCompare(): void {
-    compareOpen = false;
-    compareItems = [];
-    comparePointId = null;
-    compareEraId = null;
+    ui.closeCompare();
   }
 
   function openDetailsFor(ref: { kind: 'point' | 'era'; id: string }, pushHistory = false): void {
     closeCompare();
-    const current = selectedPointId
-      ? { kind: 'point' as const, id: selectedPointId }
-      : selectedEraId
-        ? { kind: 'era' as const, id: selectedEraId }
+    const current = ui.selectedPointId
+      ? { kind: 'point' as const, id: ui.selectedPointId }
+      : ui.selectedEraId
+        ? { kind: 'era' as const, id: ui.selectedEraId }
         : null;
     if (pushHistory && current && (current.kind !== ref.kind || current.id !== ref.id)) {
       detailsHistory = [...detailsHistory, current];
     } else if (!pushHistory) {
       detailsHistory = [];
     }
-    selectedPointId = ref.kind === 'point' ? ref.id : null;
-    selectedEraId = ref.kind === 'era' ? ref.id : null;
+    ui.selectedPointId = ref.kind === 'point' ? ref.id : null;
+    ui.selectedEraId = ref.kind === 'era' ? ref.id : null;
   }
 
   function goBackDetails(): void {
     const prev = detailsHistory[detailsHistory.length - 1];
     if (!prev) return;
     detailsHistory = detailsHistory.slice(0, -1);
-    selectedPointId = prev.kind === 'point' ? prev.id : null;
-    selectedEraId = prev.kind === 'era' ? prev.id : null;
+    ui.selectedPointId = prev.kind === 'point' ? prev.id : null;
+    ui.selectedEraId = prev.kind === 'era' ? prev.id : null;
     fitToItem(prev);
   }
 
@@ -913,13 +848,12 @@
     const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
     if (selectedPoint) {
       const ms = isoToTimestampMs(selectedPoint.date);
-      const pad = Math.max(domainSpan / 200, 1);
+      const range = computePointFitRange(ms, domainSpan);
       setViewportState(
         createViewportState({
-          startMs: ms - pad,
-          endMs: ms + pad,
-          selectedPointId,
-          selectedEraId,
+          ...range,
+          selectedPointId: ui.selectedPointId,
+          selectedEraId: ui.selectedEraId,
           search,
         }),
       );
@@ -928,13 +862,12 @@
     if (selectedEra) {
       const sMs = isoToTimestampMs(selectedEra.start);
       const eMs = isoToTimestampMs(selectedEra.end);
-      const pad = Math.max((eMs - sMs) * 0.15, domainSpan / 200, 1);
+      const range = computeEraFitRange(sMs, eMs, domainSpan);
       setViewportState(
         createViewportState({
-          startMs: sMs - pad,
-          endMs: eMs + pad,
-          selectedPointId,
-          selectedEraId,
+          ...range,
+          selectedPointId: ui.selectedPointId,
+          selectedEraId: ui.selectedEraId,
           search,
         }),
       );
@@ -942,11 +875,7 @@
   }
 
   function closeDetails(): void {
-    selectedPointId = null;
-    selectedEraId = null;
-    comparePointId = null;
-    compareEraId = null;
-    focusedEraId = null;
+    ui.clearSelection();
   }
 
   const scrubValue = $derived.by(() => {
@@ -987,7 +916,13 @@
 
   function handleMinimapChange(startMs: number, endMs: number): void {
     setViewportState(
-      createViewportState({ startMs, endMs, selectedPointId, selectedEraId, search }),
+      createViewportState({
+        startMs,
+        endMs,
+        selectedPointId: ui.selectedPointId,
+        selectedEraId: ui.selectedEraId,
+        search,
+      }),
     );
   }
 
@@ -1045,26 +980,26 @@
         onClose={closeDetails}
         onFitSelection={fitToSelection}
         onCompare={toggleCompare}
-        compareActive={(selectedPointId !== null &&
-          compareItems.some((i) => i.kind === 'point' && i.id === selectedPointId)) ||
-          (selectedEraId !== null &&
-            compareItems.some((i) => i.kind === 'era' && i.id === selectedEraId))}
+        compareActive={(ui.selectedPointId !== null &&
+          ui.compareItems.some((i) => i.kind === 'point' && i.id === ui.selectedPointId)) ||
+          (ui.selectedEraId !== null &&
+            ui.compareItems.some((i) => i.kind === 'era' && i.id === ui.selectedEraId))}
         onShare={shareSelection}
         onPrev={() => selectNavigable(-1)}
         onNext={() => selectNavigable(1)}
         canPrev={navigableItems.findIndex((item) =>
-          selectedPointId
-            ? item.kind === 'point' && item.id === selectedPointId
-            : selectedEraId
-              ? item.kind === 'era' && item.id === selectedEraId
+          ui.selectedPointId
+            ? item.kind === 'point' && item.id === ui.selectedPointId
+            : ui.selectedEraId
+              ? item.kind === 'era' && item.id === ui.selectedEraId
               : false,
         ) > 0}
         canNext={(() => {
           const idx = navigableItems.findIndex((item) =>
-            selectedPointId
-              ? item.kind === 'point' && item.id === selectedPointId
-              : selectedEraId
-                ? item.kind === 'era' && item.id === selectedEraId
+            ui.selectedPointId
+              ? item.kind === 'point' && item.id === ui.selectedPointId
+              : ui.selectedEraId
+                ? item.kind === 'era' && item.id === ui.selectedEraId
                 : false,
           );
           return idx >= 0 && idx < navigableItems.length - 1;
@@ -1103,8 +1038,8 @@
     compareAddOpen={ui.compareAddOpen}
     {paletteItems}
     {compareAddItems}
-    {compareOpen}
-    {compareItems}
+    compareOpen={ui.compareOpen}
+    compareItems={ui.compareItems}
     pointEvents={displayPointEvents}
     eras={displayEras}
     onSearchOpenChange={(open) => (ui.searchPaletteOpen = open)}

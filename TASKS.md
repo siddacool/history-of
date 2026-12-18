@@ -209,13 +209,13 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
 
 ## In progress
 
-- [~] **CS-1. Component split audit + refactor** (branch: refactor/component-split-audit)
-  - [x] Audit large components and define split plan (docs/component-split-audit.md)
-  - [x] P0-1 AdminPanel split (logic extraction + markup split) — utils/draft/history helpers + ImportModal/Stats/Sidebar/Header/EditorPage/IssuesList/TablesSection extracted
-  - [ ] P0-2 Timeline split
-  - [ ] P1-1 TimelineComparePanel split
-  - [ ] P1-2 EventDialog split
-  - [ ] P2 TimelineDetails/Admin tables split
+- [~] **CS-1. Component split audit + refactor** (branches: `refactor/component-split-audit`, `refactor/timeline-controller-split`)
+  - [x] Audit large components and define split plan (`docs/component-split-audit.md`)
+  - [x] P0-1 AdminPanel split (logic extraction + markup split) - utils/draft/history/import/selection/IO/settings helpers, controller module, ImportModal/Stats/Sidebar/Header/EditorPage/IssuesList/TablesSection extracted
+  - [~] P0-2 Timeline split - extracted `TimelineUiState` (selection/compare/palette state + actions), `TimelinePanels`/`TimelineCanvas`, compare-ref/scrub/motion/navigation/viewport range helpers; wired `Timeline.svelte` to `ui.*` for selection/compare/palette state. Remaining: D3 zoom/canvas/viewport side effects still inline (canvas/controller boundary)
+  - [~] P1-1 TimelineComparePanel split - header/toolbar/body extracted; shell still owns state/derivations
+  - [~] P1-2 EventDialog split - preview + event-form logic extracted; shell remains
+  - [~] P2 TimelineDetails/Admin tables split - details header/connections extracted; table resize helper extracted; more splitting still possible
 
 ## Dropped
 

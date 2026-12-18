@@ -40,7 +40,9 @@ export class TimelineUiState {
       return;
     }
     if (isComparedRef(this.compareItems, ref)) {
-      this.compareItems = this.compareItems.filter((i) => !(i.kind === ref.kind && i.id === ref.id));
+      this.compareItems = this.compareItems.filter(
+        (i) => !(i.kind === ref.kind && i.id === ref.id),
+      );
       if (this.compareItems.length === 0) this.closeCompare();
       return;
     }

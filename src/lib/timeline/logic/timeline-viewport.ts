@@ -1,4 +1,4 @@
-export function clamp(n: number, min: number, max: number): number {
+﻿export function clamp(n: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, n));
 }
 
@@ -24,4 +24,27 @@ export function scrubToRange(
   const center = domainMinMs + (value / 1000) * span;
   const half = Math.max((currentEndMs - currentStartMs) / 2, span / 2000);
   return { startMs: center - half, endMs: center + half };
+}
+
+export function computePointFitRange(ms: number, domainSpan: number): { startMs: number; endMs: number } {
+  const pad = Math.max(domainSpan / 200, 1);
+  return { startMs: ms - pad, endMs: ms + pad };
+}
+
+export function computeEraFitRange(startMs: number, endMs: number, domainSpan: number): { startMs: number; endMs: number } {
+  const pad = Math.max((endMs - startMs) * 0.15, domainSpan / 200, 1);
+  return { startMs: startMs - pad, endMs: endMs + pad };
+}
+
+export function computeBoundsFitRange(
+  minMs: number,
+  maxMs: number,
+  domainSpan: number,
+): { startMs: number; endMs: number } {
+  if (minMs === maxMs) {
+    const pad = Math.max(domainSpan / 200, 1);
+    return { startMs: minMs - pad, endMs: maxMs + pad };
+  }
+  const pad = Math.max((maxMs - minMs) * 0.15, domainSpan / 200, 1);
+  return { startMs: minMs - pad, endMs: maxMs + pad };
 }
