@@ -67,7 +67,7 @@
     fmtDateTime,
     mergeImportedTimeline,
   } from '#lib/admin/logic/admin-io.ts';
-  import { toggleAllIds, toggleSelectedId } from '#lib/admin/logic/admin-selection.ts';
+
   import { AdminHistory, type HistoryEntry } from '#lib/admin/logic/admin-history.ts';
   import { AdminPanelController } from '#lib/admin/logic/admin-panel.svelte.ts';
 
@@ -429,30 +429,10 @@
     );
   }
 
-  function togglePointImportant(id: string): void {
-    pushHistory();
-    c.pointEvents = c.pointEvents.map((p) =>
-      p.id === id ? { ...p, important: !p.important, updatedAt: new Date().toISOString() } : p,
-    );
-  }
-  function togglePointBookmarked(id: string): void {
-    pushHistory();
-    c.pointEvents = c.pointEvents.map((p) =>
-      p.id === id ? { ...p, bookmarked: !p.bookmarked, updatedAt: new Date().toISOString() } : p,
-    );
-  }
-  function toggleEraImportant(id: string): void {
-    pushHistory();
-    c.eras = c.eras.map((e) =>
-      e.id === id ? { ...e, important: !e.important, updatedAt: new Date().toISOString() } : e,
-    );
-  }
-  function toggleEraBookmarked(id: string): void {
-    pushHistory();
-    c.eras = c.eras.map((e) =>
-      e.id === id ? { ...e, bookmarked: !e.bookmarked, updatedAt: new Date().toISOString() } : e,
-    );
-  }
+  const togglePointImportant = (id: string) => c.togglePointImportant(id);
+  const togglePointBookmarked = (id: string) => c.togglePointBookmarked(id);
+  const toggleEraImportant = (id: string) => c.toggleEraImportant(id);
+  const toggleEraBookmarked = (id: string) => c.toggleEraBookmarked(id);
 
   function duplicatePoint(point: PointEvent): void {
     pushHistory();
@@ -481,40 +461,12 @@
     navigateToEdit('era', copy.id);
   }
 
-  function togglePointSelected(id: string, checked: boolean): void {
-    c.selectedPointIds = toggleSelectedId(c.selectedPointIds, id, checked);
-  }
-  function toggleEraSelected(id: string, checked: boolean): void {
-    c.selectedEraIds = toggleSelectedId(c.selectedEraIds, id, checked);
-  }
-  function toggleAllPoints(checked: boolean): void {
-    c.selectedPointIds = toggleAllIds(
-      filteredPoints.map((p) => p.id),
-      checked,
-    );
-  }
-  function toggleAllEras(checked: boolean): void {
-    c.selectedEraIds = toggleAllIds(
-      filteredEras.map((e) => e.id),
-      checked,
-    );
-  }
-  function deleteSelectedPoints(): void {
-    if (c.selectedPointIds.length === 0) return;
-    if (!confirm(`Delete ${c.selectedPointIds.length} selected event(s)?`)) return;
-    pushHistory();
-    const sel = new Set(c.selectedPointIds);
-    c.pointEvents = c.pointEvents.filter((p) => !sel.has(p.id));
-    c.selectedPointIds = [];
-  }
-  function deleteSelectedEras(): void {
-    if (c.selectedEraIds.length === 0) return;
-    if (!confirm(`Delete ${c.selectedEraIds.length} selected era(s)?`)) return;
-    pushHistory();
-    const sel = new Set(c.selectedEraIds);
-    c.eras = c.eras.filter((e) => !sel.has(e.id));
-    c.selectedEraIds = [];
-  }
+  const togglePointSelected = (id: string, checked: boolean) => c.togglePointSelected(id, checked);
+  const toggleEraSelected = (id: string, checked: boolean) => c.toggleEraSelected(id, checked);
+  const toggleAllPoints = (checked: boolean) => c.toggleAllPoints(checked);
+  const toggleAllEras = (checked: boolean) => c.toggleAllEras(checked);
+  const deleteSelectedPoints = () => c.deleteSelectedPoints();
+  const deleteSelectedEras = () => c.deleteSelectedEras();
 
   const saveToken = () => c.saveToken();
   const removeToken = () => c.removeToken();
