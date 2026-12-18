@@ -22,8 +22,6 @@
   const browser = typeof window !== 'undefined';
   import {
     TIMELINE_SCHEMA_VERSION,
-    isValidIsoDateTime,
-    isoToTimestampMs,
     checkGithubToken,
     clearStoredAdminToken,
     getStoredAdminToken,
@@ -45,10 +43,12 @@
   import { pushToast } from '#lib/common/logic/toast/toast.ts';
 
   import AdminSettingsModal from '#lib/admin/components/AdminSettingsModal/AdminSettingsModal.svelte';
-  import { SvelteSet } from 'svelte/reactivity';
   import {
+    buildValidationIssues,
     editPath as buildEditPath,
     eraChangeState as getEraChangeState,
+    filterAndSortEras,
+    filterAndSortPoints,
     listPath as buildListPath,
     makeEraMap,
     makeId,
@@ -187,27 +187,7 @@
 
   const totalChanges = $derived(pointChanges + eraChanges);
 
-  const validationIssues = $derived.by(() => {
-    const issues: string[] = [];
-    const pointIds = new SvelteSet<string>();
-    for (const p of pointEvents) {
-      if (pointIds.has(p.id)) issues.push(`Duplicate event id: ${p.id}`);
-      pointIds.add(p.id);
-      if (!p.title.trim()) issues.push(`Event missing title (${p.id})`);
-      if (!isValidIsoDateTime(p.date)) issues.push(`Invalid event date: ${p.title || p.id}`);
-    }
-    const eraIds = new SvelteSet<string>();
-    for (const e of eras) {
-      if (eraIds.has(e.id)) issues.push(`Duplicate era id: ${e.id}`);
-      eraIds.add(e.id);
-      if (!e.title.trim()) issues.push(`Era missing title (${e.id})`);
-      if (!isValidIsoDateTime(e.start) || !isValidIsoDateTime(e.end))
-        issues.push(`Invalid era dates: ${e.title || e.id}`);
-      else if (isoToTimestampMs(e.start) > isoToTimestampMs(e.end))
-        issues.push(`Era start is after end: ${e.title || e.id}`);
-    }
-    return issues.slice(0, 8);
-  });
+  const validationIssues = $derived.by(() => buildValidationIssues(pointEvents, eras));
 
   function handleGlobalKeydown(e: KeyboardEvent): void {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
@@ -326,66 +306,32 @@
     void e;
   });
 
-  function compareValues(
-    a: string | undefined,
-    b: string | undefined,
-    dir: 'asc' | 'desc',
-  ): number {
-    const av = a ?? '';
-    const bv = b ?? '';
-    const base = av.localeCompare(bv);
-    return dir === 'asc' ? base : -base;
-  }
-
-  const filteredPoints = $derived.by(() => {
-    const q = normalize(search);
-    const items = pointEvents.filter((p) => {
-      if (filterImportant && !p.important) return false;
-      if (filterBookmarked && !p.bookmarked) return false;
-      if (filterHasLink && !p.url) return false;
-      if (filterHasTags && !(p.tags ?? []).length) return false;
-      if (filterUnsavedOnly && !pointChangeState(p)) return false;
-      if (!q) return true;
-      return (
-        normalize(p.title).includes(q) ||
-        normalize(p.description ?? '').includes(q) ||
-        normalize(p.date).includes(q) ||
-        (p.tags ?? []).some((t) => normalize(t).includes(q))
-      );
-    });
-    return [...items].sort((a, b) => {
-      if (sortKey === 'date') return compareValues(a.date, b.date, sortDir);
-      if (sortKey === 'title') return compareValues(a.title, b.title, sortDir);
-      if (sortKey === 'updatedAt') return compareValues(a.updatedAt, b.updatedAt, sortDir);
-      return compareValues(a.createdAt, b.createdAt, sortDir);
-    });
+  const filterState = $derived({
+    search,
+    filterImportant,
+    filterBookmarked,
+    filterHasLink,
+    filterHasTags,
+    filterUnsavedOnly,
+    sortKey,
+    sortDir,
   });
 
-  const filteredEras = $derived.by(() => {
-    const q = normalize(search);
-    const items = eras.filter((e) => {
-      if (filterImportant && !e.important) return false;
-      if (filterBookmarked && !e.bookmarked) return false;
-      if (filterHasLink && !e.url) return false;
-      if (filterHasTags && !(e.tags ?? []).length) return false;
-      if (filterUnsavedOnly && !eraChangeState(e)) return false;
-      if (!q) return true;
-      return (
-        normalize(e.title).includes(q) ||
-        normalize(e.description ?? '').includes(q) ||
-        normalize(e.start).includes(q) ||
-        normalize(e.end).includes(q) ||
-        (e.tags ?? []).some((t) => normalize(t).includes(q))
-      );
-    });
-    return [...items].sort((a, b) => {
-      if (sortKey === 'start') return compareValues(a.start, b.start, sortDir);
-      if (sortKey === 'end') return compareValues(a.end, b.end, sortDir);
-      if (sortKey === 'title') return compareValues(a.title, b.title, sortDir);
-      if (sortKey === 'updatedAt') return compareValues(a.updatedAt, b.updatedAt, sortDir);
-      return compareValues(a.createdAt, b.createdAt, sortDir);
-    });
-  });
+  const filteredPoints = $derived.by(() =>
+    filterAndSortPoints({
+      pointEvents,
+      filters: filterState,
+      isUnsaved: (p) => !!pointChangeState(p),
+    }),
+  );
+
+  const filteredEras = $derived.by(() =>
+    filterAndSortEras({
+      eras,
+      filters: filterState,
+      isUnsaved: (e) => !!eraChangeState(e),
+    }),
+  );
 
   const pointsVirtualizer = createVirtualizer<HTMLDivElement, HTMLDivElement>({
     count: 0,
