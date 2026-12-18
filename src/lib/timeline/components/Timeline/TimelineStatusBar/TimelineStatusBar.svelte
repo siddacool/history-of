@@ -21,7 +21,7 @@
     {/if}
   </div>
   <div class="hv-timeline-status__right">
-    <span class="hv-timeline-status__counts">{pointCount} events Â· {eraCount} eras</span>
+    <span class="hv-timeline-status__counts">{pointCount} events · {eraCount} eras</span>
   </div>
 </div>
 

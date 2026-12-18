@@ -48,9 +48,9 @@
       cursor: pointer;
     }
     .compare-panel__col-toggle.is-on {
-      background: var(--color-primary-soft, #ececec);
-      color: var(--text);
-      border-color: var(--border-strong);
+      background: var(--color-primary-soft-bg);
+      color: var(--color-primary-soft-fg);
+      border-color: var(--color-primary-outline);
     }
   }
 </style>

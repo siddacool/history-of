@@ -155,7 +155,6 @@
 
       <TimelineDetailsConnections {connections} {onOpenConnection} />
     </div>
-    div>
 
     <footer class="timeline-details__footer">
       {#if onFitSelection}
