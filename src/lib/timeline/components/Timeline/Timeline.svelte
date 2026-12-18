@@ -57,9 +57,8 @@
   } from '../../utils';
   import TimelineDetails from './TimelineDetails/TimelineDetails.svelte';
   import TimelineControls from './TimelineControls/TimelineControls.svelte';
-  import TimelineCommandPalette from './TimelineCommandPalette/TimelineCommandPalette.svelte';
-  import TimelineComparePanel from './TimelineComparePanel/TimelineComparePanel.svelte';
   import TimelineStatusBar from './TimelineStatusBar/TimelineStatusBar.svelte';
+  import TimelinePanels from './TimelinePanels/TimelinePanels.svelte';
   import { gridStore } from '#lib/common/store/grid/grid.store.svelte.ts';
   import { pushToast } from '#lib/common/logic/toast/toast.ts';
   import Button from '#lib/common/ui/components/Button/Button.svelte';
@@ -796,6 +795,57 @@
     compareEraId = compareItems[0]?.kind === 'era' ? compareItems[0].id : null;
   }
 
+  function handlePaletteSelect(item: { kind: 'point' | 'era'; id: string }): void {
+    if (item.kind === 'point') {
+      closeCompare();
+      selectedPointId = item.id;
+      selectedEraId = null;
+      comparePointId = null;
+      compareEraId = null;
+      focusedEraId = null;
+      const p = displayPointEvents.find((x) => x.id === item.id);
+      if (p && canvas && zoomBehavior) {
+        const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
+        const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
+        const ms = isoToTimestampMs(p.date);
+        const pad = Math.max(domainSpan / 200, 1);
+        setViewportState(
+          createViewportState({
+            startMs: ms - pad,
+            endMs: ms + pad,
+            selectedPointId: item.id,
+            selectedEraId: null,
+            search,
+          }),
+        );
+      }
+    } else {
+      closeCompare();
+      selectedEraId = item.id;
+      selectedPointId = null;
+      comparePointId = null;
+      compareEraId = null;
+      focusedEraId = null;
+      const e = displayEras.find((x) => x.id === item.id);
+      if (e && canvas && zoomBehavior) {
+        const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
+        const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
+        const sMs = isoToTimestampMs(e.start);
+        const eMs = isoToTimestampMs(e.end);
+        const pad = Math.max((eMs - sMs) * 0.15, domainSpan / 200, 1);
+        setViewportState(
+          createViewportState({
+            startMs: sMs - pad,
+            endMs: eMs + pad,
+            selectedPointId: null,
+            selectedEraId: item.id,
+            search,
+          }),
+        );
+      }
+    }
+  }
+
   function closeCompare(): void {
     compareOpen = false;
     compareItems = [];
@@ -1063,88 +1113,28 @@
     </div>
   </div>
 
-  <TimelineCommandPalette
-    open={searchPaletteOpen}
-    onOpenChange={(open) => (searchPaletteOpen = open)}
-    items={paletteItems}
-    onSelect={(item) => {
-      if (item.kind === 'point') {
-        closeCompare();
-        selectedPointId = item.id;
-        selectedEraId = null;
-        comparePointId = null;
-        compareEraId = null;
-        focusedEraId = null;
-        const p = displayPointEvents.find((x) => x.id === item.id);
-        if (p && canvas && zoomBehavior) {
-          const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
-          const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
-          const ms = isoToTimestampMs(p.date);
-          const pad = Math.max(domainSpan / 200, 1);
-          setViewportState(
-            createViewportState({
-              startMs: ms - pad,
-              endMs: ms + pad,
-              selectedPointId: item.id,
-              selectedEraId: null,
-              search,
-            }),
-          );
-        }
-      } else {
-        closeCompare();
-        selectedEraId = item.id;
-        selectedPointId = null;
-        comparePointId = null;
-        compareEraId = null;
-        focusedEraId = null;
-        const e = displayEras.find((x) => x.id === item.id);
-        if (e && canvas && zoomBehavior) {
-          const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
-          const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
-          const sMs = isoToTimestampMs(e.start);
-          const eMs = isoToTimestampMs(e.end);
-          const pad = Math.max((eMs - sMs) * 0.15, domainSpan / 200, 1);
-          setViewportState(
-            createViewportState({
-              startMs: sMs - pad,
-              endMs: eMs + pad,
-              selectedPointId: null,
-              selectedEraId: item.id,
-              search,
-            }),
-          );
-        }
-      }
+  <TimelinePanels
+    {searchPaletteOpen}
+    {compareAddOpen}
+    {paletteItems}
+    {compareAddItems}
+    {compareOpen}
+    {compareItems}
+    pointEvents={displayPointEvents}
+    eras={displayEras}
+    onSearchOpenChange={(open) => (searchPaletteOpen = open)}
+    onCompareAddOpenChange={(open) => (compareAddOpen = open)}
+    onPaletteSelect={handlePaletteSelect}
+    onCompareAddSelect={(item) => addToCompare({ kind: item.kind, id: item.id })}
+    onCompareClose={closeCompare}
+    onCompareRemove={removeFromCompare}
+    onCompareFit={fitToCompare}
+    onCompareRequestAdd={() => (compareAddOpen = true)}
+    onCompareOpen={(ref) => {
+      openDetailsFor(ref);
+      fitToItem(ref);
     }}
   />
-  <TimelineCommandPalette
-    open={compareAddOpen}
-    onOpenChange={(open) => (compareAddOpen = open)}
-    items={compareAddItems}
-    placeholder="Search events and eras to add..."
-    ariaLabel="Add to compare"
-    emptyText="No more items to add."
-    onSelect={(item) => {
-      addToCompare({ kind: item.kind, id: item.id });
-    }}
-  />
-
-  {#if compareOpen}
-    <TimelineComparePanel
-      pointEvents={displayPointEvents}
-      eras={displayEras}
-      items={compareItems}
-      onClose={closeCompare}
-      onRemove={removeFromCompare}
-      onFit={fitToCompare}
-      onRequestAdd={() => (compareAddOpen = true)}
-      onOpen={(ref) => {
-        openDetailsFor(ref);
-        fitToItem(ref);
-      }}
-    />
-  {/if}
 </div>
 
 <style lang="scss">
