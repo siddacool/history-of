@@ -42,6 +42,7 @@
     isComparedRef,
     type CompareRef,
   } from '../../logic/timeline-compare';
+  import { computeScrubValue, scrubToRange } from '../../logic/timeline-viewport';
   import {
     PADDING_X,
     VERTICAL_BOTTOM,
@@ -952,24 +953,17 @@
     void transform;
     void width;
     void height;
-    const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
+    const { minMs, maxMs } = getPaddedDomain(pointEvents, eras);
     const state = getViewportState();
-    const center = (state.startMs + state.endMs) / 2;
-    const span = Math.max(domainMaxMs - domainMinMs, 1);
-    return Math.round(((center - domainMinMs) / span) * 1000);
+    return computeScrubValue(minMs, maxMs, state.startMs, state.endMs);
   });
 
   function handleScrub(value: number): void {
     if (!canvas || !zoomBehavior) return;
-    const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
-    const span = Math.max(domainMaxMs - domainMinMs, 1);
-    const center = domainMinMs + (value / 1000) * span;
+    const { minMs, maxMs } = getPaddedDomain(pointEvents, eras);
     const current = getViewportState();
-    const half = Math.max((current.endMs - current.startMs) / 2, span / 2000);
-    const nextStart = center - half;
-    const nextEnd = center + half;
-    // reuse setViewportState logic by constructing a state
-    setViewportState({ ...current, startMs: nextStart, endMs: nextEnd });
+    const { startMs, endMs } = scrubToRange(minMs, maxMs, value, current.startMs, current.endMs);
+    setViewportState({ ...current, startMs, endMs });
   }
 
   const domainLabels = $derived.by(() => {
