@@ -69,6 +69,7 @@
   } from '#lib/admin/logic/admin-io.ts';
   import { toggleAllIds, toggleSelectedId } from '#lib/admin/logic/admin-selection.ts';
   import { AdminHistory, type HistoryEntry } from '#lib/admin/logic/admin-history.ts';
+  import { AdminPanelController } from '#lib/admin/logic/admin-panel.svelte.ts';
 
   let {
     initialTimeline,
@@ -81,6 +82,14 @@
   }: AdminPanelProps = $props();
 
   const appBase = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+  // svelte-ignore state_referenced_locally
+  const c = new AdminPanelController({
+    initialTimeline,
+    sourceMode,
+    sourceLabel: initialSourceLabel,
+    isDev,
+  });
 
   type StatusKind = 'idle' | 'saving' | 'saved' | 'error' | 'loading';
   type TokenStatusKind = 'idle' | 'checking' | 'ok' | 'error';
@@ -97,17 +106,6 @@
   );
   // svelte-ignore state_referenced_locally
   let savedEras = $state<EraEvent[]>(structuredClone($state.snapshot(initialTimeline.eras)));
-  let statusKind = $state<StatusKind>('idle');
-  let lastSavedAt = $state<string | null>(null);
-  let importFileName = $state('');
-  let importPreview = $state<TimelineData | null>(null);
-  let importMode = $state<'replace' | 'merge'>('replace');
-  // svelte-ignore state_referenced_locally
-  let sourceLabel = $state(initialSourceLabel);
-  let githubToken = $state('');
-  let tokenModalOpen = $state(false);
-  let tokenStatusKind = $state<TokenStatusKind>('idle');
-  let settingsOpen = $state(false);
   let search = $state('');
   let filterImportant = $state(false);
   let filterBookmarked = $state(false);
@@ -211,12 +209,12 @@
 
     void (async () => {
       if (!isDev) return;
-      githubToken = getStoredAdminToken();
-      if (githubToken) {
-        tokenStatusKind = 'idle';
+      c.githubToken = getStoredAdminToken();
+      if (c.githubToken) {
+        c.tokenStatusKind = 'idle';
       }
       if (sourceMode !== 'local') {
-        statusKind = 'loading';
+        c.statusKind = 'loading';
         try {
           const remote = await readTimeline(fetch);
           if (remote) {
@@ -224,12 +222,12 @@
             eras = structuredClone($state.snapshot(remote.timeline.eras));
             savedPointEvents = structuredClone($state.snapshot(remote.timeline.pointEvents));
             savedEras = structuredClone($state.snapshot(remote.timeline.eras));
-            sourceLabel = remote.sourceLabel;
+            c.sourceLabel = remote.sourceLabel;
           }
-          statusKind = 'idle';
+          c.statusKind = 'idle';
         } catch (err) {
           const message = err instanceof Error ? err.message : 'Failed to load timeline data.';
-          statusKind = 'error';
+          c.statusKind = 'error';
           pushToast(message, 'error', 5000);
         }
       }
@@ -286,14 +284,14 @@
       const focus = pendingFocusField;
       pendingFocusField = null;
       openEditEditor(kind, found, focus);
-    } else if (statusKind !== 'loading') {
+    } else if (c.statusKind !== 'loading') {
       lastRouteEditorKey = key;
       closeEditorState();
     }
   });
 
   $effect(() => {
-    if (!browser || statusKind === 'loading') return;
+    if (!browser || c.statusKind === 'loading') return;
     // track data for autosave
     const p = pointEvents;
     const e = eras;
@@ -597,34 +595,34 @@
   }
 
   function saveToken(): void {
-    storeAdminToken(githubToken);
-    tokenStatusKind = 'idle';
-    statusKind = 'saved';
+    storeAdminToken(c.githubToken);
+    c.tokenStatusKind = 'idle';
+    c.statusKind = 'saved';
     pushToast('GitHub token saved on this device.', 'success');
   }
 
   function removeToken(): void {
-    githubToken = '';
+    c.githubToken = '';
     clearStoredAdminToken();
-    tokenStatusKind = 'idle';
-    statusKind = 'idle';
+    c.tokenStatusKind = 'idle';
+    c.statusKind = 'idle';
     pushToast('GitHub token removed from this device.', 'info');
   }
 
   async function runTokenCheck(): Promise<void> {
-    tokenStatusKind = 'checking';
-    const result = await checkGithubToken(githubToken, fetch);
-    tokenStatusKind = result.ok ? 'ok' : 'error';
+    c.tokenStatusKind = 'checking';
+    const result = await checkGithubToken(c.githubToken, fetch);
+    c.tokenStatusKind = result.ok ? 'ok' : 'error';
     pushToast(result.message, result.ok ? 'success' : 'error');
   }
 
   async function save(): Promise<void> {
     if (validationIssues.length > 0) {
-      statusKind = 'error';
+      c.statusKind = 'error';
       pushToast(validationIssues[0], 'error', 5000);
       return;
     }
-    statusKind = 'saving';
+    c.statusKind = 'saving';
     const payload: TimelineData = {
       pointEvents: $state.snapshot(pointEvents),
       eras: $state.snapshot(eras),
@@ -634,20 +632,20 @@
       parseTimelineData(payload);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Validation failed';
-      statusKind = 'error';
+      c.statusKind = 'error';
       pushToast(message, 'error', 5000);
       return;
     }
 
     try {
-      const result = await saveTimeline(payload, { githubToken, fetchFn: fetch });
+      const result = await saveTimeline(payload, { githubToken: c.githubToken, fetchFn: fetch });
       savedPointEvents = structuredClone($state.snapshot(pointEvents));
       savedEras = structuredClone($state.snapshot(eras));
-      statusKind = 'saved';
+      c.statusKind = 'saved';
       pushToast(result.message, 'success');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Save failed.';
-      statusKind = 'error';
+      c.statusKind = 'error';
       pushToast(message, 'error', 5000);
     }
   }
@@ -709,9 +707,9 @@
       const text = await file.text();
       const parsed: unknown = JSON.parse(text);
       const data = parseTimelineData(parsed);
-      importPreview = data;
-      importFileName = file.name;
-      importMode = 'replace';
+      c.importPreview = data;
+      c.importFileName = file.name;
+      c.importMode = 'replace';
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Import failed.';
       pushToast(message, 'error', 5000);
@@ -719,14 +717,14 @@
   }
 
   function applyImport(): void {
-    if (!importPreview) return;
+    if (!c.importPreview) return;
     pushHistory();
-    if (importMode === 'replace') {
-      pointEvents = structuredClone(importPreview.pointEvents);
-      eras = structuredClone(importPreview.eras);
+    if (c.importMode === 'replace') {
+      pointEvents = structuredClone(c.importPreview.pointEvents);
+      eras = structuredClone(c.importPreview.eras);
       pushToast('Imported timeline JSON (replaced).', 'success');
     } else {
-      const merged = mergeImportedTimeline(pointEvents, eras, importPreview);
+      const merged = mergeImportedTimeline(pointEvents, eras, c.importPreview);
       pointEvents = merged.pointEvents;
       eras = merged.eras;
       pushToast(
@@ -734,7 +732,7 @@
         'success',
       );
     }
-    importPreview = null;
+    c.importPreview = null;
   }
 </script>
 
@@ -755,10 +753,10 @@
     <AdminPanelHeader
       {activeTab}
       {totalChanges}
-      {lastSavedAt}
+      lastSavedAt={c.lastSavedAt}
       {sourceMode}
-      {statusKind}
-      onOpenConnection={() => (tokenModalOpen = true)}
+      statusKind={c.statusKind}
+      onOpenConnection={() => (c.tokenModalOpen = true)}
       onSave={save}
     />
 
@@ -770,7 +768,7 @@
         onExportJson={exportJson}
         onExportCsv={exportCsv}
         onImportFile={importJsonFile}
-        onOpenConnection={() => (tokenModalOpen = true)}
+        onOpenConnection={() => (c.tokenModalOpen = true)}
       />
 
       <main class="admin-page">
@@ -796,7 +794,7 @@
               unsavedCount={totalChanges}
             />
             <div class="admin-page__meta-row">
-              <p class="admin-page__source" title={sourceLabel}>Source: {sourceLabel}</p>
+              <p class="admin-page__source" title={c.sourceLabel}>Source: {c.sourceLabel}</p>
               <AdminDataActions
                 onExportJson={exportJson}
                 onExportCsv={exportCsv}
@@ -882,25 +880,25 @@
     </div>
   </div>
 
-  <AdminSettingsModal bind:open={settingsOpen} />
+  <AdminSettingsModal bind:open={c.settingsOpen} />
 
   <AdminConnectionModal
-    open={tokenModalOpen}
-    token={githubToken}
-    {tokenStatusKind}
-    onClose={() => (tokenModalOpen = false)}
-    onTokenChange={(value) => (githubToken = value)}
+    open={c.tokenModalOpen}
+    token={c.githubToken}
+    tokenStatusKind={c.tokenStatusKind}
+    onClose={() => (c.tokenModalOpen = false)}
+    onTokenChange={(value) => (c.githubToken = value)}
     onCheck={runTokenCheck}
     onSave={saveToken}
     onRemove={removeToken}
   />
   <AdminImportModal
-    open={!!importPreview}
-    {importFileName}
-    {importPreview}
-    {importMode}
-    onClose={() => (importPreview = null)}
-    onModeChange={(mode) => (importMode = mode)}
+    open={!!c.importPreview}
+    importFileName={c.importFileName}
+    importPreview={c.importPreview}
+    importMode={c.importMode}
+    onClose={() => (c.importPreview = null)}
+    onModeChange={(mode) => (c.importMode = mode)}
     onApply={applyImport}
   />
 {/if}
