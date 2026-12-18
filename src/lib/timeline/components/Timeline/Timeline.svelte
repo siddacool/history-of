@@ -44,7 +44,11 @@
     computeComparedBounds,
     type CompareRef,
   } from '../../logic/timeline-compare';
-  import { buildNavigableItems } from '../../logic/timeline-navigation';
+  import {
+    buildNavigableItems,
+    getNavigableOffsetItem,
+    getCanvasKeyAction,
+  } from '../../logic/timeline-navigation';
   import {
     computeScrubValue,
     scrubToRange,
@@ -350,17 +354,7 @@
   }
 
   function selectNavigable(offset: number): void {
-    if (navigableItems.length === 0) return;
-    const currentIndex = navigableItems.findIndex((item) =>
-      item.kind === 'point' ? item.id === ui.selectedPointId : item.id === ui.selectedEraId,
-    );
-    const nextIndex =
-      currentIndex === -1
-        ? offset > 0
-          ? 0
-          : navigableItems.length - 1
-        : Math.max(0, Math.min(navigableItems.length - 1, currentIndex + offset));
-    const next = navigableItems[nextIndex];
+    const next = getNavigableOffsetItem(navigableItems, ui.selectedRef(), offset);
     if (!next) return;
     closeCompare();
     ui.selectedPointId = next.kind === 'point' ? next.id : null;
@@ -370,30 +364,19 @@
 
   function handleCanvasKeydown(event: KeyboardEvent): void {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    const vertical = isVerticalMode(width);
-    if (event.key === 'ArrowRight' || (!vertical && event.key === 'ArrowDown')) {
-      event.preventDefault();
-      selectNavigable(1);
-    } else if (event.key === 'ArrowLeft' || (!vertical && event.key === 'ArrowUp')) {
-      event.preventDefault();
-      selectNavigable(-1);
-    } else if (vertical && event.key === 'ArrowDown') {
-      event.preventDefault();
-      selectNavigable(1);
-    } else if (vertical && event.key === 'ArrowUp') {
-      event.preventDefault();
-      selectNavigable(-1);
-    } else if (event.key === 'Home') {
-      event.preventDefault();
-      const first = navigableItems[0];
-      ui.selectedPointId = first?.kind === 'point' ? first.id : null;
-      ui.selectedEraId = first?.kind === 'era' ? first.id : null;
-    } else if (event.key === 'End') {
-      event.preventDefault();
-      const last = navigableItems[navigableItems.length - 1];
-      ui.selectedPointId = last?.kind === 'point' ? last.id : null;
-      ui.selectedEraId = last?.kind === 'era' ? last.id : null;
-    } else if (event.key === 'Escape') {
+    const action = getCanvasKeyAction(event.key, isVerticalMode(width));
+    if (!action) return;
+    event.preventDefault();
+    if (action.type === 'select-offset') {
+      selectNavigable(action.offset);
+    } else if (action.type === 'select-first' || action.type === 'select-last') {
+      const item =
+        action.type === 'select-first'
+          ? navigableItems[0]
+          : navigableItems[navigableItems.length - 1];
+      ui.selectedPointId = item?.kind === 'point' ? item.id : null;
+      ui.selectedEraId = item?.kind === 'era' ? item.id : null;
+    } else if (action.type === 'clear-selection') {
       ui.selectedPointId = null;
       ui.selectedEraId = null;
     }
