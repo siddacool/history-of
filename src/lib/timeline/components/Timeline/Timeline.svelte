@@ -59,6 +59,7 @@
   import TimelineControls from './TimelineControls/TimelineControls.svelte';
   import TimelineStatusBar from './TimelineStatusBar/TimelineStatusBar.svelte';
   import TimelinePanels from './TimelinePanels/TimelinePanels.svelte';
+  import TimelineCanvas from './TimelineCanvas/TimelineCanvas.svelte';
   import { gridStore } from '#lib/common/store/grid/grid.store.svelte.ts';
   import { pushToast } from '#lib/common/logic/toast/toast.ts';
   import Button from '#lib/common/ui/components/Button/Button.svelte';
@@ -1030,26 +1031,16 @@
     class="hv-timeline__body"
     class:hv-timeline__body--with-details={!!(selectedPoint || selectedEra)}
   >
-    <div class="hv-timeline__canvas-wrap">
-      <canvas
-        bind:this={canvas}
-        class="hv-timeline__canvas"
-        tabindex="0"
-        aria-label="History timeline. Use arrow keys to move selection, plus and minus to zoom, F to fit, Ctrl+K or slash to search."
-        aria-describedby="hv-timeline-a11y-help"
-        onclick={handleCanvasClick}
-        onkeydown={handleCanvasKeydown}
-        onpointermove={handlePointerMove}
-        onpointerleave={handlePointerLeave}
-      ></canvas>
-      <p id="hv-timeline-a11y-help" class="hv-sr-only">
-        Arrow keys move selection. Plus and minus zoom. F fits view. Ctrl+K or slash opens search.
-        Escape clears selection.
-      </p>
-      <div class="hv-sr-only" aria-live="polite" aria-atomic="true">
-        {selectionAnnouncement}. {visibleRange.start} to {visibleRange.end}.
-      </div>
-    </div>
+    <TimelineCanvas
+      bind:canvas
+      {selectionAnnouncement}
+      rangeStart={visibleRange.start}
+      rangeEnd={visibleRange.end}
+      onclick={handleCanvasClick}
+      onkeydown={handleCanvasKeydown}
+      onpointermove={handlePointerMove}
+      onpointerleave={handlePointerLeave}
+    />
 
     {#if selectedPoint || selectedEra}
       <TimelineDetails
