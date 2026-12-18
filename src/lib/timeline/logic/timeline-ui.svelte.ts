@@ -10,6 +10,13 @@ export class TimelineUiState {
   compareAddOpen = $state(false);
   focusedEraId = $state<string | null>(null);
 
+  get comparePointId(): string | null {
+    return this.compareItems.find((i) => i.kind === 'point')?.id ?? null;
+  }
+  get compareEraId(): string | null {
+    return this.compareItems.find((i) => i.kind === 'era')?.id ?? null;
+  }
+
   clearSelection() {
     this.selectedPointId = null;
     this.selectedEraId = null;
