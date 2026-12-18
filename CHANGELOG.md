@@ -1,5 +1,15 @@
 # history-of-v1
 
+## 0.3.4
+
+### Patch Changes
+
+- c113168: Extract admin undo/redo history into a dedicated helper module.
+- 5400522: Extract admin import merge logic into a pure helper.
+- c276918: Add admin panel orchestration controller module (prep for wiring into AdminPanel).
+- 673f081: Refactor admin panel by extracting connection modal and IO/format helpers into focused modules.
+- 58c48e3: Split admin panel further by extracting settings modal and selection helpers.
+
 ## 0.3.3
 
 ### Patch Changes
