@@ -38,6 +38,11 @@
   } from '../../logic/canvas';
   import { prefersReducedMotionNow as prefersReducedMotionNowFn } from '../../logic/timeline-motion';
   import {
+    compareRefForSelection as compareRefForSelectionFn,
+    isComparedRef,
+    type CompareRef,
+  } from '../../logic/timeline-compare';
+  import {
     PADDING_X,
     VERTICAL_BOTTOM,
     VERTICAL_TOP,
@@ -263,7 +268,6 @@
   let compareEraId = $state<string | null>(null);
   let selectionPulse = 0;
 
-  type CompareRef = { kind: 'point' | 'era'; id: string };
   let compareOpen = $state(false);
   let compareItems = $state<CompareRef[]>([]);
   let detailsHistory = $state<{ kind: 'point' | 'era'; id: string }[]>([]);
@@ -732,13 +736,11 @@
   }
 
   function compareRefForSelection(): CompareRef | null {
-    if (selectedPoint) return { kind: 'point', id: selectedPoint.id };
-    if (selectedEra) return { kind: 'era', id: selectedEra.id };
-    return null;
+    return compareRefForSelectionFn(selectedPointId, selectedEraId);
   }
 
   function isCompared(ref: CompareRef): boolean {
-    return compareItems.some((i) => i.kind === ref.kind && i.id === ref.id);
+    return isComparedRef(compareItems, ref);
   }
 
   function toggleCompare(): void {
