@@ -43,6 +43,7 @@
     type CompareRef,
   } from '../../logic/timeline-compare';
   import { computeScrubValue, scrubToRange } from '../../logic/timeline-viewport';
+  import { TimelineUiState } from '../../logic/timeline-ui.svelte';
   import {
     PADDING_X,
     VERTICAL_BOTTOM,
@@ -81,6 +82,7 @@
   let width = $state(1200);
   let height = $state(600);
   let transform: ZoomTransform = $state(zoomIdentity);
+  const ui = new TimelineUiState();
   let zoomBehavior: ZoomBehavior<HTMLCanvasElement, unknown> | undefined;
   let selectedPointId = $state<string | null>(null);
   let selectedEraId = $state<string | null>(null);
@@ -262,8 +264,6 @@
   let suppressNextClick = false;
   let themeVersion = $state(0);
 
-  let searchPaletteOpen = $state(false);
-  let compareAddOpen = $state(false);
   let focusedEraId = $state<string | null>(null);
   let comparePointId = $state<string | null>(null);
   let compareEraId = $state<string | null>(null);
@@ -419,7 +419,7 @@
 
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
-      searchPaletteOpen = !searchPaletteOpen;
+      ui.searchPaletteOpen = !ui.searchPaletteOpen;
       return;
     }
 
@@ -439,7 +439,7 @@
       fit();
     } else if (event.key === '/') {
       event.preventDefault();
-      searchPaletteOpen = true;
+      ui.searchPaletteOpen = true;
     } else if (event.key === 'Escape') {
       if (selectedPointId || selectedEraId) {
         event.preventDefault();
@@ -1011,7 +1011,7 @@
 
 <div class="hv-timeline" bind:this={container}>
   <TimelineControls
-    onOpenSearch={() => (searchPaletteOpen = true)}
+    onOpenSearch={() => (ui.searchPaletteOpen = true)}
     {onSettings}
     onFit={fit}
     onZoomIn={zoomIn}
@@ -1099,22 +1099,22 @@
   </div>
 
   <TimelinePanels
-    {searchPaletteOpen}
-    {compareAddOpen}
+    searchPaletteOpen={ui.searchPaletteOpen}
+    compareAddOpen={ui.compareAddOpen}
     {paletteItems}
     {compareAddItems}
     {compareOpen}
     {compareItems}
     pointEvents={displayPointEvents}
     eras={displayEras}
-    onSearchOpenChange={(open) => (searchPaletteOpen = open)}
-    onCompareAddOpenChange={(open) => (compareAddOpen = open)}
+    onSearchOpenChange={(open) => (ui.searchPaletteOpen = open)}
+    onCompareAddOpenChange={(open) => (ui.compareAddOpen = open)}
     onPaletteSelect={handlePaletteSelect}
     onCompareAddSelect={(item) => addToCompare({ kind: item.kind, id: item.id })}
     onCompareClose={closeCompare}
     onCompareRemove={removeFromCompare}
     onCompareFit={fitToCompare}
-    onCompareRequestAdd={() => (compareAddOpen = true)}
+    onCompareRequestAdd={() => (ui.compareAddOpen = true)}
     onCompareOpen={(ref) => {
       openDetailsFor(ref);
       fitToItem(ref);
