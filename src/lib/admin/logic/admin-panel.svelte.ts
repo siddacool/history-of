@@ -1,4 +1,4 @@
-﻿import { SvelteSet } from 'svelte/reactivity';
+﻿import { SvelteDate, SvelteSet } from 'svelte/reactivity';
 import {
   TIMELINE_SCHEMA_VERSION,
   checkGithubToken,
@@ -255,43 +255,51 @@ export class AdminPanelController {
   renamePoint = (id: string, title: string): void => {
     this.pushHistory();
     this.pointEvents = this.pointEvents.map((p) =>
-      p.id === id ? { ...p, title, updatedAt: new Date().toISOString() } : p,
+      p.id === id ? { ...p, title, updatedAt: new SvelteDate().toISOString() } : p,
     );
   };
   renameEra = (id: string, title: string): void => {
     this.pushHistory();
     this.eras = this.eras.map((e) =>
-      e.id === id ? { ...e, title, updatedAt: new Date().toISOString() } : e,
+      e.id === id ? { ...e, title, updatedAt: new SvelteDate().toISOString() } : e,
     );
   };
   togglePointImportant = (id: string): void => {
     this.pushHistory();
     this.pointEvents = this.pointEvents.map((p) =>
-      p.id === id ? { ...p, important: !p.important, updatedAt: new Date().toISOString() } : p,
+      p.id === id
+        ? { ...p, important: !p.important, updatedAt: new SvelteDate().toISOString() }
+        : p,
     );
   };
   togglePointBookmarked = (id: string): void => {
     this.pushHistory();
     this.pointEvents = this.pointEvents.map((p) =>
-      p.id === id ? { ...p, bookmarked: !p.bookmarked, updatedAt: new Date().toISOString() } : p,
+      p.id === id
+        ? { ...p, bookmarked: !p.bookmarked, updatedAt: new SvelteDate().toISOString() }
+        : p,
     );
   };
   toggleEraImportant = (id: string): void => {
     this.pushHistory();
     this.eras = this.eras.map((e) =>
-      e.id === id ? { ...e, important: !e.important, updatedAt: new Date().toISOString() } : e,
+      e.id === id
+        ? { ...e, important: !e.important, updatedAt: new SvelteDate().toISOString() }
+        : e,
     );
   };
   toggleEraBookmarked = (id: string): void => {
     this.pushHistory();
     this.eras = this.eras.map((e) =>
-      e.id === id ? { ...e, bookmarked: !e.bookmarked, updatedAt: new Date().toISOString() } : e,
+      e.id === id
+        ? { ...e, bookmarked: !e.bookmarked, updatedAt: new SvelteDate().toISOString() }
+        : e,
     );
   };
 
   duplicatePoint = (point: PointEvent): PointEvent => {
     this.pushHistory();
-    const now = new Date().toISOString();
+    const now = new SvelteDate().toISOString();
     const copy: PointEvent = {
       ...point,
       id: makeId('point'),
@@ -304,7 +312,7 @@ export class AdminPanelController {
   };
   duplicateEra = (era: EraEvent): EraEvent => {
     this.pushHistory();
-    const now = new Date().toISOString();
+    const now = new SvelteDate().toISOString();
     const copy: EraEvent = {
       ...era,
       id: makeId('era'),
@@ -338,7 +346,7 @@ export class AdminPanelController {
     if (this.selectedPointIds.length === 0) return;
     if (!confirm(`Delete ${this.selectedPointIds.length} selected event(s)?`)) return;
     this.pushHistory();
-    const sel = new Set(this.selectedPointIds);
+    const sel = new SvelteSet(this.selectedPointIds);
     this.pointEvents = this.pointEvents.filter((p) => !sel.has(p.id));
     this.selectedPointIds = [];
   };
@@ -346,7 +354,7 @@ export class AdminPanelController {
     if (this.selectedEraIds.length === 0) return;
     if (!confirm(`Delete ${this.selectedEraIds.length} selected era(s)?`)) return;
     this.pushHistory();
-    const sel = new Set(this.selectedEraIds);
+    const sel = new SvelteSet(this.selectedEraIds);
     this.eras = this.eras.filter((e) => !sel.has(e.id));
     this.selectedEraIds = [];
   };
@@ -396,7 +404,7 @@ export class AdminPanelController {
       this.savedPointEvents = structuredClone($state.snapshot(this.pointEvents));
       this.savedEras = structuredClone($state.snapshot(this.eras));
       this.statusKind = 'saved';
-      this.lastSavedAt = new Date().toISOString();
+      this.lastSavedAt = new SvelteDate().toISOString();
       clearAdminDraft();
       pushToast(result.message, 'success');
     } catch (err) {
