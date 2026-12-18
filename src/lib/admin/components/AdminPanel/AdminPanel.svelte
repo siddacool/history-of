@@ -106,24 +106,11 @@
   );
   // svelte-ignore state_referenced_locally
   let savedEras = $state<EraEvent[]>(structuredClone($state.snapshot(initialTimeline.eras)));
-  let search = $state('');
-  let filterImportant = $state(false);
-  let filterBookmarked = $state(false);
-  let filterHasLink = $state(false);
-  let filterHasTags = $state(false);
-  let filterUnsavedOnly = $state(false);
-  let sortKey = $state<string>('createdAt');
-  let sortDir = $state<'asc' | 'desc'>('desc');
-  // draft restored flag omitted
-  let selectedPointIds = $state<string[]>([]);
-  let selectedEraIds = $state<string[]>([]);
   const history = new AdminHistory();
-  let canUndo = $state(false);
-  let canRedo = $state(false);
 
   function syncHistoryFlags(): void {
-    canUndo = history.canUndo;
-    canRedo = history.canRedo;
+    c.canUndo = history.canUndo;
+    c.canRedo = history.canRedo;
   }
   function snapshotHistory(): HistoryEntry {
     return {
@@ -305,14 +292,14 @@
   });
 
   const filterState = $derived({
-    search,
-    filterImportant,
-    filterBookmarked,
-    filterHasLink,
-    filterHasTags,
-    filterUnsavedOnly,
-    sortKey,
-    sortDir,
+    search: c.search,
+    filterImportant: c.filterImportant,
+    filterBookmarked: c.filterBookmarked,
+    filterHasLink: c.filterHasLink,
+    filterHasTags: c.filterHasTags,
+    filterUnsavedOnly: c.filterUnsavedOnly,
+    sortKey: c.sortKey,
+    sortDir: c.sortDir,
   });
 
   const filteredPoints = $derived.by(() =>
@@ -368,17 +355,17 @@
   });
 
   function toggleSort(key: string): void {
-    if (sortKey === key) {
-      sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+    if (c.sortKey === key) {
+      c.sortDir = c.sortDir === 'asc' ? 'desc' : 'asc';
     } else {
-      sortKey = key;
-      sortDir = key === 'title' ? 'asc' : 'desc';
+      c.sortKey = key;
+      c.sortDir = key === 'title' ? 'asc' : 'desc';
     }
   }
 
   function sortMark(key: string): string {
-    if (sortKey !== key) return '';
-    return sortDir === 'asc' ? ' â†‘' : ' â†“';
+    if (c.sortKey !== key) return '';
+    return c.sortDir === 'asc' ? ' â†‘' : ' â†“';
   }
 
   function listPath(kind: EventKind): string {
@@ -484,14 +471,14 @@
     if (!confirm('Delete this event?')) return;
     pushHistory();
     pointEvents = pointEvents.filter((p) => p.id !== id);
-    selectedPointIds = selectedPointIds.filter((x) => x !== id);
+    c.selectedPointIds = c.selectedPointIds.filter((x) => x !== id);
   }
 
   function removeEra(id: string): void {
     if (!confirm('Delete this era?')) return;
     pushHistory();
     eras = eras.filter((e) => e.id !== id);
-    selectedEraIds = selectedEraIds.filter((x) => x !== id);
+    c.selectedEraIds = c.selectedEraIds.filter((x) => x !== id);
   }
 
   function renamePoint(id: string, title: string): void {
@@ -560,38 +547,38 @@
   }
 
   function togglePointSelected(id: string, checked: boolean): void {
-    selectedPointIds = toggleSelectedId(selectedPointIds, id, checked);
+    c.selectedPointIds = toggleSelectedId(c.selectedPointIds, id, checked);
   }
   function toggleEraSelected(id: string, checked: boolean): void {
-    selectedEraIds = toggleSelectedId(selectedEraIds, id, checked);
+    c.selectedEraIds = toggleSelectedId(c.selectedEraIds, id, checked);
   }
   function toggleAllPoints(checked: boolean): void {
-    selectedPointIds = toggleAllIds(
+    c.selectedPointIds = toggleAllIds(
       filteredPoints.map((p) => p.id),
       checked,
     );
   }
   function toggleAllEras(checked: boolean): void {
-    selectedEraIds = toggleAllIds(
+    c.selectedEraIds = toggleAllIds(
       filteredEras.map((e) => e.id),
       checked,
     );
   }
   function deleteSelectedPoints(): void {
-    if (selectedPointIds.length === 0) return;
-    if (!confirm(`Delete ${selectedPointIds.length} selected event(s)?`)) return;
+    if (c.selectedPointIds.length === 0) return;
+    if (!confirm(`Delete ${c.selectedPointIds.length} selected event(s)?`)) return;
     pushHistory();
-    const sel = new Set(selectedPointIds);
+    const sel = new Set(c.selectedPointIds);
     pointEvents = pointEvents.filter((p) => !sel.has(p.id));
-    selectedPointIds = [];
+    c.selectedPointIds = [];
   }
   function deleteSelectedEras(): void {
-    if (selectedEraIds.length === 0) return;
-    if (!confirm(`Delete ${selectedEraIds.length} selected era(s)?`)) return;
+    if (c.selectedEraIds.length === 0) return;
+    if (!confirm(`Delete ${c.selectedEraIds.length} selected era(s)?`)) return;
     pushHistory();
-    const sel = new Set(selectedEraIds);
+    const sel = new Set(c.selectedEraIds);
     eras = eras.filter((e) => !sel.has(e.id));
-    selectedEraIds = [];
+    c.selectedEraIds = [];
   }
 
   function saveToken(): void {
@@ -665,8 +652,8 @@
           pushToast('Validation issue is in Events tab. Switch to Events to edit it.', 'info');
           return;
         }
-        selectedPointIds = [item.id];
-        selectedEraIds = [];
+        c.selectedPointIds = [item.id];
+        c.selectedEraIds = [];
         navigateToEdit('point', item.id, focusField);
       }
       return;
@@ -679,8 +666,8 @@
           pushToast('Validation issue is in Eras tab. Switch to Eras to edit it.', 'info');
           return;
         }
-        selectedEraIds = [item.id];
-        selectedPointIds = [];
+        c.selectedEraIds = [item.id];
+        c.selectedPointIds = [];
         navigateToEdit('era', item.id, focusField);
       }
     }
@@ -814,26 +801,28 @@
           />
 
           <AdminToolbar
-            bind:search
+            bind:search={c.search}
             {activeTab}
-            selectedCount={activeTab === 'points' ? selectedPointIds.length : selectedEraIds.length}
-            {canUndo}
-            {canRedo}
-            bind:filterImportant
-            bind:filterBookmarked
-            bind:filterHasLink
-            bind:filterHasTags
-            bind:filterUnsavedOnly
-            {sortKey}
-            {sortDir}
-            onSortKeyChange={(v) => (sortKey = v)}
-            onSortDirChange={(v) => (sortDir = v as 'asc' | 'desc')}
+            selectedCount={activeTab === 'points'
+              ? c.selectedPointIds.length
+              : c.selectedEraIds.length}
+            canUndo={c.canUndo}
+            canRedo={c.canRedo}
+            bind:filterImportant={c.filterImportant}
+            bind:filterBookmarked={c.filterBookmarked}
+            bind:filterHasLink={c.filterHasLink}
+            bind:filterHasTags={c.filterHasTags}
+            bind:filterUnsavedOnly={c.filterUnsavedOnly}
+            sortKey={c.sortKey}
+            sortDir={c.sortDir}
+            onSortKeyChange={(v) => (c.sortKey = v)}
+            onSortDirChange={(v) => (c.sortDir = v as 'asc' | 'desc')}
             onCreatePoint={() => navigateToCreate('point')}
             onCreateEra={() => navigateToCreate('era')}
             onDeleteSelected={activeTab === 'points' ? deleteSelectedPoints : deleteSelectedEras}
             onClearSelection={() => {
-              if (activeTab === 'points') selectedPointIds = [];
-              else selectedEraIds = [];
+              if (activeTab === 'points') c.selectedPointIds = [];
+              else c.selectedEraIds = [];
             }}
             onUndo={undo}
             onRedo={redo}
@@ -849,8 +838,8 @@
             {erasVirtualizer}
             bind:pointsScrollEl
             bind:erasScrollEl
-            {selectedPointIds}
-            {selectedEraIds}
+            selectedPointIds={c.selectedPointIds}
+            selectedEraIds={c.selectedEraIds}
             {sortMark}
             {toggleSort}
             changeStatePoint={pointChangeState}
