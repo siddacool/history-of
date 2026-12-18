@@ -55,3 +55,28 @@ export function computeBoundsFitRange(
   const pad = Math.max((maxMs - minMs) * 0.15, domainSpan / 200, 1);
   return { startMs: minMs - pad, endMs: maxMs + pad };
 }
+
+export function parseJumpDateInput(value: string): number | null {
+  const v = value.trim();
+  if (!v) return null;
+  const yearMatch = v.match(/^(-?\d{1,6})(?:-(\d{2}))?(?:-(\d{2}))?$/);
+  let ms: number | null = null;
+  if (yearMatch) {
+    const year = Number(yearMatch[1]);
+    const month = Number(yearMatch[2] ?? '01');
+    const day = Number(yearMatch[3] ?? '01');
+    if (year >= 1 && year <= 9999) {
+      ms = Date.UTC(year, month - 1, day, 0, 0, 0, 0);
+    } else {
+      ms =
+        Date.UTC(1970, 0, 1) +
+        Math.round((year - 1970) * 365.2425 * 86400000) +
+        (month - 1) * 30 * 86400000 +
+        (day - 1) * 86400000;
+    }
+  } else {
+    const t = Date.parse(v);
+    if (!Number.isNaN(t)) ms = t;
+  }
+  return ms != null && Number.isFinite(ms) ? ms : null;
+}

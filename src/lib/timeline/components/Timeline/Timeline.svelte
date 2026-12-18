@@ -49,6 +49,7 @@
     computePointFitRange,
     computeEraFitRange,
     computeBoundsFitRange,
+    parseJumpDateInput,
   } from '../../logic/timeline-viewport';
   import { TimelineUiState } from '../../logic/timeline-ui.svelte';
   import {
@@ -684,28 +685,8 @@
   function jumpToDate(): void {
     const raw = window.prompt('Jump to year/date (examples: 1969, 1969-07-20, -0500)');
     if (!raw) return;
-    const v = raw.trim();
-    let ms: number | null = null;
-    const yearMatch = v.match(/^(-?\d{1,6})(?:-(\d{2}))?(?:-(\d{2}))?$/);
-    if (yearMatch) {
-      const year = Number(yearMatch[1]);
-      const month = Number(yearMatch[2] ?? '01');
-      const day = Number(yearMatch[3] ?? '01');
-      if (year >= 1 && year <= 9999) {
-        ms = Date.UTC(year, month - 1, day, 0, 0, 0, 0);
-      } else {
-        // simple astronomical-year approximation for deep time / BCE
-        ms =
-          Date.UTC(1970, 0, 1) +
-          Math.round((year - 1970) * 365.2425 * 86400000) +
-          (month - 1) * 30 * 86400000 +
-          (day - 1) * 86400000;
-      }
-    } else {
-      const t = Date.parse(v);
-      if (!Number.isNaN(t)) ms = t;
-    }
-    if (ms == null || !Number.isFinite(ms)) return;
+    const ms = parseJumpDateInput(raw);
+    if (ms == null) return;
     const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
     const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
     const current = getViewportState();
