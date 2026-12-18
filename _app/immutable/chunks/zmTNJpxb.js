@@ -1,0 +1,1 @@
+import{et as e,gt as t,vt as n}from"./BRNmOA7J.js";var r=new class{#e=n(!0);get visible(){return e(this.#e)}set visible(e){t(this.#e,e,!0)}setVisibleState(e){this.visible=e}};export{r as t};
