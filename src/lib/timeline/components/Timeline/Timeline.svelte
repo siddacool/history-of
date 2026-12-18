@@ -337,7 +337,11 @@
     }
     const e = displayEras.find((x) => x.id === item.id);
     if (!e) return;
-    const range = computeEraFitRange(isoToTimestampMs(e.start), isoToTimestampMs(e.end), domainSpan);
+    const range = computeEraFitRange(
+      isoToTimestampMs(e.start),
+      isoToTimestampMs(e.end),
+      domainSpan,
+    );
     setViewportState(
       createViewportState({
         ...range,
@@ -773,7 +777,11 @@
       if (e && canvas && zoomBehavior) {
         const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
         const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
-        const range = computeEraFitRange(isoToTimestampMs(e.start), isoToTimestampMs(e.end), domainSpan);
+        const range = computeEraFitRange(
+          isoToTimestampMs(e.start),
+          isoToTimestampMs(e.end),
+          domainSpan,
+        );
         setViewportState(
           createViewportState({
             ...range,

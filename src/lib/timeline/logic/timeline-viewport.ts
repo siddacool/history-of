@@ -26,12 +26,19 @@ export function scrubToRange(
   return { startMs: center - half, endMs: center + half };
 }
 
-export function computePointFitRange(ms: number, domainSpan: number): { startMs: number; endMs: number } {
+export function computePointFitRange(
+  ms: number,
+  domainSpan: number,
+): { startMs: number; endMs: number } {
   const pad = Math.max(domainSpan / 200, 1);
   return { startMs: ms - pad, endMs: ms + pad };
 }
 
-export function computeEraFitRange(startMs: number, endMs: number, domainSpan: number): { startMs: number; endMs: number } {
+export function computeEraFitRange(
+  startMs: number,
+  endMs: number,
+  domainSpan: number,
+): { startMs: number; endMs: number } {
   const pad = Math.max((endMs - startMs) * 0.15, domainSpan / 200, 1);
   return { startMs: startMs - pad, endMs: endMs + pad };
 }
