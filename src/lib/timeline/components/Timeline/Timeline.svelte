@@ -39,7 +39,9 @@
   import { prefersReducedMotionNow as prefersReducedMotionNowFn } from '../../logic/timeline-motion';
   import {
     compareRefForSelection as compareRefForSelectionFn,
-    isComparedRef,
+    buildCompareAddItems,
+    buildPaletteItems,
+    computeComparedBounds,
     type CompareRef,
   } from '../../logic/timeline-compare';
   import { buildNavigableItems } from '../../logic/timeline-navigation';
@@ -290,24 +292,18 @@
     if (!canvas || !zoomBehavior || ui.compareItems.length === 0) return;
     const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
     const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
-    let min = Infinity;
-    let max = -Infinity;
-    for (const ref of ui.compareItems) {
-      if (ref.kind === 'point') {
-        const p = displayPointEvents.find((x) => x.id === ref.id);
-        if (!p) continue;
-        const ms = isoToTimestampMs(p.date);
-        min = Math.min(min, ms);
-        max = Math.max(max, ms);
-      } else {
-        const e = displayEras.find((x) => x.id === ref.id);
-        if (!e) continue;
-        min = Math.min(min, isoToTimestampMs(e.start));
-        max = Math.max(max, isoToTimestampMs(e.end));
-      }
-    }
-    if (!Number.isFinite(min) || !Number.isFinite(max)) return;
-    const range = computeBoundsFitRange(min, max, domainSpan);
+    const bounds = computeComparedBounds({
+      compareItems: ui.compareItems,
+      pointMsById: new Map(displayPointEvents.map((p) => [p.id, isoToTimestampMs(p.date)])),
+      eraRangeById: new Map(
+        displayEras.map((e) => [
+          e.id,
+          { startMs: isoToTimestampMs(e.start), endMs: isoToTimestampMs(e.end) },
+        ]),
+      ),
+    });
+    if (!bounds) return;
+    const range = computeBoundsFitRange(bounds.min, bounds.max, domainSpan);
     setViewportState(
       createViewportState({
         ...range,
@@ -640,39 +636,38 @@
   );
   const selectedEra = $derived(displayEras.find((era) => era.id === ui.selectedEraId) ?? null);
   const navigableItems = $derived(buildNavigableItems(displayPointEvents, displayEras));
-  const compareAddItems = $derived.by(() => {
-    const selected = new Set(ui.compareItems.map((i) => i.kind + ':' + i.id));
-    return [
-      ...displayEras.map((e) => ({
-        kind: 'era' as const,
+  const compareAddItems = $derived.by(() =>
+    buildCompareAddItems({
+      eras: displayEras.map((e) => ({
         id: e.id,
-        label: e.title,
-        meta: `${formatIsoToDisplayDateTime(e.start)} → ${formatIsoToDisplayDateTime(e.end)}`,
+        title: e.title,
+        startLabel: formatIsoToDisplayDateTime(e.start),
+        endLabel: formatIsoToDisplayDateTime(e.end),
       })),
-      ...displayPointEvents.map((p) => ({
-        kind: 'point' as const,
+      points: displayPointEvents.map((p) => ({
         id: p.id,
-        label: p.title,
-        meta: formatIsoToDisplayDateTime(p.date),
+        title: p.title,
+        dateLabel: formatIsoToDisplayDateTime(p.date),
       })),
-    ].filter((i) => !selected.has(i.kind + ':' + i.id));
-  });
+      compareItems: ui.compareItems,
+    }),
+  );
 
-  const paletteItems = $derived.by(() => {
-    const eraItems = displayEras.map((e) => ({
-      kind: 'era' as const,
-      id: e.id,
-      label: e.title,
-      meta: `${formatIsoToDisplayDateTime(e.start)} → ${formatIsoToDisplayDateTime(e.end)}`,
-    }));
-    const pointItems = displayPointEvents.map((p) => ({
-      kind: 'point' as const,
-      id: p.id,
-      label: p.title,
-      meta: formatIsoToDisplayDateTime(p.date),
-    }));
-    return [...eraItems, ...pointItems];
-  });
+  const paletteItems = $derived.by(() =>
+    buildPaletteItems({
+      eras: displayEras.map((e) => ({
+        id: e.id,
+        title: e.title,
+        startLabel: formatIsoToDisplayDateTime(e.start),
+        endLabel: formatIsoToDisplayDateTime(e.end),
+      })),
+      points: displayPointEvents.map((p) => ({
+        id: p.id,
+        title: p.title,
+        dateLabel: formatIsoToDisplayDateTime(p.date),
+      })),
+    }),
+  );
 
   const selectionAnnouncement = $derived(
     selectedPoint
