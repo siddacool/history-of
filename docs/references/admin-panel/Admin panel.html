@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin panel</title>
+<meta name="claude:search" content="A multi-page admin panel with a sidebar, searchable full-width tables for users and orders, detail pages that open when you click a row, and create pages. Uses Radix UI color scales in light and dark themes. Similar to a SaaS back-office template.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* ============ 1. COLOR TOKENS (Radix scales: slate=gray, indigo=accent, green/amber/red=status) ============
+   Naming follows Radix: 1-2 app bg, 3-5 component bg, 6-8 borders, 9 solid, 11-12 text.
+   Light values on :root; dark values override under prefers-color-scheme and [data-theme="dark"]. */
+:root{
+  --gray-1:#fcfcfd;--gray-2:#f9f9fb;--gray-3:#f0f0f3;--gray-4:#e8e8ec;--gray-5:#e0e1e6;--gray-7:#cdced6;--gray-11:#60646c;--gray-12:#1c2024;
+  --accent-2:#f7f9ff;--accent-3:#e6edfe;--accent-9:#3e63dd;--accent-10:#3358d4;--accent-11:#3a5bc7;
+  --green-3:#e6f6eb;--green-11:#218358;--amber-3:#fff7c2;--amber-11:#ab6400;--red-3:#ffefef;--red-11:#ce2c31;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --gray-1:#111113;--gray-2:#18191b;--gray-3:#212225;--gray-4:#272a2d;--gray-5:#2e3135;--gray-7:#43484e;--gray-11:#b0b4ba;--gray-12:#edeef0;
+  --accent-2:#141726;--accent-3:#182449;--accent-10:#5472e4;--accent-11:#9eb1ff;
+  --green-3:#132d21;--green-11:#3dd68c;--amber-3:#302008;--amber-11:#ffca16;--red-3:#3b1219;--red-11:#ff9592}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --gray-1:#111113;--gray-2:#18191b;--gray-3:#212225;--gray-4:#272a2d;--gray-5:#2e3135;--gray-7:#43484e;--gray-11:#b0b4ba;--gray-12:#edeef0;
+  --accent-2:#141726;--accent-3:#182449;--accent-10:#5472e4;--accent-11:#9eb1ff;
+  --green-3:#132d21;--green-11:#3dd68c;--amber-3:#302008;--amber-11:#ffca16;--red-3:#3b1219;--red-11:#ff9592}
+
+/* ============ 2. LAYOUT: sidebar (aside) + content (main) ============ */
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--gray-1);color:var(--gray-12);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent-9);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:var(--gray-2);border-bottom:1px solid var(--gray-5)}
+.top strong{font-size:17px;font-weight:650}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 56px)}
+aside{background:var(--gray-2);border-right:1px solid var(--gray-5);padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{font-weight:650;font-size:15px;padding:6px 10px 16px}
+nav a{display:block;padding:7px 10px;border-radius:6px;color:var(--gray-11);text-decoration:none}
+nav a:hover{background:var(--gray-4);color:var(--gray-12)}
+nav a[aria-current="page"]{background:var(--accent-3);color:var(--accent-11);font-weight:550}
+main{padding:24px 32px;min-width:0}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:22px;margin:0;flex:1;font-weight:650}
+.crumb{color:var(--gray-11);text-decoration:none;display:inline-block;margin-bottom:6px}
+.crumb:hover{color:var(--accent-11)}
+
+/* ============ 3. COMPONENTS ============ */
+.btn{border:1px solid var(--gray-7);background:var(--gray-3);border-radius:6px;padding:7px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--gray-4)}
+.btn.primary{background:var(--accent-9);border-color:var(--accent-9);color:#fff}
+.btn.primary:hover{background:var(--accent-10)}
+.btn.danger{color:var(--red-11)}
+.panel{background:var(--gray-2);border:1px solid var(--gray-5);border-radius:8px}
+.bar{display:flex;gap:10px;padding:14px 16px;border-bottom:1px solid var(--gray-5);flex-wrap:wrap}
+.bar input,.bar select,.form input,.form select{background:var(--gray-1);border:1px solid var(--gray-7);border-radius:6px;padding:8px 10px;width:100%}
+.bar input{flex:1;min-width:180px;width:auto}.bar select{width:auto}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{text-align:left;padding:14px 20px;border-bottom:1px solid var(--gray-4)}
+th{color:var(--gray-11);font-weight:550;font-size:13px}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--accent-2)}
+tr:last-child td{border-bottom:0}
+td a{color:inherit;font-weight:550;text-decoration:none}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px}
+.tone-green{background:var(--green-3);color:var(--green-11)}
+.tone-amber{background:var(--amber-3);color:var(--amber-11)}
+.tone-red{background:var(--red-3);color:var(--red-11)}
+.empty{padding:36px;text-align:center;color:var(--gray-11)}
+.form{padding:28px 32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px 32px;align-content:start;min-height:calc(100vh - 220px)}
+.form .sec{grid-column:1/-1;margin:0;font-size:16px;font-weight:650;padding-bottom:12px;border-bottom:1px solid var(--gray-5)}
+.form input,.form select{padding:10px 12px}
+.form label{display:grid;gap:4px;color:var(--gray-11);font-size:13px}
+.actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;padding-top:20px;border-top:1px solid var(--gray-5);align-self:end}
+.toast{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--gray-12);color:var(--gray-1);padding:9px 16px;border-radius:6px}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  aside{flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--gray-5)}
+  .brand{padding:6px 10px}nav{display:flex;gap:2px}main{padding:16px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <strong>Admin</strong>
+  <button class="btn" id="theme">Toggle theme</button>
+</header>
+<div class="app">
+  <aside>
+    <nav id="nav"></nav>
+  </aside>
+  <main id="view"></main>
+</div>
+
+<script>
+/* ============ 4. RESOURCE CONFIG ============
+   Add a new section (e.g. "products") by adding one entry here. Lists, detail and create pages
+   are all generated from it.
+   - singular / plural : used in URLs (#user-3, #new-user, #users)
+   - fields : form inputs. t = "text" | "email" | "number" | "select" (select needs o = options)
+   - cols   : field keys shown as table columns (first one links to the detail page)
+   - badge  : field key shown as a colored status badge
+   - data   : in-memory rows (replace with API calls for a real app) */
+var R = {
+  users: { singular:"user", label:"Users", noun:"user", badge:"status", cols:["name","email","role","status"], nextId:6,
+    fields:[
+      {k:"name",l:"Name",t:"text"},{k:"email",l:"Email",t:"email"},
+      {k:"role",l:"Role",t:"select",o:["Admin","Editor","Viewer"]},
+      {k:"status",l:"Status",t:"select",o:["Active","Pending","Suspended"]}],
+    data:[
+      {id:1,name:"Maya Chen",email:"maya@acme.co",role:"Admin",status:"Active"},
+      {id:2,name:"Omar Faruq",email:"omar@acme.co",role:"Editor",status:"Suspended"},
+      {id:3,name:"Lena Fischer",email:"lena@acme.co",role:"Viewer",status:"Pending"},
+      {id:4,name:"Ravi Patel",email:"ravi@acme.co",role:"Editor",status:"Active"},
+      {id:5,name:"Sofia Rossi",email:"sofia@acme.co",role:"Viewer",status:"Active"}]},
+  orders: { singular:"order", label:"Orders", noun:"order", badge:"status", cols:["customer","total","status"], nextId:4,
+    fields:[
+      {k:"customer",l:"Customer",t:"text"},{k:"total",l:"Total ($)",t:"number"},
+      {k:"status",l:"Status",t:"select",o:["Paid","Pending","Refunded"]}],
+    data:[
+      {id:1,customer:"Maya Chen",total:"129.00",status:"Paid"},
+      {id:2,customer:"Ravi Patel",total:"48.50",status:"Pending"},
+      {id:3,customer:"Sofia Rossi",total:"310.00",status:"Refunded"}]}
+};
+/* Badge color per value. Unknown values fall back to green. */
+var TONE = {Active:"green",Paid:"green",Pending:"amber",Suspended:"red",Refunded:"red"};
+
+/* ============ 5. HELPERS ============ */
+var view = document.getElementById("view");
+function esc(t){var d=document.createElement("div");d.textContent=String(t==null?"":t);return d.innerHTML}
+function find(key,id){return R[key].data.filter(function(r){return r.id===id})[0]}
+function toast(msg){var t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
+function cell(res,row,k){
+  return k===res.badge ? '<span class="badge tone-'+(TONE[row[k]]||"green")+'">'+esc(row[k])+'</span>' : esc(row[k]);
+}
+
+/* ============ 6. ROUTER ============
+   Hash routes (plain names only):
+   #users            -> list page          (also #orders)
+   #user-3           -> detail/edit page   (also #order-2)
+   #new-user         -> create page        (also #new-order)
+   Anything else falls back to #users. */
+function route(){
+  var h = location.hash.slice(1) || "users", m, key;
+  var bySingular = function(s){return Object.keys(R).filter(function(k){return R[k].singular===s})[0]};
+  if ((m = h.match(/^new-([a-z]+)$/)) && (key = bySingular(m[1]))) return form(key,null);
+  if ((m = h.match(/^([a-z]+)-(\d+)$/)) && (key = bySingular(m[1]))) {
+    var row = find(key,+m[2]); return row ? form(key,row) : list("users");
+  }
+  list(R[h] ? h : "users");
+}
+function nav(active){
+  document.getElementById("nav").innerHTML = Object.keys(R).map(function(k){
+    return '<a href="#'+k+'"'+(k===active?' aria-current="page"':'')+'>'+R[k].label+'</a>';
+  }).join("");
+}
+
+/* ============ 7. LIST PAGE: full-width searchable table; click a row to open it ============ */
+function list(key){
+  var res = R[key]; nav(key);
+  view.innerHTML =
+    '<div class="head"><h1>'+res.label+'</h1><a class="btn primary" href="#new-'+res.singular+'">New '+res.noun+'</a></div>'+
+    '<section class="panel"><div class="bar"><input id="q" type="search" placeholder="Search '+res.label.toLowerCase()+'" aria-label="Search">'+
+    '<select id="f" aria-label="Filter by '+res.badge+'"><option value="">All</option>'+
+      res.fields.filter(function(f){return f.k===res.badge})[0].o.map(function(o){return '<option>'+o+'</option>'}).join("")+'</select></div>'+
+    '<div class="scroll"><table><thead><tr>'+res.cols.map(function(c){
+      return '<th>'+res.fields.filter(function(f){return f.k===c})[0].l+'</th>'}).join("")+'</tr></thead><tbody id="rows"></tbody></table></div>'+
+    '<div class="empty" id="empty" hidden>No '+res.label.toLowerCase()+' match. Clear the search or filter.</div></section>';
+  var q=document.getElementById("q"), f=document.getElementById("f"), rows=document.getElementById("rows");
+  function draw(){
+    var t=q.value.toLowerCase(), s=f.value;
+    var out = res.data.filter(function(r){
+      return res.cols.some(function(c){return String(r[c]).toLowerCase().indexOf(t)>-1}) && (!s || r[res.badge]===s);
+    });
+    rows.innerHTML = out.map(function(r){
+      return '<tr data-id="'+r.id+'">'+res.cols.map(function(c,i){
+        var v = cell(res,r,c);
+        return '<td>'+(i===0?'<a href="#'+res.singular+'-'+r.id+'">'+v+'</a>':v)+'</td>';
+      }).join("")+'</tr>';
+    }).join("");
+    document.getElementById("empty").hidden = out.length>0;
+  }
+  rows.addEventListener("click",function(e){            // whole row is clickable
+    var tr=e.target.closest("tr"); if(tr) location.hash = res.singular+"-"+tr.getAttribute("data-id");
+  });
+  q.addEventListener("input",draw); f.addEventListener("change",draw); draw();
+}
+
+/* ============ 8. DETAIL + CREATE PAGE (same form; row=null means create) ============ */
+function form(key,row){
+  var res=R[key]; nav(key);
+  var title = row ? row[res.cols[0]] : "New "+res.noun;
+  view.innerHTML =
+    '<a class="crumb" href="#'+key+'">Back to '+res.label.toLowerCase()+'</a>'+
+    '<div class="head"><h1>'+esc(title)+'</h1></div>'+
+    '<section class="panel form" id="frm"><h2 class="sec">'+(row?'Details':'Fill in the details')+'</h2>'+res.fields.map(function(f){
+      var v = row ? row[f.k] : (f.t==="select"?f.o[0]:"");
+      var input = f.t==="select"
+        ? '<select name="'+f.k+'">'+f.o.map(function(o){return '<option'+(o===v?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'
+        : '<input name="'+f.k+'" type="'+f.t+'"'+(f.t==="number"?' step="0.01"':'')+' value="'+esc(v)+'">';
+      return '<label>'+f.l+input+'</label>';
+    }).join("")+
+    '<div class="actions"><button class="btn primary" id="save">'+(row?'Save changes':'Create '+res.noun)+'</button>'+
+    (row?'<button class="btn danger" id="del">Delete '+res.noun+'</button>':'')+'</div></section>';
+
+  document.getElementById("save").addEventListener("click",function(){
+    var vals={}; res.fields.forEach(function(f){vals[f.k]=document.querySelector('#frm [name="'+f.k+'"]').value.trim()});
+    if(!vals[res.fields[0].k]){toast(res.fields[0].l+" is required"); return}
+    if(row){ Object.assign(row,vals); toast("Changes saved"); document.querySelector("h1").textContent=row[res.cols[0]]; }
+    else { vals.id=res.nextId++; res.data.unshift(vals); toast(res.noun[0].toUpperCase()+res.noun.slice(1)+" created"); location.hash=key; }
+  });
+  var del=document.getElementById("del");
+  if(del) del.addEventListener("click",function(){       // two-step delete (no confirm() dialogs in hosted pages)
+    if(del.dataset.sure){ res.data=res.data.filter(function(r){return r!==row}); toast(res.noun[0].toUpperCase()+res.noun.slice(1)+" deleted"); location.hash=key; }
+    else { del.dataset.sure=1; del.textContent="Click again to delete"; }
+  });
+}
+
+/* ============ 9. THEME TOGGLE + START ============ */
+document.getElementById("theme").addEventListener("click",function(){
+  var r=document.documentElement, a=r.getAttribute("data-theme");
+  var dark = a ? a==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.setAttribute("data-theme",dark?"light":"dark");
+});
+window.addEventListener("hashchange",route); route();
+</script>
+</body>
+</html>

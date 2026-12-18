@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Timeline scrubber options</title>
+<meta name="claude:search" content="Interactive design prototype of a scrubber (minimap) for a world history timeline app. Shows a feature-rich variant with density histogram, era labels, resizable window and tooltip, and a super light variant with only an era strip and draggable window, each in horizontal desktop and vertical mobile layouts.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f3ee;--sf:#fff;--tx:#1d1d1b;--mu:#76746d;--bd:#dcdad2;--ac:#3b5bdb;--wf:rgba(59,91,219,.16);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17171b;--sf:#222228;--tx:#ececea;--mu:#9d9ba3;--bd:#35353d;--ac:#8fa6ff;--wf:rgba(143,166,255,.2);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#17171b;--sf:#222228;--tx:#ececea;--mu:#9d9ba3;--bd:#35353d;--ac:#8fa6ff;--wf:rgba(143,166,255,.2);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 16px 48px}
+.w{max-width:1080px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:36px 0 2px}p{margin:0 0 12px;color:var(--mu)}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.fr{background:var(--sf);border:1px solid var(--bd);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;max-width:100%}
+.fr.d{width:680px;height:240px}.fr.ph{width:290px;height:540px;border-radius:28px;border-width:6px}
+.top{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--bd);font-size:13px}
+.top b{font-weight:600}.rd{color:var(--mu);font-size:12px;margin-left:auto}
+.top button{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:6px;padding:2px 9px;font-size:12px;cursor:pointer}
+.d .rd{margin-left:auto}
+.bd{flex:1;display:flex;min-height:0}.ph .bd{flex-direction:row}.d .bd{flex-direction:column}
+.main{position:relative;flex:1;overflow:hidden}
+.ph .main{padding:6px 12px}
+.trkm{position:absolute;inset:0 48px}
+.ax{position:absolute;left:0;right:0;top:50%;height:2px;background:var(--bd)}
+.ev{position:absolute;top:50%;width:0}.ev u{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.ev span{position:absolute;left:0;transform:translateX(-50%);white-space:nowrap;font-size:11px;text-align:center}
+.ev.up span{bottom:12px}.ev.dn span{top:12px}.ev span b{display:block;color:var(--mu);font-weight:500;font-size:10px}
+.it{padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.it b{display:block;font-size:11px;color:var(--ac);font-weight:600}
+.em{padding:20px 0;text-align:center}
+.bar{position:relative}
+.d .bar{padding:34px 16px 14px}.ph .bar{padding:10px 8px 14px 4px;border-left:1px solid var(--bd)}
+.ph .rich+.x{}
+.scr{position:relative}
+.scr.h{width:100%}.scr.v{height:100%}
+.bar:has(.v){display:flex}
+.scr.v{display:block}
+.trk{position:relative;border-radius:8px;background:var(--bg);border:1px solid var(--bd);overflow:hidden;touch-action:none;cursor:pointer;user-select:none}
+.h.rich .trk{height:56px}.h.lite .trk{height:14px;border-radius:7px}
+.v.rich .trk{width:46px;height:100%}.v.lite .trk{width:14px;height:100%;border-radius:7px}
+.eras span,.dens{position:absolute}
+.h .eras span{top:0;bottom:0}.v .eras span{left:0;right:0}
+.eras span{opacity:.28}.lite .eras span{opacity:.7}
+.eras em{position:absolute;font:600 9px/1 system-ui;color:var(--tx);white-space:nowrap;pointer-events:none;opacity:1}
+.h .eras em{left:5px;top:4px}.v .eras em{top:5px;left:5px;writing-mode:vertical-rl}
+.eras span{overflow:hidden}.eras span{opacity:1;background-blend-mode:normal}
+.dens{inset:0;display:flex;pointer-events:none}
+.h .dens{align-items:flex-end;gap:1px;padding:0 1px}.v .dens{flex-direction:column;align-items:flex-end;gap:1px;padding:1px 0}
+.dens b{flex:1;background:var(--tx);opacity:.45;border-radius:1px}
+.er{position:absolute;background:var(--ac);opacity:.4;border-radius:3px}.h .er{height:5px}.v .er{width:5px}
+.dt{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--tx);opacity:.7}.h .dt{transform:translateX(-50%)}.v .dt{transform:translateY(-50%)}
+.win{position:absolute;border:2px solid var(--ac);background:var(--wf);border-radius:6px;cursor:grab}
+.h .win{top:0;bottom:0}.v .win{left:0;right:0}
+.lite .win{border-radius:7px;background:transparent}
+.hd{position:absolute;background:var(--ac);border-radius:3px;opacity:.9}
+.h .hd{top:0;bottom:0;width:7px;cursor:ew-resize}.h .hd.a{left:-1px}.h .hd.b{right:-1px}
+.v .hd{left:0;right:0;height:7px;cursor:ns-resize}.v .hd.a{top:-1px}.v .hd.b{bottom:-1px}
+.tip{position:absolute;pointer-events:none;background:var(--tx);color:var(--sf);font-size:11px;padding:3px 8px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .12s;z-index:5}
+.tip.on{opacity:1}
+.h .tip{top:-28px;transform:translateX(-50%)}
+.v .tip{right:calc(100% + 8px);transform:translateY(-50%)}
+.eras *{pointer-events:none}
+.t-wave.h .trk{height:56px}.t-wave.v .trk{width:56px;height:100%}
+.t-grid.h .trk{height:30px}.t-grid.v .trk{width:30px;height:100%}
+.t-ruler.h .trk{height:44px}.t-ruler.v .trk{width:58px;height:100%}
+.t-rail.h .trk{height:28px}.t-rail.v .trk{width:28px;height:100%}
+.t-chips.h .trk{height:50px}.t-chips.v .trk{width:56px;height:100%}
+.t-grid .eras,.t-chips .eras{position:absolute;inset:3px;display:flex;gap:1px}.t-chips .eras{gap:3px}.t-grid.v .eras,.t-chips.v .eras{flex-direction:column}
+.t-grid .eras b{flex:1;background:var(--ac);border-radius:2px}
+.ch{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px;font-size:11px;line-height:1.1}.ch small{font-size:9px;color:var(--mu)}
+.t-chips .win{background:transparent}
+.tk{position:absolute;background:var(--mu)}.h .tk{top:0;width:1px;height:6px}.h .tk.m{height:10px}.h .tk.M{height:16px}.v .tk{left:0;height:1px;width:6px}.v .tk.m{width:10px}.v .tk.M{width:16px}
+.eras s{position:absolute;font:600 9px system-ui;color:var(--mu);text-decoration:none}.h .eras s{top:19px;transform:translateX(-50%)}.v .eras s{left:19px;transform:translateY(-50%)}
+.t-ruler .win{border-width:0 2px;border-radius:0}.t-ruler.v .win{border-width:2px 0}
+.dt.big{width:7px;height:7px;opacity:1}
+.t-rail .trk{background:none;border:0;overflow:visible}.t-rail .trk::before{content:"";position:absolute;background:var(--bd);border-radius:2px}
+.t-rail.h .trk::before{left:0;right:0;top:50%;height:4px;margin-top:-2px}.t-rail.v .trk::before{top:0;bottom:0;left:50%;width:4px;margin-left:-2px}
+.t-rail .win{border:0;background:var(--ac);border-radius:8px}.t-rail.h .win{top:50%;bottom:auto;height:14px;margin-top:-7px}.t-rail.v .win{left:50%;right:auto;width:14px;margin-left:-7px}
+.t-rail .dt{width:3px;height:3px;opacity:.5}.t-rail .tip{font-size:12px;font-weight:600;background:var(--ac);color:var(--sf)}
+.tw{position:relative;flex:1 1 auto;min-width:0;min-height:0}
+.t-dual.h .trk{height:18px}.t-dual.v .trk{width:18px;height:100%}
+.t-pins.h .trk,.t-tags.h .trk{height:26px}.t-pins.v .trk,.t-tags.v .trk{width:26px;height:100%}
+.t-warp.h .trk{height:44px}.t-warp.v .trk{width:58px;height:100%}
+.t-range.h .trk{height:22px;overflow:visible}.t-range.v .trk{width:22px;height:100%;overflow:visible}
+.t-range.h{padding:0 10px}.t-range.v .tw{align-self:center;width:22px}
+.t-range .win{border:0;background:var(--wf);border-radius:0}
+.t-range.h .hd,.t-range.v .hd{width:20px;height:20px;border-radius:50%;opacity:1;border:3px solid var(--sf);box-shadow:0 0 0 1px var(--ac)}
+.t-range.h .hd{top:50%;bottom:auto;margin-top:-10px}.t-range.h .hd.a{left:-10px}.t-range.h .hd.b{right:-10px}
+.t-range.v .hd{left:50%;right:auto;margin-left:-10px}.t-range.v .hd.a{top:-10px}.t-range.v .hd.b{bottom:-10px}
+.det{position:relative;background:var(--bg);border:1px solid var(--bd);border-radius:8px;overflow:hidden}.t-dual.h .det{height:36px}.t-dual.v .det{width:36px;height:100%}
+.det em{position:absolute;bottom:2px;font:600 9px system-ui;color:var(--mu);font-style:normal}.det .dt{background:var(--ac);opacity:1;width:7px;height:7px}.det>*{pointer-events:none}
+.pin{position:absolute;--pc:#e5484d;cursor:pointer;z-index:2}
+.h .pin{top:0;bottom:0;width:12px;margin-left:-6px;background:linear-gradient(var(--pc),var(--pc)) center/2px 100% no-repeat}
+.v .pin{left:0;right:0;height:12px;margin-top:-6px;background:linear-gradient(var(--pc),var(--pc)) center/100% 2px no-repeat}
+.pin::after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:var(--pc)}.h .pin::after{top:-1px;left:2px}.v .pin::after{left:-1px;top:2px}
+.nb{flex:none;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:12px}.nb.on{background:var(--ac);color:var(--sf);border-color:var(--ac)}
+.fl{display:flex;gap:6px;padding:6px 12px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.chp{border:1px solid var(--bd);border-radius:99px;padding:2px 9px;font-size:11px;background:var(--bg);color:var(--tx);cursor:pointer;display:flex;gap:5px;align-items:center}.chp i{width:7px;height:7px;border-radius:50%;background:var(--c)}.chp.off{opacity:.4}
+.ri{display:flex;justify-content:space-between;font-size:11px;color:var(--mu)}
+input.yr{width:72px;font:12px system-ui;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);padding:3px 5px}.v input.yr{width:54px;font-size:11px}
+.note{margin:10px 0 0;font-size:12px;max-width:680px}
+</style></head><body><div class="w">
+<h1>Timeline scrubber</h1>
+<p>Drag the window, click the track to jump, and try both variants. Both drive the same mock timeline, horizontal on desktop and vertical on mobile.</p>
+
+<h2>A · Feature-rich</h2>
+<p>A tiny map of the real timeline: era spans as thin bars, events as dots. Plus a resizable window, hover tooltip, zoom and fit.</p>
+<div class="row">
+<div class="fr d" id="d1"><div class="top"><b>World History</b><span class="rd"></span><button data-z="1.5">−</button><button data-z=".67">+</button><button data-z="0">Fit</button></div><div class="bd"><div class="main"></div><div class="bar"><div class="scr"></div></div></div></div>
+<div class="fr ph" id="m1"><div class="top"><b>World History</b><span class="rd"></span></div><div class="bd"><div class="main"></div><div class="bar"><div class="scr"></div></div></div></div>
+</div>
+
+<h2>B · Super light</h2>
+<p>Just a 14px track with a dot per event and a draggable window: no eras, no extra chrome.</p>
+<div class="row">
+<div class="fr d" id="d2"><div class="top"><b>World History</b><span class="rd"></span></div><div class="bd"><div class="main"></div><div class="bar" style="padding-top:14px"><div class="scr"></div></div></div></div>
+<div class="fr ph" id="m2"><div class="top"><b>World History</b><span class="rd"></span></div><div class="bd"><div class="main"></div><div class="bar"><div class="scr"></div></div></div></div>
+</div>
+</div>
+<script>
+const MIN=-3000,MAX=2025,S=MAX-MIN,fy=y=>y<0?-y+' BCE':y+' CE';
+const EV=`-2560|Great Pyramid built;-1754|Code of Hammurabi;-776|First Olympic Games;-509|Roman Republic founded;-330|Alexander conquers Persia;-221|Qin unifies China;-44|Caesar assassinated;80|Colosseum opens;313|Edict of Milan;476|Western Rome falls;622|The Hijra;800|Charlemagne crowned;1066|Norman Conquest;1206|Mongol Empire founded;1215|Magna Carta;1347|Black Death;1453|Constantinople falls;1455|Gutenberg Bible;1492|Columbus sails;1517|Reformation begins;1543|Copernicus’ heliocentrism;1607|Jamestown founded;1687|Newton’s Principia;1776|US independence;1789|French Revolution;1804|Haiti independent;1815|Waterloo;1859|Origin of Species;1861|US Civil War;1869|Suez Canal opens;1876|Telephone patented;1903|Wright brothers fly;1914|World War I;1917|Russian Revolution;1929|Great Depression;1939|World War II;1945|United Nations founded;1947|Indian independence;1957|Sputnik launched;1969|Moon landing;1989|Berlin Wall falls;1991|USSR dissolves;2001|September 11 attacks;2007|iPhone launched;2020|COVID-19 pandemic`.split(';').map(s=>{const[y,t]=s.split('|');return{y:+y,t}});
+const ER=[['Bronze Age',-3000,-1200,'#d9a066'],['Antiquity',-1200,476,'#e0b44c'],['Middle Ages',476,1450,'#7fb685'],['Early Modern',1450,1789,'#6fa8dc'],['Industrial',1789,1914,'#b08fd8'],['Modern',1914,2025,'#e08a8a']];
+const MER=[['Egypt',-3000,-1070],['Han',-206,220],['Persia',-550,-330],['Roman',-27,476],['Byzantine',330,1453],['Islamic',750,1258],['Mongol',1206,1368],['Ottoman',1299,1922],['British',1583,1997],['Cold War',1947,1991]].sort((a,b)=>a[1]-b[1]);
+const eraAt=y=>(ER.find(e=>y>=e[1]&&y<e[2])||ER[5])[0];
+function renderMain(m,v,a,b,ev){
+ if(v){m.innerHTML=ev.slice(0,12).map(e=>`<div class="it"><b>${fy(e.y)}</b>${e.t}</div>`).join('')||'<p class="em">No events in this range</p>';return}
+ const st=Math.ceil(ev.length/8)||1;
+ m.innerHTML='<div class="trkm"><div class="ax"></div>'+ev.filter((_,i)=>i%st==0).map((e,i)=>`<div class="ev ${i%2?'dn':'up'}" style="left:${(e.y-a)/(b-a)*100}%"><u></u><span><b>${fy(e.y)}</b>${e.t}</span></div>`).join('')+'</div>';
+}
+function build(id,v,rich){
+ const f=document.getElementById(id),sc=f.querySelector('.scr'),main=f.querySelector('.main'),rd=f.querySelector('.rd');
+ sc.classList.add(v?'v':'h',rich?'rich':'lite');
+ sc.innerHTML=`<div class="trk"><div class="eras"></div>${rich?'<div class="dens"></div>':''}<div class="win">${rich?'<i class="hd a"></i><i class="hd b"></i>':''}</div></div><div class="tip"></div>`;
+ const trk=sc.querySelector('.trk'),win=sc.querySelector('.win'),tip=sc.querySelector('.tip'),eras=sc.querySelector('.eras');
+ const set=(el,a,b)=>{const P=x=>x*100+'%';if(v){el.style.top=P(a);el.style.height=P(b-a)}else{el.style.left=P(a);el.style.width=P(b-a)}};
+ ER.forEach(e=>{if(1)return;const s=document.createElement('span');s.style.background=e[3];if(rich)s.style.opacity=.3;set(s,(e[1]-MIN)/S,(e[2]-MIN)/S);if(rich)s.innerHTML='<em>'+e[0]+'</em>';eras.append(s)});
+ if(rich){const L=[];MER.forEach(r=>{let l=L.findIndex(x=>x<=r[1]);if(l<0){l=L.length;L.push(0)}L[l]=r[2];const s=document.createElement('i');s.className='er';set(s,(r[1]-MIN)/S,(r[2]-MIN)/S);s.style[v?'left':'top']=(4+l*7)+'px';eras.append(s)});
+  EV.forEach((e,i)=>{const d=document.createElement('u');d.className='dt';d.style[v?'top':'left']=(e.y-MIN)/S*100+'%';d.style[v?'right':'bottom']=(4+(i%3)*6)+'px';eras.append(d)})}
+ if(!rich)EV.forEach(e=>{const d=document.createElement('u');d.className='dt';d.style[v?'top':'left']=(e.y-MIN)/S*100+'%';d.style[v?'left':'top']='4px';eras.append(d)});
+ if(0){const N=48,c=Array(N).fill(0);EV.forEach(e=>c[Math.min(N-1,Math.floor((e.y-MIN)/S*N))]++);const mx=Math.max(...c);
+  sc.querySelector('.dens').innerHTML=c.map(n=>`<b style="${v?'width':'height'}:${8+n/mx*80}%"></b>`).join('')}
+ let p=[.8,.9],mode,off;
+ function draw(){set(win,p[0],p[1]);const a=MIN+p[0]*S,b=MIN+p[1]*S,ev=EV.filter(e=>e.y>=a&&e.y<=b);
+  rd.textContent=`${fy(Math.round(a))} – ${fy(Math.round(b))} · ${ev.length} events`;renderMain(main,v,a,b,ev)}
+ const pos=e=>{const r=trk.getBoundingClientRect();return Math.min(1,Math.max(0,v?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width))};
+ function move(e){const x=pos(e),w=p[1]-p[0];
+  if(mode=='a')p[0]=Math.min(x,p[1]-.01);else if(mode=='b')p[1]=Math.max(x,p[0]+.01);
+  else{const s=Math.min(1-w,Math.max(0,x-off));p=[s,s+w]}draw()}
+ function showTip(e){if(!rich)return;const x=pos(e),y=Math.round(MIN+x*S);tip.textContent=fy(y);
+  tip.style[v?'top':'left']=Math.min(.94,Math.max(.06,x))*100+'%';tip.classList.add('on')}
+ trk.onpointerdown=e=>{trk.setPointerCapture(e.pointerId);const x=pos(e),c=e.target.classList;
+  mode=c.contains('a')?'a':c.contains('b')?'b':'m';off=(x>p[0]&&x<p[1])?x-p[0]:(p[1]-p[0])/2;win.style.cursor='grabbing';showTip(e);move(e)};
+ trk.onpointermove=e=>{showTip(e);if(mode)move(e)};
+ trk.onpointerup=e=>{mode=null;win.style.cursor='';if(e.pointerType=='touch')tip.classList.remove('on')};
+ trk.onpointerleave=()=>{if(!mode)tip.classList.remove('on')};
+ f.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const k=+b.dataset.z;
+  if(!k)p=[0,1];else{const c=(p[0]+p[1])/2,w=Math.min(1,Math.max(.02,(p[1]-p[0])*k)),s=Math.min(1-w,Math.max(0,c-w/2));p=[s,s+w]}draw()});
+ draw();
+}
+build('d1',false,true);build('m1',true,true);build('d2',false,false);build('m2',true,false);
+function build2(id,v,type){
+ const f=document.getElementById(id),sc=f.querySelector('.scr'),main=f.querySelector('.main'),rd=f.querySelector('.rd'),hs=['wave','grid','ruler'].includes(type);
+ sc.className='scr '+(v?'v':'h')+' t-'+type;
+ sc.innerHTML=`<div class="trk"><div class="eras"></div><div class="win">${hs?'<i class="hd a"></i><i class="hd b"></i>':''}</div></div><div class="tip"></div>`;
+ const trk=sc.querySelector('.trk'),win=sc.querySelector('.win'),tip=sc.querySelector('.tip'),c=sc.querySelector('.eras');
+ const P=x=>x*100+'%',set=(el,a,b)=>{if(v){el.style.top=P(a);el.style.height=P(b-a)}else{el.style.left=P(a);el.style.width=P(b-a)}};
+ const cnt=n=>{const a=Array(n).fill(0);EV.forEach(e=>a[Math.min(n-1,Math.floor((e.y-MIN)/S*n))]++);return a};
+ const dots=(m,val)=>EV.forEach((e,i)=>{const d=document.createElement('u');d.className='dt'+(m=='end'&&i%4==0?' big':'');d.style[v?'top':'left']=P((e.y-MIN)/S);d.style[m=='end'?(v?'right':'bottom'):(v?'left':'top')]=val;c.append(d)});
+ if(type=='wave'){const r=cnt(80),k=[1,2,3,4,3,2,1],sm=r.map((_,i)=>k.reduce((s,w,j)=>s+w*(r[i+j-3]||0),0)),mx=Math.max(...sm),pt=sm.map((n,i)=>v?`L${100-n/mx*85},${i/79*100}`:`L${i/79*100},${100-n/mx*85}`).join(' ');
+  c.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="${v?'M100,0 '+pt+' L100,100Z':'M0,100 '+pt+' L100,100Z'}" vector-effect="non-scaling-stroke" style="fill:var(--ac);fill-opacity:.3;stroke:var(--ac);stroke-width:1.5px"/></svg>`}
+ if(type=='grid'){const r=cnt(60),mx=Math.max(...r);c.innerHTML=r.map(n=>`<b style="opacity:${.1+n/mx*.9}"></b>`).join('')}
+ if(type=='ruler'){let h='';for(let y=-3000;y<=2000;y+=100){const m=y%1000==0?'M':y%500==0?'m':'';h+=`<i class="tk ${m}" style="${v?'top':'left'}:${P((y-MIN)/S)}"></i>`;if(m=='M'&&y>-3000&&y<2000)h+=`<s style="${v?'top':'left'}:${P((y-MIN)/S)}">${Math.abs(y)}</s>`}c.innerHTML=h;dots('end','5px')}
+ if(type=='rail')dots('mid','calc(50% - 1.5px)');
+ if(type=='chips'){const lb=[['3000','BCE'],['2000','BCE'],['1000','BCE'],['0','CE'],['1000','CE']],r=cnt(5),mx=Math.max(...r);c.innerHTML=lb.map((l,i)=>`<div class="ch" style="background:color-mix(in srgb,var(--ac) ${8+r[i]/mx*32}%,transparent)"><b>${l[0]}</b><small>${l[1]}</small></div>`).join('')}
+ let p=[.8,.9],mode,off;
+ function draw(){set(win,p[0],p[1]);const a=MIN+p[0]*S,b=MIN+p[1]*S,ev=EV.filter(e=>e.y>=a&&e.y<=b);
+  rd.textContent=`${fy(Math.round(a))} – ${fy(Math.round(b))} · ${ev.length} events`;renderMain(main,v,a,b,ev);
+  if(type=='rail'){tip.textContent=fy(Math.round(a));tip.style[v?'top':'left']=P(Math.min(.9,Math.max(.1,(p[0]+p[1])/2)));tip.classList.add('on')}}
+ const pos=e=>{const r=trk.getBoundingClientRect();return Math.min(1,Math.max(0,v?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width))};
+ function move(e){const x=pos(e),w=p[1]-p[0];
+  if(mode=='a')p[0]=Math.min(x,p[1]-.01);else if(mode=='b')p[1]=Math.max(x,p[0]+.01);
+  else{const s=Math.min(1-w,Math.max(0,x-off));p=[s,s+w]}draw()}
+ function showTip(e){if(type=='rail')return;const x=pos(e);tip.textContent=fy(Math.round(MIN+x*S));tip.style[v?'top':'left']=P(Math.min(.94,Math.max(.06,x)));tip.classList.add('on')}
+ trk.onpointerdown=e=>{trk.setPointerCapture(e.pointerId);const x=pos(e),cl=e.target.classList;
+  mode=cl.contains('a')?'a':cl.contains('b')?'b':'m';off=(x>p[0]&&x<p[1])?x-p[0]:(p[1]-p[0])/2;showTip(e);move(e)};
+ trk.onpointermove=e=>{showTip(e);if(mode)move(e)};
+ trk.onpointerup=e=>{mode=null;if(e.pointerType=='touch'&&type!='rail')tip.classList.remove('on')};
+ trk.onpointerleave=()=>{if(!mode&&type!='rail')tip.classList.remove('on')};
+ draw();
+}
+const VV=[['wave','Wave','Smoothed density of events over time, like an audio waveform. Resizable window.'],['grid','Heat strip','Each cell is a slice of time; darker cells hold more events. Resizable window.'],['ruler','Ruler','Century ticks with year labels, larger dots for key events. Resizable window.'],['rail','Rail with year bubble','Phone-style fast scroller: a thin rail, a pill, and a live year bubble that follows it.'],['chips','Millennium chips','Tap a block of history to jump there; shading shows how busy it is. Drag the outline to fine-tune.']];
+const W=document.querySelector('.w'),fh=(id,c)=>`<div class="fr ${c}" id="${id}"><div class="top"><b>World History</b><span class="rd"></span></div><div class="bd"><div class="main"></div><div class="bar"><div class="scr"></div></div></div></div>`;
+VV.forEach((x,i)=>{W.insertAdjacentHTML('beforeend',`<h2>${'CDEFG'[i]} · ${x[1]}</h2><p>${x[2]}</p><div class="row">${fh('d'+x[0],'d')+fh('m'+x[0],'ph')}</div>`);build2('d'+x[0],false,x[0]);build2('m'+x[0],true,x[0])});
+function build3(id,v,type){
+ const f=document.getElementById(id),sc=f.querySelector('.scr'),main=f.querySelector('.main'),rd=f.querySelector('.rd'),hs=['dual','warp','range'].includes(type);
+ const P=x=>x*100+'%',set=(el,a,b)=>{if(v){el.style.top=P(a);el.style.height=P(b-a)}else{el.style.left=P(a);el.style.width=P(b-a)}};
+ const lin={f:y=>(y-MIN)/S,g:p=>MIN+p*S},X=[MIN,...EV.map(e=>e.y),MAX],n=EV.length,F=X.map((x,k)=>.5*(x-MIN)/S+.5*k/(n+1));
+ const wp={f:y=>{const k=X.findIndex(x=>x>=y);return k<=0?0:F[k-1]+(F[k]-F[k-1])*(y-X[k-1])/(X[k]-X[k-1])},g:p=>{const k=F.findIndex(x=>x>=p);return k<=0?MIN:X[k-1]+(X[k]-X[k-1])*(p-F[k-1])/(F[k]-F[k-1])}};
+ let M=type=='warp'?wp:lin,p=[.8,.9],mode,off,ds=[];
+ const TC={war:'#e5484d',sci:'#3b82f6',other:'#9a98a0'},tag=e=>/War|conquer|Revolution|falls|Conquest|Waterloo|attacks|Empire|assassinated|Mongol/.test(e.t)?'war':/Copernicus|Principia|Species|Telephone|Wright|Sputnik|Moon|iPhone|Gutenberg|Suez|Pyramid|COVID/.test(e.t)?'sci':'other',on=new Set(['war','sci','other']);
+ const PS=EV.filter((e,i)=>i%5==2);
+ sc.className='scr '+(v?'v':'h')+' t-'+type;
+ const row=(type=='pins'||type=='warp')&&!v||type=='dual'&&v;
+ sc.style.cssText=`display:flex;gap:6px;align-items:${row?'center':'stretch'};flex-direction:${row?'row':'column'}`;
+ const nb=(t,k,st)=>`<button class="nb" data-k="${k}"${st?` style="${st}"`:''}>${t}</button>`;
+ let pre='',post='';
+ if(type=='pins'){pre=nb(v?'▲':'‹','p');post=nb(v?'▼':'›','n')}
+ if(type=='warp')post=nb('Warp','w','width:auto;padding:0 8px;font-size:11px').replace('class="nb"','class="nb on"');
+ if(type=='dual'){const d='<div class="det"></div>';v?pre=d:post=d}
+ if(type=='range'){const i='<input class="yr" type="number" step="10">';pre=v?i:'';post=v?i:`<div class="ri"><label>From ${i}</label><label>To ${i}</label></div>`}
+ sc.innerHTML=pre+`<div class="tw"><div class="trk"><div class="eras"></div><div class="win">${hs?'<i class="hd a"></i><i class="hd b"></i>':''}</div></div><div class="tip"></div></div>`+post;
+ const trk=sc.querySelector('.trk'),win=sc.querySelector('.win'),tip=sc.querySelector('.tip'),c=sc.querySelector('.eras'),det=sc.querySelector('.det'),ins=sc.querySelectorAll('.yr');
+ const dots=(m,val)=>{c.querySelectorAll('.dt').forEach(d=>d.remove());ds=EV.map((e,i)=>{const d=document.createElement('u');d.className='dt'+(m=='end'&&i%4==0?' big':'');d.style[v?'top':'left']=P(M.f(e.y));d.style[m=='end'?(v?'right':'bottom'):(v?'left':'top')]=val;c.append(d);return d})};
+ const ticks=()=>{let h='';[-2000,-1000,0,1000,1500,1800,2000].forEach(y=>{const q=P(M.f(y)),k=v?'top':'left';h+=`<i class="tk M" style="${k}:${q}"></i><s style="${k}:${q}">${Math.abs(y)}</s>`});c.innerHTML=h;dots('end','5px')};
+ if(type=='warp')ticks();else dots('mid','calc(50% - 3px)');
+ if(type=='tags'){ds.forEach((d,i)=>d.style.background=TC[tag(EV[i])]);const fl=document.createElement('div');fl.className='fl';fl.innerHTML=[['war','War'],['sci','Science'],['other','Other']].map(t=>`<button class="chp" data-t="${t[0]}" style="--c:${TC[t[0]]}"><i></i>${t[1]}</button>`).join('');f.querySelector('.top').after(fl);
+  fl.onclick=e=>{const b=e.target.closest('.chp');if(!b)return;const k=b.dataset.t;on.has(k)?on.delete(k):on.add(k);b.classList.toggle('off',!on.has(k));draw()}}
+ if(type=='pins')PS.forEach(e=>{const i=document.createElement('i');i.className='pin';i.dataset.y=e.y;i.dataset.t=e.t;i.style[v?'top':'left']=P(M.f(e.y));trk.append(i)});
+ if(!v&&['tags','range','dual'].includes(type))f.style.height='290px';
+ function draw(){set(win,p[0],p[1]);const a=M.g(p[0]),b=M.g(p[1]),ev=EV.filter(e=>e.y>=a&&e.y<=b&&on.has(tag(e)));
+  rd.textContent=`${fy(Math.round(a))} – ${fy(Math.round(b))} · ${ev.length} events`;renderMain(main,v,a,b,ev);
+  if(det)det.innerHTML=(v?'':`<em style="left:5px">${fy(Math.round(a))}</em><em style="right:5px">${fy(Math.round(b))}</em>`)+ev.map(e=>`<u class="dt" style="${v?'top':'left'}:${P((e.y-a)/(b-a))};${v?'left':'top'}:calc(50% - 3px)"></u>`).join('');
+  if(type=='tags')ds.forEach((d,i)=>d.style.opacity=on.has(tag(EV[i]))?.95:.12);
+  if(type=='range'){if(document.activeElement!=ins[0])ins[0].value=Math.round(a);if(document.activeElement!=ins[1])ins[1].value=Math.round(b)}}
+ ins.forEach(i=>i.onchange=()=>{const A=+ins[0].value,B=+ins[1].value;if(A<B){p=[Math.max(0,M.f(Math.max(A,MIN))),Math.min(1,M.f(Math.min(B,MAX)))];if(p[1]-p[0]<.01)p[1]=Math.min(1,p[0]+.01);draw()}});
+ sc.onclick=e=>{const b=e.target.closest('.nb');if(!b)return;const k=b.dataset.k,w=p[1]-p[0];
+  if(k=='w'){const a=M.g(p[0]),z=M.g(p[1]);M=M==wp?lin:wp;b.classList.toggle('on',M==wp);ticks();p=[M.f(a),M.f(z)];draw();return}
+  const c0=(p[0]+p[1])/2,qs=PS.map(x=>M.f(x.y)),q=k=='p'?qs.filter(x=>x<c0-.003).pop():qs.find(x=>x>c0+.003);
+  if(q!=null){const s=Math.min(1-w,Math.max(0,q-w/2));p=[s,s+w];draw()}};
+ const pos=e=>{const r=trk.getBoundingClientRect();return Math.min(1,Math.max(0,v?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width))};
+ function move(e){const x=pos(e),w=p[1]-p[0];
+  if(mode=='a')p[0]=Math.min(x,p[1]-.01);else if(mode=='b')p[1]=Math.max(x,p[0]+.01);
+  else{const s=Math.min(1-w,Math.max(0,x-off));p=[s,s+w]}draw()}
+ function showTip(e){const x=pos(e),d=e.target.dataset;tip.textContent=d&&d.y?fy(+d.y)+' · '+d.t:fy(Math.round(M.g(x)));tip.style[v?'top':'left']=P(Math.min(.94,Math.max(.06,x)));tip.classList.add('on')}
+ trk.onpointerdown=e=>{trk.setPointerCapture(e.pointerId);const x=pos(e),cl=e.target.classList,w=p[1]-p[0];
+  if(e.target.dataset.y){const q=M.f(+e.target.dataset.y),s=Math.min(1-w,Math.max(0,q-w/2));p=[s,s+w];showTip(e);draw();return}
+  mode=cl.contains('a')?'a':cl.contains('b')?'b':'m';off=(x>p[0]&&x<p[1])?x-p[0]:w/2;showTip(e);move(e)};
+ trk.onpointermove=e=>{showTip(e);if(mode)move(e)};
+ trk.onpointerup=e=>{mode=null;if(e.pointerType=='touch')tip.classList.remove('on')};
+ trk.onpointerleave=()=>{if(!mode)tip.classList.remove('on')};
+ draw();
+}
+const V3=[['dual','Overview + detail','A thin overview track plus a magnified strip showing exactly what is inside the window.'],['pins','Bookmark pins','Bookmarked events show as pins. Tap a pin to jump, hover it for its name, or use the prev/next arrows.'],['tags','Tag filter','Dots are color-coded by tag. Toggle War, Science or Other to filter both the track and the timeline.'],['warp','Warped scale','Busy periods get more room than empty ones, so the modern era is not squashed. Toggle Warp to compare with a linear scale.'],['range','Range inputs','Two round thumbs plus typed From/To years for precise jumps (negative = BCE).']];
+V3.forEach((x,i)=>{W.insertAdjacentHTML('beforeend',`<h2>${'HIJKL'[i]} · ${x[1]}</h2><p>${x[2]}</p><div class="row">${fh('d'+x[0],'d')+fh('m'+x[0],'ph')}</div>`);build3('d'+x[0],false,x[0]);build3('m'+x[0],true,x[0])});
+</script></body></html>
