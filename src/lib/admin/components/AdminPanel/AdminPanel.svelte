@@ -94,48 +94,9 @@
   type StatusKind = 'idle' | 'saving' | 'saved' | 'error' | 'loading';
   type TokenStatusKind = 'idle' | 'checking' | 'ok' | 'error';
 
-  // svelte-ignore state_referenced_locally
-  let pointEvents = $state<PointEvent[]>(
-    structuredClone($state.snapshot(initialTimeline.pointEvents)),
-  );
-  // svelte-ignore state_referenced_locally
-  let eras = $state<EraEvent[]>(structuredClone($state.snapshot(initialTimeline.eras)));
-  // svelte-ignore state_referenced_locally
-  let savedPointEvents = $state<PointEvent[]>(
-    structuredClone($state.snapshot(initialTimeline.pointEvents)),
-  );
-  // svelte-ignore state_referenced_locally
-  let savedEras = $state<EraEvent[]>(structuredClone($state.snapshot(initialTimeline.eras)));
-  const history = new AdminHistory();
-
-  function syncHistoryFlags(): void {
-    c.canUndo = history.canUndo;
-    c.canRedo = history.canRedo;
-  }
-  function snapshotHistory(): HistoryEntry {
-    return {
-      pointEvents: structuredClone($state.snapshot(pointEvents)),
-      eras: structuredClone($state.snapshot(eras)),
-    };
-  }
-  function pushHistory(): void {
-    history.push(snapshotHistory());
-    syncHistoryFlags();
-  }
-  function undo(): void {
-    const prev = history.undo(snapshotHistory());
-    if (!prev) return;
-    pointEvents = structuredClone(prev.pointEvents);
-    eras = structuredClone(prev.eras);
-    syncHistoryFlags();
-  }
-  function redo(): void {
-    const next = history.redo(snapshotHistory());
-    if (!next) return;
-    pointEvents = structuredClone(next.pointEvents);
-    eras = structuredClone(next.eras);
-    syncHistoryFlags();
-  }
+  const undo = () => c.undo();
+  const redo = () => c.redo();
+  const pushHistory = () => c.pushHistory();
 
   let dialogOpen = $state(false);
   let dialogKind = $state<EventKind>('point');
@@ -145,34 +106,8 @@
   let pointsScrollEl = $state<HTMLDivElement | null>(null);
   let erasScrollEl = $state<HTMLDivElement | null>(null);
 
-  const savedPointMap = $derived(makePointMap(savedPointEvents));
-  const savedEraMap = $derived(makeEraMap(savedEras));
-
-  function pointChangeState(point: PointEvent): 'new' | 'edited' | null {
-    return getPointChangeState(point, savedPointMap);
-  }
-
-  function eraChangeState(era: EraEvent): 'new' | 'edited' | null {
-    return getEraChangeState(era, savedEraMap);
-  }
-
-  const pointChanges = $derived.by(() => {
-    let count = 0;
-    for (const p of pointEvents) if (pointChangeState(p)) count += 1;
-    for (const p of savedPointEvents) if (!pointEvents.some((x) => x.id === p.id)) count += 1;
-    return count;
-  });
-
-  const eraChanges = $derived.by(() => {
-    let count = 0;
-    for (const e of eras) if (eraChangeState(e)) count += 1;
-    for (const e of savedEras) if (!eras.some((x) => x.id === e.id)) count += 1;
-    return count;
-  });
-
-  const totalChanges = $derived(pointChanges + eraChanges);
-
-  const validationIssues = $derived.by(() => buildValidationIssues(pointEvents, eras));
+  const pointChangeState = (point: PointEvent) => c.pointChangeState(point);
+  const eraChangeState = (era: EraEvent) => c.eraChangeState(era);
 
   function handleGlobalKeydown(e: KeyboardEvent): void {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
@@ -187,7 +122,7 @@
   onMount(() => {
     if (!browser) return;
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (totalChanges > 0) {
+      if (c.totalChanges > 0) {
         e.preventDefault();
         e.returnValue = '';
       }
@@ -205,10 +140,10 @@
         try {
           const remote = await readTimeline(fetch);
           if (remote) {
-            pointEvents = structuredClone($state.snapshot(remote.timeline.pointEvents));
-            eras = structuredClone($state.snapshot(remote.timeline.eras));
-            savedPointEvents = structuredClone($state.snapshot(remote.timeline.pointEvents));
-            savedEras = structuredClone($state.snapshot(remote.timeline.eras));
+            c.pointEvents = structuredClone($state.snapshot(remote.timeline.pointEvents));
+            c.eras = structuredClone($state.snapshot(remote.timeline.eras));
+            c.savedPointEvents = structuredClone($state.snapshot(remote.timeline.pointEvents));
+            c.savedEras = structuredClone($state.snapshot(remote.timeline.eras));
             c.sourceLabel = remote.sourceLabel;
           }
           c.statusKind = 'idle';
@@ -222,11 +157,11 @@
       const draft = loadAdminDraft();
       if (draft) {
         const same =
-          JSON.stringify(draft.pointEvents) === JSON.stringify(pointEvents) &&
-          JSON.stringify(draft.eras) === JSON.stringify(eras);
+          JSON.stringify(draft.pointEvents) === JSON.stringify(c.pointEvents) &&
+          JSON.stringify(draft.eras) === JSON.stringify(c.eras);
         if (!same) {
-          pointEvents = structuredClone(draft.pointEvents);
-          eras = structuredClone(draft.eras);
+          c.pointEvents = structuredClone(draft.pointEvents);
+          c.eras = structuredClone(draft.eras);
           pushToast('Restored local admin draft (unsaved changes).', 'success', 3500);
         } else {
           clearAdminDraft();
@@ -262,7 +197,7 @@
     }
 
     const found =
-      kind === 'point' ? pointEvents.find((p) => p.id === id) : eras.find((e) => e.id === id);
+      kind === 'point' ? c.pointEvents.find((p) => p.id === id) : c.eras.find((e) => e.id === id);
     if (found) {
       if (lastRouteEditorKey === key && dialogOpen && dialogKind === kind && editing?.id === id) {
         return;
@@ -280,10 +215,10 @@
   $effect(() => {
     if (!browser || c.statusKind === 'loading') return;
     // track data for autosave
-    const p = pointEvents;
-    const e = eras;
-    if (totalChanges > 0) {
-      saveAdminDraft(pointEvents, eras);
+    const p = c.pointEvents;
+    const e = c.eras;
+    if (c.totalChanges > 0) {
+      saveAdminDraft(c.pointEvents, c.eras);
     } else {
       clearAdminDraft();
     }
@@ -304,7 +239,7 @@
 
   const filteredPoints = $derived.by(() =>
     filterAndSortPoints({
-      pointEvents,
+      pointEvents: c.pointEvents,
       filters: filterState,
       isUnsaved: (p) => !!pointChangeState(p),
     }),
@@ -312,7 +247,7 @@
 
   const filteredEras = $derived.by(() =>
     filterAndSortEras({
-      eras,
+      eras: c.eras,
       filters: filterState,
       isUnsaved: (e) => !!eraChangeState(e),
     }),
@@ -381,7 +316,7 @@
   let skipUnsavedGuard = false;
   beforeNavigate(({ cancel, willUnload, to }) => {
     if (skipUnsavedGuard) return;
-    if (totalChanges <= 0) return;
+    if (c.totalChanges <= 0) return;
     if (willUnload) return;
     // Admin layout keeps state mounted across admin routes.
     if (to?.url.pathname.startsWith(`${appBase}/admin`)) return;
@@ -446,9 +381,9 @@
     if (dialogKind === 'point') {
       const point = value as PointEvent;
       const next = { ...point, id: point.id || makeId('point') };
-      const idx = pointEvents.findIndex((p) => p.id === next.id);
-      if (idx >= 0) pointEvents[idx] = next;
-      else pointEvents.push(next);
+      const idx = c.pointEvents.findIndex((p) => p.id === next.id);
+      if (idx >= 0) c.pointEvents[idx] = next;
+      else c.pointEvents.push(next);
       if (wasNew) {
         void navTo(editPath('point', next.id), { skipGuard: true });
         return;
@@ -456,9 +391,9 @@
     } else {
       const era = value as EraEvent;
       const next = { ...era, id: era.id || makeId('era') };
-      const idx = eras.findIndex((e) => e.id === next.id);
-      if (idx >= 0) eras[idx] = next;
-      else eras.push(next);
+      const idx = c.eras.findIndex((e) => e.id === next.id);
+      if (idx >= 0) c.eras[idx] = next;
+      else c.eras.push(next);
       if (wasNew) {
         void navTo(editPath('era', next.id), { skipGuard: true });
         return;
@@ -470,51 +405,51 @@
   function removePoint(id: string): void {
     if (!confirm('Delete this event?')) return;
     pushHistory();
-    pointEvents = pointEvents.filter((p) => p.id !== id);
+    c.pointEvents = c.pointEvents.filter((p) => p.id !== id);
     c.selectedPointIds = c.selectedPointIds.filter((x) => x !== id);
   }
 
   function removeEra(id: string): void {
     if (!confirm('Delete this era?')) return;
     pushHistory();
-    eras = eras.filter((e) => e.id !== id);
+    c.eras = c.eras.filter((e) => e.id !== id);
     c.selectedEraIds = c.selectedEraIds.filter((x) => x !== id);
   }
 
   function renamePoint(id: string, title: string): void {
     pushHistory();
-    pointEvents = pointEvents.map((p) =>
+    c.pointEvents = c.pointEvents.map((p) =>
       p.id === id ? { ...p, title, updatedAt: new Date().toISOString() } : p,
     );
   }
   function renameEra(id: string, title: string): void {
     pushHistory();
-    eras = eras.map((e) =>
+    c.eras = c.eras.map((e) =>
       e.id === id ? { ...e, title, updatedAt: new Date().toISOString() } : e,
     );
   }
 
   function togglePointImportant(id: string): void {
     pushHistory();
-    pointEvents = pointEvents.map((p) =>
+    c.pointEvents = c.pointEvents.map((p) =>
       p.id === id ? { ...p, important: !p.important, updatedAt: new Date().toISOString() } : p,
     );
   }
   function togglePointBookmarked(id: string): void {
     pushHistory();
-    pointEvents = pointEvents.map((p) =>
+    c.pointEvents = c.pointEvents.map((p) =>
       p.id === id ? { ...p, bookmarked: !p.bookmarked, updatedAt: new Date().toISOString() } : p,
     );
   }
   function toggleEraImportant(id: string): void {
     pushHistory();
-    eras = eras.map((e) =>
+    c.eras = c.eras.map((e) =>
       e.id === id ? { ...e, important: !e.important, updatedAt: new Date().toISOString() } : e,
     );
   }
   function toggleEraBookmarked(id: string): void {
     pushHistory();
-    eras = eras.map((e) =>
+    c.eras = c.eras.map((e) =>
       e.id === id ? { ...e, bookmarked: !e.bookmarked, updatedAt: new Date().toISOString() } : e,
     );
   }
@@ -529,7 +464,7 @@
       createdAt: now,
       updatedAt: now,
     };
-    pointEvents = [copy, ...pointEvents];
+    c.pointEvents = [copy, ...c.pointEvents];
     navigateToEdit('point', copy.id);
   }
   function duplicateEra(era: EraEvent): void {
@@ -542,7 +477,7 @@
       createdAt: now,
       updatedAt: now,
     };
-    eras = [copy, ...eras];
+    c.eras = [copy, ...c.eras];
     navigateToEdit('era', copy.id);
   }
 
@@ -569,7 +504,7 @@
     if (!confirm(`Delete ${c.selectedPointIds.length} selected event(s)?`)) return;
     pushHistory();
     const sel = new Set(c.selectedPointIds);
-    pointEvents = pointEvents.filter((p) => !sel.has(p.id));
+    c.pointEvents = c.pointEvents.filter((p) => !sel.has(p.id));
     c.selectedPointIds = [];
   }
   function deleteSelectedEras(): void {
@@ -577,65 +512,14 @@
     if (!confirm(`Delete ${c.selectedEraIds.length} selected era(s)?`)) return;
     pushHistory();
     const sel = new Set(c.selectedEraIds);
-    eras = eras.filter((e) => !sel.has(e.id));
+    c.eras = c.eras.filter((e) => !sel.has(e.id));
     c.selectedEraIds = [];
   }
 
-  function saveToken(): void {
-    storeAdminToken(c.githubToken);
-    c.tokenStatusKind = 'idle';
-    c.statusKind = 'saved';
-    pushToast('GitHub token saved on this device.', 'success');
-  }
-
-  function removeToken(): void {
-    c.githubToken = '';
-    clearStoredAdminToken();
-    c.tokenStatusKind = 'idle';
-    c.statusKind = 'idle';
-    pushToast('GitHub token removed from this device.', 'info');
-  }
-
-  async function runTokenCheck(): Promise<void> {
-    c.tokenStatusKind = 'checking';
-    const result = await checkGithubToken(c.githubToken, fetch);
-    c.tokenStatusKind = result.ok ? 'ok' : 'error';
-    pushToast(result.message, result.ok ? 'success' : 'error');
-  }
-
-  async function save(): Promise<void> {
-    if (validationIssues.length > 0) {
-      c.statusKind = 'error';
-      pushToast(validationIssues[0], 'error', 5000);
-      return;
-    }
-    c.statusKind = 'saving';
-    const payload: TimelineData = {
-      pointEvents: $state.snapshot(pointEvents),
-      eras: $state.snapshot(eras),
-    };
-
-    try {
-      parseTimelineData(payload);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Validation failed';
-      c.statusKind = 'error';
-      pushToast(message, 'error', 5000);
-      return;
-    }
-
-    try {
-      const result = await saveTimeline(payload, { githubToken: c.githubToken, fetchFn: fetch });
-      savedPointEvents = structuredClone($state.snapshot(pointEvents));
-      savedEras = structuredClone($state.snapshot(eras));
-      c.statusKind = 'saved';
-      pushToast(result.message, 'success');
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Save failed.';
-      c.statusKind = 'error';
-      pushToast(message, 'error', 5000);
-    }
-  }
+  const saveToken = () => c.saveToken();
+  const removeToken = () => c.removeToken();
+  const runTokenCheck = () => c.runTokenCheck();
+  const save = () => c.save();
 
   // fmtDate/fmtDateTime imported from admin-io.ts
 
@@ -646,7 +530,7 @@
     const focusField = fieldMatch?.[1] ?? null;
     if (pointMatch) {
       const idx = Number(pointMatch[1]);
-      const item = pointEvents[idx];
+      const item = c.pointEvents[idx];
       if (item) {
         if (activeTab !== 'points') {
           pushToast('Validation issue is in Events tab. Switch to Events to edit it.', 'info');
@@ -660,7 +544,7 @@
     }
     if (eraMatch) {
       const idx = Number(eraMatch[1]);
-      const item = eras[idx];
+      const item = c.eras[idx];
       if (item) {
         if (activeTab !== 'eras') {
           pushToast('Validation issue is in Eras tab. Switch to Eras to edit it.', 'info');
@@ -676,15 +560,15 @@
   function exportJson(): void {
     const payload: TimelineData = {
       schemaVersion: TIMELINE_SCHEMA_VERSION,
-      pointEvents: $state.snapshot(pointEvents),
-      eras: $state.snapshot(eras),
+      pointEvents: $state.snapshot(c.pointEvents),
+      eras: $state.snapshot(c.eras),
     };
     downloadBlob('timeline.json', buildTimelineExport(payload));
     pushToast('Exported timeline JSON.', 'success');
   }
 
   function exportCsv(): void {
-    const csv = buildTimelineCsv(pointEvents, eras);
+    const csv = buildTimelineCsv(c.pointEvents, c.eras);
     downloadBlob('timeline.csv', new Blob([csv + '\n'], { type: 'text/csv;charset=utf-8' }));
     pushToast('Exported timeline CSV.', 'success');
   }
@@ -707,15 +591,15 @@
     if (!c.importPreview) return;
     pushHistory();
     if (c.importMode === 'replace') {
-      pointEvents = structuredClone(c.importPreview.pointEvents);
-      eras = structuredClone(c.importPreview.eras);
+      c.pointEvents = structuredClone(c.importPreview.pointEvents);
+      c.eras = structuredClone(c.importPreview.eras);
       pushToast('Imported timeline JSON (replaced).', 'success');
     } else {
-      const merged = mergeImportedTimeline(pointEvents, eras, c.importPreview);
-      pointEvents = merged.pointEvents;
-      eras = merged.eras;
+      const merged = mergeImportedTimeline(c.pointEvents, c.eras, c.importPreview);
+      c.pointEvents = merged.pointEvents;
+      c.eras = merged.eras;
       pushToast(
-        `Merged ${merged.addedPoints} new events and ${merged.addedEras} new eras.`,
+        `Merged ${merged.addedPoints} new events and ${merged.addedEras} new c.eras.`,
         'success',
       );
     }
@@ -739,7 +623,7 @@
   <div class="admin-shell">
     <AdminPanelHeader
       {activeTab}
-      {totalChanges}
+      totalChanges={c.totalChanges}
       lastSavedAt={c.lastSavedAt}
       {sourceMode}
       statusKind={c.statusKind}
@@ -772,13 +656,13 @@
         {:else}
           <div class="admin-page__meta">
             <AdminPanelStats
-              eventsCount={pointEvents.length}
-              erasCount={eras.length}
-              importantCount={pointEvents.filter((p) => p.important).length +
-                eras.filter((e) => e.important).length}
-              bookmarkedCount={pointEvents.filter((p) => p.bookmarked).length +
-                eras.filter((e) => e.bookmarked).length}
-              unsavedCount={totalChanges}
+              eventsCount={c.pointEvents.length}
+              erasCount={c.eras.length}
+              importantCount={c.pointEvents.filter((p) => p.important).length +
+                c.eras.filter((e) => e.important).length}
+              bookmarkedCount={c.pointEvents.filter((p) => p.bookmarked).length +
+                c.eras.filter((e) => e.bookmarked).length}
+              unsavedCount={c.totalChanges}
             />
             <div class="admin-page__meta-row">
               <p class="admin-page__source" title={c.sourceLabel}>Source: {c.sourceLabel}</p>
@@ -788,16 +672,16 @@
                 onImportFile={importJsonFile}
               />
             </div>
-            <AdminIssuesList issues={validationIssues} onFocusIssue={focusValidationIssue} />
+            <AdminIssuesList issues={c.validationIssues} onFocusIssue={focusValidationIssue} />
           </div>
 
           <AdminTabs
             {appBase}
             {activeTab}
-            pointCount={pointEvents.length}
-            eraCount={eras.length}
-            {pointChanges}
-            {eraChanges}
+            pointCount={c.pointEvents.length}
+            eraCount={c.eras.length}
+            pointChanges={c.pointChanges}
+            eraChanges={c.eraChanges}
           />
 
           <AdminToolbar
@@ -832,8 +716,8 @@
             {activeTab}
             {filteredPoints}
             {filteredEras}
-            {pointEvents}
-            {eras}
+            pointEvents={c.pointEvents}
+            eras={c.eras}
             {pointsVirtualizer}
             {erasVirtualizer}
             bind:pointsScrollEl
