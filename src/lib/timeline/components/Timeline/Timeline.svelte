@@ -36,6 +36,7 @@
     type CompareRef,
   } from '../../logic/timeline-compare';
   import { buildNavigableItems } from '../../logic/timeline-navigation';
+  import { applyTimelineHitSelection } from '../../logic/timeline-interaction';
   import {
     computeScrubValue,
     scrubToRange,
@@ -555,21 +556,7 @@
       rangeMax: lastRangeMax,
     });
 
-    if (hit?.kind === 'point') {
-      closeCompare();
-      ui.selectedPointId = hit.id;
-      ui.selectedEraId = null;
-      return;
-    }
-    if (hit?.kind === 'era') {
-      closeCompare();
-      ui.selectedEraId = hit.id;
-      ui.selectedPointId = null;
-      return;
-    }
-
-    ui.selectedPointId = null;
-    ui.selectedEraId = null;
+    applyTimelineHitSelection(hit, ui, closeCompare);
   }
 
   const displayPointEvents = $derived(pointEvents);
