@@ -10,8 +10,14 @@
     onCloseMobile: () => void;
   }
 
-  let { appBase, activeSection, eventsCount = 0, erasCount = 0, mobileOpen, onCloseMobile }: Props =
-    $props();
+  let {
+    appBase,
+    activeSection,
+    eventsCount = 0,
+    erasCount = 0,
+    mobileOpen,
+    onCloseMobile,
+  }: Props = $props();
 </script>
 
 <aside

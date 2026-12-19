@@ -430,7 +430,7 @@
     }
   }
 
-    function sortMark(key: string): 'asc' | 'desc' | '' {
+  function sortMark(key: string): 'asc' | 'desc' | '' {
     if (sortKey !== key) return '';
     return sortDir;
   }
