@@ -10,7 +10,8 @@ Goal: split large UI components into focused modules/components (behavior-preser
 - **Done (Timeline state wiring, this pass):** `TimelineUiState` (`timeline-ui.svelte.ts`) now owns `searchPaletteOpen`, `compareAddOpen`, `compareOpen`, `compareItems`, `selectedPointId`, `selectedEraId`, `focusedEraId` + compare selection/clear/toggle/remove methods. `Timeline.svelte` wired to `ui.*` (block-by-block) and delegates compare/close-details actions to controller.
 - **Done (pure-math extraction, this pass):** `timeline-navigation.ts` (`buildNavigableItems`) and viewport/fit helpers in `timeline-viewport.ts` (`computePointFitRange`, `computeEraFitRange`, `computeBoundsFitRange`, `viewportStateFromTransform`, `transformForViewportState`) used by `Timeline.svelte`.
 - **Done (P1-1 compare panel shell cleanup):** `TimelineComparePanel.svelte` reduced to shell + prefs/visibility state; row/prefs logic moved to `timeline/logic/compare-panel.ts` (`loadComparePrefs/saveComparePrefs/buildCompareRows` + types). Dead leftover compare CSS removed (fixed unused-selector warnings).
-- **Still remaining:** `Timeline.svelte` still contains D3 zoom behavior/canvas draw/hit-test wiring (DOM-imperative; next boundary is a canvas/zoom controller). EventDialog/Admin tables/TimelineDetails can be split further (P1-2/P2) but are smaller than before.
+- **Done (P0-2 zoom boundary):** `TimelineZoomController` (`timeline-zoom.svelte.ts`) owns D3 zoom behavior, transform state, attach/detach, animate/scale/reset, and continuous-zoom timers. `Timeline.svelte` keeps app glue (base scale, draw, hit-test, viewport selection/search sync) but no longer owns zoom engine internals.
+- **P1-2/P2:** EventDialog/TimelineDetails/Admin tables reduced and partially extracted (acceptable size; split further only when touching them).
 
 ## Size snapshot (Svelte components, original audit)
 

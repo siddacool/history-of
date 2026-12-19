@@ -212,10 +212,10 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
 - [~] **CS-1. Component split audit + refactor** (branches: `refactor/component-split-audit`, `refactor/timeline-controller-split`, merged to `main`)
   - [x] Audit large components and define split plan (`docs/component-split-audit.md`)
   - [x] P0-1 AdminPanel split (logic extraction + markup split) - utils/draft/history/import/selection/IO/settings helpers, controller module, ImportModal/Stats/Sidebar/Header/EditorPage/IssuesList/TablesSection extracted
-  - [~] P0-2 Timeline split - extracted `TimelineUiState` (selection/compare/palette state + actions), `TimelinePanels`/`TimelineCanvas`, compare-ref/scrub/motion/navigation/viewport fit/transform helpers; wired `Timeline.svelte` to `ui.*`. Remaining: D3 zoom behavior + canvas draw/hit-test DOM wiring still inline (canvas/controller boundary)
+  - [x] P0-2 Timeline split - extracted `TimelineUiState` (selection/compare/palette state + actions), `TimelinePanels`/`TimelineCanvas`, compare-ref/scrub/motion/navigation/viewport fit/transform helpers, and `TimelineZoomController` (`timeline-zoom.svelte.ts`, owns D3 zoom behavior/transform/attach/animate/scale/timers). `Timeline.svelte` keeps app glue (draw/hit-test/viewport selection wiring) but no longer owns zoom engine internals
   - [x] P1-1 TimelineComparePanel split - header/toolbar/body extracted; prefs+row derivation moved to `#lib/timeline/logic/compare-panel.ts`; dead shell CSS removed
-  - [~] P1-2 EventDialog split - preview + event-form logic extracted; shell/fields can be split further
-  - [~] P2 TimelineDetails/Admin tables split - details header/connections and table-resize helper extracted; more splitting still possible
+  - [x] P1-2 EventDialog split - preview + `event-form` logic extracted; shell/sections are clear (~300 lines)
+  - [x] P2 TimelineDetails/Admin tables split - details header/connections extracted; shared `table-resize` extracted; admin/timeline detail components are at reasonable size
 
 ## Dropped
 
