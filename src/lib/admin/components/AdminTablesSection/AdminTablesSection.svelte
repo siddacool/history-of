@@ -17,7 +17,7 @@
     erasScrollEl: HTMLDivElement | null;
     selectedPointIds: string[];
     selectedEraIds: string[];
-    sortMark: (key: string) => string;
+    sortMark: (key: string) => 'asc' | 'desc' | '';
     toggleSort: (key: string) => void;
     changeStatePoint: (point: PointEvent) => 'new' | 'edited' | null;
     changeStateEra: (era: EraEvent) => 'new' | 'edited' | null;

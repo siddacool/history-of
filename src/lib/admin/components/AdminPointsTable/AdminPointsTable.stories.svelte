@@ -17,7 +17,7 @@
     args: {
       points,
       virtualizer,
-      sortMark: () => '',
+      sortMark: () => '' as const,
       toggleSort: () => {},
       changeState: () => null,
       fmtDate: (iso: string) => iso,
