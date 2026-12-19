@@ -22,14 +22,7 @@
 <script lang="ts">
   /* eslint-disable @typescript-eslint/no-unused-vars */
   import { scaleUtc } from 'd3-scale';
-  import { select } from 'd3-selection';
-  import {
-    zoom,
-    zoomIdentity,
-    type D3ZoomEvent,
-    type ZoomBehavior,
-    type ZoomTransform,
-  } from 'd3-zoom';
+  import { zoomIdentity, type ZoomTransform } from 'd3-zoom';
 
   import {
     DEFAULT_TIMELINE_THEME,
@@ -53,6 +46,7 @@
     transformForViewportState,
   } from '../../logic/timeline-viewport';
   import { TimelineUiState } from '../../logic/timeline-ui.svelte';
+  import { TimelineZoomController } from '../../logic/timeline-zoom.svelte';
   import {
     PADDING_X,
     VERTICAL_BOTTOM,
@@ -90,9 +84,9 @@
   let canvas: HTMLCanvasElement | undefined = $state();
   let width = $state(1200);
   let height = $state(600);
-  let transform: ZoomTransform = $state(zoomIdentity);
   const ui = new TimelineUiState();
-  let zoomBehavior: ZoomBehavior<HTMLCanvasElement, unknown> | undefined;
+  const zoomCtrl = new TimelineZoomController();
+  const transform = $derived(zoomCtrl.transform);
   // ui.selectedPointId/ui.selectedEraId owned by ui controller
   let lastScaleDomainMin = 0;
   let lastScaleDomainMax = 1;
@@ -192,16 +186,7 @@
 
   $effect(() => {
     if (!canvas) return;
-    const selection = select(canvas);
-    zoomBehavior = zoom<HTMLCanvasElement, unknown>()
-      .scaleExtent([0.1, 80000])
-      .on('zoom', (event: D3ZoomEvent<HTMLCanvasElement, unknown>) => {
-        transform = event.transform;
-      });
-    selection.call(zoomBehavior);
-    return () => {
-      selection.on('.zoom', null);
-    };
+    return zoomCtrl.attach(canvas);
   });
 
   let lastVertical = false;
@@ -209,9 +194,8 @@
     const vertical = isVerticalMode(width);
     if (vertical !== lastVertical) {
       lastVertical = vertical;
-      if (canvas && zoomBehavior) {
-        zoomBehavior.transform(select(canvas), zoomIdentity);
-        transform = zoomIdentity;
+      if (canvas) {
+        zoomCtrl.reset(canvas);
       }
       resize();
     }
@@ -258,13 +242,13 @@
   });
 
   function zoomIn(): void {
-    if (!canvas || !zoomBehavior) return;
-    zoomBehavior.scaleBy(select(canvas), 1.3);
+    if (!canvas) return;
+    zoomCtrl.scaleBy(canvas, 1.3);
   }
 
   function zoomOut(): void {
-    if (!canvas || !zoomBehavior) return;
-    zoomBehavior.scaleBy(select(canvas), 1 / 1.3);
+    if (!canvas) return;
+    zoomCtrl.scaleBy(canvas, 1 / 1.3);
   }
 
   let zoomTimer: ReturnType<typeof setInterval> | undefined;
@@ -288,7 +272,7 @@
   });
 
   function fitToCompare(): void {
-    if (!canvas || !zoomBehavior || ui.compareItems.length === 0) return;
+    if (!canvas || !zoomCtrl.behavior || ui.compareItems.length === 0) return;
     const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
     const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
     let min = Infinity;
@@ -320,7 +304,7 @@
   }
 
   function fitToItem(item: { kind: 'point' | 'era'; id: string }): void {
-    if (!canvas || !zoomBehavior) return;
+    if (!canvas || !zoomCtrl.behavior) return;
     const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
     const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
     if (item.kind === 'point') {
@@ -481,29 +465,12 @@
   const prefersReducedMotionNow = prefersReducedMotionNowFn;
 
   function animateTransformTo(target: ZoomTransform): void {
-    if (!canvas || !zoomBehavior) return;
-    if (prefersReducedMotionNow()) {
-      zoomBehavior.transform(select(canvas), target);
-      return;
-    }
-    const start = transform;
-    const startT = performance.now();
-    const dur = 220;
-    const step = (now: number) => {
-      const t = Math.min(1, (now - startT) / dur);
-      const e = 1 - Math.pow(1 - t, 3);
-      const k = start.k + (target.k - start.k) * e;
-      const x = start.x + (target.x - start.x) * e;
-      const y = start.y + (target.y - start.y) * e;
-      const next = zoomIdentity.translate(x, y).scale(k);
-      zoomBehavior!.transform(select(canvas!), next);
-      if (t < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+    if (!canvas) return;
+    zoomCtrl.animateTo(canvas, target, prefersReducedMotionNow());
   }
 
   function fit(): void {
-    if (!canvas || !zoomBehavior) return;
+    if (!canvas || !zoomCtrl.behavior) return;
     animateTransformTo(zoomIdentity);
   }
 
@@ -519,7 +486,7 @@
   }
 
   function setViewportState(state: ViewportState): void {
-    if (!canvas || !zoomBehavior) return;
+    if (!canvas || !zoomCtrl.behavior) return;
     const base = getBaseScale();
     const full = base.domain();
     const { transform: target, nextState } = transformForViewportState({
@@ -745,7 +712,7 @@
       ui.selectedEraId = null;
       ui.focusedEraId = null;
       const p = displayPointEvents.find((x) => x.id === item.id);
-      if (p && canvas && zoomBehavior) {
+      if (p && canvas && zoomCtrl.behavior) {
         const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
         const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
         const range = computePointFitRange(isoToTimestampMs(p.date), domainSpan);
@@ -764,7 +731,7 @@
       ui.selectedPointId = null;
       ui.focusedEraId = null;
       const e = displayEras.find((x) => x.id === item.id);
-      if (e && canvas && zoomBehavior) {
+      if (e && canvas && zoomCtrl.behavior) {
         const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
         const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
         const range = computeEraFitRange(
@@ -841,7 +808,7 @@
   }
 
   function fitToSelection(): void {
-    if (!canvas || !zoomBehavior) return;
+    if (!canvas || !zoomCtrl.behavior) return;
     const { minMs: domainMinMs, maxMs: domainMaxMs } = getPaddedDomain(pointEvents, eras);
     const domainSpan = Math.max(domainMaxMs - domainMinMs, 1);
     if (selectedPoint) {
@@ -886,7 +853,7 @@
   });
 
   function handleScrub(value: number): void {
-    if (!canvas || !zoomBehavior) return;
+    if (!canvas || !zoomCtrl.behavior) return;
     const { minMs, maxMs } = getPaddedDomain(pointEvents, eras);
     const current = getViewportState();
     const { startMs, endMs } = scrubToRange(minMs, maxMs, value, current.startMs, current.endMs);
