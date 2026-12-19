@@ -636,7 +636,7 @@
         kind: 'era' as const,
         id: e.id,
         label: e.title,
-        meta: `${formatIsoToDisplayDateTime(e.start)} → ${formatIsoToDisplayDateTime(e.end)}`,
+        meta: `${formatIsoToDisplayDateTime(e.start)} - ${formatIsoToDisplayDateTime(e.end)}`,
       })),
       ...displayPointEvents.map((p) => ({
         kind: 'point' as const,
@@ -652,7 +652,7 @@
       kind: 'era' as const,
       id: e.id,
       label: e.title,
-      meta: `${formatIsoToDisplayDateTime(e.start)} → ${formatIsoToDisplayDateTime(e.end)}`,
+      meta: `${formatIsoToDisplayDateTime(e.start)} - ${formatIsoToDisplayDateTime(e.end)}`,
     }));
     const pointItems = displayPointEvents.map((p) => ({
       kind: 'point' as const,
