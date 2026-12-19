@@ -209,13 +209,13 @@ Reference: `docs/references/claude-info-card/` (use **v2** as main reference; ig
 
 ## In progress
 
-- [~] **CS-1. Component split audit + refactor** (branches: `refactor/component-split-audit`, `refactor/timeline-controller-split`)
+- [~] **CS-1. Component split audit + refactor** (branches: `refactor/component-split-audit`, `refactor/timeline-controller-split`, merged to `main`)
   - [x] Audit large components and define split plan (`docs/component-split-audit.md`)
   - [x] P0-1 AdminPanel split (logic extraction + markup split) - utils/draft/history/import/selection/IO/settings helpers, controller module, ImportModal/Stats/Sidebar/Header/EditorPage/IssuesList/TablesSection extracted
-  - [~] P0-2 Timeline split - extracted `TimelineUiState` (selection/compare/palette state + actions), `TimelinePanels`/`TimelineCanvas`, compare-ref/scrub/motion/navigation/viewport range helpers; wired `Timeline.svelte` to `ui.*` for selection/compare/palette state. Remaining: D3 zoom/canvas/viewport side effects still inline (canvas/controller boundary)
-  - [~] P1-1 TimelineComparePanel split - header/toolbar/body extracted; shell still owns state/derivations
-  - [~] P1-2 EventDialog split - preview + event-form logic extracted; shell remains
-  - [~] P2 TimelineDetails/Admin tables split - details header/connections extracted; table resize helper extracted; more splitting still possible
+  - [~] P0-2 Timeline split - extracted `TimelineUiState` (selection/compare/palette state + actions), `TimelinePanels`/`TimelineCanvas`, compare-ref/scrub/motion/navigation/viewport fit/transform helpers; wired `Timeline.svelte` to `ui.*`. Remaining: D3 zoom behavior + canvas draw/hit-test DOM wiring still inline (canvas/controller boundary)
+  - [x] P1-1 TimelineComparePanel split - header/toolbar/body extracted; prefs+row derivation moved to `#lib/timeline/logic/compare-panel.ts`; dead shell CSS removed
+  - [~] P1-2 EventDialog split - preview + event-form logic extracted; shell/fields can be split further
+  - [~] P2 TimelineDetails/Admin tables split - details header/connections and table-resize helper extracted; more splitting still possible
 
 ## Dropped
 

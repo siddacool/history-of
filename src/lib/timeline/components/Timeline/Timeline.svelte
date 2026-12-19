@@ -49,6 +49,8 @@
     computePointFitRange,
     computeEraFitRange,
     computeBoundsFitRange,
+    viewportStateFromTransform,
+    transformForViewportState,
   } from '../../logic/timeline-viewport';
   import { TimelineUiState } from '../../logic/timeline-ui.svelte';
   import {
@@ -506,13 +508,10 @@
   }
 
   function getViewportState(): ViewportState {
-    const base = getBaseScale();
-    const vertical = isVerticalMode(width);
-    const z = vertical ? transform.rescaleY(base) : transform.rescaleX(base);
-    const [d0, d1] = z.domain();
-    return createViewportState({
-      startMs: d0.getTime(),
-      endMs: d1.getTime(),
+    return viewportStateFromTransform({
+      transform,
+      baseScale: getBaseScale(),
+      vertical: isVerticalMode(width),
       selectedPointId: ui.selectedPointId,
       selectedEraId: ui.selectedEraId,
       search,
@@ -523,27 +522,18 @@
     if (!canvas || !zoomBehavior) return;
     const base = getBaseScale();
     const full = base.domain();
-    const fullMin = full[0].getTime();
-    const fullMax = full[1].getTime();
-    const next = clampViewportToDomain(state, fullMin, fullMax);
-    const span = Math.max(next.endMs - next.startMs, 1);
-    const fullSpan = Math.max(fullMax - fullMin, 1);
-    const k = fullSpan / span;
-    const vertical = isVerticalMode(width);
+    const { transform: target, nextState } = transformForViewportState({
+      state,
+      baseScale: base,
+      fullMinMs: full[0].getTime(),
+      fullMaxMs: full[1].getTime(),
+      vertical: isVerticalMode(width),
+    });
+    animateTransformTo(target);
 
-    if (vertical) {
-      const y0 = base(new Date(next.startMs));
-      const ty = VERTICAL_TOP - y0 * k;
-      animateTransformTo(zoomIdentity.translate(0, ty).scale(k));
-    } else {
-      const x0 = base(new Date(next.startMs));
-      const tx = PADDING_X - x0 * k;
-      animateTransformTo(zoomIdentity.translate(tx, 0).scale(k));
-    }
-
-    ui.selectedPointId = next.selectedPointId;
-    ui.selectedEraId = next.selectedEraId;
-    search = next.search;
+    ui.selectedPointId = nextState.selectedPointId;
+    ui.selectedEraId = nextState.selectedEraId;
+    search = nextState.search;
   }
 
   $effect(() => {
