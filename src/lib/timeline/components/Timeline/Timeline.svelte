@@ -243,16 +243,13 @@
 
   function zoomIn(): void {
     if (!canvas) return;
-    zoomCtrl.scaleBy(canvas, 1.3);
+    zoomCtrl.zoomIn(canvas);
   }
 
   function zoomOut(): void {
     if (!canvas) return;
-    zoomCtrl.scaleBy(canvas, 1 / 1.3);
+    zoomCtrl.zoomOut(canvas);
   }
-
-  let zoomTimer: ReturnType<typeof setInterval> | undefined;
-  let suppressNextClick = false;
   let themeVersion = $state(0);
 
   // ui.focusedEraId owned by ui controller
@@ -434,31 +431,17 @@
   }
 
   function startZoom(direction: 'in' | 'out'): void {
-    stopZoom();
-    suppressNextClick = true;
-    const step = () => (direction === 'in' ? zoomIn() : zoomOut());
-    step();
-    zoomTimer = setInterval(step, 160);
+    if (!canvas) return;
+    zoomCtrl.startContinuousZoom(canvas, direction);
   }
 
   function stopZoom(): void {
-    if (zoomTimer) {
-      clearInterval(zoomTimer);
-      zoomTimer = undefined;
-    }
-    // keep suppressNextClick for the following click event; reset after a tick as fallback
-    setTimeout(() => {
-      suppressNextClick = false;
-    }, 0);
+    zoomCtrl.stopContinuousZoom();
   }
 
   function handleZoomClick(direction: 'in' | 'out'): void {
-    if (suppressNextClick) {
-      suppressNextClick = false;
-      return;
-    }
-    if (direction === 'in') zoomIn();
-    else zoomOut();
+    if (!canvas) return;
+    zoomCtrl.handleZoomButtonClick(canvas, direction);
   }
 
   // motion preference delegated to timeline-motion logic

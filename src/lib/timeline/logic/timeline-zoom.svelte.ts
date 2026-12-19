@@ -4,6 +4,8 @@ import { select } from 'd3-selection';
 export class TimelineZoomController {
   transform = $state<ZoomTransform>(zoomIdentity);
   behavior: ZoomBehavior<HTMLCanvasElement, unknown> | undefined;
+  private zoomTimer: ReturnType<typeof setInterval> | undefined;
+  private suppressNextClick = false;
 
   attach(canvas: HTMLCanvasElement): () => void {
     const selection = select(canvas);
@@ -26,6 +28,14 @@ export class TimelineZoomController {
   scaleBy(canvas: HTMLCanvasElement, factor: number): void {
     if (!this.behavior) return;
     this.behavior.scaleBy(select(canvas), factor);
+  }
+
+  zoomIn(canvas: HTMLCanvasElement): void {
+    this.scaleBy(canvas, 1.3);
+  }
+
+  zoomOut(canvas: HTMLCanvasElement): void {
+    this.scaleBy(canvas, 1 / 1.3);
   }
 
   animateTo(canvas: HTMLCanvasElement, target: ZoomTransform, prefersReducedMotion: boolean): void {
@@ -53,5 +63,32 @@ export class TimelineZoomController {
   reset(canvas: HTMLCanvasElement): void {
     this.apply(canvas, zoomIdentity);
     this.transform = zoomIdentity;
+  }
+
+  startContinuousZoom(canvas: HTMLCanvasElement, direction: 'in' | 'out'): void {
+    this.stopContinuousZoom();
+    this.suppressNextClick = true;
+    const step = () => (direction === 'in' ? this.zoomIn(canvas) : this.zoomOut(canvas));
+    step();
+    this.zoomTimer = setInterval(step, 160);
+  }
+
+  stopContinuousZoom(): void {
+    if (this.zoomTimer) {
+      clearInterval(this.zoomTimer);
+      this.zoomTimer = undefined;
+    }
+    setTimeout(() => {
+      this.suppressNextClick = false;
+    }, 0);
+  }
+
+  handleZoomButtonClick(canvas: HTMLCanvasElement, direction: 'in' | 'out'): void {
+    if (this.suppressNextClick) {
+      this.suppressNextClick = false;
+      return;
+    }
+    if (direction === 'in') this.zoomIn(canvas);
+    else this.zoomOut(canvas);
   }
 }
