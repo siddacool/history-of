@@ -221,7 +221,7 @@
       padding: 10px 12px;
       text-align: left;
       vertical-align: top;
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border);
     }
     .compare-table th {
       position: sticky;
@@ -322,7 +322,7 @@
       padding: 2px 6px;
       border-radius: 999px;
       background: var(--bg-subtle);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border);
       color: var(--text-muted);
     }
     .compare-table__muted {

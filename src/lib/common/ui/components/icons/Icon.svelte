@@ -3,6 +3,8 @@
 
   type IconName =
     | 'search'
+    | 'calendar'
+    | 'layers'
     | 'settings'
     | 'close'
     | 'plus'
@@ -14,6 +16,7 @@
     | 'redo'
     | 'trash'
     | 'edit'
+    | 'copy'
     | 'link'
     | 'check'
     | 'bookmark'
@@ -51,6 +54,10 @@
 >
   {#if resolved === 'search'}
     <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+  {:else if resolved === 'calendar'}
+    <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" />
+  {:else if resolved === 'layers'}
+    <path d="m12 2 10 6-10 6L2 8Z" /><path d="m22 12-10 6L2 12" />
   {:else if resolved === 'settings'}
     <path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" />
   {:else if resolved === 'close'}
@@ -78,6 +85,10 @@
   {:else if resolved === 'edit'}
     <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path
       d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"
+    />
+  {:else if resolved === 'copy'}
+    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path
+      d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
     />
   {:else if resolved === 'share'}
     <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle

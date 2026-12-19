@@ -54,7 +54,7 @@
       justify-content: space-between;
       gap: var(--space-1-5);
       padding: 10px var(--space-2);
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border);
       background: var(--bg);
       position: sticky;
       top: 0;

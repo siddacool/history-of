@@ -41,7 +41,7 @@
       justify-content: space-between;
       gap: var(--space-2);
       padding: 14px 16px 10px;
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border);
     }
     .compare-panel__eyebrow {
       margin: 0 0 2px;

@@ -38,7 +38,7 @@
     .ui-table :global(td) {
       padding: 10px 12px;
       text-align: left;
-      border-bottom: var(--border-w) solid var(--border-subtle);
+      border-bottom: var(--border-w) solid var(--border);
       vertical-align: middle;
     }
     .ui-table--sm :global(th),

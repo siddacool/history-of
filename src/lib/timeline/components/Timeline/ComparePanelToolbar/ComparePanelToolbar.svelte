@@ -30,7 +30,7 @@
   @layer components {
     .compare-panel__toolbar {
       padding: 8px 16px;
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border);
     }
     .compare-panel__cols {
       display: flex;

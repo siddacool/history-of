@@ -69,7 +69,7 @@
       gap: 8px;
       width: 100%;
       text-align: left;
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border);
       background: var(--bg-subtle);
       border-radius: var(--radius-md);
       padding: 8px 10px;

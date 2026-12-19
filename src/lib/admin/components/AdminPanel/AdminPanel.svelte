@@ -9,6 +9,7 @@
     activeTab: 'points' | 'eras';
     initialEditId?: string | null;
     initialEditNew?: boolean;
+    activeSection?: 'events' | 'eras' | 'settings';
   }
 </script>
 
@@ -33,18 +34,15 @@
     storeAdminToken,
   } from '#lib/events';
   import AdminToolbar from '#lib/admin/components/AdminToolbar/AdminToolbar.svelte';
-  import AdminTabs from '#lib/admin/components/AdminTabs/AdminTabs.svelte';
-  import AdminDataActions from '#lib/admin/components/AdminDataActions/AdminDataActions.svelte';
   import AdminImportModal from '#lib/admin/components/AdminImportModal/AdminImportModal.svelte';
-  import AdminPanelStats from '#lib/admin/components/AdminPanelStats/AdminPanelStats.svelte';
   import AdminPanelSidebar from '#lib/admin/components/AdminPanelSidebar/AdminPanelSidebar.svelte';
   import AdminPanelHeader from '#lib/admin/components/AdminPanelHeader/AdminPanelHeader.svelte';
   import AdminEditorPage from '#lib/admin/components/AdminEditorPage/AdminEditorPage.svelte';
-  import AdminIssuesList from '#lib/admin/components/AdminIssuesList/AdminIssuesList.svelte';
   import AdminTablesSection from '#lib/admin/components/AdminTablesSection/AdminTablesSection.svelte';
   import { pushToast } from '#lib/common/logic/toast/toast.ts';
 
-  import AdminSettingsModal from '#lib/admin/components/AdminSettingsModal/AdminSettingsModal.svelte';
+  import AdminSettingsPage from '#lib/admin/components/AdminSettingsPage/AdminSettingsPage.svelte';
+  import Card from '#lib/common/ui/components/Card/Card.svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import {
     editPath as buildEditPath,
@@ -78,6 +76,7 @@
     activeTab,
     initialEditId = null,
     initialEditNew = false,
+    activeSection = 'events',
   }: AdminPanelProps = $props();
 
   const appBase = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -98,7 +97,6 @@
   // svelte-ignore state_referenced_locally
   let savedEras = $state<EraEvent[]>(structuredClone($state.snapshot(initialTimeline.eras)));
   let statusKind = $state<StatusKind>('idle');
-  let lastSavedAt = $state<string | null>(null);
   let importFileName = $state('');
   let importPreview = $state<TimelineData | null>(null);
   let importMode = $state<'replace' | 'merge'>('replace');
@@ -107,7 +105,7 @@
   let githubToken = $state('');
   let tokenModalOpen = $state(false);
   let tokenStatusKind = $state<TokenStatusKind>('idle');
-  let settingsOpen = $state(false);
+  let drawerOpen = $state(false);
   let search = $state('');
   let filterImportant = $state(false);
   let filterBookmarked = $state(false);
@@ -432,9 +430,9 @@
     }
   }
 
-  function sortMark(key: string): string {
+    function sortMark(key: string): 'asc' | 'desc' | '' {
     if (sortKey !== key) return '';
-    return sortDir === 'asc' ? ' â†‘' : ' â†“';
+    return sortDir;
   }
 
   function listPath(kind: EventKind): string {
@@ -496,10 +494,6 @@
   function closeDialog(): void {
     const target = listPath(dialogKind);
     void navTo(target);
-  }
-
-  function navigateToCreate(kind: EventKind): void {
-    void navTo(newPath(kind));
   }
 
   let pendingFocusField: string | null = null;
@@ -708,40 +702,6 @@
 
   // fmtDate/fmtDateTime imported from admin-io.ts
 
-  function focusValidationIssue(issue: string): void {
-    const pointMatch = issue.match(/^pointEvents\[(\d+)\]/);
-    const eraMatch = issue.match(/^eras\[(\d+)\]/);
-    const fieldMatch = issue.match(/\.([a-zA-Z]+):/);
-    const focusField = fieldMatch?.[1] ?? null;
-    if (pointMatch) {
-      const idx = Number(pointMatch[1]);
-      const item = pointEvents[idx];
-      if (item) {
-        if (activeTab !== 'points') {
-          pushToast('Validation issue is in Events tab. Switch to Events to edit it.', 'info');
-          return;
-        }
-        selectedPointIds = [item.id];
-        selectedEraIds = [];
-        navigateToEdit('point', item.id, focusField);
-      }
-      return;
-    }
-    if (eraMatch) {
-      const idx = Number(eraMatch[1]);
-      const item = eras[idx];
-      if (item) {
-        if (activeTab !== 'eras') {
-          pushToast('Validation issue is in Eras tab. Switch to Eras to edit it.', 'info');
-          return;
-        }
-        selectedEraIds = [item.id];
-        selectedPointIds = [];
-        navigateToEdit('era', item.id, focusField);
-      }
-    }
-  }
-
   function exportJson(): void {
     const payload: TimelineData = {
       schemaVersion: TIMELINE_SCHEMA_VERSION,
@@ -806,137 +766,141 @@
   </main>
 {:else}
   <div class="admin-shell">
-    <AdminPanelHeader
-      {activeTab}
-      {totalChanges}
-      {lastSavedAt}
-      {sourceMode}
-      {statusKind}
-      onOpenConnection={() => (tokenModalOpen = true)}
-      onSave={save}
-    />
+    <AdminPanelHeader {drawerOpen} onToggleDrawer={() => (drawerOpen = !drawerOpen)} />
 
     <div class="admin-shell__body">
       <AdminPanelSidebar
         {appBase}
-        {activeTab}
-        {sourceMode}
-        onExportJson={exportJson}
-        onExportCsv={exportCsv}
-        onImportFile={importJsonFile}
-        onOpenConnection={() => (tokenModalOpen = true)}
+        {activeSection}
+        eventsCount={pointEvents.length}
+        erasCount={eras.length}
+        mobileOpen={drawerOpen}
+        onCloseMobile={() => (drawerOpen = false)}
       />
 
       <main class="admin-page">
-        {#if dialogOpen}
-          <AdminEditorPage
-            {appBase}
-            open={dialogOpen}
-            kind={dialogKind}
-            {editing}
-            focusField={editorFocusField}
-            onClose={closeDialog}
-            onSave={handleSave}
+        {#if activeSection === 'settings'}
+          <AdminSettingsPage
+            {sourceLabel}
+            {sourceMode}
+            onExportJson={exportJson}
+            onExportCsv={exportCsv}
+            onImportFile={importJsonFile}
+            onOpenConnection={() => (tokenModalOpen = true)}
           />
-        {:else}
-          <div class="admin-page__meta">
-            <AdminPanelStats
-              eventsCount={pointEvents.length}
-              erasCount={eras.length}
-              importantCount={pointEvents.filter((p) => p.important).length +
-                eras.filter((e) => e.important).length}
-              bookmarkedCount={pointEvents.filter((p) => p.bookmarked).length +
-                eras.filter((e) => e.bookmarked).length}
-              unsavedCount={totalChanges}
+        {:else if dialogOpen}
+          <nav class="admin-breadcrumbs" aria-label="Breadcrumb">
+            <!-- eslint-disable svelte/no-navigation-without-resolve -->
+            <a class="admin-breadcrumbs__link" href={listPath(dialogKind)}>
+              {dialogKind === 'point' ? 'Events' : 'Eras'}
+            </a>
+            <!-- eslint-enable svelte/no-navigation-without-resolve -->
+            <span class="admin-breadcrumbs__sep">/</span>
+            <span class="admin-breadcrumbs__current">
+              {editing ? editing.title || 'Edit' : dialogKind === 'point' ? 'New event' : 'New era'}
+            </span>
+          </nav>
+          <Card class="admin-page__card">
+            <AdminEditorPage
+              {appBase}
+              open={dialogOpen}
+              kind={dialogKind}
+              {editing}
+              focusField={editorFocusField}
+              onClose={closeDialog}
+              onSave={handleSave}
             />
-            <div class="admin-page__meta-row">
-              <p class="admin-page__source" title={sourceLabel}>Source: {sourceLabel}</p>
-              <AdminDataActions
-                onExportJson={exportJson}
-                onExportCsv={exportCsv}
-                onImportFile={importJsonFile}
-              />
+          </Card>
+        {:else}
+          <div class="admin-page__head">
+            <h1 class="admin-page__title">{activeTab === 'points' ? 'Events' : 'Eras'}</h1>
+            <div class="admin-page__head-actions">
+              <button
+                type="button"
+                class="admin-page__button admin-page__button--secondary"
+                onclick={save}
+                disabled={statusKind === 'saving' || statusKind === 'loading'}
+              >
+                {statusKind === 'saving'
+                  ? 'Saving...'
+                  : totalChanges > 0
+                    ? `Save (${totalChanges})`
+                    : 'Save'}
+              </button>
+              <!-- eslint-disable svelte/no-navigation-without-resolve -->
+              <a
+                class="admin-page__button"
+                href={newPath(activeTab === 'points' ? 'point' : 'era')}
+              >
+                {activeTab === 'points' ? 'New event' : 'New era'}
+              </a>
+              <!-- eslint-enable svelte/no-navigation-without-resolve -->
             </div>
-            <AdminIssuesList issues={validationIssues} onFocusIssue={focusValidationIssue} />
           </div>
 
-          <AdminTabs
-            {appBase}
-            {activeTab}
-            pointCount={pointEvents.length}
-            eraCount={eras.length}
-            {pointChanges}
-            {eraChanges}
-          />
+          <Card class="admin-page__card">
+            <AdminToolbar
+              bind:search
+              selectedCount={activeTab === 'points'
+                ? selectedPointIds.length
+                : selectedEraIds.length}
+              {canUndo}
+              {canRedo}
+              bind:filterImportant
+              bind:filterBookmarked
+              bind:filterHasLink
+              bind:filterHasTags
+              bind:filterUnsavedOnly
+              onDeleteSelected={activeTab === 'points' ? deleteSelectedPoints : deleteSelectedEras}
+              onClearSelection={() => {
+                if (activeTab === 'points') selectedPointIds = [];
+                else selectedEraIds = [];
+              }}
+              onUndo={undo}
+              onRedo={redo}
+            />
 
-          <AdminToolbar
-            bind:search
-            {activeTab}
-            selectedCount={activeTab === 'points' ? selectedPointIds.length : selectedEraIds.length}
-            {canUndo}
-            {canRedo}
-            bind:filterImportant
-            bind:filterBookmarked
-            bind:filterHasLink
-            bind:filterHasTags
-            bind:filterUnsavedOnly
-            {sortKey}
-            {sortDir}
-            onSortKeyChange={(v) => (sortKey = v)}
-            onSortDirChange={(v) => (sortDir = v as 'asc' | 'desc')}
-            onCreatePoint={() => navigateToCreate('point')}
-            onCreateEra={() => navigateToCreate('era')}
-            onDeleteSelected={activeTab === 'points' ? deleteSelectedPoints : deleteSelectedEras}
-            onClearSelection={() => {
-              if (activeTab === 'points') selectedPointIds = [];
-              else selectedEraIds = [];
-            }}
-            onUndo={undo}
-            onRedo={redo}
-          />
-
-          <AdminTablesSection
-            {activeTab}
-            {filteredPoints}
-            {filteredEras}
-            {pointEvents}
-            {eras}
-            {pointsVirtualizer}
-            {erasVirtualizer}
-            bind:pointsScrollEl
-            bind:erasScrollEl
-            {selectedPointIds}
-            {selectedEraIds}
-            {sortMark}
-            {toggleSort}
-            changeStatePoint={pointChangeState}
-            changeStateEra={eraChangeState}
-            {fmtDate}
-            {fmtDateTime}
-            onEditPoint={(id) => navigateToEdit('point', id)}
-            onEditEra={(id) => navigateToEdit('era', id)}
-            onDeletePoint={removePoint}
-            onDeleteEra={removeEra}
-            onTogglePoint={togglePointSelected}
-            onToggleEra={toggleEraSelected}
-            onToggleAllPoints={toggleAllPoints}
-            onToggleAllEras={toggleAllEras}
-            onRenamePoint={renamePoint}
-            onRenameEra={renameEra}
-            onTogglePointImportant={togglePointImportant}
-            onToggleEraImportant={toggleEraImportant}
-            onTogglePointBookmarked={togglePointBookmarked}
-            onToggleEraBookmarked={toggleEraBookmarked}
-            onDuplicatePoint={duplicatePoint}
-            onDuplicateEra={duplicateEra}
-            {appBase}
-          />
+            <AdminTablesSection
+              {activeTab}
+              {filteredPoints}
+              {filteredEras}
+              {pointEvents}
+              {eras}
+              {pointsVirtualizer}
+              {erasVirtualizer}
+              bind:pointsScrollEl
+              bind:erasScrollEl
+              {selectedPointIds}
+              {selectedEraIds}
+              {sortMark}
+              {toggleSort}
+              changeStatePoint={pointChangeState}
+              changeStateEra={eraChangeState}
+              {fmtDate}
+              {fmtDateTime}
+              onEditPoint={(id) => navigateToEdit('point', id)}
+              onEditEra={(id) => navigateToEdit('era', id)}
+              onDeletePoint={removePoint}
+              onDeleteEra={removeEra}
+              onTogglePoint={togglePointSelected}
+              onToggleEra={toggleEraSelected}
+              onToggleAllPoints={toggleAllPoints}
+              onToggleAllEras={toggleAllEras}
+              onRenamePoint={renamePoint}
+              onRenameEra={renameEra}
+              onTogglePointImportant={togglePointImportant}
+              onToggleEraImportant={toggleEraImportant}
+              onTogglePointBookmarked={togglePointBookmarked}
+              onToggleEraBookmarked={toggleEraBookmarked}
+              onDuplicatePoint={duplicatePoint}
+              onDuplicateEra={duplicateEra}
+              {appBase}
+            />
+          </Card>
         {/if}
       </main>
     </div>
   </div>
-
-  <AdminSettingsModal bind:open={settingsOpen} />
 
   <AdminConnectionModal
     open={tokenModalOpen}
@@ -963,31 +927,73 @@
   @layer components {
     .admin-shell {
       min-height: 100dvh;
-      background: var(--bg-subtle);
+      background: var(--bg);
+    }
+
+    .admin-shell__body {
+      display: flex;
+      min-height: 100dvh;
+    }
+
+    @media (max-width: 900px) {
+      .admin-shell__body {
+        min-height: calc(100dvh - 56px);
+      }
     }
 
     .admin-page {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 16px 24px 40px;
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 24px 32px 40px;
     }
 
-    .admin-page__meta {
-      margin-bottom: 10px;
+    .admin-page__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
     }
-
-    .admin-page__eyebrow {
-      margin: 0 0 4px;
-      font-size: var(--text-2xs);
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--text-faint);
+    .admin-page__head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-
     .admin-page__title {
       margin: 0;
-      font-size: 30px;
+      font-size: 28px;
       color: var(--text);
+    }
+    :global(.admin-page__card) {
+      overflow: hidden;
+    }
+    .admin-breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+    .admin-breadcrumbs__link {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+    .admin-breadcrumbs__link:hover {
+      color: var(--color-primary-text);
+      text-decoration: underline;
+    }
+    .admin-breadcrumbs__sep {
+      color: var(--text-faint);
+    }
+    .admin-breadcrumbs__current {
+      color: var(--text);
+      font-weight: 500;
     }
 
     .admin-page__subtitle {
@@ -1026,8 +1032,8 @@
     }
 
     .admin-page__button--secondary {
-      background: var(--bg-muted);
-      border-color: var(--border-hover);
+      background: var(--bg-elevated);
+      border-color: var(--border);
       color: var(--text);
     }
     .admin-field {
@@ -1040,7 +1046,7 @@
 
     .admin-field input {
       padding: 10px 12px;
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border);
       border-radius: var(--radius-md);
       background: var(--bg-elevated);
       color: var(--text);
@@ -1063,28 +1069,6 @@
 
     :global(.event-dialog--token) {
       max-width: 560px;
-    }
-  }
-  @media (max-width: 700px) {
-  }
-  @media (max-width: 800px) {
-  }
-
-  .admin-shell__body {
-    display: grid;
-    grid-template-columns: 180px minmax(0, 1fr);
-    gap: var(--space-2);
-    align-items: start;
-    padding: 16px 24px 24px;
-  }
-  .admin-shell__body > .admin-page {
-    padding: 0;
-    max-width: none;
-  }
-  @media (max-width: 900px) {
-    .admin-shell__body {
-      grid-template-columns: 1fr;
-      padding: 12px 16px 20px;
     }
   }
 </style>

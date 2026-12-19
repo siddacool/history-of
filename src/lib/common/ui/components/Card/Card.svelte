@@ -1,13 +1,19 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  interface Props {
+  import type { HTMLAttributes } from 'svelte/elements';
+
+  interface Props extends HTMLAttributes<HTMLElement> {
+    as?: 'div' | 'section' | 'aside' | 'article';
     class?: string;
     children?: Snippet;
   }
-  let { class: className = '', children }: Props = $props();
+
+  let { as = 'div', class: className = '', children, ...rest }: Props = $props();
 </script>
 
-<div class={`ui-card ${className}`.trim()}>{@render children?.()}</div>
+<svelte:element this={as} class={`ui-card ${className}`.trim()} {...rest}>
+  {@render children?.()}
+</svelte:element>
 
 <style lang="scss">
   @layer components {

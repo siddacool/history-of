@@ -266,7 +266,7 @@
       flex-wrap: wrap;
       align-items: center;
       padding: 12px 16px;
-      border-top: 1px solid var(--border-subtle);
+      border-top: 1px solid var(--border);
       background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
     }
 

@@ -130,7 +130,7 @@
       align-items: center;
       gap: var(--space-1);
       padding: var(--space-1-5) 14px;
-      border-bottom: var(--border-w) solid var(--border-subtle);
+      border-bottom: var(--border-w) solid var(--border);
     }
     .ui-command__search-icon {
       color: var(--text-muted);

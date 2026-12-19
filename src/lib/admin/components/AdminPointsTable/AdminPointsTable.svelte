@@ -1,15 +1,17 @@
 ﻿<script lang="ts">
   import { startColumnResize } from '../../logic/table-resize';
   /* eslint-disable @typescript-eslint/no-explicit-any */
-  import Button from '#lib/common/ui/components/Button/Button.svelte';
+  import IconButton from '#lib/common/ui/components/IconButton/IconButton.svelte';
+  import Icon from '#lib/common/ui/components/icons/Icon.svelte';
   import Badge from '#lib/common/ui/components/Badge/Badge.svelte';
+  import Checkbox from '#lib/common/ui/components/Checkbox/Checkbox.svelte';
   import type { PointEvent } from '#lib/events';
   interface Props {
     points: PointEvent[];
     virtualizer: any;
     scrollEl?: HTMLDivElement | null;
     selectedIds?: string[];
-    sortMark: (col: string) => string;
+    sortMark: (col: string) => 'asc' | 'desc' | '';
     toggleSort: (col: any) => void;
     changeState: (item: PointEvent) => 'new' | 'edited' | null;
     fmtDate: (iso: string) => string;
@@ -72,17 +74,19 @@
 
 <div class="admin-table-wrap" style={`--col-title:${titleW}px; --col-desc:${descW}px;`}>
   <div class="admin-table__head admin-table__row admin-table__row--points">
-    <label class="admin-table__check">
-      <input
-        type="checkbox"
+    <div class="admin-table__check">
+      <Checkbox
         checked={allSelected}
-        onchange={(e) => onToggleAll?.(e.currentTarget.checked)}
-        aria-label="Select all events"
+        ariaLabel="Select all events"
+        onCheckedChange={(v) => onToggleAll?.(v)}
       />
-    </label>
+    </div>
     <div class="admin-table__head-cell">
       <button type="button" class="admin-table__sort" onclick={() => toggleSort('title')}>
-        Title{sortMark('title')}
+        <span>Title</span>
+        <span class="admin-table__sort-icon" class:is-active={sortMark('title') !== ''}>
+          <Icon name={sortMark('title') === 'asc' ? 'chevron-up' : 'chevron-down'} size={14} />
+        </span>
       </button>
       <span
         class="admin-table__resize"
@@ -93,7 +97,10 @@
       ></span>
     </div>
     <button type="button" class="admin-table__sort" onclick={() => toggleSort('date')}>
-      Date{sortMark('date')}
+      <span>Date</span>
+      <span class="admin-table__sort-icon" class:is-active={sortMark('date') !== ''}>
+        <Icon name={sortMark('date') === 'asc' ? 'chevron-up' : 'chevron-down'} size={14} />
+      </span>
     </button>
     <div class="admin-table__head-cell">
       <span class="admin-table__label">Description</span>
@@ -106,10 +113,16 @@
       ></span>
     </div>
     <button type="button" class="admin-table__sort" onclick={() => toggleSort('createdAt')}>
-      Created{sortMark('createdAt')}
+      <span>Created</span>
+      <span class="admin-table__sort-icon" class:is-active={sortMark('createdAt') !== ''}>
+        <Icon name={sortMark('createdAt') === 'asc' ? 'chevron-up' : 'chevron-down'} size={14} />
+      </span>
     </button>
     <button type="button" class="admin-table__sort" onclick={() => toggleSort('updatedAt')}>
-      Updated{sortMark('updatedAt')}
+      <span>Updated</span>
+      <span class="admin-table__sort-icon" class:is-active={sortMark('updatedAt') !== ''}>
+        <Icon name={sortMark('updatedAt') === 'asc' ? 'chevron-up' : 'chevron-down'} size={14} />
+      </span>
     </button>
     <span class="admin-table__label">Flags</span>
     <span class="admin-table__label">Actions</span>
@@ -140,12 +153,6 @@
                   size="sm"
                 >
                   {change === 'new' ? 'New' : 'Edited'}
-                </Badge>{/if}
-              {#if point.important}<Badge intent="primary" variant="soft" size="sm">
-                  Important
-                </Badge>{/if}
-              {#if point.bookmarked}<Badge intent="neutral" variant="surface" size="sm">
-                  Bookmark
                 </Badge>{/if}
               {#if editingId === point.id}
                 <input
@@ -183,47 +190,68 @@
               {fmtDateTime(point.updatedAt)}
             </div>
             <div class="admin-table__cell admin-table__cell--flags">
-              <button
-                type="button"
-                class="admin-flag"
-                class:is-on={!!point.important}
-                aria-pressed={!!point.important}
-                title="Toggle important"
+              <IconButton
+                label="Toggle important"
+                size="sm"
+                variant="ghost"
+                pressed={!!point.important}
+                class={point.important ? 'admin-flag-btn is-on is-important' : 'admin-flag-btn'}
                 onclick={() => onToggleImportant?.(point.id)}
               >
-                ★
-              </button>
-              <button
-                type="button"
-                class="admin-flag"
-                class:is-on={!!point.bookmarked}
-                aria-pressed={!!point.bookmarked}
-                title="Toggle bookmark"
+                <Icon name="star" size={16} />
+              </IconButton>
+              <IconButton
+                label="Toggle bookmark"
+                size="sm"
+                variant="ghost"
+                pressed={!!point.bookmarked}
+                class={point.bookmarked ? 'admin-flag-btn is-on is-bookmark' : 'admin-flag-btn'}
                 onclick={() => onToggleBookmarked?.(point.id)}
               >
-                ◆
-              </button>
+                <Icon name="bookmark" size={16} />
+              </IconButton>
             </div>
             <div class="admin-table__cell admin-table__cell--actions">
               <!-- eslint-disable svelte/no-navigation-without-resolve -->
               {#if editHref}
-                <a class="admin-table__link admin-table__link--edit" href={editHref(point.id)}>
-                  Edit
+                <a class="admin-icon-link" href={editHref(point.id)} title="Edit" aria-label="Edit">
+                  <Icon name="edit" size={16} />
                 </a>
               {:else}
-                <Button size="sm" variant="ghost" onclick={() => onEdit(point)}>Edit</Button>
+                <IconButton label="Edit" size="sm" variant="ghost" onclick={() => onEdit(point)}>
+                  <Icon name="edit" size={16} />
+                </IconButton>
               {/if}
-              <Button size="sm" variant="ghost" onclick={() => onDuplicate?.(point)}>Copy</Button>
-              {#if point.url}<a
-                  class="admin-table__link"
+              <IconButton
+                label="Duplicate"
+                size="sm"
+                variant="ghost"
+                onclick={() => onDuplicate?.(point)}
+              >
+                <Icon name="copy" size={16} />
+              </IconButton>
+              {#if point.url}
+                <a
+                  class="admin-icon-link"
                   href={point.url}
                   target="_blank"
                   rel="noreferrer"
+                  title="Open link"
+                  aria-label="Open link"
                 >
-                  Link
-                </a>{/if}
+                  <Icon name="link" size={16} />
+                </a>
+              {/if}
               <!-- eslint-enable svelte/no-navigation-without-resolve -->
-              <Button size="sm" variant="danger" onclick={() => onDelete(point.id)}>Delete</Button>
+              <IconButton
+                label="Delete"
+                size="sm"
+                variant="ghost"
+                class="admin-icon-danger"
+                onclick={() => onDelete(point.id)}
+              >
+                <Icon name="trash" size={16} />
+              </IconButton>
             </div>
           </div>
         {/if}
@@ -242,13 +270,13 @@
 <style lang="scss">
   @layer components {
     .admin-table-wrap {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border: 0;
+      border-radius: 0;
       overflow: hidden;
-      background: var(--bg-elevated);
+      background: transparent;
     }
     .admin-table__head {
-      background: var(--bg-muted);
+      background: color-mix(in srgb, var(--bg-subtle) 70%, transparent);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
@@ -256,11 +284,12 @@
     }
     .admin-table__row {
       display: grid;
-      gap: var(--space-1);
+      gap: var(--space-2);
       align-items: center;
-      padding: 8px 12px;
+      padding: 10px 16px;
       border-bottom: 1px solid var(--border);
-      min-height: 44px;
+      min-height: 48px;
+      font-size: var(--text-sm);
     }
     .admin-table__row:last-child {
       border-bottom: 0;
@@ -279,12 +308,19 @@
       justify-content: space-between;
       gap: 6px;
       min-width: 0;
+      position: relative;
+      padding-right: 10px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
     .admin-table__resize {
       width: 8px;
       height: 20px;
       cursor: col-resize;
-      border-right: 2px solid var(--border-subtle);
+      border-right: 1px solid var(--border);
       flex: none;
       touch-action: none;
     }
@@ -352,10 +388,48 @@
       color: var(--text);
       background: var(--bg);
     }
+
+    .admin-table__cell--flags {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
     .admin-table__cell--actions {
       display: flex;
-      gap: var(--space-1);
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+    :global(.ui-icon-btn.admin-flag-btn.is-important) {
+      color: var(--amber-11);
+      background: var(--amber-a3);
+      border-color: transparent;
+    }
+    :global(.ui-icon-btn.admin-flag-btn.is-bookmark) {
+      color: var(--color-primary-text);
+      background: var(--color-primary-soft-bg);
+      border-color: transparent;
+    }
+    :global(.admin-icon-danger:hover) {
+      color: var(--color-danger-text);
+      background: var(--color-danger-soft-bg);
+    }
+    .admin-icon-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      text-decoration: none;
+      flex: 0 0 auto;
+    }
+    .admin-icon-link:hover {
+      background: var(--bg-subtle);
+      color: var(--text);
+      border-color: var(--border);
     }
 
     .admin-table__body {

@@ -4,16 +4,24 @@ export function startColumnResize(
   onWidth: (next: number) => void,
   min = 120,
 ): void {
+  e.preventDefault();
+  e.stopPropagation();
   const startX = e.clientX;
-  const target = e.currentTarget as HTMLElement;
-  target.setPointerCapture(e.pointerId);
+  const target = e.currentTarget as HTMLElement | null;
+  try {
+    target?.setPointerCapture?.(e.pointerId);
+  } catch {
+    // ignore
+  }
   const onMove = (ev: PointerEvent) => {
     onWidth(Math.max(min, startWidth + (ev.clientX - startX)));
   };
   const onUp = () => {
-    target.removeEventListener('pointermove', onMove);
-    target.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
   };
-  target.addEventListener('pointermove', onMove);
-  target.addEventListener('pointerup', onUp);
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
 }

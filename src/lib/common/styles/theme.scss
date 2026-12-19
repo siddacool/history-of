@@ -114,11 +114,12 @@
 
     /* --------------------------------------------
      * Radix Sand/Tomato/Amber aliases (sRGB + P3 via Radix v3 CSS)
-     * Backgrounds (steps 1-2)
+     * Surfaces (page -> subtle -> elevated/card)
      * -------------------------------------------- */
-    --bg: var(--sand-1);
-    --bg-subtle: var(--sand-2);
-    --bg-elevated: var(--sand-2);
+    --bg: var(--sand-2);
+    --bg-subtle: var(--sand-3);
+    --bg-elevated: #ffffff;
+    --bg-sidebar: var(--bg-elevated);
 
     /* Component backgrounds (steps 3-5) */
     --bg-ui: var(--sand-3);
@@ -126,9 +127,8 @@
     --bg-ui-active: var(--sand-5);
     --bg-muted: var(--sand-3);
 
-    /* Borders (steps 6-8) */
-    --border-subtle: var(--sand-6);
-    --border: var(--sand-7);
+    /* Border (one subtle default) */
+    --border: var(--sand-6);
     --border-strong: var(--sand-8);
     --border-hover: var(--sand-8);
     --focus: var(--amber-8);
@@ -142,6 +142,7 @@
     /* Overlays / shadows (alpha) */
     --overlay: rgb(0 0 0 / 0.28);
     --shadow-color: var(--black-a3);
+    --shadow-card: var(--shadow-1);
 
     /* --------------------------------------------
      * Intent / color tokens (semantic) — locked
@@ -321,7 +322,7 @@
     /* --------------------------------------------
      * Timeline semantic tokens
      * -------------------------------------------- */
-    --timeline-bg: var(--sand-1);
+    --timeline-bg: var(--bg);
     --timeline-axis: var(--sand-11);
     --timeline-grid: var(--sand-a3);
     --timeline-tick-major: var(--sand-10);
@@ -348,6 +349,13 @@
   .dark-theme {
     /* Radix dark scale values are provided by imported *-dark.css under .dark/.dark-theme.
        We keep semantic alias names stable; only override tokens that need different alpha choices. */
+    --bg: #0f0f0e;
+    --bg-subtle: var(--sand-2);
+    --bg-elevated: var(--sand-2);
+    --bg-sidebar: var(--bg-elevated);
+    --border: var(--sand-4);
+    --border-hover: var(--sand-6);
+    --border-strong: var(--sand-7);
     --overlay: rgb(0 0 0 / 0.4);
     --shadow-color: var(--black-a6);
     --timeline-grid: var(--sand-a3);

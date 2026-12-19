@@ -5,6 +5,7 @@
   interface Props {
     checked?: boolean;
     label?: string;
+    ariaLabel?: string;
     disabled?: boolean;
     id?: string;
     onCheckedChange?: (checked: boolean) => void;
@@ -13,6 +14,7 @@
   let {
     checked = $bindable(false),
     label,
+    ariaLabel,
     disabled = false,
     id,
     onCheckedChange,
@@ -25,6 +27,7 @@
     bind:checked
     {disabled}
     class="ui-checkbox__root"
+    aria-label={ariaLabel ?? label}
     onCheckedChange={(v) => onCheckedChange?.(v === true)}
   >
     {#snippet children({ checked: isChecked })}

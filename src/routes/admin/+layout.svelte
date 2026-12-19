@@ -1,12 +1,18 @@
-<script lang="ts">
+﻿<script lang="ts">
   import { page } from '$app/state';
   import AdminPanel from '#lib/admin/components/AdminPanel/AdminPanel.svelte';
   import type { LayoutProps } from './$types';
 
   let { data, children }: LayoutProps = $props();
 
+  const activeSection = $derived.by(() => {
+    if (page.url.pathname.includes('/admin/settings')) return 'settings';
+    if (page.url.pathname.includes('/admin/eras')) return 'eras';
+    return 'events';
+  });
+
   const activeTab = $derived.by(() => {
-    return page.url.pathname.includes('/admin/eras') ? 'eras' : 'points';
+    return activeSection === 'eras' ? 'eras' : 'points';
   });
 
   const isNew = $derived.by(() => page.url.pathname.endsWith('/new'));
@@ -17,19 +23,21 @@
 </script>
 
 <svelte:head>
-  <title
-    >{activeTab === 'eras'
-      ? isNew
-        ? 'New Era - Admin'
-        : editId
-          ? 'Edit Era - Admin'
-          : 'Timeline Admin - Eras'
-      : isNew
-        ? 'New Event - Admin'
-        : editId
-          ? 'Edit Event - Admin'
-          : 'Timeline Admin - Events'}</title
-  >
+  <title>
+    {activeSection === 'settings'
+      ? 'Settings - Admin'
+      : activeTab === 'eras'
+        ? isNew
+          ? 'New Era - Admin'
+          : editId
+            ? 'Edit Era - Admin'
+            : 'Eras - Admin'
+        : isNew
+          ? 'New Event - Admin'
+          : editId
+            ? 'Edit Event - Admin'
+            : 'Events - Admin'}
+  </title>
 </svelte:head>
 
 <AdminPanel
@@ -38,6 +46,7 @@
   sourceLabel={data.sourceLabel}
   isDev={data.isDev}
   {activeTab}
+  {activeSection}
   initialEditId={editId}
   initialEditNew={isNew}
 />
