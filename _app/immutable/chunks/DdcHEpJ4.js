@@ -1,0 +1,1 @@
+import{t as e}from"./w52stabK.js";var t=`history-of:grid-visible`;function n(){if(typeof window>`u`)return;let n=window.localStorage.getItem(t);(n===`0`||n===`false`)&&e.setVisibleState(!1),(n===`1`||n===`true`)&&e.setVisibleState(!0)}function r(n){e.setVisibleState(n),typeof window<`u`&&window.localStorage.setItem(t,n?`1`:`0`)}export{r as n,n as t};
