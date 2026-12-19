@@ -1,5 +1,11 @@
 # history-of-v1
 
+## 0.3.5
+
+### Patch Changes
+
+- 7ae17b9: Rework admin panel UI with tokenized surfaces/borders, a proper sidebar shell, and cleaner table/editor layouts.
+
 ## 0.3.4
 
 ### Patch Changes
