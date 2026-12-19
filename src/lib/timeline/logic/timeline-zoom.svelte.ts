@@ -1,4 +1,10 @@
-﻿import { zoom as d3Zoom, zoomIdentity, type D3ZoomEvent, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
+﻿import {
+  zoom as d3Zoom,
+  zoomIdentity,
+  type D3ZoomEvent,
+  type ZoomBehavior,
+  type ZoomTransform,
+} from 'd3-zoom';
 import { select } from 'd3-selection';
 
 export class TimelineZoomController {
